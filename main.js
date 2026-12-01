@@ -20,13 +20,21 @@ const SLIDES = [
     desc: '门锁、铰链、墙身、\n地板，小修小补，\n不用自己爬上爬落。' },
   { key: 'drop',   label: '水电急修', title: '水电急修',
     desc: '漏水、渠塞、跳掣，\n先描述情况，\n再约合适的师傅。' },
+  { key: 'lamp',   label: '灯具安装', title: '灯具安装',
+    desc: '吊灯、筒灯、灯槽，\n拆旧换新，\n接线安全有交代。' },
+  { key: 'aircon', label: '冷气清洗', title: '冷气清洗',
+    desc: '分体机、窗口机，\n拆洗隔尘网同风轮，\n夏天前约一次。' },
+  { key: 'washer', label: '家电维修', title: '家电维修',
+    desc: '洗衣机、雪柜、热水炉，\n先讲型号同问题，\n师傅带料上门。' },
+  { key: 'spray',  label: '家居清洁', title: '家居清洁',
+    desc: '日常清洁、开荒、\n退租执屋，\n按面积同时数报价。' },
   { key: 'house',  label: '发需求',   title: '一个需求，搞掂',
     desc: '在 App 写下要做什么，\n师傅报价，\n你拣人、约时间。' },
 ];
 
 const COL = {
-  bg:    new THREE.Color('#c3cbc6'),
-  fog:   new THREE.Color('#c6cec9'),
+  bg:    new THREE.Color('#e2e8e4'),
+  fog:   new THREE.Color('#e3e9e5'),
   ink:   new THREE.Color('#17201A'),
   lime:  new THREE.Color('#C9F55A'),
   mint:  new THREE.Color('#eef7e6'),
@@ -42,7 +50,7 @@ renderer.toneMappingExposure = 0.92;
 
 const scene = new THREE.Scene();
 scene.background = COL.bg.clone();
-scene.fog = new THREE.FogExp2(COL.fog, 0.04);
+scene.fog = new THREE.FogExp2(COL.fog, 0.022);
 
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
 const CAM_BASE = new THREE.Vector3(0, 0.45, 8.6);
@@ -62,7 +70,7 @@ const rimL = new THREE.DirectionalLight(0xe6ffd0, 0.9); rimL.position.set(-4, 3,
   const g = new THREE.SphereGeometry(40, 32, 16);
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color('#e6ebe7') }, mid: { value: COL.fog }, bot: { value: new THREE.Color('#7d8882') } },
+    uniforms: { top: { value: new THREE.Color('#f6f8f6') }, mid: { value: COL.fog }, bot: { value: new THREE.Color('#aab4ae') } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform vec3 top,mid,bot; varying vec3 vP;
       void main(){ float y=vP.y; vec3 c = y>0. ? mix(mid,top,smoothstep(0.,.6,y)) : mix(mid,bot,smoothstep(0.,-.5,y));
@@ -262,6 +270,47 @@ function geoHouse() {
   return out.map(g => { g.scale(1.1, 1.1, 1.1); return g; });  // tone 跟着 userData 走
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
+function rbox(w, h, d, x, y, z, tone, r = 0.3) { const g = new RoundedBoxGeometry(w, h, d, 5, Math.min(w, h, d) * r); g.translate(x, y, z); g.userData.tone = tone; return g; }
+function rod(r0, r1, a, b, tone) {   // 从 a 到 b 的圆柱
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
+  const g = new THREE.CylinderGeometry(r1, r0, d.length(), 40, 1);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()));
+  g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2); g.userData.tone = tone; return g;
+}
+function ball(r, x, y, z, tone) { const g = new THREE.SphereGeometry(r, 40, 24); g.translate(x, y, z); g.userData.tone = tone; return g; }
+function geoLamp() {
+  const base = new THREE.CylinderGeometry(0.62, 0.72, 0.16, 64); base.translate(-0.25, -1.3, 0); base.userData.tone = 'white';
+  const shade = new THREE.CylinderGeometry(0.2, 0.72, 0.78, 64, 1); shade.rotateZ(0.75); shade.translate(0.72, 0.55, 0); shade.userData.tone = 'lime';
+  return [base, rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), ball(0.13, -0.05, 0.45, 0),
+    rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), ball(0.11, 0.5, 0.92, 0), shade, ball(0.22, 0.88, 0.38, 0, 'white')];
+}
+function geoAircon() {
+  const out = [rbox(2.9, 0.95, 0.8, 0, 0.25, 0, 'green', 0.28),
+    rbox(2.5, 0.16, 0.12, 0, -0.08, 0.38, 'white', 0.4),
+    rbox(2.4, 0.06, 0.26, 0, -0.2, 0.36, 'lime', 0.4),
+    rbox(0.34, 0.12, 0.06, 1.05, 0.5, 0.41, 'white', 0.4)];
+  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.03, 0.05, 0, 0.62 - i * 0.07, 0.4, 'mint', 0.4));   // 进风格栅
+  return out.map(g => { g.translate(0, 0.15, 0); return g; });
+}
+function geoWasher() {
+  const ring = new THREE.TorusGeometry(0.56, 0.1, 24, 96); ring.translate(0, -0.25, 0.78); ring.userData.tone = 'white';
+  const glass = new THREE.CylinderGeometry(0.5, 0.5, 0.08, 64); glass.rotateX(Math.PI / 2); glass.translate(0, -0.25, 0.74); glass.userData.tone = 'lime';
+  return [rbox(1.9, 2.3, 1.5, 0, -0.1, 0, 'green', 0.1), ring, glass,
+    rbox(1.6, 0.3, 0.08, 0, 0.82, 0.76, 'white', 0.4), rbox(0.5, 0.18, 0.08, -0.45, 0.82, 0.8, 'mint', 0.4),
+    rod(0.13, 0.13, [0.55, 0.82, 0.76], [0.55, 0.82, 0.92], 'lime'),
+    rbox(0.5, 0.08, 0.1, 0, -1.2, 0.76, 'white', 0.4)].map(g => { g.scale(0.92, 0.92, 0.92); return g; });
+}
+function geoSpray() {
+  const prof = [[0, 0.62], [0.2, 0.62], [0.22, 0.5], [0.5, 0.2], [0.56, -0.1], [0.56, -1.22], [0.5, -1.32], [0, -1.32]];
+  const body = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 80); body.userData.tone = 'mint';
+  const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
+  const trig = rbox(0.14, 0.5, 0.26, 0.42, 0.72, 0, 'lime', 0.4); trig.rotateZ(0.0);
+  return [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
+    rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.35), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'white', 0.3), trig]
+    .map(g => { g.translate(0, 0.1, 0); return g; });
+}
+
 function triArea(geo) {
   const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let s = 0;
@@ -286,7 +335,7 @@ function sample(geos) {
   });
   return { pos, nrm };
 }
-const BUILDERS = { logo: geoLogo, sofa: geoSofa, wrench: geoWrench, drop: geoDrop, house: geoHouse };
+const BUILDERS = { logo: geoLogo, sofa: geoSofa, wrench: geoWrench, drop: geoDrop, lamp: geoLamp, aircon: geoAircon, washer: geoWasher, spray: geoSpray, house: geoHouse };
 const GEOS = SLIDES.map(s => BUILDERS[s.key]());
 const SHAPES = GEOS.map(sample);
 
@@ -295,8 +344,8 @@ const TONES = { green: '#2b6a4a', lime: '#8fb257', white: '#c3cdc5', mint: '#2f7
 const EDGE = /* glsl */`
 // 静止时的边缘粒子化：沿风向的最外缘先碎，前沿慢慢往里推
 const vec3 WIND = vec3(0.78, 0.5, -0.36);
-float edgeD(vec3 p, float t){ return dot(p, WIND) + snoise(p*1.4 + vec3(0., -t*0.25, t*0.1))*0.22 + snoise(p*6.5)*0.06; }
-float edgeFront(float ex, float idle, float t){ return mix(ex + 0.4, ex*0.78 + sin(t*0.45)*0.05, idle); }`;
+float edgeR(vec3 p){ return length(p) + dot(p, WIND)*0.3; }
+float edgeD(vec3 p, float t){ return edgeR(p) + snoise(p*1.4 + vec3(0., -t*0.25, t*0.1))*0.2 + snoise(p*6.5)*0.05; }`;
 const DISSOLVE = /* glsl */`
 float whH(vec3 p){ p = fract(p*0.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
@@ -310,10 +359,10 @@ function solidMat(tone, U) {
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx;
+    sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // 斑驳的石感 + 朝上的面落一层霜
         float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4;
@@ -322,20 +371,20 @@ function solidMat(tone, U) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // 静止时：一块侵蚀区在模型上缓慢流过，那里化成粒子飘走
-        float eD = edgeD(vOP, uTime), eF = edgeFront(uEx, uIdle, uTime);
+        float eD = edgeD(vOP, uTime), eF = uFront;
         if (eD > eF) discard;
-        totalEmissiveRadiance += vec3(0.85, 0.97, 0.88) * smoothstep(eF - 0.07, eF, eD) * 0.6 * uIdle;
-        float nz = whN(vOP*2.4)*0.7 + whN(vOP*7.)*0.3 + vOP.y*0.06;
+        totalEmissiveRadiance += vec3(0.85, 0.97, 0.88) * smoothstep(eF - 0.07, eF, eD) * 0.6 * step(eF, uEx + 0.3);
+        float nz = (1. - edgeR(vOP) / uEx) * 0.72 + whN(vOP*2.4)*0.2 + whN(vOP*7.)*0.08;   // 外缘先溶
         float th = uDis*1.25 - 0.12;
         if (uDis > 0.001 && nz < th) discard;
         totalEmissiveRadiance += uEdge * (1. - smoothstep(0., 0.07, nz - th)) * 4. * step(0.001, uDis);`);
   };
   return m;
 }
-const WIND = new THREE.Vector3(0.78, 0.5, -0.36);
-const EXTENT = SHAPES.map(sh => { let m = -9; for (let i = 0; i < sh.pos.length; i += 3) m = Math.max(m, sh.pos[i] * WIND.x + sh.pos[i + 1] * WIND.y + sh.pos[i + 2] * WIND.z); return m; });
+const WIND = new THREE.Vector3(0.78, 0.5, -0.36), _v = new THREE.Vector3();
+const EXTENT = SHAPES.map(sh => { let m = 0; for (let i = 0; i < sh.pos.length; i += 3) { _v.fromArray(sh.pos, i); m = Math.max(m, _v.length() + _v.dot(WIND) * 0.3); } return m; });
 const SOLIDS = GEOS.map((geos, gi) => {
-  const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#e6ffd0') }, uTime: { value: 0 }, uIdle: { value: 0 }, uEx: { value: EXTENT[gi] } };
+  const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#e6ffd0') }, uTime: { value: 0 }, uIdle: { value: 0 }, uEx: { value: EXTENT[gi] }, uFront: { value: 99 } };
   const g = new THREE.Group();
   geos.forEach(geo => g.add(new THREE.Mesh(geo, solidMat(geo.userData.tone || 'green', U))));
   g.userData.U = U; g.visible = false;
@@ -375,11 +424,11 @@ const cloudMat = new THREE.ShaderMaterial({
   uniforms: {
     uTime: { value: 0 }, uProg: { value: 1 }, uPR: { value: renderer.getPixelRatio() },
     uInk: { value: COL.ink }, uMint: { value: COL.mint }, uLime: { value: COL.lime },
-    uFogCol: { value: COL.fog }, uIntro: { value: 0 }, uIdle: { value: 0 }, uEx: { value: 1.5 }, uVis: { value: 1 }, uMouse: { value: new THREE.Vector3(99, 99, 99) },
+    uFogCol: { value: COL.fog }, uIntro: { value: 0 }, uIdle: { value: 0 }, uEx: { value: 1.5 }, uFront: { value: 99 }, uVis: { value: 1 }, uMouse: { value: new THREE.Vector3(99, 99, 99) },
   },
   vertexShader: NOISE + EDGE + /* glsl */`
     attribute vec3 aPosB, aNrmA, aNrmB; attribute vec4 aRnd;
-    uniform float uTime, uProg, uPR, uIntro, uIdle, uEx; uniform vec3 uMouse;
+    uniform float uTime, uProg, uPR, uIntro, uIdle, uEx, uFront; uniform vec3 uMouse;
     varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow;
     void main(){
       // 由下往上扫过的变形，每颗粒子有自己的延迟
@@ -395,13 +444,14 @@ const cloudMat = new THREE.ShaderMaterial({
       p += curl(p * 1.3 + uTime * 0.25) * 0.018 + curl(p * 0.8 + uTime * .1) * frayZone * 0.22 * smoothstep(-0.2, 0.6, p.y);
       // 开场：从散开状态聚拢
       // 静止时的粒子流：跟实体同一块侵蚀区，粒子被掀起、顺风飘走
-      float eD = edgeD(aPosB, uTime), eF = edgeFront(uEx, uIdle, uTime);
-      float ef = smoothstep(eF - 0.04, eF + 0.03, eD) * (1. - storm) * step(0.999, t) * smoothstep(0., 0.15, uIdle);
-      float mover = step(0.45, aRnd.z);
-      float tf = fract(uTime * (0.12 + aRnd.x * 0.1) + aRnd.y * 9.1);
-      p += (curl(p*1.6 + uTime*0.2) * 0.05) * ef;
-      p += (normalize(WIND) * 2.4 + vec3(0., 0.5, 0.) + curl(p*0.9 + uTime*0.25) * 0.7) * tf * tf * ef * mover;
-      vFlow = ef * (1. - tf * mover);
+      // 前沿以外的部分化成粒子：越靠外飘得越远，前沿回推时粒子原路飞回
+      float eD = edgeD(aPosB, uTime), eF = uFront;
+      float ef = smoothstep(eF - 0.04, eF + 0.03, eD) * (1. - storm) * step(0.999, t);
+      float k = clamp((eD - eF) / (uEx * 0.9), 0., 1.);
+      vec3 sw = curl(aPosB * 0.8 + vec3(0., uTime * 0.18, aRnd.y));
+      p += (normalize(WIND) * 0.75 + vec3(0., 0.35 * aRnd.x, 0.) + sw * 0.5) * k * (0.35 + aRnd.w * 0.7);
+      p += curl(p * 1.6 + uTime * 0.3) * 0.06 * ef;
+      vFlow = ef * (1. - k * 0.55);
       // 风吹拖尾：少数粒子不断从表面剥离、往右上飘走
       float trailer = step(0.965, aRnd.w);
       float tr = fract(uTime * 0.11 + aRnd.y * 7.3);
@@ -432,7 +482,7 @@ const cloudMat = new THREE.ShaderMaterial({
       if (d > .5) discard;
       float a = smoothstep(.5, .25, d) * max(max(uVis * vKeep, vTrail), vFlow * 0.95) * vA;
       if (a < 0.01) discard;
-      vec3 c = mix(vec3(0.09,0.2,0.14), vec3(0.6,0.74,0.65), clamp(vShade, 0., 1.));
+      vec3 c = mix(vec3(0.07,0.2,0.13), vec3(0.45,0.62,0.52), clamp(vShade, 0., 1.));
       c = mix(c, uLime, clamp(vSpark, 0., 1.) * 0.7);
       gl_FragColor = vec4(c, a);
     }`,
@@ -488,8 +538,8 @@ const finalPass = new ShaderPass({
       vec2 off = c * uAb * (1. + r2 * 6.);
       vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
       col *= mix(vec3(1.), uTint, .12);
-      col *= 1. - r2 * 0.4;                                   // 暗角
-      col += (h(vUv * 900. + fract(uTime) * 37.) - .5) * 0.018; // 颗粒
+      col *= 1. - r2 * 0.22;                                   // 暗角
+      col += (h(vUv * 900. + fract(uTime) * 37.) - .5) * 0.01; // 颗粒
       col = mix(col, vec3(1.02), uWhite);
       gl_FragColor = vec4(col, 1.);
     }`,
@@ -627,6 +677,17 @@ function drawTrackers(alpha) {
 
 // 拖拽旋转 + 鼠标视差
 let idleT = 0;
+// 停留节奏：完整 → 外缘慢慢碎 → 快速由外到内整体化成粒子 → 停一下 → 由内到外重新凝回，循环
+function frontAt(T, ex) {
+  const S = THREE.MathUtils.smoothstep, whole = ex + 0.5, edge = ex * 0.86, gone = -0.7;
+  if (T < 4) return THREE.MathUtils.lerp(whole, edge, S(T, 1, 4));
+  const c = (T - 4) % 8.5;
+  if (c < 2.5) return edge + Math.sin(c * 1.3) * 0.03;
+  if (c < 4.1) return THREE.MathUtils.lerp(edge, gone, S(c, 2.5, 4.1));
+  if (c < 5.3) return gone;
+  return THREE.MathUtils.lerp(gone, edge, S(c, 5.3, 8.5));
+}
+const mSm = new THREE.Vector2();
 let drag = null, rotY = 0, rotVel = 0, camAz = 0, camEl = 0.04, camR = 13.6;
 const mouse = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
 canvas.addEventListener('pointerdown', e => (drag = e.clientX));
@@ -662,7 +723,7 @@ function tick() {
     requestAnimationFrame(tick);
     return;
   }
-  bloom.threshold = 1.6; bloom.strength = 0.55; renderer.toneMappingExposure = 0.92;
+  bloom.threshold = 1.7; bloom.strength = 0.5; renderer.toneMappingExposure = 1.0;
   white *= Math.pow(0.1, dt);
   finalPass.uniforms.uWhite.value = white;
   if (started) intro = Math.min(1, intro + dt * 0.45);
@@ -692,9 +753,10 @@ function tick() {
   SOLIDS[cur].visible = inDis < 1; SOLIDS[cur].userData.U.uDis.value = inDis;
   cloudMat.uniforms.uVis.value = Math.max(S(progT, 0, 0.12) * (1 - S(progT, 0.7, 1)) * (prev !== cur ? 1 : 0), Math.min(1, introDis * 1.5));
   if (progT >= 1 && ie > 0.99) idleT += dt;
-  const idle = S(idleT, 1.2, 9);
-  cloudMat.uniforms.uIdle.value = idle; cloudMat.uniforms.uEx.value = EXTENT[cur];
-  orbit.material.uniforms.uTime.value = t; SOLIDS.forEach(g => { g.userData.U.uTime.value = t; g.userData.U.uIdle.value = idle; }); orbit.material.uniforms.uKick.value = abKick;
+  const ex = EXTENT[cur], front = frontAt(idleT, ex);
+  cloudMat.uniforms.uEx.value = ex; cloudMat.uniforms.uFront.value = front;
+  SOLIDS[cur].userData.U.uFront.value = front; if (prev !== cur) SOLIDS[prev].userData.U.uFront.value = 99;
+  orbit.material.uniforms.uTime.value = t; SOLIDS.forEach(g => { g.userData.U.uTime.value = t; }); orbit.material.uniforms.uKick.value = abKick;
   lattice.rotation.y = -t * 0.05;
   halo.scale.setScalar(1 + Math.sin(t * 1.3) * 0.01 + abKick * 0.06);
   podium.children.forEach(c => { if (c.userData.base !== undefined) c.material.color.setScalar(1).lerp(COL.lime, 0.25 + 0.25 * Math.sin(t * 1.5 - c.userData.base * 0.7)).multiplyScalar(1.9 + abKick * 1.2); });
@@ -702,9 +764,12 @@ function tick() {
 
   // 相机：开场推进 + 视差
   // 相机：绕展台随鼠标转（左右 ±30°，上下可俯视）
-  camAz += (mouse.x * 0.55 - camAz) * 0.035;
-  camEl += (THREE.MathUtils.clamp(0.04 + mouse.y * 0.42, -0.04, 0.5) - camEl) * 0.035;
-  camR += (CAM_BASE.z + (1 - ie) * 5 - camR) * 0.06;
+  // 两级指数平滑（与帧率无关）：鼠标先缓一层，镜头再追，起停都柔
+  mSm.lerp(mouse, 1 - Math.exp(-dt * 3.2));
+  const kc = 1 - Math.exp(-dt * 2.4);
+  camAz += (mSm.x * 0.55 - camAz) * kc;
+  camEl += (THREE.MathUtils.clamp(0.04 + mSm.y * 0.42, -0.04, 0.5) - camEl) * kc;
+  camR += (CAM_BASE.z + (1 - ie) * 5 - camR) * (1 - Math.exp(-dt * 3.5));
   camera.position.set(Math.sin(camAz) * Math.cos(camEl) * camR, 0.25 + Math.sin(camEl) * camR, Math.cos(camAz) * Math.cos(camEl) * camR);
   camera.lookAt(0, 0.25 - camEl * 0.6, 0);
 

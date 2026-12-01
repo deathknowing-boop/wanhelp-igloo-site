@@ -6,7 +6,7 @@
 html,body{height:100%;overflow:hidden;background:#c2cac4;color:#fff;
   font-family:-apple-system,"PingFang HK","PingFang SC","Helvetica Neue",sans-serif;
   -webkit-font-smoothing:antialiased;user-select:none}
-body{text-shadow:0 0 14px rgba(40,52,46,.18)}
+body{text-shadow:0 0 12px rgba(30,46,38,.32),0 1px 2px rgba(30,46,38,.18)}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #gl:active{cursor:grabbing}
 .mono{font-family:var(--mono);letter-spacing:.02em}
@@ -77,6 +77,15 @@ button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 .sound .w{fill:none;opacity:0;transition:opacity .3s}
 .sound.on .w{opacity:1}
 .hint{position:fixed;right:4vw;bottom:44px;z-index:10;font-size:12px;opacity:.75}
+
+/* 展台页背景亮：文字改深色 */
+body.mode-show{color:#1d2a23;text-shadow:0 0 10px rgba(255,255,255,.55)}
+.mode-show .logo{color:#1d2a23}
+.mode-show .arrow svg{stroke:#1d2a23}
+.mode-show .carousel .item{color:#1d2a23}
+.mode-show .carousel .frame i{border-color:#1d2a23}
+.mode-show .sound svg{fill:#1d2a23;stroke:#1d2a23}
+.logo,.carousel .item,.arrow svg,.sound svg{transition:color .8s,stroke .8s,fill .8s,opacity .6s,filter .6s}
 
 /* 模式切换 */
 .mode-hero .arrow,.mode-hero .info,.mode-hero .carousel,.mode-hero .hint{opacity:0;pointer-events:none}
