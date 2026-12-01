@@ -33,44 +33,113 @@ export function createHero(renderer, envTex, COL) {
   const scene = new THREE.Scene();
   const FOG = new THREE.Color('#c2cac4');
   scene.background = FOG.clone();
-  scene.fog = new THREE.FogExp2(FOG, 0.02);
+  scene.fog = new THREE.FogExp2(FOG, 0.016);
   scene.environment = envTex;
 
   const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 200);
 
   scene.add(new THREE.HemisphereLight(0xdfe6e1, 0x3a423d, 0.45));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(-9, 4.5, 3); scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+  sun.position.set(-10, 5.5, 4); scene.add(sun); scene.add(sun.target);
+  // 柔和投影：砖块投到雪地上、雪丘互相遮挡
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 4;
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 });
 
-  // 天空穹顶（上亮下暗）
+  // GLSL 值噪声，给天空、雾带用
+  const GN = `float gh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float gn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+      return mix(mix(gh(i), gh(i+vec2(1,0)), f.x), mix(gh(i+vec2(0,1)), gh(i+vec2(1,1)), f.x), f.y); }
+    float gfbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++){ s += a * gn(p); p *= 2.03; a *= .5; } return s; }
+  `;
+  const skyTime = { value: 0 };
+  // 天空穹顶（上亮下暗，带缓慢飘动的云）
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { a: { value: new THREE.Color('#e3e8e4') }, b: { value: FOG } },
-    vertexShader: `varying float vy; void main(){ vy = normalize(position).y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `uniform vec3 a,b; varying float vy; void main(){ gl_FragColor = vec4(mix(b, a, smoothstep(0.0, 0.35, vy)), 1.); }`,
+    uniforms: { a: { value: new THREE.Color('#e3e8e4') }, b: { value: FOG }, uTime: skyTime },
+    vertexShader: `varying vec3 vd; void main(){ vd = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: GN + `uniform vec3 a,b; uniform float uTime; varying vec3 vd;
+      void main(){ float vy = vd.y; vec3 c = mix(b, a, smoothstep(0.0, 0.35, vy));
+        vec2 q = vd.xz / max(vy + 0.12, 0.05) * 0.6 + vec2(uTime * 0.012, 0.);
+        float cl = smoothstep(0.42, 0.85, gfbm(q)) * smoothstep(0.02, 0.25, vy);
+        c = mix(c, c * 0.9 + 0.08, cl * 0.6);
+        gl_FragColor = vec4(c, 1.); }`,
   })));
 
   // ── 地形：中间一块平台，四周起伏，远处山脊 ──
-  const SZ = 140, SEG = 260;
+  const SZ = 170, SEG = 320;
   const tg = new THREE.PlaneGeometry(SZ, SZ, SEG, SEG); tg.rotateX(-Math.PI / 2);
   const P = tg.attributes.position;
   const heightAt = (x, z) => {
     const r = Math.hypot(x, z);
     const plateau = THREE.MathUtils.smoothstep(r, 3.2, 9);            // 0=平台，1=外圈
-    let h = (fbm(x * 0.09, z * 0.09) - 0.4) * 4.2 * plateau;           // 起伏雪丘
-    h += (fbm(x * 0.35 + 7, z * 0.35) - 0.5) * 0.55 * (0.4 + plateau);                     // 细碎
-    const far = THREE.MathUtils.smoothstep(-z, 14, 60);                  // 远处山
-    h += Math.pow(fbm(x * 0.03 + 3, z * 0.03), 2.2) * 26 * far;
+    const ridge = (u, v) => 1 - Math.abs(fbm(u, v, 4) * 2 - 1);       // 山脊状噪声
+    let h = -THREE.MathUtils.smoothstep(r, 3.4, 16) * 2.6;              // 小屋坐在一个土丘上，四周往下落
+    h += (fbm(x * 0.09, z * 0.09) - 0.42) * 4.6 * plateau;             // 起伏雪丘
+    h += (Math.pow(ridge(x * 0.16 + 5, z * 0.16), 3) - 0.3) * 1.6 * plateau;   // 风蚀出的棱
+    h += (fbm(x * 0.45 + 7, z * 0.45) - 0.5) * 0.6 * (0.35 + plateau);           // 细碎
+    const far = THREE.MathUtils.smoothstep(Math.hypot(x, z * 1.2), 18, 62);       // 外圈远山
+    h += (Math.pow(fbm(x * 0.028 + 3, z * 0.028), 2.0) * 30 + Math.pow(ridge(x * 0.05, z * 0.05 + 2), 4) * 9) * far;
     h += THREE.MathUtils.smoothstep(r, 3.0, 0.0) * 0.12;                // 平台微隆
     return h;
   };
   for (let i = 0; i < P.count; i++) P.setY(i, heightAt(P.getX(i), P.getZ(i)));
   tg.computeVertexNormals();
+  // 按坡度上色：陡坡露出深色岩石，平处是积雪，形成 igloo 那种山体层次
+  const N = tg.attributes.normal, vc = new Float32Array(P.count * 3);
+  const rock = new THREE.Color(0x48514c), snowC = new THREE.Color(0xaab2ad), cc = new THREE.Color();
+  for (let i = 0; i < P.count; i++) {
+    const ny = N.getY(i), y = P.getY(i);
+    const k = THREE.MathUtils.smoothstep(ny, 0.62, 0.86) * (0.85 + 0.15 * fbm(P.getX(i) * 0.6, P.getZ(i) * 0.6, 3)) + THREE.MathUtils.smoothstep(y, 14, 24) * 0.25;
+    cc.copy(rock).lerp(snowC, Math.min(1, k)); vc.set([cc.r, cc.g, cc.b], i * 3);
+  }
+  tg.setAttribute('color', new THREE.BufferAttribute(vc, 3));
   const snowMap = snowTex(22);
   const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({
-    color: 0x8a938d, roughness: 0.98, metalness: 0, bumpMap: snowMap, bumpScale: 4, envMapIntensity: 0.1,
+    color: 0xffffff, vertexColors: true, roughness: 0.96, metalness: 0, bumpMap: snowMap, bumpScale: 5, envMapIntensity: 0.12,
   }));
+  terrain.receiveShadow = true; terrain.castShadow = true;
   scene.add(terrain);
+
+  // ── 远处一层层飘动的雾带（面朝镜头的大片，噪声滚动） ──
+  const fogTime = { value: 0 };
+  const banks = [[-20, 0.4, 80, 6, 0.4, 0.9], [-32, 2.2, 120, 10, 0.5, -0.6], [-48, 4.5, 160, 16, 0.6, 0.45]].map(([z, y, w, h, op, sp], i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: false,
+      uniforms: { uTime: fogTime, uCol: { value: FOG.clone().lerp(new THREE.Color('#ffffff'), 0.25) }, uOp: { value: op }, uSp: { value: sp }, uSeed: { value: i * 7.3 } },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: GN + `uniform float uTime, uOp, uSp, uSeed; uniform vec3 uCol; varying vec2 vUv;
+        void main(){ vec2 q = vec2(vUv.x * 5., vUv.y * 1.3) + vec2(uTime * 0.035 * uSp + uSeed, -uTime * 0.01);
+          float n = gfbm(q + gfbm(q * 1.7 + uTime * 0.02) * 0.8);
+          float a = smoothstep(0.35, 0.75, n) * smoothstep(0., 0.35, vUv.y) * smoothstep(1., 0.55, vUv.y) * smoothstep(0., 0.12, vUv.x) * smoothstep(1., 0.88, vUv.x);
+          gl_FragColor = vec4(uCol, a * uOp); }`,
+    }));
+    m.position.set(0, y, z); m.renderOrder = 2; scene.add(m); return m;
+  });
+
+  // ── 贴地吹雪：低空快速横飘的细雪 ──
+  // 每粒雪沿 x 吹过一段 SPAN，起点和终点的地面高度预先算好，着色器里插值
+  const DN = 1800, SPAN = 7, dp = new Float32Array(DN * 3), ds = new Float32Array(DN), dh = new Float32Array(DN * 2);
+  for (let i = 0; i < DN; i++) {
+    const x = (Math.random() - 0.5) * 44, z = (Math.random() - 0.5) * 30 - 1;
+    dp[i * 3] = x; dp[i * 3 + 1] = Math.random(); dp[i * 3 + 2] = z; ds[i] = Math.random();
+    dh[i * 2] = heightAt(x, z); dh[i * 2 + 1] = heightAt(x + SPAN, z);
+  }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aS', new THREE.BufferAttribute(ds, 1)); dg.setAttribute('aH', new THREE.BufferAttribute(dh, 2));
+  const drift = new THREE.Points(dg, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: fogTime, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float aS; attribute vec2 aH; uniform float uTime,uPR; varying float vA;
+      void main(){ vec3 p = position; float f = fract(uTime * (0.25 + aS * 0.3) + aS * 17.);
+        p.x += f * ${SPAN}.;
+        float gust = 0.5 + 0.5 * sin(uTime * 0.7 + p.x * 0.15 + aS * 3.);
+        p.y = mix(aH.x, aH.y, f) + 0.06 + p.y * (0.2 + gust * 0.8) + sin(f * 9. + aS * 30.) * 0.07;
+        vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+        gl_PointSize = min((0.8 + aS * 1.6) * uPR * (9. / -mv.z), 4. * uPR);
+        vA = (0.3 + 0.5 * aS) * gust * sin(f * 3.14159) * smoothstep(2., 5., -mv.z); }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(1.), smoothstep(.5, 0., d) * vA); }`,
+  }));
+  scene.add(drift);
 
   // ── 小屋：砖块（圆角盒）拼成，墙＋山墙＋坡顶，门洞 ──
   const bricks = [];       // {pos, rot, size, delay, row}
@@ -116,9 +185,10 @@ export function createHero(renderer, envTex, COL) {
   });
 
   const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.16);
-  const bMat = new THREE.MeshStandardMaterial({ color: 0x66706a, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 3, envMapIntensity: 0.12 });
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 3, envMapIntensity: 0.12 });
   const inst = new THREE.InstancedMesh(bGeo, bMat, bricks.length);
   inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  inst.castShadow = true; inst.receiveShadow = true;
   scene.add(inst);
 
   // 屋内发光体（从砖缝透出来）
@@ -171,7 +241,7 @@ export function createHero(renderer, envTex, COL) {
       tmpP.y += Math.sin(a * Math.PI) * 0.6 + Math.sin(t * 0.9 + b.phase) * 0.12 * hover;
       q.setFromEuler(b.rot); qa.setFromEuler(new THREE.Euler(b.fromRot.x + t * 0.15 * hover, b.fromRot.y, b.fromRot.z));
       qa.slerp(q, a);
-      sc.copy(b.size).multiply(new THREE.Vector3(0.93, 0.9, 0.96));
+      sc.copy(b.size).multiply(new THREE.Vector3(0.91, 0.87, 0.96));
       m4.compose(tmpP, qa, sc); inst.setMatrixAt(i, m4);
       worldPos[i].copy(tmpP);
     });
@@ -185,7 +255,7 @@ export function createHero(renderer, envTex, COL) {
     glowMat.color.set('#eaffc8').multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
     inner.intensity = glow * 3.5;
     spill.material.opacity = 0.015 + glow * 0.025;
-    snow.material.uniforms.uTime.value = t;
+    snow.material.uniforms.uTime.value = t; skyTime.value = t; fogTime.value = t;
 
     // 镜头：远景 → 绕近 → 推进门口
     const a1 = THREE.MathUtils.smoothstep(hp, 0, 0.7), a2 = THREE.MathUtils.smoothstep(hp, 0.72, 1);

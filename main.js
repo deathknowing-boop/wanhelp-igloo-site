@@ -7,8 +7,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js';
+import { createHero, fbm } from './hero.js?v=19';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ───────── 内容 ─────────
 const SLIDES = [
@@ -268,18 +269,24 @@ function geoLogo() {
   return [g];
 }
 function geoSofa() {
-  const box = (w, h, d, x, y, z, tone) => { const g = new RoundedBoxGeometry(w, h, d, 5, Math.min(w, h, d) * 0.3); g.translate(x, y, z); g.userData.tone = tone; return g; };
-  return [
+  const box = (w, h, d, x, y, z, tone, r = 0.3) => { const g = new RoundedBoxGeometry(w, h, d, 5, Math.min(w, h, d) * r); g.translate(x, y, z); g.userData.tone = tone; return g; };
+  const out = [
     box(2.6, 0.38, 1.15, 0, -0.42, 0.05),     // 座
     box(2.6, 0.95, 0.32, 0, 0.18, -0.48),     // 靠背
     box(0.32, 0.72, 1.2, -1.42, -0.18, 0.05), // 扶手
     box(0.32, 0.72, 1.2, 1.42, -0.18, 0.05),
     box(1.22, 0.24, 0.95, -0.63, -0.11, 0.1, 'lime'),  // 坐垫
     box(1.22, 0.24, 0.95, 0.63, -0.11, 0.1, 'lime'),
-    box(0.5, 0.42, 0.16, -0.75, 0.32, -0.25, 'white'), box(0.5, 0.42, 0.16, 0.75, 0.32, -0.25, 'white'), // 抱枕
-    box(0.14, 0.25, 0.14, -1.3, -0.74, 0.5, 'white'), box(0.14, 0.25, 0.14, 1.3, -0.74, 0.5, 'white'),
-    box(0.14, 0.25, 0.14, -1.3, -0.74, -0.45, 'white'), box(0.14, 0.25, 0.14, 1.3, -0.74, -0.45, 'white'),
-  ].map(g => { g.translate(0, 0.25, 0); g.scale(1.05, 1.25, 1.05); return g; });
+    box(1.2, 0.62, 0.2, -0.63, 0.2, -0.27, 'lime', 0.45), box(1.2, 0.62, 0.2, 0.63, 0.2, -0.27, 'lime', 0.45),   // 靠垫
+    box(0.46, 0.4, 0.16, -1.0, 0.22, -0.02, 'white').rotateZ(0).rotateY(0), box(0.46, 0.4, 0.16, 1.0, 0.22, -0.02, 'white'),        // 抱枕
+    box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4),   // 底框
+  ];
+  // 靠垫上的拉扣、坐垫边的滚边
+  [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => out.push(ball(0.035, x, i % 2 ? 0.3 : 0.12, -0.165, 'dark')));
+  [-0.63, 0.63].forEach(x => { out.push(rod(0.022, 0.022, [x - 0.6, 0.01, 0.575], [x + 0.6, 0.01, 0.575], 'white')); });
+  // 锥形木脚
+  [[-1.3, 0.5], [1.3, 0.5], [-1.3, -0.4], [1.3, -0.4]].forEach(([x, z]) => out.push(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark')));
+  return out.map(g => { g.translate(0, 0.25, 0); g.scale(1.05, 1.25, 1.05); return g; });
 }
 function geoWrench() {
   const R = 0.5, cy = 0.75, hw = 0.17, pts = [];
@@ -323,68 +330,105 @@ function rod(r0, r1, a, b, tone) {   // 从 a 到 b 的圆柱
   g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2); g.userData.tone = tone; return g;
 }
 function ball(r, x, y, z, tone) { const g = new THREE.SphereGeometry(r, 40, 24); g.translate(x, y, z); g.userData.tone = tone; return g; }
+function keycap(w, h, d, x, y, z, tone) { const g = new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.35); g.translate(x, y, z); g.userData.tone = tone; return g; }
+function tube(pts, r, tone) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 64, r, 10); g.userData.tone = tone; return g; }
+function cyl(r, h, x, y, z, tone, rx = 0) { const g = new THREE.CylinderGeometry(r, r, h, 40); if (rx) g.rotateX(rx); g.translate(x, y, z); g.userData.tone = tone; return g; }
+
 function geoLamp() {
   const base = new THREE.CylinderGeometry(0.62, 0.72, 0.16, 64); base.translate(-0.25, -1.3, 0); base.userData.tone = 'white';
-  const shade = new THREE.CylinderGeometry(0.2, 0.72, 0.78, 64, 1); shade.rotateZ(0.75); shade.translate(0.72, 0.55, 0); shade.userData.tone = 'lime';
-  return [base, rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), ball(0.13, -0.05, 0.45, 0),
-    rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), ball(0.11, 0.5, 0.92, 0), shade, ball(0.22, 0.88, 0.38, 0, 'white')];
+  const shade = new THREE.CylinderGeometry(0.2, 0.72, 0.78, 64, 1, true); shade.rotateZ(0.75); shade.translate(0.72, 0.55, 0); shade.userData.tone = 'lime';
+  const shadeIn = new THREE.CylinderGeometry(0.19, 0.7, 0.76, 64, 1, true); shadeIn.rotateZ(0.75); shadeIn.translate(0.72, 0.55, 0); shadeIn.userData.tone = 'white';
+  const rim = new THREE.TorusGeometry(0.72, 0.03, 10, 64); rim.rotateX(Math.PI / 2); rim.translate(0, -0.39, 0); rim.rotateZ(0.75); rim.translate(0.72, 0.55, 0); rim.userData.tone = 'dark';
+  return [base, cyl(0.5, 0.03, -0.25, -1.21, 0, 'dark'), cyl(0.07, 0.06, 0.1, -1.2, 0.35, 'lime'),        // 底座压圈、开关
+    rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), ball(0.13, -0.05, 0.45, 0, 'dark'), cyl(0.05, 0.3, -0.05, 0.45, 0, 'white', Math.PI / 2),
+    rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), ball(0.11, 0.5, 0.92, 0, 'dark'), shade, shadeIn, rim, ball(0.22, 0.88, 0.38, 0, 'white'),
+    tube([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]], 0.025, 'dark')];   // 电线
 }
 function geoAircon() {
   const out = [rbox(2.9, 0.95, 0.8, 0, 0.25, 0, 'green', 0.28),
+    rbox(2.75, 0.22, 0.5, 0, -0.1, 0.12, 'dark', 0.3),              // 出风口凹槽
     rbox(2.5, 0.16, 0.12, 0, -0.08, 0.38, 'white', 0.4),
     rbox(2.4, 0.06, 0.26, 0, -0.2, 0.36, 'lime', 0.4),
-    rbox(0.34, 0.12, 0.06, 1.05, 0.5, 0.41, 'white', 0.4)];
+    rbox(0.42, 0.14, 0.04, 1.0, 0.48, 0.41, 'dark', 0.3),           // 显示窗
+    rbox(3.0, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4)];              // 挂墙板
   for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.03, 0.05, 0, 0.62 - i * 0.07, 0.4, 'mint', 0.4));   // 进风格栅
+  [0.88, 0.98, 1.08].forEach((x, i) => out.push(ball(0.018, x, 0.48, 0.43, i ? 'white' : 'lime')));    // 指示灯
+  for (let i = 0; i < 7; i++) out.push(rbox(0.02, 0.18, 0.2, -1.2 + i * 0.4, -0.12, 0.22, 'white', 0.4));   // 导风片
+  [-1.36, 1.36].forEach(x => out.push(cyl(0.025, 0.02, x, 0.6, 0.41, 'dark', Math.PI / 2)));          // 螺丝
   return out.map(g => { g.translate(0, 0.15, 0); return g; });
 }
 function geoWasher() {
   const ring = new THREE.TorusGeometry(0.56, 0.1, 24, 96); ring.translate(0, -0.25, 0.78); ring.userData.tone = 'white';
   const glass = new THREE.CylinderGeometry(0.5, 0.5, 0.08, 64); glass.rotateX(Math.PI / 2); glass.translate(0, -0.25, 0.74); glass.userData.tone = 'lime';
-  return [rbox(1.9, 2.3, 1.5, 0, -0.1, 0, 'green', 0.1), ring, glass,
+  const seal = new THREE.TorusGeometry(0.47, 0.05, 16, 80); seal.translate(0, -0.25, 0.79); seal.userData.tone = 'dark';
+  const out = [rbox(1.9, 2.3, 1.5, 0, -0.1, 0, 'green', 0.1), ring, glass, seal,
     rbox(1.6, 0.3, 0.08, 0, 0.82, 0.76, 'white', 0.4), rbox(0.5, 0.18, 0.08, -0.45, 0.82, 0.8, 'mint', 0.4),
-    rod(0.13, 0.13, [0.55, 0.82, 0.76], [0.55, 0.82, 0.92], 'lime'),
-    rbox(0.5, 0.08, 0.1, 0, -1.2, 0.76, 'white', 0.4)].map(g => { g.scale(0.92, 0.92, 0.92); return g; });
+    rod(0.13, 0.13, [0.55, 0.82, 0.76], [0.55, 0.82, 0.92], 'lime'), cyl(0.09, 0.03, 0.55, 0.82, 0.935, 'dark', Math.PI / 2),
+    rbox(0.08, 0.36, 0.1, 0.62, -0.25, 0.84, 'dark', 0.45),                 // 门把手
+    rbox(0.5, 0.08, 0.1, 0, -1.2, 0.76, 'white', 0.4),
+    rbox(1.92, 0.02, 1.52, 0, 0.62, 0, 'dark', 0.4)];                       // 顶板分缝
+  [0.12, 0.25].forEach((x, i) => out.push(cyl(0.04, 0.05, x, 0.82, 0.82, i ? 'lime' : 'white', Math.PI / 2)));   // 小按钮
+  [[-0.75, 0.6], [0.75, 0.6], [-0.75, -0.6], [0.75, -0.6]].forEach(([x, z]) => out.push(cyl(0.1, 0.12, x, -1.31, z, 'dark')));  // 脚垫
+  return out.map(g => { g.scale(0.92, 0.92, 0.92); return g; });
 }
 function geoSpray() {
   const prof = [[0, 0.62], [0.2, 0.62], [0.22, 0.5], [0.5, 0.2], [0.56, -0.1], [0.56, -1.22], [0.5, -1.32], [0, -1.32]];
   const body = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 80); body.userData.tone = 'mint';
   const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
-  const trig = rbox(0.14, 0.5, 0.26, 0.42, 0.72, 0, 'lime', 0.4); trig.rotateZ(0.0);
-  return [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
-    rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.35), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'white', 0.3), trig]
-    .map(g => { g.translate(0, 0.1, 0); return g; });
+  const trig = rbox(0.14, 0.5, 0.26, 0.42, 0.72, 0, 'lime', 0.4);
+  const out = [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
+    rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.35), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'white', 0.3), trig,
+    tube([[0, 0.6, 0], [0.05, 0, 0.1], [0.12, -0.8, 0.05], [0.25, -1.25, 0]], 0.022, 'white')];      // 吸管
+  { const nz = cyl(0.05, 0.06, 0, 0, 0, 'dark'); nz.rotateZ(Math.PI / 2); nz.translate(0.87, 1.02, 0); out.push(nz); }
+  [0.62, 0.7, 0.78].forEach(y => { const t = new THREE.TorusGeometry(0.245, 0.018, 8, 48); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'dark'; out.push(t); });  // 螺纹
+  [-0.3, -0.5, -0.7].forEach((y, i) => { const t = new THREE.CylinderGeometry(0.578, 0.578, i ? 0.025 : 0.09, 80, 1, true); t.translate(0, y, 0); t.userData.tone = i ? 'dark' : 'lime'; out.push(t); });  // 标签上的字线
+  return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
 function geoLaptop() {
-  const out = [rbox(2.7, 0.12, 1.75, 0, -0.7, 0.2, 'white', 0.35), rbox(2.25, 0.05, 0.72, 0, -0.63, 0.0, 'lime', 0.4),
-    rbox(0.8, 0.04, 0.42, 0, -0.63, 0.7, 'mint', 0.4)];
-  const scr = [rbox(2.7, 1.7, 0.1, 0, 0, 0, 'green', 0.3), rbox(2.42, 1.42, 0.03, 0, 0.02, 0.055, 'mint', 0.3)];
+  const out = [rbox(2.7, 0.12, 1.75, 0, -0.7, 0.2, 'white', 0.35), rbox(2.3, 0.02, 0.78, 0, -0.64, 0.0, 'dark', 0.4),
+    rbox(0.8, 0.02, 0.42, 0, -0.64, 0.7, 'mint', 0.4)];
+  // 一颗颗键帽
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) {
+    if (r === 4 && c > 3 && c < 10) continue;
+    out.push(keycap(0.13, 0.035, 0.12, -1.0 + c * 0.155, -0.615, -0.29 + r * 0.145, (r === 2 && c === 13) || (r === 0 && c === 0) ? 'lime' : 'white'));
+  }
+  out.push(keycap(0.9, 0.035, 0.12, -0.0 + 0.0, -0.615, -0.29 + 4 * 0.145, 'white'));   // 空格
+  [[-1.1, 0.95], [1.1, 0.95], [-1.1, -0.55], [1.1, -0.55]].forEach(([x, z]) => out.push(cyl(0.06, 0.03, x, -0.77, z, 'dark')));   // 脚垫
+  [-1.36, 1.36].forEach(x => out.push(rbox(0.04, 0.05, 0.14, x, -0.7, 0.3, 'dark', 0.3)));   // 侧面接口
+  const scr = [rbox(2.7, 1.7, 0.1, 0, 0, 0, 'green', 0.3), rbox(2.42, 1.42, 0.03, 0, 0.02, 0.055, 'mint', 0.3), ball(0.022, 0, 0.78, 0.055, 'dark')];
   [[-0.6, 0.45, 0.9, 'lime'], [-0.45, 0.25, 1.0, 'white'], [-0.3, 0.05, 1.1, 'white'], [-0.55, -0.15, 0.6, 'lime'], [-0.4, -0.35, 0.95, 'white']]
     .forEach(([x, y, w, tone]) => scr.push(rbox(w, 0.08, 0.04, x + w / 2 - 0.4, y, 0.08, tone, 0.45)));
   scr.push(ball(0.16, 0.8, -0.3, 0.09, 'lime'));
   scr.forEach(g => { g.translate(0, 0.86, 0); g.rotateX(-0.2); g.translate(0, -0.66, -0.62); out.push(g); });
+  out.push(rod(0.055, 0.055, [-1.0, -0.62, -0.62], [1.0, -0.62, -0.62], 'dark'));   // 转轴
   return out.map(g => { g.translate(0, 0.2, 0.1); return g; });
 }
 function geoMic() {
   const cap = new THREE.CapsuleGeometry(0.45, 0.9, 10, 40); cap.translate(0, 0.6, 0); cap.userData.tone = 'green';
   const out = [cap];
   [0.3, 0.6, 0.9].forEach(y => { const t = new THREE.TorusGeometry(0.465, 0.035, 12, 72); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); });
+  // 网罩：头部一圈圈细纹
+  for (let i = 0; i < 6; i++) { const a = 0.15 + i * 0.22, r = Math.sin(a) * 0.46; const t = new THREE.TorusGeometry(r, 0.012, 6, 64); t.rotateX(Math.PI / 2); t.translate(0, 1.05 + Math.cos(a) * 0.46, 0); t.userData.tone = 'dark'; out.push(t); }
   const yoke = new THREE.TorusGeometry(0.62, 0.055, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.6, 0); yoke.userData.tone = 'white'; out.push(yoke);
+  [-0.64, 0.64].forEach(x => { const k = cyl(0.1, 0.1, 0, 0, 0, 'dark'); k.rotateZ(Math.PI / 2); k.translate(x, 0.6, 0); out.push(k); });   // 两侧旋钮
   const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white';
-  out.push(rod(0.07, 0.07, [0, -0.02, 0], [0, -1.22, 0], 'green'), base, ball(0.07, 0, 0.6, 0.46, 'lime'));
+  out.push(rod(0.07, 0.07, [0, -0.02, 0], [0, -1.22, 0], 'green'), base, cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), ball(0.07, 0, 0.6, 0.46, 'lime'),
+    tube([[0, -1.25, -0.5], [0, -1.32, -0.9], [0.4, -1.35, -1.2], [1.0, -1.35, -1.2]], 0.03, 'dark'));
   return out;
 }
 function geoClap() {
   const out = [rbox(2.3, 1.55, 0.16, 0, -0.4, 0, 'green', 0.12)];
   [-0.15, -0.5, -0.85].forEach(y => out.push(rbox(2.0, 0.035, 0.04, 0, y, 0.09, 'white', 0.4)));
   out.push(rbox(0.03, 0.7, 0.04, 0.3, -0.5, 0.09, 'white', 0.4));
+  [[-0.55, -0.3, 0.6], [0.7, -0.3, 0.5], [-0.55, -0.66, 0.5], [0.75, -0.66, 0.3], [-0.6, -1.0, 0.7]].forEach(([x, y, w]) => out.push(rbox(w, 0.06, 0.02, x, y, 0.09, 'lime', 0.4)));   // 场记信息
   const stick = (lift) => {
     const parts = [rbox(2.3, 0.3, 0.18, 0, 0, 0, 'white', 0.25)];
-    for (let i = 0; i < 5; i++) { const b = rbox(0.2, 0.34, 0.2, -0.88 + i * 0.44, 0, 0, 'green', 0.2); b.rotateZ(0.0); parts.push(b); }
+    for (let i = 0; i < 5; i++) { const b = rbox(0.2, 0.34, 0.2, -0.88 + i * 0.44, 0, 0, 'dark', 0.2); b.rotateZ(0.0); parts.push(b); }
     parts.forEach(g => { if (lift) { g.translate(1.15, 0.15, 0); g.rotateZ(0.3); g.translate(-1.15, 0.6, 0); } else g.translate(0, 0.53, 0); out.push(g); });
   };
   stick(false); stick(true);
-  out.push(rod(0.07, 0.07, [-1.15, 0.53, -0.12], [-1.15, 0.53, 0.12], 'lime'));
+  out.push(rod(0.07, 0.07, [-1.15, 0.53, -0.12], [-1.15, 0.53, 0.12], 'lime'), cyl(0.05, 0.03, -1.15, 0.53, 0.135, 'dark', Math.PI / 2));
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
@@ -417,7 +461,7 @@ const GEOS = SLIDES.map(s => BUILDERS[s.key]());
 const SHAPES = GEOS.map(sample);
 
 // ───────── 实体模型：亮面绿色 + 溶解边缘发光 ─────────
-const TONES = { green: '#2b6a4a', lime: '#8fb257', white: '#c3cdc5', mint: '#2f7c63' };
+const TONES = { green: '#2b6a4a', lime: '#8fb257', white: '#c3cdc5', mint: '#2f7c63', dark: '#1f2a25' };
 const EDGE = /* glsl */`
 // 静止时的边缘粒子化：沿风向的最外缘先碎，前沿慢慢往里推
 const vec3 WIND = vec3(0.78, 0.5, -0.36);
@@ -430,7 +474,7 @@ float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
              mix(mix(whH(i+vec3(0,0,1)),whH(i+vec3(1,0,1)),f.x),mix(whH(i+vec3(0,1,1)),whH(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 function solidMat(tone, U) {
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: 0.42, metalness: 0.0,
+    color: TONES[tone], roughness: tone === 'dark' ? 0.55 : 0.42, metalness: tone === 'dark' ? 0.25 : 0.0,
     clearcoat: 0.45, clearcoatRoughness: 0.28, envMapIntensity: 0.75, fog: true,
     sheen: 0.25, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e4f2e8'),
     emissive: new THREE.Color(0),
@@ -463,7 +507,10 @@ const EXTENT = SHAPES.map(sh => { let m = 0; for (let i = 0; i < sh.pos.length; 
 const SOLIDS = GEOS.map((geos, gi) => {
   const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#e6ffd0') }, uTime: { value: 0 }, uIdle: { value: 0 }, uEx: { value: EXTENT[gi] }, uFront: { value: 99 } };
   const g = new THREE.Group();
-  geos.forEach(geo => g.add(new THREE.Mesh(geo, solidMat(geo.userData.tone || 'green', U))));
+  // 同色零件合并成一个网格，零件再多也只有几次绘制
+  const byTone = {};
+  geos.forEach(geo => { const t = geo.userData.tone || 'green'; const n = geo.index ? geo.toNonIndexed() : geo.clone(); Object.keys(n.attributes).forEach(k => { if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); }); (byTone[t] ||= []).push(n); });
+  Object.entries(byTone).forEach(([t, list]) => g.add(new THREE.Mesh(mergeGeometries(list), solidMat(t, U))));
   g.userData.U = U; g.visible = false;
   return g;
 });
