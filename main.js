@@ -28,13 +28,58 @@ const SLIDES = [
     desc: '洗衣机、雪柜、热水炉，\n先讲型号同问题，\n师傅带料上门。' },
   { key: 'spray',  label: '家居清洁', title: '家居清洁',
     desc: '日常清洁、开荒、\n退租执屋，\n按面积同时数报价。' },
+  { key: 'laptop', label: 'AI 开发', title: 'AI 开发接单', cta: '在 App 接单',
+    desc: '小程序、网站、\n自动化脚本、AI 客服，\n会做就能接。' },
+  { key: 'mic',    label: '配音',     title: '配音接单', cta: '在 App 接单',
+    desc: '广告旁白、短视频、\n粤语普通话都有需求，\n在家录好交付。' },
+  { key: 'clap',   label: '视频剪辑', title: '视频剪辑接单', cta: '在 App 接单',
+    desc: '短视频、Vlog、\n活动花絮、口播剪辑，\n按成片报价。' },
   { key: 'house',  label: '发需求',   title: '一个需求，搞掂',
     desc: '在 App 写下要做什么，\n师傅报价，\n你拣人、约时间。' },
 ];
+// 转到对应角度会定格并出现解析：a = 从物体哪一侧看（弧度，0 = 正面），p = 指向的部位
+const NOTES = {
+  logo:   [[0, [0, 0.75, 0.35], '一个平台', '维修、安装、清洁、副业接单，\n都在 Wanhelp 一个 App 里。'],
+           [2.1, [1.15, 0.6, 0], '两边都是用户', '住户发需求，师傅和自由职业者接单，\n平台负责匹配。'],
+           [-2.1, [-1.15, 0.6, 0], '香港本地', '九龙、港岛、新界，\n按地区找附近的人。']],
+  sofa:   [[0, [0.65, -0.05, 0.6], '组装', '先核对配件清单，\n再装框架、坐垫和脚。'],
+           [2.1, [1.5, 0.1, -0.3], '固定', '高柜、床头靠墙的，\n建议打墙码防倾倒。'],
+           [-2.1, [-1.5, -0.3, -0.3], '验收', '装好晃一晃、开合一次，\n有问题当场调。']],
+  wrench: [[0, [0.35, 0.75, 0.25], '小修小补', '门锁、铰链、柜门下垂、墙身补洞，\n按件报价。'],
+           [2.1, [0.55, 0.2, -0.2], '拍照描述', '发需求时附两三张照片，\n报价更准。'],
+           [-2.1, [-0.7, -0.9, 0], '带料上门', '常用五金师傅自带，\n特殊配件先确认型号。']],
+  drop:   [[0, [0, -0.2, 0.95], '漏水', '先关水掣，\n拍下漏点和周围情况。'],
+           [2.1, [0.8, -0.4, -0.45], '渠塞', '厨房、厕所、地台去水，\n讲清楚塞了多久。'],
+           [-2.1, [-0.8, -0.4, -0.45], '跳掣', '记下开哪个电器会跳，\n师傅好判断。']],
+  lamp:   [[0, [0.88, 0.38, 0.2], '灯具', '吊灯、吸顶灯、筒灯、灯槽，\n拆旧换新都可以。'],
+           [2.1, [0.5, 0.92, 0], '接线', '旧线老化可一并检查，\n需要时加装开关。'],
+           [-2.1, [-0.25, -1.25, 0.4], '报价', '按灯数和安装高度计，\n发需求时写清楚。']],
+  aircon: [[0, [0, 0.0, 0.45], '隔尘网', '拆洗隔尘网和面板，\n去掉表面积尘。'],
+           [2.1, [1.45, 0.4, 0], '风轮', '清洗风轮和蒸发器，\n用接水袋防止滴水。'],
+           [-2.1, [-1.45, 0.4, 0], '时机', '天气转热前预约，\n旺季要提早。']],
+  washer: [[0, [0, -0.25, 0.78], '先讲症状', '不排水、漏水、震得厉害，\n原因各不相同。'],
+           [2.1, [0.88, 0.3, -0.3], '型号', '拍一张机身铭牌，\n师傅好带对配件。'],
+           [-2.1, [-0.88, 0.3, -0.3], '雪柜、热水炉', '同样流程：描述、拍照、\n报价、上门。']],
+  spray:  [[0, [0, -0.45, 0.6], '日常清洁', '按时数报价，\n厨房厕所重点做。'],
+           [2.1, [0.74, 1.12, 0], '开荒', '装修后清灰、除胶、擦窗，\n按面积报价。'],
+           [-2.1, [-0.55, -0.6, 0], '退租执屋', '对照租约要求做，\n交楼前拍照留底。']],
+  laptop: [[0, [0, 0.35, -0.45], '接什么单', '小程序、网站、自动化脚本、\nAI 客服和数据整理。'],
+           [2.1, [1.25, -0.6, 0.2], '怎样报价', '按功能拆块报价，\n先交原型再收尾款。'],
+           [-2.1, [-1.25, -0.6, 0.2], '新手起步', '先接小工具类需求，\n积累案例再接大单。']],
+  mic:    [[0, [0, 0.75, 0.47], '接什么单', '广告旁白、短视频配音、\n粤语普通话双语。'],
+           [2.1, [0.45, 0.5, -0.2], '设备', '一支电容麦加安静的房间，\n就能起步。'],
+           [-2.1, [-0.3, -1.25, 0.3], '交付', '交干音和处理后版本，\n按字数或分钟计价。']],
+  clap:   [[0, [0, -0.35, 0.1], '接什么单', '短视频、Vlog、活动花絮、\n口播剪辑。'],
+           [2.1, [1.1, 0.6, 0], '报价', '按成片时长和改稿次数，\n事先讲好。'],
+           [-2.1, [-1.1, -0.6, 0], '工具', '剪映、Premiere、达芬奇都行，\n按甲方习惯交付。']],
+  house:  [[0, [0, -0.75, 0.9], '发需求', '写清楚做什么、哪个区、\n想约的时间。'],
+           [2.1, [1.25, 0.1, 0], '比报价', '几位师傅报价，\n看评价和价钱再拣。'],
+           [-2.1, [-1.25, 0.1, 0], '约时间', '确认后约上门，\n完工在 App 上确认。']],
+};
 
 const COL = {
-  bg:    new THREE.Color('#e2e8e4'),
-  fog:   new THREE.Color('#e3e9e5'),
+  bg:    new THREE.Color('#fafbfa'),
+  fog:   new THREE.Color('#f8faf8'),
   ink:   new THREE.Color('#17201A'),
   lime:  new THREE.Color('#C9F55A'),
   mint:  new THREE.Color('#eef7e6'),
@@ -50,7 +95,7 @@ renderer.toneMappingExposure = 0.92;
 
 const scene = new THREE.Scene();
 scene.background = COL.bg.clone();
-scene.fog = new THREE.FogExp2(COL.fog, 0.022);
+scene.fog = new THREE.FogExp2(COL.fog, 0.012);
 
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
 const CAM_BASE = new THREE.Vector3(0, 0.45, 8.6);
@@ -70,7 +115,7 @@ const rimL = new THREE.DirectionalLight(0xe6ffd0, 0.9); rimL.position.set(-4, 3,
   const g = new THREE.SphereGeometry(40, 32, 16);
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color('#f6f8f6') }, mid: { value: COL.fog }, bot: { value: new THREE.Color('#aab4ae') } },
+    uniforms: { top: { value: new THREE.Color('#ffffff') }, mid: { value: COL.fog }, bot: { value: new THREE.Color('#e4e9e6') } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform vec3 top,mid,bot; varying vec3 vP;
       void main(){ float y=vP.y; vec3 c = y>0. ? mix(mid,top,smoothstep(0.,.6,y)) : mix(mid,bot,smoothstep(0.,-.5,y));
@@ -153,7 +198,7 @@ const beam = (() => {
 // 三角网格罩
 const lattice = new THREE.LineSegments(
   new THREE.WireframeGeometry(new THREE.CylinderGeometry(1.95, 1.95, 4.2, 30, 9, true)),
-  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.035, depthWrite: false })
+  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, depthWrite: false })
 );
 lattice.position.y = 0.05;
 scene.add(lattice);
@@ -162,8 +207,7 @@ scene.add(lattice);
 function hudTexture(lines, w = 1024, h = 512) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');
-  x.filter = 'blur(2.5px)';
-  x.fillStyle = 'rgba(255,255,255,0.9)';
+  x.fillStyle = 'rgba(40,60,50,0.9)';
   x.font = '600 34px Menlo, monospace';
   lines.forEach((l, i) => x.fillText(l, 20, 60 + i * 62));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -178,7 +222,7 @@ const huds = [];
 [[-6.2, 1.6, -7, 0.25], [6.4, 0.9, -8, -0.3], [-1.5, 2.8, -11, 0.05], [3.2, -0.6, -5.5, -0.2]].forEach(([px, py, pz, ry], i) => {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(6, 3),
-    new THREE.MeshBasicMaterial({ map: hudTexture(HUD_LINES[i % 3]), transparent: true, opacity: 0.45, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: hudTexture(HUD_LINES[i % 3]), transparent: true, opacity: 0.07, depthWrite: false })
   );
   m.position.set(px, py, pz); m.rotation.y = ry;
   m.userData.phase = i * 1.7;
@@ -311,6 +355,39 @@ function geoSpray() {
     .map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
+function geoLaptop() {
+  const out = [rbox(2.7, 0.12, 1.75, 0, -0.7, 0.2, 'white', 0.35), rbox(2.25, 0.05, 0.72, 0, -0.63, 0.0, 'lime', 0.4),
+    rbox(0.8, 0.04, 0.42, 0, -0.63, 0.7, 'mint', 0.4)];
+  const scr = [rbox(2.7, 1.7, 0.1, 0, 0, 0, 'green', 0.3), rbox(2.42, 1.42, 0.03, 0, 0.02, 0.055, 'mint', 0.3)];
+  [[-0.6, 0.45, 0.9, 'lime'], [-0.45, 0.25, 1.0, 'white'], [-0.3, 0.05, 1.1, 'white'], [-0.55, -0.15, 0.6, 'lime'], [-0.4, -0.35, 0.95, 'white']]
+    .forEach(([x, y, w, tone]) => scr.push(rbox(w, 0.08, 0.04, x + w / 2 - 0.4, y, 0.08, tone, 0.45)));
+  scr.push(ball(0.16, 0.8, -0.3, 0.09, 'lime'));
+  scr.forEach(g => { g.translate(0, 0.86, 0); g.rotateX(-0.2); g.translate(0, -0.66, -0.62); out.push(g); });
+  return out.map(g => { g.translate(0, 0.2, 0.1); return g; });
+}
+function geoMic() {
+  const cap = new THREE.CapsuleGeometry(0.45, 0.9, 10, 40); cap.translate(0, 0.6, 0); cap.userData.tone = 'green';
+  const out = [cap];
+  [0.3, 0.6, 0.9].forEach(y => { const t = new THREE.TorusGeometry(0.465, 0.035, 12, 72); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); });
+  const yoke = new THREE.TorusGeometry(0.62, 0.055, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.6, 0); yoke.userData.tone = 'white'; out.push(yoke);
+  const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white';
+  out.push(rod(0.07, 0.07, [0, -0.02, 0], [0, -1.22, 0], 'green'), base, ball(0.07, 0, 0.6, 0.46, 'lime'));
+  return out;
+}
+function geoClap() {
+  const out = [rbox(2.3, 1.55, 0.16, 0, -0.4, 0, 'green', 0.12)];
+  [-0.15, -0.5, -0.85].forEach(y => out.push(rbox(2.0, 0.035, 0.04, 0, y, 0.09, 'white', 0.4)));
+  out.push(rbox(0.03, 0.7, 0.04, 0.3, -0.5, 0.09, 'white', 0.4));
+  const stick = (lift) => {
+    const parts = [rbox(2.3, 0.3, 0.18, 0, 0, 0, 'white', 0.25)];
+    for (let i = 0; i < 5; i++) { const b = rbox(0.2, 0.34, 0.2, -0.88 + i * 0.44, 0, 0, 'green', 0.2); b.rotateZ(0.0); parts.push(b); }
+    parts.forEach(g => { if (lift) { g.translate(1.15, 0.15, 0); g.rotateZ(0.3); g.translate(-1.15, 0.6, 0); } else g.translate(0, 0.53, 0); out.push(g); });
+  };
+  stick(false); stick(true);
+  out.push(rod(0.07, 0.07, [-1.15, 0.53, -0.12], [-1.15, 0.53, 0.12], 'lime'));
+  return out.map(g => { g.translate(0, 0.1, 0); return g; });
+}
+
 function triArea(geo) {
   const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let s = 0;
@@ -335,7 +412,7 @@ function sample(geos) {
   });
   return { pos, nrm };
 }
-const BUILDERS = { logo: geoLogo, sofa: geoSofa, wrench: geoWrench, drop: geoDrop, lamp: geoLamp, aircon: geoAircon, washer: geoWasher, spray: geoSpray, house: geoHouse };
+const BUILDERS = { logo: geoLogo, sofa: geoSofa, wrench: geoWrench, drop: geoDrop, lamp: geoLamp, aircon: geoAircon, washer: geoWasher, spray: geoSpray, laptop: geoLaptop, mic: geoMic, clap: geoClap, house: geoHouse };
 const GEOS = SLIDES.map(s => BUILDERS[s.key]());
 const SHAPES = GEOS.map(sample);
 
@@ -537,8 +614,8 @@ const finalPass = new ShaderPass({
       vec2 c = vUv - .5; float r2 = dot(c,c);
       vec2 off = c * uAb * (1. + r2 * 6.);
       vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
-      col *= mix(vec3(1.), uTint, .12);
-      col *= 1. - r2 * 0.22;                                   // 暗角
+      col *= mix(vec3(1.), uTint, .05);
+      col *= 1. - r2 * 0.08;                                   // 暗角
       col += (h(vUv * 900. + fract(uTime) * 37.) - .5) * 0.01; // 颗粒
       col = mix(col, vec3(1.02), uWhite);
       gl_FragColor = vec4(col, 1.);
@@ -598,7 +675,8 @@ function typeText(el, txt) {
   }, 28);
 }
 function renderUI(i) {
-  track.style.transform = `translateX(${-90 - i * 180}px)`;
+  track.style.transform = `translateX(${-100 - i * 200}px)`;
+  $('cta').firstChild.textContent = SLIDES[i].cta || '在 App 发需求';
   car.querySelectorAll('.item').forEach((el, k) => el.classList.toggle('on', k === i));
   $('idx').textContent = String(i + 1).padStart(2, '0');
   const info = document.querySelector('.info');
@@ -617,7 +695,7 @@ function go(next) {
   A.array.set(SHAPES[cur].pos); NA.array.set(SHAPES[cur].nrm);
   B.array.set(SHAPES[next].pos); NB.array.set(SHAPES[next].nrm);
   [A, B, NA, NB].forEach(a => (a.needsUpdate = true));
-  progT = 0; idleT = 0; abKick = 1; spinKick = 1; spinAng = 0;
+  progT = 0; idleT = 0; vEl = 0; abKick = 1; spinKick = 1; spinAng = 0;
   prev = cur; cur = next; renderUI(cur); whoosh();
   setTimeout(() => (busy = false), 1500);
 }
@@ -690,12 +768,48 @@ function frontAt(T, ex) {
 const mSm = new THREE.Vector2();
 let drag = null, rotY = 0, rotVel = 0, camAz = 0, camEl = 0.04, camR = 13.6;
 const mouse = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
-canvas.addEventListener('pointerdown', e => (drag = e.clientX));
+// 按住拖动：镜头 360° 绕物体转、上下可到俯视；松手带惯性，停下后吸附到最近的解析角度
+let tAz = 0, tEl = 0.08, vAz = 0, vEl = 0, noteIdx = -1;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; vAz = vEl = 0; canvas.setPointerCapture?.(e.pointerId); });
 addEventListener('pointerup', () => (drag = null));
+addEventListener('pointercancel', () => (drag = null));
 addEventListener('pointermove', e => {
   mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  if (drag !== null) { rotVel += (e.clientX - drag) * 0.0009; drag = e.clientX; }
+  if (drag && mode === 'show') {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    const da = -dx * 0.0068, de = dy * 0.0055;
+    tAz += da; tEl = THREE.MathUtils.clamp(tEl + de, -0.08, 1.42);
+    vAz = vAz * 0.4 + da * 0.6; vEl = vEl * 0.4 + de * 0.6;
+  }
 });
+
+// 解析标注：3D 锚点 → 屏幕，连线到说明框
+const noteEl = $('note'), noteSvg = $('noteSvg'), nLine = noteSvg.querySelector('line'), nDot = noteSvg.querySelector('circle');
+let noteShown = '', _np = new THREE.Vector3();
+function drawNote() {
+  const on = noteIdx >= 0;
+  noteEl.classList.toggle('on', on); noteSvg.classList.toggle('on', on);
+  if (!on) { noteShown = ''; return; }
+  const key = SLIDES[cur].key + noteIdx, nt = NOTES[SLIDES[cur].key][noteIdx];
+  if (noteShown !== key) {
+    noteShown = key; const tot = NOTES[SLIDES[cur].key].length;
+    noteEl.querySelector('.nidx').textContent = `解析 ${noteIdx + 1} / ${tot}`;
+    noteEl.querySelector('b').textContent = nt[2]; typeText2(noteEl.querySelector('p'), nt[3]);
+  }
+  _np.fromArray(nt[1]); holder.localToWorld(_np); _np.project(camera);
+  const x = (_np.x * 0.5 + 0.5) * innerWidth, y = (-_np.y * 0.5 + 0.5) * innerHeight;
+  const left = x < innerWidth * 0.5 || x + 150 + noteEl.offsetWidth > innerWidth * 0.96 - 430;   // 说明框放外侧，避开右侧信息栏
+  const bx = left ? x - 150 - noteEl.offsetWidth : x + 150, by = y - 110;
+  noteEl.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
+  nDot.setAttribute('cx', x.toFixed(1)); nDot.setAttribute('cy', y.toFixed(1));
+  nLine.setAttribute('x1', x.toFixed(1)); nLine.setAttribute('y1', y.toFixed(1));
+  nLine.setAttribute('x2', (left ? bx + noteEl.offsetWidth : bx).toFixed(1)); nLine.setAttribute('y2', (by + 28).toFixed(1));
+}
+let typeTimer2;
+function typeText2(el, txt) {
+  clearInterval(typeTimer2); el.innerHTML = ''; let i = 0;
+  typeTimer2 = setInterval(() => { i++; el.innerHTML = txt.slice(0, i).replace(/\n/g, '<br>'); if (i >= txt.length) clearInterval(typeTimer2); }, 22);
+}
 
 // 时钟
 setInterval(() => {
@@ -740,10 +854,8 @@ function tick() {
   dust.material.uniforms.uTime.value = t;
   beam.material.uniforms.uTime.value = t;
 
-  rotVel *= Math.pow(0.05, dt);
-  rotY += rotVel; rotY *= Math.pow(0.6, dt);
   spinAng += (Math.PI * 2 - spinAng) * Math.min(1, dt * 1.6) * (spinKick > 0.02 ? 1 : 0);
-  holder.rotation.y = rotY + Math.sin(t * 0.32) * 0.55 + spinAng;
+  holder.rotation.y = Math.sin(t * 0.32) * 0.06 + spinAng;
   holder.position.y = 0.15 + Math.sin(t * 0.8) * 0.06;
   // 实体 ↔ 粒子：旧的溶成粒子，粒子飞去新造型，再凝成实体
   const S = THREE.MathUtils.smoothstep, introDis = 1 - S(ie, 0.55, 1);
@@ -759,20 +871,33 @@ function tick() {
   orbit.material.uniforms.uTime.value = t; SOLIDS.forEach(g => { g.userData.U.uTime.value = t; }); orbit.material.uniforms.uKick.value = abKick;
   lattice.rotation.y = -t * 0.05;
   halo.scale.setScalar(1 + Math.sin(t * 1.3) * 0.01 + abKick * 0.06);
-  podium.children.forEach(c => { if (c.userData.base !== undefined) c.material.color.setScalar(1).lerp(COL.lime, 0.25 + 0.25 * Math.sin(t * 1.5 - c.userData.base * 0.7)).multiplyScalar(1.9 + abKick * 1.2); });
-  huds.forEach(h => { h.material.opacity = 0.22 + 0.12 * Math.sin(t * 0.7 + h.userData.phase) + abKick * 0.2; h.position.y += Math.sin(t * 0.3 + h.userData.phase) * 0.0008; });
+  podium.children.forEach(c => { if (c.userData.base !== undefined) c.material.color.setScalar(1).lerp(COL.lime, 0.25 + 0.25 * Math.sin(t * 1.5 - c.userData.base * 0.7)).multiplyScalar(1.35 + abKick * 1.0); });
+  huds.forEach(h => { h.material.opacity = 0.06 + 0.03 * Math.sin(t * 0.7 + h.userData.phase) + abKick * 0.06; h.position.y += Math.sin(t * 0.3 + h.userData.phase) * 0.0008; });
 
   // 相机：开场推进 + 视差
   // 相机：绕展台随鼠标转（左右 ±30°，上下可俯视）
   // 两级指数平滑（与帧率无关）：鼠标先缓一层，镜头再追，起停都柔
   mSm.lerp(mouse, 1 - Math.exp(-dt * 3.2));
-  const kc = 1 - Math.exp(-dt * 2.4);
-  camAz += (mSm.x * 0.55 - camAz) * kc;
-  camEl += (THREE.MathUtils.clamp(0.04 + mSm.y * 0.42, -0.04, 0.5) - camEl) * kc;
+  if (!drag) {   // 惯性
+    tAz += vAz; tEl = THREE.MathUtils.clamp(tEl + vEl, -0.08, 1.42);
+    vAz *= Math.pow(0.03, dt); vEl *= Math.pow(0.03, dt);
+  }
+  // 吸附到最近的解析角度
+  const notes = NOTES[SLIDES[cur].key] || [], H = holder.rotation.y - spinAng;   // 切换时的自转不参与吸附
+  let snapT = null, best = 9, bi = -1;
+  notes.forEach(([a], i) => { const tgt = a + H + Math.round((tAz - a - H) / (Math.PI * 2)) * Math.PI * 2; const d = Math.abs(tgt - tAz); if (d < best) { best = d; snapT = tgt; bi = i; } });
+  const still = !drag && Math.abs(vAz) < 0.004 && Math.abs(vEl) < 0.004 && progT > 0.6;
+  if (still && snapT !== null) tAz += (snapT - tAz) * (1 - Math.exp(-dt * 3.5));
+  if (still) tEl += (0.08 - tEl) * (1 - Math.exp(-dt * 0.9));   // 松手后慢慢回到平视
+  const kc = 1 - Math.exp(-dt * (drag ? 14 : 5));
+  camAz += (tAz + mSm.x * 0.12 - camAz) * kc;
+  camEl += (THREE.MathUtils.clamp(tEl + mSm.y * 0.08, -0.08, 1.45) - camEl) * kc;
+  noteIdx = still && best < 0.06 && progT >= 1 && mode === 'show' ? bi : -1;
   camR += (CAM_BASE.z + (1 - ie) * 5 - camR) * (1 - Math.exp(-dt * 3.5));
   camera.position.set(Math.sin(camAz) * Math.cos(camEl) * camR, 0.25 + Math.sin(camEl) * camR, Math.cos(camAz) * Math.cos(camEl) * camR);
   camera.lookAt(0, 0.25 - camEl * 0.6, 0);
 
+  drawNote();
   ray.setFromCamera(mouse, camera);
   if (ray.ray.intersectPlane(plane, hit)) cloudMat.uniforms.uMouse.value.lerp(hit, 0.2);
 
