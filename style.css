@@ -1,0 +1,91 @@
+:root{
+  --lime:#C9F55A; --ink:#17201A; --forest:#1F6E43; --frost:#dfe7de; --heroFade:1;
+  --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#c2cac4;color:#fff;
+  font-family:-apple-system,"PingFang HK","PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased;user-select:none}
+body{text-shadow:0 0 14px rgba(40,52,46,.18)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl:active{cursor:grabbing}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+
+/* 加载层 */
+#loader{position:fixed;inset:0;z-index:50;background:#e9eeea;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:28px;transition:opacity 1.6s ease .2s;text-shadow:none}
+#loader.done{opacity:0;pointer-events:none}
+.ld-logo{font-weight:800;font-size:40px;letter-spacing:-.03em;color:#2a332e}
+.ld-bar{width:220px;height:1px;background:rgba(0,0,0,.12);overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;background:#2a332e;transition:width .3s}
+.ld-num{color:#2a332e;font-size:11px;opacity:.7}
+
+/* 顶栏 */
+.ui{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;
+  align-items:flex-start;padding:34px 4vw;pointer-events:none}
+.logo{pointer-events:auto;font-weight:800;font-size:30px;letter-spacing:-.035em;color:#fff;text-decoration:none}
+.copy{font-size:10px;line-height:1.6;margin-top:10px;opacity:.85}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:10px;opacity:.85}
+
+/* 追踪点 */
+#trackers{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:opacity .3s}
+#trackers polyline{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1}
+#trackers rect{fill:none;stroke:#fff;stroke-width:1}
+#trackers text{fill:#fff;font:600 10px var(--mono);text-anchor:middle}
+
+/* 开场文字 */
+.manifesto{position:fixed;right:4vw;top:50%;transform:translateY(-50%);z-index:10;width:250px;font-size:11px;line-height:1.85;
+  opacity:var(--heroFade);transition:opacity .2s}
+.manifesto .tag{margin-bottom:18px;letter-spacing:.08em}
+.manifesto p{margin-bottom:16px;opacity:.9}
+.scrolldown{position:fixed;left:4vw;bottom:84px;z-index:10;font-size:11px;opacity:var(--heroFade);display:flex;gap:10px}
+.scrolldown span{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+
+/* 展台界面 */
+.arrow{position:fixed;top:50%;z-index:10;width:80px;height:24px;transform:translateY(-50%);opacity:.9;transition:opacity .6s,transform .3s}
+.arrow svg{width:100%;height:12px;fill:none;stroke:#fff;stroke-width:1.2}
+.arrow.left{left:25vw}.arrow.right{right:25vw}
+.arrow.left:hover{transform:translate(-8px,-50%)}.arrow.right:hover{transform:translate(8px,-50%)}
+
+.info{position:fixed;right:4vw;top:24vh;z-index:10;width:270px;transition:opacity .6s}
+.idx{font-size:10px;opacity:.85;margin-bottom:14px}
+.info h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px;transition:opacity .4s,filter .4s}
+.info p{font-size:11.5px;line-height:1.9;opacity:.9;min-height:4em}
+.info.out h1{opacity:0;filter:blur(8px)}
+.cta{display:inline-flex;gap:10px;align-items:center;margin-top:22px;padding:9px 16px;border-radius:999px;
+  background:var(--lime);color:var(--ink);font-size:12px;font-weight:700;text-decoration:none;text-shadow:none;
+  box-shadow:0 0 22px rgba(201,245,90,.5);transition:transform .25s,box-shadow .25s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(201,245,90,.8)}
+
+.carousel{position:fixed;left:50%;bottom:72px;z-index:10;transform:translateX(-50%);width:560px;height:52px;transition:opacity .6s;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.carousel .track{position:absolute;left:50%;top:0;height:100%;display:flex;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+.carousel .item{width:180px;height:52px;display:flex;align-items:center;justify-content:center;font-size:13px;
+  color:#fff;opacity:.35;filter:blur(1.2px);transition:opacity .6s,filter .6s;cursor:pointer;position:relative}
+.carousel .item.on{opacity:1;filter:none;font-weight:600}
+.carousel .frame{position:absolute;left:50%;top:0;width:164px;height:52px;transform:translateX(-50%);pointer-events:none}
+.carousel .frame i{position:absolute;width:12px;height:12px;border:1.5px solid #fff}
+.carousel .frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.carousel .frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.carousel .frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.carousel .frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+
+.sound{position:fixed;left:4vw;bottom:44px;z-index:10;display:flex;gap:8px;align-items:center;font-size:11px;opacity:.9}
+.sound svg{width:14px;height:14px;fill:#fff;stroke:#fff;stroke-width:1}
+.sound .w{fill:none;opacity:0;transition:opacity .3s}
+.sound.on .w{opacity:1}
+.hint{position:fixed;right:4vw;bottom:44px;z-index:10;font-size:10px;opacity:.75}
+
+/* 模式切换 */
+.mode-hero .arrow,.mode-hero .info,.mode-hero .carousel,.mode-hero .hint{opacity:0;pointer-events:none}
+.mode-show .manifesto,.mode-show .scrolldown,.mode-show #trackers{opacity:0 !important;pointer-events:none}
+
+@media (max-width:800px){
+  .arrow.left{left:4vw}.arrow.right{right:4vw}
+  .info{left:6vw;right:6vw;top:auto;bottom:150px;width:auto}
+  .info p{display:none}
+  .carousel{width:100vw;bottom:40px}
+  .hint,.manifesto{display:none}
+}

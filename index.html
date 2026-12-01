@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanhelp · 香港家居服务</title>
+<link rel="stylesheet" href="./style.css?v=3">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body class="mode-hero">
+<canvas id="gl"></canvas>
+
+<!-- 加载层 -->
+<div id="loader">
+  <div class="ld-logo">Wanhelp</div>
+  <div class="ld-bar"><i></i></div>
+  <div class="ld-num mono">000</div>
+</div>
+
+<!-- 界面层 -->
+<svg id="trackers"></svg>
+
+<header class="ui">
+  <div class="brand">
+    <a class="logo" href="#">Wanhelp</a>
+    <div class="copy mono">© 2026 Wanhelp<br>Hong Kong · Home Services</div>
+  </div>
+  <div class="meta mono">
+    <span>HK · HOME SERVICES</span>
+    <span id="clock">HKT --:--:--</span>
+  </div>
+</header>
+
+<button class="arrow left" id="prev" aria-label="上一个"><svg viewBox="0 0 80 12"><path d="M78 6H3M10 1L3 6"/></svg></button>
+<button class="arrow right" id="next" aria-label="下一个"><svg viewBox="0 0 80 12"><path d="M2 6h75M70 1l7 5"/></svg></button>
+
+<section class="info">
+  <div class="idx mono"><span id="idx">01</span> / <span id="total">05</span></div>
+  <h1 id="title">Wanhelp</h1>
+  <p id="desc" class="mono"></p>
+  <a class="cta" id="cta" href="#">在 App 发需求<span>→</span></a>
+</section>
+
+<nav class="carousel mono" id="carousel"></nav>
+
+<!-- 开场文字 -->
+<section class="manifesto mono">
+  <div class="tag">////// 关于我们</div>
+  <p>Wanhelp 把香港的家居服务<br>拆成一块块小事：<br>一张需求，一份报价，<br>一位上门的师傅。</p>
+  <p>每一块放对位置，<br>家就稳了。</p>
+</section>
+<div class="scrolldown mono" id="scrolldown">向下滚动，看我们搭起一个家<span>↓</span></div>
+
+<button class="sound mono" id="sound"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="w" d="M11.5 5.5c1 1.4 1 3.6 0 5"/></svg><span>Sound: Off</span></button>
+<div class="hint mono" id="hint">Scroll · ← →</div>
+
+<script type="module" src="./main.js?v=3"></script>
+</body>
+</html>
