@@ -51,8 +51,8 @@ camera.position.copy(CAM_BASE);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-scene.add(new THREE.HemisphereLight(0xf4fbef, 0x5b6a5e, 1.1));
-const key = new THREE.DirectionalLight(0xffffff, 1.4);
+scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 2.0);
 key.position.set(2, 6, 4);
 scene.add(key);
 const rimL = new THREE.DirectionalLight(0xe6ffd0, 0.9); rimL.position.set(-4, 3, -5); scene.add(rimL);
@@ -291,7 +291,7 @@ const GEOS = SLIDES.map(s => BUILDERS[s.key]());
 const SHAPES = GEOS.map(sample);
 
 // ───────── 实体模型：亮面绿色 + 溶解边缘发光 ─────────
-const TONES = { green: '#0f7d3f', lime: '#b5e346', white: '#d9e0d7', mint: '#17a86a' };
+const TONES = { green: '#2b6a4a', lime: '#8fb257', white: '#c3cdc5', mint: '#2f7c63' };
 const DISSOLVE = /* glsl */`
 float whH(vec3 p){ p = fract(p*0.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
@@ -299,16 +299,27 @@ float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
              mix(mix(whH(i+vec3(0,0,1)),whH(i+vec3(1,0,1)),f.x),mix(whH(i+vec3(0,1,1)),whH(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 function solidMat(tone, U) {
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: tone === 'white' ? 0.22 : 0.16, metalness: 0.05,
-    clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.85, fog: false,
+    color: TONES[tone], roughness: 0.42, metalness: 0.0,
+    clearcoat: 0.45, clearcoatRoughness: 0.28, envMapIntensity: 0.75, fog: true,
+    sheen: 0.25, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e4f2e8'),
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; uniform float uDis; uniform vec3 uEdge;' + DISSOLVE)
+    sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime; uniform vec3 uEdge;' + DISSOLVE + NOISE)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // 斑驳的石感 + 朝上的面落一层霜
+        float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4;
+        diffuseColor.rgb *= 0.78 + 0.34 * mot;
+        float frost = smoothstep(0.35, 1.0, normalize(vON).y) * smoothstep(0.35, 0.75, whN(vOP*9.+3.));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        // 静止时：一块侵蚀区在模型上缓慢流过，那里化成粒子飘走
+        float er = snoise(vOP*0.9 + vec3(0., -uTime*0.35, uTime*0.1));
+        if (er > 0.5) discard;
+        totalEmissiveRadiance += vec3(0.85, 0.97, 0.88) * smoothstep(0.44, 0.5, er) * 0.7;
         float nz = whN(vOP*2.4)*0.7 + whN(vOP*7.)*0.3 + vOP.y*0.06;
         float th = uDis*1.25 - 0.12;
         if (uDis > 0.001 && nz < th) discard;
@@ -317,7 +328,7 @@ function solidMat(tone, U) {
   return m;
 }
 const SOLIDS = GEOS.map(geos => {
-  const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#d9ff7a') } };
+  const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#e6ffd0') }, uTime: { value: 0 } };
   const g = new THREE.Group();
   geos.forEach(geo => g.add(new THREE.Mesh(geo, solidMat(geo.userData.tone || 'green', U))));
   g.userData.U = U; g.visible = false;
@@ -362,7 +373,7 @@ const cloudMat = new THREE.ShaderMaterial({
   vertexShader: NOISE + /* glsl */`
     attribute vec3 aPosB, aNrmA, aNrmB; attribute vec4 aRnd;
     uniform float uTime, uProg, uPR, uIntro; uniform vec3 uMouse;
-    varying float vShade, vSpark, vFog, vA, vTrail, vKeep;
+    varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow;
     void main(){
       // 由下往上扫过的变形，每颗粒子有自己的延迟
       float delay = (aPosB.y + 1.6) / 3.4 * 0.35 + aRnd.x * 0.15;
@@ -376,6 +387,11 @@ const cloudMat = new THREE.ShaderMaterial({
       float frayZone = smoothstep(0.82, 1.0, aRnd.w);
       p += curl(p * 1.3 + uTime * 0.25) * 0.018 + curl(p * 0.8 + uTime * .1) * frayZone * 0.22 * smoothstep(-0.2, 0.6, p.y);
       // 开场：从散开状态聚拢
+      // 静止时的粒子流：跟实体同一块侵蚀区，粒子被掀起、顺风飘走
+      float er = snoise(p*0.9 + vec3(0., -uTime*0.35, uTime*0.1));
+      float ef = smoothstep(0.4, 0.58, er) * (1. - storm);
+      p += (n*0.3 + vec3(0.9, 0.75, -0.3)*ef*1.4 + curl(p*1.1 + uTime*0.3)*0.35) * ef * ef;
+      vFlow = ef;
       // 风吹拖尾：少数粒子不断从表面剥离、往右上飘走
       float trailer = step(0.965, aRnd.w);
       float tr = fract(uTime * 0.11 + aRnd.y * 7.3);
@@ -390,7 +406,7 @@ const cloudMat = new THREE.ShaderMaterial({
       wp += normalize(d + 1e-4) * smoothstep(0.9, 0., dl) * 0.45;
       vec4 mv = viewMatrix * vec4(wp, 1.);
       gl_Position = projectionMatrix * mv;
-      gl_PointSize = (1.0 + aRnd.z * 1.9) * uPR * (10.5 / -mv.z) * (0.35 + 0.65 * vA);
+      gl_PointSize = (1.0 + aRnd.z * 1.9) * uPR * (10.5 / -mv.z) * (0.35 + 0.65 * vA) * (1. + vFlow * 0.5);
       vec3 wn = normalize(mat3(modelMatrix) * n);
       float lam = max(dot(wn, normalize(vec3(-0.35, 0.9, 0.6))), 0.);
       float rim = pow(1. - abs(dot(wn, normalize(-mv.xyz))), 3.);
@@ -400,13 +416,14 @@ const cloudMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader: /* glsl */`
     uniform vec3 uInk, uMint, uLime, uFogCol; uniform float uVis;
-    varying float vShade, vSpark, vFog, vA, vTrail, vKeep;
+    varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow;
     void main(){
       vec2 q = gl_PointCoord - .5; float d = length(q);
       if (d > .5) discard;
-      float a = smoothstep(.5, .25, d) * max(uVis * vKeep, vTrail) * vA;
+      float a = smoothstep(.5, .25, d) * max(max(uVis * vKeep, vTrail), vFlow * 0.95) * vA;
       if (a < 0.01) discard;
-      vec3 c = mix(vec3(0.07,0.55,0.26), uLime * 1.15, clamp(vShade * 0.7 + vSpark, 0., 1.));
+      vec3 c = mix(vec3(0.09,0.2,0.14), vec3(0.6,0.74,0.65), clamp(vShade, 0., 1.));
+      c = mix(c, uLime, clamp(vSpark, 0., 1.) * 0.7);
       gl_FragColor = vec4(c, a);
     }`,
 });
@@ -430,7 +447,7 @@ const orbit = (() => {
         vec3 p = vec3(cos(a)*rad, -1.1 + aR.y*0.25 + sin(a*3.+aR.x*9.)*0.12 + fract(aR.x*7.+uTime*0.05)*uKick*3., sin(a)*rad);
         vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
         gl_PointSize = (1.2+aR.y*1.8)*uPR*(9./-mv.z); vA = 0.35+0.65*fract(aR.x*13.+uTime*0.3); }`,
-    fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(mix(vec3(0.1,0.6,0.3), vec3(0.85,1.05,0.4), vA), smoothstep(.5,.2,d)*(0.4+0.6*vA)); }`,
+    fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(mix(vec3(0.3,0.5,0.4), vec3(0.92,0.98,0.9), vA), smoothstep(.5,.2,d)*(0.35+0.5*vA)); }`,
   });
   const o = new THREE.Points(g, m); o.frustumCulled = false; scene.add(o); return o;
 })();
@@ -599,7 +616,7 @@ function drawTrackers(alpha) {
 }
 
 // 拖拽旋转 + 鼠标视差
-let drag = null, rotY = 0, rotVel = 0;
+let drag = null, rotY = 0, rotVel = 0, camAz = 0, camEl = 0.04, camR = 13.6;
 const mouse = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
 canvas.addEventListener('pointerdown', e => (drag = e.clientX));
 addEventListener('pointerup', () => (drag = null));
@@ -663,18 +680,19 @@ function tick() {
   if (prev !== cur && outDis < 1) { SOLIDS[prev].visible = true; SOLIDS[prev].userData.U.uDis.value = outDis; }
   SOLIDS[cur].visible = inDis < 1; SOLIDS[cur].userData.U.uDis.value = inDis;
   cloudMat.uniforms.uVis.value = Math.max(S(progT, 0, 0.12) * (1 - S(progT, 0.7, 1)) * (prev !== cur ? 1 : 0), Math.min(1, introDis * 1.5));
-  orbit.material.uniforms.uTime.value = t; orbit.material.uniforms.uKick.value = abKick;
+  orbit.material.uniforms.uTime.value = t; SOLIDS.forEach(g => (g.userData.U.uTime.value = t)); orbit.material.uniforms.uKick.value = abKick;
   lattice.rotation.y = -t * 0.05;
   halo.scale.setScalar(1 + Math.sin(t * 1.3) * 0.01 + abKick * 0.06);
   podium.children.forEach(c => { if (c.userData.base !== undefined) c.material.color.setScalar(1).lerp(COL.lime, 0.25 + 0.25 * Math.sin(t * 1.5 - c.userData.base * 0.7)).multiplyScalar(1.9 + abKick * 1.2); });
   huds.forEach(h => { h.material.opacity = 0.22 + 0.12 * Math.sin(t * 0.7 + h.userData.phase) + abKick * 0.2; h.position.y += Math.sin(t * 0.3 + h.userData.phase) * 0.0008; });
 
   // 相机：开场推进 + 视差
-  const tx = CAM_BASE.x + mouse.x * 0.45, ty = CAM_BASE.y + mouse.y * 0.25, tz = CAM_BASE.z + (1 - ie) * 5;
-  camera.position.x += (tx - camera.position.x) * 0.04;
-  camera.position.y += (ty - camera.position.y) * 0.04;
-  camera.position.z += (tz - camera.position.z) * 0.06;
-  camera.lookAt(0, 0.25, 0);
+  // 相机：绕展台随鼠标转（左右 ±30°，上下可俯视）
+  camAz += (mouse.x * 0.55 - camAz) * 0.035;
+  camEl += (THREE.MathUtils.clamp(0.04 + mouse.y * 0.42, -0.04, 0.5) - camEl) * 0.035;
+  camR += (CAM_BASE.z + (1 - ie) * 5 - camR) * 0.06;
+  camera.position.set(Math.sin(camAz) * Math.cos(camEl) * camR, 0.25 + Math.sin(camEl) * camR, Math.cos(camAz) * Math.cos(camEl) * camR);
+  camera.lookAt(0, 0.25 - camEl * 0.6, 0);
 
   ray.setFromCamera(mouse, camera);
   if (ray.ray.intersectPlane(plane, hit)) cloudMat.uniforms.uMouse.value.lerp(hit, 0.2);
