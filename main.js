@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=40';
+import { createHero, fbm } from './hero.js?v=41';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -663,11 +663,11 @@ const cloudMat = new THREE.ShaderMaterial({
       p += curl(p * 1.6 + uTime * 0.3) * 0.06 * ef;
       vFlow = ef * (1. - k * 0.55); vLift = smoothstep(0.02, 0.3, k);
       // 风吹拖尾：少数粒子不断从表面剥离、往右上飘走
-      float trailer = step(0.985, aRnd.w);
+      float trailer = step(0.993, aRnd.w);   // 拖尾粒子减半
       float tr = fract(uTime * 0.11 + aRnd.y * 7.3);
       p += (vec3(1.5, 0.55, -0.5) + curl(p * 0.7 + uTime * 0.2) * 0.6) * tr * tr * 1.6 * trailer;
       vA = 1. - tr * trailer;
-      vTrail = trailer * smoothstep(0.02, 0.12, tr);
+      vTrail = trailer * smoothstep(0.12, 0.35, tr);   // 离开机身后才提亮，贴在表面时不再是白点
       vKeep = step(0.6, aRnd.z);
       p = mix(p + c * 1.8 + vec3(0., 1.5 * aRnd.x, 0.), p, uIntro);
       // 鼠标推开

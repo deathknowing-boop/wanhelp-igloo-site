@@ -222,6 +222,18 @@ export function createHero(renderer, envTex, COL) {
   { const jm = new THREE.MeshStandardMaterial({ color: 0x56615a, roughness: 0.9, envMapIntensity: 0.12 }), dz = 0.5, dh = 4 * BH;
     for (const sx of [-1, 1]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.06, dh, dz), jm); j.position.set(sx * (DW + 0.03), base - BH / 2 + dh / 2, HD - 0.2 - dz / 2 + 0.05); j.receiveShadow = true; core.add(j); }
     const so = new THREE.Mesh(new THREE.BoxGeometry(2 * DW + 0.12, 0.06, dz), jm); so.position.set(0, base - BH / 2 + dh - 0.03, HD - 0.2 - dz / 2 + 0.05); so.receiveShadow = true; core.add(so); }
+  // 灰浆内衬：砖缝里透出深灰浆而不是空洞；门洞处挖空，只让门口透光
+  const mortar = new THREE.Group();
+  { const mm = new THREE.MeshStandardMaterial({ color: 0x2c3430, roughness: 0.95, envMapIntensity: 0.1, side: THREE.DoubleSide }), H = ROWS * BH, y0 = base - BH / 2;
+    const front = new THREE.Shape([new THREE.Vector2(-HW, 0), new THREE.Vector2(HW, 0), new THREE.Vector2(HW, H), new THREE.Vector2(-HW, H)]);
+    front.holes.push(new THREE.Path([new THREE.Vector2(-DW, 0), new THREE.Vector2(-DW, 4 * BH), new THREE.Vector2(DW, 4 * BH), new THREE.Vector2(DW, 0)].reverse()));
+    const f = new THREE.Mesh(new THREE.ShapeGeometry(front), mm); f.position.set(0, y0, HD - 0.04); mortar.add(f);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, H), mm); b.position.set(0, y0 + H / 2, -HD + 0.04); mortar.add(b);
+    for (const sx of [-1, 1]) { const s = new THREE.Mesh(new THREE.PlaneGeometry(2 * HD, H), mm); s.rotation.y = Math.PI / 2; s.position.set(sx * (HW - 0.04), y0 + H / 2, 0); mortar.add(s); }
+    const th = new THREE.Mesh(new THREE.BoxGeometry(2 * DW + 0.16, 0.07, BD + 0.12), new THREE.MeshStandardMaterial({ color: 0x3a423e, roughness: 0.9, envMapIntensity: 0.12 }));   // 门槛石
+    th.position.set(0, y0 + 0.035, HD + 0.02); mortar.add(th);
+  }
+  mortar.visible = false; scene.add(mortar);
   const inner = new THREE.PointLight(0xeaffd0, 0, 14, 1.6); inner.position.set(0, 1.2, 2.6); scene.add(inner);
   // 门口地面的光斑
   const spill = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshBasicMaterial({ color: 0xf0ffd8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -279,7 +291,7 @@ export function createHero(renderer, envTex, COL) {
     // 发光体只跟着已砌好的高度长
     const wallDone = THREE.MathUtils.clamp((done - 0.2) / 0.55, 0.05, 1);
     cb.scale.y = wallDone; cb.position.y = base - BH * 0.5 + (ROWS * BH) * wallDone * 0.5;
-    roofIn.visible = done > 0.9;
+    roofIn.visible = done > 0.9; mortar.visible = done > 0.9;
     const glow = 0.12 + done * 0.22 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 2.0;   // 平时克制，推门时才亮
     glowMat.color.copy(GLOW_BASE).multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
     inner.intensity = glow * 3.5;
