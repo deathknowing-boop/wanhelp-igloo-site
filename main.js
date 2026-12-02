@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=22';
+import { createHero, fbm } from './hero.js?v=23';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -125,8 +125,8 @@ function studioEnv() {
 }
 scene.environment = studioEnv();
 
-scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.75));
-const key = new THREE.DirectionalLight(0xffffff, 2.0);
+scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.55));   // 补光压低，主补光比约 3:1
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
 key.position.set(2, 6, 4);
 scene.add(key);
 const rimL = new THREE.DirectionalLight(0xe6ffd0, 0.9); rimL.position.set(-4, 3, -5); scene.add(rimL);
@@ -164,7 +164,7 @@ const podium = new THREE.Group();
 podium.position.y = -2.05;
 scene.add(podium);
 {
-  const steps = [[1.55, 0.0], [2.6, -0.16], [3.9, -0.34], [5.6, -0.5], [8.5, -0.62], [70, -0.7]];
+  const steps = [[1.55, 0.0], [2.6, -0.14], [70, -0.26]];   // 展台收成两级，不再一圈圈抢戏
   const pts = [new THREE.Vector2(0, 0.06)];
   steps.forEach(([r, y], i) => {
     pts.push(new THREE.Vector2(r - 0.04, y + 0.06));
@@ -182,9 +182,9 @@ scene.add(podium);
   podium.add(new THREE.Mesh(geo, mat));
 
   // 台阶发光边
-  steps.slice(0, 5).forEach(([r, y], i) => {
+  steps.slice(0, 2).forEach(([r, y], i) => {
     const t = new THREE.Mesh(
-      new THREE.TorusGeometry(r, i === 0 ? 0.055 : 0.026, 10, 220),
+      new THREE.TorusGeometry(r, i === 0 ? 0.03 : 0.014, 8, 220),
       new THREE.MeshBasicMaterial({ color: i % 2 ? COL.mint : new THREE.Color('#e6ffb0'), fog: true })
     );
     t.rotation.x = Math.PI / 2;

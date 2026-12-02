@@ -80,7 +80,10 @@ export function createHero(renderer, envTex, COL) {
     h += (Math.pow(ridge(x * 0.16 + 5, z * 0.16), 3) - 0.3) * 1.6 * plateau;   // 风蚀出的棱
     h += (fbm(x * 0.45 + 7, z * 0.45) - 0.5) * 0.6 * (0.35 + plateau);           // 细碎
     const far = THREE.MathUtils.smoothstep(Math.hypot(x, z * 1.2), 18, 62);       // 外圈远山
-    h += (Math.pow(fbm(x * 0.028 + 3, z * 0.028), 2.0) * 30 + Math.pow(ridge(x * 0.05, z * 0.05 + 2), 4) * 9) * far;
+    // 屋脊正后方（镜头视线延长线，约 -x,-z 方向 0.5rad）压低远山，让小屋轮廓干净；高峰留在两侧
+    let da = Math.atan2(-x, -z) - 0.5; da = Math.atan2(Math.sin(da), Math.cos(da));
+    const behind = 1 - 0.6 * Math.exp(-da * da / 0.09);
+    h += (Math.pow(fbm(x * 0.028 + 3, z * 0.028), 2.0) * 30 + Math.pow(ridge(x * 0.05, z * 0.05 + 2), 4) * 9) * far * behind;
     h += THREE.MathUtils.smoothstep(r, 3.0, 0.0) * 0.12;                // 平台微隆
     return h;
   };
@@ -171,9 +174,9 @@ export function createHero(renderer, envTex, COL) {
   // 坡顶：两面，每面 4 排 × 6 块
   const rl = Math.hypot(HD + 0.35, ridge - wallTop);
   for (const s of [1, -1]) for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) {
-    const t = (i + 0.5) / 4, x = -HW - 0.1 + (k + 0.5) * ((2 * HW + 0.2) / 6) + (i % 2 ? 0.12 : -0.12);
+    const t = (i + 0.5) / 4, x = -HW - 0.32 + (k + 0.5) * ((2 * HW + 0.64) / 6) + (i % 2 ? 0.12 : -0.12);
     const z = s * (HD + 0.35) * (1 - t), y = wallTop + (ridge - wallTop) * t + 0.12;
-    add(x, y, z, (2 * HW + 0.2) / 6, 0.2, rl / 4, s * slope, 0, 0, ROWS + 3 + i);
+    add(x, y, z, (2 * HW + 0.64) / 6, 0.17, rl / 4, s * slope, 0, 0, ROWS + 3 + i);
   }
   const maxRow = Math.max(...bricks.map(b => b.row));
   const rnd = () => Math.random();
@@ -260,7 +263,7 @@ export function createHero(renderer, envTex, COL) {
     const wallDone = THREE.MathUtils.clamp((done - 0.2) / 0.55, 0.05, 1);
     cb.scale.y = wallDone; cb.position.y = base - BH * 0.5 + (ROWS * BH) * wallDone * 0.5;
     roofIn.visible = done > 0.9;
-    const glow = 0.3 + done * 0.6 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 1.8;
+    const glow = 0.16 + done * 0.32 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 2.0;   // 平时克制，推门时才亮
     glowMat.color.copy(GLOW_BASE).multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
     inner.intensity = glow * 3.5;
     spill.material.opacity = 0.015 + glow * 0.025;
