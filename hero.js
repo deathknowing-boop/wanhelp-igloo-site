@@ -211,7 +211,7 @@ export function createHero(renderer, envTex, COL) {
   inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   inst.castShadow = true; inst.receiveShadow = true;
   // 每块砖 ±5% 明度、轻微冷暖差，不再是一模一样的灰块
-  { const c = new THREE.Color(); bricks.forEach((b, i) => { const v = 0.93 + rnd() * 0.12, w = (rnd() - 0.5) * 0.04; if (b.size.y < 0.2) { const u = 0.56 + rnd() * 0.07; inst.setColorAt(i, c.setRGB(u * 0.94, u * 0.98, u * 1.06)); } else inst.setColorAt(i, c.setRGB(v * (1 + w), v, v * (1 - w))); }); inst.instanceColor.needsUpdate = true; }   // 瓦片偏深冷石板色，和墙砖分开
+  { const c = new THREE.Color(); bricks.forEach((b, i) => { const v = 0.93 + rnd() * 0.12, w = (rnd() - 0.5) * 0.04; if (b.size.y < 0.2) { const u = (0.56 + rnd() * 0.07) * (b.size.x < 0.1 ? 0.8 : 1); inst.setColorAt(i, c.setRGB(u * 0.94, u * 0.98, u * 1.06)); } else inst.setColorAt(i, c.setRGB(v * (1 + w), v, v * (1 - w))); }); inst.instanceColor.needsUpdate = true; }   // 瓦片偏深冷石板色，和墙砖分开
   scene.add(inst);
 
   // 屋内发光体（从砖缝透出来）
