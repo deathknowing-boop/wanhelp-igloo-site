@@ -188,7 +188,8 @@ export function createHero(renderer, envTex, COL) {
     const z = s * (HD + 0.35) * (1 - t), y = wallTop + (ridge - wallTop) * t + 0.12;
     add(x, y + 0.035 * i, z, R - L, 0.12, rl / 4 + 0.12, s * (slope - 0.07), 0, 0, ROWS + 3 + i);   // 每排比坡面缓约 4°，下沿翘出、上沿压进上一排底下，读出逐排搭接
   }
-  for (let k = 0; k < 6; k++) { const W = (2 * HW + 0.64) / 6; add(-HW - 0.32 + (k + 0.5) * W, ridge + 0.2, 0, W + 0.02, 0.19, 0.19, Math.PI / 4, 0, 0, ROWS + 7); }   // 盖脊瓦：一排倒 V，包住两坡交缝
+  for (let k = 0; k < 6; k++) { const W = (2 * HW + 0.64) / 6; add(-HW - 0.32 + (k + 0.5) * W, ridge + 0.2, 0, W + 0.02, 0.19, 0.19, Math.PI / 4, 0, 0, ROWS + 7); }
+  for (const sx of [-1, 1]) for (const s of [1, -1]) add(sx * (HW + 0.34), (wallTop + ridge) / 2 + 0.14, s * (HD + 0.35) / 2, 0.07, 0.17, rl + 0.12, s * slope, 0, 0, ROWS + 7);   // 山墙封檐板：压住瓦片侧切口和阶梯砖的锯齿缝   // 盖脊瓦：一排倒 V，包住两坡交缝
   const maxRow = Math.max(...bricks.map(b => b.row));
   const rnd = () => Math.random();
   bricks.forEach(b => {
@@ -203,8 +204,8 @@ export function createHero(renderer, envTex, COL) {
   const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 1.1, envMapIntensity: 0.12 });
   // 砖块边缘一圈克制的冷白 Fresnel，把小屋轮廓从远山里切出来
   bMat.onBeforeCompile = sh => {
-    sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwp = instanceMatrix * wp;\n#endif\nvWY = (modelMatrix * wp).y; }');
-    sh.fragmentShader = 'varying float vWY;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1. - 0.24 * smoothstep(1.95, 2.5, vWY) * (1. - smoothstep(2.55, 2.75, vWY));')   // 檐下两层砖压暗，读出挑檐
+    sh.vertexShader = 'varying float vWY; varying float vLY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwp = instanceMatrix * wp;\n#endif\nvWY = (modelMatrix * wp).y; vLY = position.y; }');
+    sh.fragmentShader = 'varying float vWY; varying float vLY;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.82, 1., smoothstep(-0.5, -0.4, vLY)) * mix(1., 0.95, smoothstep(0.42, 0.5, vLY));\ndiffuseColor.rgb *= 1. - 0.24 * smoothstep(1.95, 2.5, vWY) * (1. - smoothstep(2.55, 2.75, vWY));')   // 檐下两层砖压暗，读出挑檐
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += vec3(0.82, 0.88, 0.9) * pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 3.) * 0.14;'); };
   const inst = new THREE.InstancedMesh(bGeo, bMat, bricks.length);
   inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

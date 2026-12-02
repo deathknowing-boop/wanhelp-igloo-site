@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=50';
+import { createHero, fbm } from './hero.js?v=51';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -430,8 +430,10 @@ function geoSpray() {
   { const nz = new THREE.LatheGeometry([[0, 0.0], [0.075, 0.0], [0.075, 0.05], [0.055, 0.06], [0.055, 0.11], [0.03, 0.115], [0.022, 0.1], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 24); nz.rotateZ(-Math.PI / 2); nz.translate(0.85, 1.02, 0); nz.userData.tone = 'white'; out.push(nz);   // 两级台肩喷嘴，端面内凹出喷孔
     const hole = cyl(0.02, 0.01, 0, 0, 0, 'dark'); hole.rotateZ(Math.PI / 2); hole.translate(0.952, 1.02, 0); out.push(hole); }
   { const c = new THREE.LatheGeometry([[0.2, 0.59], [0.262, 0.592], [0.262, 0.61], [0.248, 0.62], [0.27, 0.632], [0.27, 0.86], [0.2, 0.865]].map(([x, y]) => new THREE.Vector2(x, y)), 48); c.userData.tone = 'white'; out.push(c); }   // 一体主套筒（约占颈圈 75%）+ 薄底缘，上沿嵌进喷头底面
+  { const d = new THREE.CylinderGeometry(0.045, 0.045, 0.012, 20); d.rotateX(Math.PI / 2); d.translate(0, 0, 0.58); d.rotateY(0.3); d.translate(0, -0.53, 0); d.userData.tone = 'lime'; out.push(d); }   // 标签右侧一枚青柠小圆标
   { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.02, 80, 1, true); t.translate(0, -0.252, 0); t.userData.tone = 'lime'; out.push(t); }   // 标签上缘一道青柠窄边
-  [[-0.42, 0.9, 0.03], [-0.52, 0.62, 0.016], [-0.6, 0.7, 0.016], [-0.68, 0.48, 0.016]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -w / 2, w); t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
+  [[-0.4, 0.86, 0.034], [-0.5, 0.56, 0.014], [-0.56, 0.38, 0.014]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -0.46, w);   // 左对齐一粗两细，不再是居中倒梯形占位条
+ t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
