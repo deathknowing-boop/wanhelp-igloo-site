@@ -1,13 +1,12 @@
 // Wanhelp · 冰雾点云展台（参考 igloo.inc 的氛围，原创实现）
 import * as THREE from 'three';
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=21';
+import { createHero, fbm } from './hero.js?v=22';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -91,6 +90,7 @@ const COL = {
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const PR_U = { value: renderer.getPixelRatio() }, PR_UNIS = [PR_U];   // 所有点精灵共用，换屏时一起更新
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
@@ -104,7 +104,26 @@ const CAM_BASE = new THREE.Vector3(0, 0.45, 8.6);
 camera.position.copy(CAM_BASE);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// 影棚环境：上亮下暗的柔和渐变 + 三条软箱灯带（主光竖条、顶部长条、背后轮廓条），给清漆和金属拉出干净的条状高光
+function studioEnv() {
+  const env = new THREE.Scene();
+  const dome = new THREE.SphereGeometry(30, 48, 24), c = [], P = dome.attributes.position;
+  for (let i = 0; i < P.count; i++) { const h = P.getY(i) / 30, v = 0.28 + 0.62 * THREE.MathUtils.smoothstep(h, -0.6, 0.9); c.push(v, v * 1.01, v * 0.99); }
+  dome.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  env.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const strip = (w, h, I, pos, look) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 0.98).multiplyScalar(I), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(...look); env.add(m);
+  };
+  strip(3.2, 14, 9, [-12, 2, 10], [0, 0, 0]);    // 左前竖条（主高光）
+  strip(22, 2.4, 6, [0, 16, 2], [0, 0, 0]);      // 顶部长条
+  strip(2.2, 12, 7, [14, 3, -12], [0, 0, 0]);    // 右后轮廓条
+  strip(10, 1.2, 3, [6, -1, 14], [0, 0, 0]);     // 右前低位补光条
+  const rt = pmrem.fromScene(env, 0.035);
+  env.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
+  return rt.texture;
+}
+scene.environment = studioEnv();
 
 scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.75));
 const key = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -145,7 +164,7 @@ const podium = new THREE.Group();
 podium.position.y = -2.05;
 scene.add(podium);
 {
-  const steps = [[1.55, 0.0], [2.6, -0.16], [3.9, -0.34], [5.6, -0.5], [8.5, -0.62], [22, -0.7]];
+  const steps = [[1.55, 0.0], [2.6, -0.16], [3.9, -0.34], [5.6, -0.5], [8.5, -0.62], [70, -0.7]];
   const pts = [new THREE.Vector2(0, 0.06)];
   steps.forEach(([r, y], i) => {
     pts.push(new THREE.Vector2(r - 0.04, y + 0.06));
@@ -154,6 +173,12 @@ scene.add(podium);
   });
   const geo = new THREE.LatheGeometry(pts, 160);
   const mat = new THREE.MeshStandardMaterial({ color: 0xc4cbc7, map: marbleTex(), roughness: 0.32, metalness: 0.25, envMapIntensity: 1.0 });
+  // 无缝影棚：地面按半径淡进背景色，不再出现硬地平线
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uBg = { value: COL.bg };
+    sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = 'uniform vec3 uBg; varying vec3 vWP;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uBg, smoothstep(9., 24., length(vWP.xz)));');
+  };
   podium.add(new THREE.Mesh(geo, mat));
 
   // 台阶发光边
@@ -189,7 +214,7 @@ const beam = (() => {
     fragmentShader: `uniform float uTime; uniform vec3 uCol; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main(){ float edge = pow(1.-abs(dot(vN,vV)), 2.2);
         float a = edge * smoothstep(0.,.35,vUv.y) * (0.55+0.45*sin(vUv.x*60.+uTime*.6)*sin(vUv.x*13.-uTime*.3));
-        gl_FragColor = vec4(uCol, a*0.10); }`,
+        gl_FragColor = vec4(uCol, a*0.05*(1.-pow(edge,6.))); }`,
   });
   const b = new THREE.Mesh(g, m);
   b.position.y = 1.0;
@@ -243,7 +268,7 @@ const dust = (() => {
   g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    uniforms: { uTime: { value: 0 }, uPR: PR_U },
     vertexShader: `attribute float aS; uniform float uTime,uPR; varying float vA;
       void main(){ vec3 p=position; p.y += mod(uTime*0.08*(0.4+aS)+aS*9., 9.) - 4.5 + 2.0; p.x += sin(uTime*.2+aS*30.)*.3;
         vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
@@ -535,7 +560,21 @@ vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=
 vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
 vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
 return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
-vec3 curl(vec3 p){ return vec3(snoise(p+vec3(0.,11.3,0.)), snoise(p+vec3(23.1,0.,7.)), snoise(p+vec3(5.,3.,31.))); }
+float snoised(vec3 v, out vec3 gr){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
+vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);vec4 m2=m*m;vec4 m4=m2*m2;
+vec4 px=vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3));vec4 tp=m2*m*px;
+gr=42.*(-8.*(tp.x*x0+tp.y*x1+tp.z*x2+tp.w*x3)+m4.x*p0+m4.y*p1+m4.z*p2+m4.w*p3);
+return 42.*dot(m4,px);}
+// 无散度的 bitangent 噪声（两个梯度叉乘）：粒子沿流线打旋，不会聚团下沉
+vec3 curl(vec3 p){ vec3 g1, g2; snoised(p, g1); snoised(p + vec3(31.4, -7., 12.), g2); return cross(g1, g2) * 0.32; }
 `;
 
 const cloudGeo = new THREE.BufferGeometry();
@@ -551,7 +590,7 @@ cloudGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4);
 const cloudMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
   uniforms: {
-    uTime: { value: 0 }, uProg: { value: 1 }, uPR: { value: renderer.getPixelRatio() },
+    uTime: { value: 0 }, uProg: { value: 1 }, uPR: PR_U,
     uInk: { value: COL.ink }, uMint: { value: COL.mint }, uLime: { value: COL.lime },
     uFogCol: { value: COL.fog }, uIntro: { value: 0 }, uIdle: { value: 0 }, uEx: { value: 1.5 }, uFront: { value: 99 }, uVis: { value: 1 }, uMouse: { value: new THREE.Vector3(99, 99, 99) },
   },
@@ -635,7 +674,7 @@ const orbit = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aR', new THREE.BufferAttribute(r, 2));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uKick: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uPR: PR_U, uKick: { value: 0 } },
     vertexShader: `attribute vec2 aR; uniform float uTime,uPR,uKick; varying float vA;
       void main(){ float a = aR.x*6.2832 + uTime*(0.25+aR.y*0.35)*(1.+uKick*3.);
         float rad = 1.9 + aR.y*0.9 + sin(aR.x*40.+uTime)*0.08 + uKick*0.6;
@@ -682,14 +721,14 @@ const finalPass = new ShaderPass({
       vec2 off = c * uAb * (1. + r2 * 6.);
       vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
       col *= mix(vec3(1.), uTint, .05);
-      col *= 1. - r2 * 0.08;                                   // 暗角
-      col += (h(vUv * 900. + fract(uTime) * 37.) - .5) * 0.01; // 颗粒
-      col = mix(col, vec3(1.02), uWhite);
+      col *= 1. - r2 * 0.11;                                   // 暗角
+      col += (h(vUv * 900. + fract(uTime) * 37.) - .5) * 0.018; // 颗粒
+      col = mix(col, vec3(1.), uWhite);
       gl_FragColor = vec4(col, 1.);
     }`,
 });
-composer.addPass(finalPass);
 composer.addPass(new OutputPass());
+composer.addPass(finalPass);   // 放在色调映射之后：白闪是真白，颗粒/暗角按人眼均匀
 
 // ───────── 声音（默认关，点开后用 WebAudio 合成） ─────────
 const audio = { ctx: null, on: false, master: null };
@@ -778,6 +817,7 @@ function setMode(m) {
   document.body.classList.toggle('mode-show', m === 'show');
   renderPass.scene = m === 'hero' ? hero.scene : scene;
   renderPass.camera = m === 'hero' ? hero.camera : camera;
+  renderer.shadowMap.autoUpdate = m === 'hero';   // 展示页不用阴影，省掉每帧 2048² 阴影图
   if (m === 'show') { white = 1; intro = 0; abKick = 1; renderUI(cur); whoosh(); wheelLock = performance.now() + 1200; }
   else { hp = 0.97; hpT = 0.8; white = 0.9; wheelLock = performance.now() + 600; }
 }
@@ -819,8 +859,13 @@ function drawTrackers(alpha) {
   svg.style.opacity = alpha;
   if (alpha < 0.01) return;
   const pts = hero.trackers();
-  tPoly.setAttribute('points', pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
-  pts.forEach((p, k) => { tG[k].setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`); tG[k].lastChild.textContent = p.n; });
+  const vis = pts.filter(p => p.vis);
+  tPoly.setAttribute('points', vis.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+  pts.forEach((p, k) => {
+    const g = tG[k]; g.style.display = p.vis ? '' : 'none'; if (!p.vis) return;
+    g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+    if (g.lastChild.textContent !== p.n) { g.lastChild.textContent = p.n; const w = p.n.length * 7 + 12; g.firstChild.setAttribute('width', w); g.firstChild.setAttribute('x', -w / 2); }
+  });
 }
 
 // 拖拽旋转 + 鼠标视差
@@ -879,8 +924,7 @@ function drawNote() {
   noteEl.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
   nDot.setAttribute('cx', x.toFixed(1)); nDot.setAttribute('cy', y.toFixed(1));
   nLine.setAttribute('x1', x.toFixed(1)); nLine.setAttribute('y1', y.toFixed(1));
-  nLine.setAttribute('x2', (left ? bx + noteEl.offsetWidth : bx).toFixed(1)); nLine.setAttribute('y2', (by + 28).toFixed(1));
-  noteEl.style.setProperty('--h', '');
+  nLine.setAttribute('x2', (left ? bx + W : bx).toFixed(1)); nLine.setAttribute('y2', (by + 28).toFixed(1));
 }
 let typeTimer2;
 function typeText2(el, txt) {
@@ -991,6 +1035,8 @@ addEventListener('resize', () => {
   camera.fov = innerWidth < 800 ? 48 : 34;
   camera.updateProjectionMatrix();
   hero.camera.aspect = innerWidth / innerHeight; hero.camera.updateProjectionMatrix();
+  const pr = Math.min(devicePixelRatio, innerWidth * devicePixelRatio > 2400 ? 1.5 : 1.75);
+  if (pr !== renderer.getPixelRatio()) { renderer.setPixelRatio(pr); composer.setPixelRatio(pr); PR_UNIS.forEach(u => (u.value = pr)); hero.setPR(pr); }
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
 dispatchEvent(new Event('resize'));
@@ -1005,6 +1051,11 @@ dispatchEvent(new Event('resize'));
   }, 60);
 })();
 setMode('hero'); white = 0; hp = 0; hpT = 0;
+// 预编译：对着合成器真实的 HalfFloat 目标编，且把隐藏的展品也编上，避免首次进展示页卡顿
+SOLIDS.forEach(g => (g.visible = true));
+renderer.setRenderTarget(composer.readBuffer);
 renderer.compile(scene, camera); renderer.compile(hero.scene, hero.camera);
+renderer.setRenderTarget(null);
+SOLIDS.forEach(g => (g.visible = false));
 tick();
 window.__wh = { go, setMode, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };

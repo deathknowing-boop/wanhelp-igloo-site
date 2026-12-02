@@ -42,6 +42,7 @@ export function createHero(renderer, envTex, COL) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
   sun.position.set(-10, 5.5, 4); scene.add(sun); scene.add(sun.target);
   // 柔和投影：砖块投到雪地上、雪丘互相遮挡
+  const PR_H = { value: renderer.getPixelRatio() };
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 4;
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 34 });
@@ -128,7 +129,7 @@ export function createHero(renderer, envTex, COL) {
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aS', new THREE.BufferAttribute(ds, 1)); dg.setAttribute('aH', new THREE.BufferAttribute(dh, 2));
   const drift = new THREE.Points(dg, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: fogTime, uPR: { value: renderer.getPixelRatio() } },
+    uniforms: { uTime: fogTime, uPR: PR_H },
     vertexShader: `attribute float aS; attribute vec2 aH; uniform float uTime,uPR; varying float vA;
       void main(){ vec3 p = position; float f = fract(uTime * (0.25 + aS * 0.3) + aS * 17.);
         p.x += f * ${SPAN}.;
@@ -216,7 +217,7 @@ export function createHero(renderer, envTex, COL) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('aS', new THREE.BufferAttribute(ss, 1));
   const snow = new THREE.Points(sg, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    uniforms: { uTime: { value: 0 }, uPR: PR_H },
     vertexShader: `attribute float aS; uniform float uTime,uPR; varying float vA;
       void main(){ vec3 p = position; float t = uTime*(0.5+aS*0.6);
         p.y = mod(p.y - t, 14.) - 1.; p.x = mod(p.x + t*1.4 + sin(t+aS*20.)*0.5 + 20., 40.) - 20.;
@@ -230,12 +231,13 @@ export function createHero(renderer, envTex, COL) {
   const trackIdx = [];
   const front = bricks.map((b, i) => [b, i]).filter(([b]) => b.pos.z > HD - 0.01 && b.row >= 1 && b.row <= 5);
   for (let k = 0; k < 4; k++) trackIdx.push(front[Math.floor((k + 0.5) / 4 * front.length)][1]);
-  const trackNums = trackIdx.map(() => 20 + Math.floor(rnd() * 70));
+  // 标签有实际含义：拼装进度、已砌砖数、香港经纬度
+  let doneNow = 0, placedNow = 0;
 
   // ── 每帧更新 ──
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qa = new THREE.Quaternion(), tmpP = new THREE.Vector3(), sc = new THREE.Vector3();
   const worldPos = bricks.map(() => new THREE.Vector3()), eTmp = new THREE.Euler(), SQ = new THREE.Vector3(0.91, 0.87, 0.96);
-  let lastNum = 0;
+  const GLOW_BASE = new THREE.Color('#eaffc8');
   function update(dt, t, hp, mouse) {
     // 拼装进度：起始时下面几排已就位
     const P = 0.5 + THREE.MathUtils.smoothstep(hp, 0, 0.6) * 0.6;
@@ -253,13 +255,13 @@ export function createHero(renderer, envTex, COL) {
       worldPos[i].copy(tmpP);
     });
     inst.instanceMatrix.needsUpdate = true;
-    const done = placed / bricks.length;
+    const done = placed / bricks.length; doneNow = done; placedNow = Math.round(placed);
     // 发光体只跟着已砌好的高度长
     const wallDone = THREE.MathUtils.clamp((done - 0.2) / 0.55, 0.05, 1);
     cb.scale.y = wallDone; cb.position.y = base - BH * 0.5 + (ROWS * BH) * wallDone * 0.5;
     roofIn.visible = done > 0.9;
     const glow = 0.3 + done * 0.6 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 1.8;
-    glowMat.color.set('#eaffc8').multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
+    glowMat.color.copy(GLOW_BASE).multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
     inner.intensity = glow * 3.5;
     spill.material.opacity = 0.015 + glow * 0.025;
     snow.material.uniforms.uTime.value = t; skyTime.value = t; fogTime.value = t;
@@ -273,16 +275,15 @@ export function createHero(renderer, envTex, COL) {
     camera.lookAt(0, THREE.MathUtils.lerp(1.9, 1.6, a1) - a2 * 0.6, 0);
     camera.fov = 32 + a2 * 14; camera.updateProjectionMatrix();
 
-    // 数字每隔一会儿跳一下
-    if (t - lastNum > 0.6) { lastNum = t; trackNums.forEach((n, k) => (trackNums[k] = Math.max(10, Math.min(99, n + Math.round((rnd() - 0.5) * 6))))); }
   }
   // 屏幕坐标
   const v = new THREE.Vector3();
   function trackers() {
+    const lab = [Math.round(doneNow * 100) + '%', placedNow + '/' + bricks.length, '22.3°N', '114.2°E'];
     return trackIdx.map((i, k) => {
       v.copy(worldPos[i]).project(camera);
-      return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, n: trackNums[k], vis: v.z < 1 };
-    });
+      return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, n: lab[k], vis: v.z < 1 };
+    }).sort((a, b) => a.x - b.x);
   }
-  return { scene, camera, update, trackers };
+  return { scene, camera, update, trackers, setPR: pr => (PR_H.value = pr) };
 }
