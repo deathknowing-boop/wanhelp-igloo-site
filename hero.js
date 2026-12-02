@@ -42,9 +42,9 @@ export function createHero(renderer, envTex, COL) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
   sun.position.set(-10, 5.5, 4); scene.add(sun); scene.add(sun.target);
   // 柔和投影：砖块投到雪地上、雪丘互相遮挡
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.shadow.radius = 4;
-  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 });
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 34 });
 
   // GLSL 值噪声，给天空、雾带用
   const GN = `float gh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -67,7 +67,7 @@ export function createHero(renderer, envTex, COL) {
   })));
 
   // ── 地形：中间一块平台，四周起伏，远处山脊 ──
-  const SZ = 170, SEG = 320;
+  const SZ = 170, SEG = 240;
   const tg = new THREE.PlaneGeometry(SZ, SZ, SEG, SEG); tg.rotateX(-Math.PI / 2);
   const P = tg.attributes.position;
   const heightAt = (x, z) => {
@@ -98,7 +98,7 @@ export function createHero(renderer, envTex, COL) {
   const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({
     color: 0xffffff, vertexColors: true, roughness: 0.96, metalness: 0, bumpMap: snowMap, bumpScale: 5, envMapIntensity: 0.12,
   }));
-  terrain.receiveShadow = true; terrain.castShadow = true;
+  terrain.receiveShadow = true;
   scene.add(terrain);
 
   // ── 远处一层层飘动的雾带（面朝镜头的大片，噪声滚动） ──
@@ -192,7 +192,14 @@ export function createHero(renderer, envTex, COL) {
   scene.add(inst);
 
   // 屋内发光体（从砖缝透出来）
-  const glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#eaffc8'), fog: false });
+  const glowTex = (() => {   // 屋内光：底部最亮、往上渐暗，带一点不均匀，看起来像光而不是一块色板
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#d9e8c4'); g.addColorStop(1, '#8fa58a');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`; x.fillRect(Math.random() * 64, Math.random() * 256, 6, 18); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#eaffc8'), map: glowTex, fog: false });
   const core = new THREE.Group();
   const cb = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - 0.35, ROWS * BH - 0.05, 2 * HD - 0.35), glowMat); cb.position.y = base + ROWS * BH * 0.5 - BH * 0.5; core.add(cb);
   const roofIn = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-HD + 0.15, 0), new THREE.Vector2(HD - 0.15, 0), new THREE.Vector2(0, ridge - wallTop - 0.25)]), { depth: 2 * HW - 0.35, bevelEnabled: false }), glowMat);
@@ -227,7 +234,7 @@ export function createHero(renderer, envTex, COL) {
 
   // ── 每帧更新 ──
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qa = new THREE.Quaternion(), tmpP = new THREE.Vector3(), sc = new THREE.Vector3();
-  const worldPos = bricks.map(() => new THREE.Vector3());
+  const worldPos = bricks.map(() => new THREE.Vector3()), eTmp = new THREE.Euler(), SQ = new THREE.Vector3(0.91, 0.87, 0.96);
   let lastNum = 0;
   function update(dt, t, hp, mouse) {
     // 拼装进度：起始时下面几排已就位
@@ -239,9 +246,9 @@ export function createHero(renderer, envTex, COL) {
       const hover = (1 - a);
       tmpP.lerpVectors(b.from, b.pos, a);
       tmpP.y += Math.sin(a * Math.PI) * 0.6 + Math.sin(t * 0.9 + b.phase) * 0.12 * hover;
-      q.setFromEuler(b.rot); qa.setFromEuler(new THREE.Euler(b.fromRot.x + t * 0.15 * hover, b.fromRot.y, b.fromRot.z));
+      q.setFromEuler(b.rot); qa.setFromEuler(eTmp.set(b.fromRot.x + t * 0.15 * hover, b.fromRot.y, b.fromRot.z));
       qa.slerp(q, a);
-      sc.copy(b.size).multiply(new THREE.Vector3(0.91, 0.87, 0.96));
+      sc.copy(b.size).multiply(SQ);
       m4.compose(tmpP, qa, sc); inst.setMatrixAt(i, m4);
       worldPos[i].copy(tmpP);
     });

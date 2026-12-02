@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=19';
+import { createHero, fbm } from './hero.js?v=21';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -39,6 +39,7 @@ const SLIDES = [
     desc: '在 App 写下要做什么，\n师傅报价，\n你拣人、约时间。' },
 ];
 // 转到对应角度会定格并出现解析：a = 从物体哪一侧看（弧度，0 = 正面），p = 指向的部位
+const AZ0 = -0.5;   // 所有解析角整体偏一点，默认停在 3/4 侧视而不是正面
 const NOTES = {
   logo:   [[0, [0, 0.75, 0.35], '一个平台', '维修、安装、清洁、副业接单，\n都在 Wanhelp 一个 App 里。'],
            [2.1, [1.15, 0.6, 0], '两边都是用户', '住户发需求，师傅和自由职业者接单，\n平台负责匹配。'],
@@ -472,24 +473,28 @@ float whH(vec3 p){ p = fract(p*0.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(
 float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
   return mix(mix(mix(whH(i),whH(i+vec3(1,0,0)),f.x),mix(whH(i+vec3(0,1,0)),whH(i+vec3(1,1,0)),f.x),f.y),
              mix(mix(whH(i+vec3(0,0,1)),whH(i+vec3(1,0,1)),f.x),mix(whH(i+vec3(0,1,1)),whH(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
-function solidMat(tone, U) {
+// 按物品给材质分类：布艺哑光带绒感、铝壳偏金属、家电烤漆高光
+const PROF = { sofa: 'fabric', laptop: 'alu', washer: 'enamel', aircon: 'enamel', lamp: 'enamel', mic: 'alu', spray: 'enamel' };
+function solidMat(tone, U, prof) {
+  const fabric = prof === 'fabric' && tone !== 'dark', alu = prof === 'alu' && (tone === 'white' || tone === 'dark'), enamel = prof === 'enamel' && tone !== 'dark';
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: tone === 'dark' ? 0.55 : 0.42, metalness: tone === 'dark' ? 0.25 : 0.0,
-    clearcoat: 0.45, clearcoatRoughness: 0.28, envMapIntensity: 0.75, fog: true,
-    sheen: 0.25, sheenRoughness: 0.7, sheenColor: new THREE.Color('#e4f2e8'),
+    color: TONES[tone], roughness: fabric ? 0.9 : alu ? 0.3 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
+    metalness: alu ? 0.7 : tone === 'dark' ? 0.25 : 0.0,
+    clearcoat: fabric ? 0 : enamel ? 0.8 : 0.45, clearcoatRoughness: enamel ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
+    sheen: fabric ? 1.0 : 0.25, sheenRoughness: fabric ? 0.45 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
+    sh.uniforms.uWeave = { value: fabric ? 1 : 0 }; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront, uWeave; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // 斑驳的石感 + 朝上的面落一层霜
-        float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4;
+        float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4 + uWeave * (sin(vOP.x*220.)*sin(vOP.y*220.+vOP.z*220.)) * 0.18;
         diffuseColor.rgb *= 0.78 + 0.34 * mot;
         float frost = smoothstep(0.35, 1.0, normalize(vON).y) * smoothstep(0.35, 0.75, whN(vOP*9.+3.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // 静止时：一块侵蚀区在模型上缓慢流过，那里化成粒子飘走
         float eD = edgeD(vOP, uTime), eF = uFront;
@@ -510,7 +515,7 @@ const SOLIDS = GEOS.map((geos, gi) => {
   // 同色零件合并成一个网格，零件再多也只有几次绘制
   const byTone = {};
   geos.forEach(geo => { const t = geo.userData.tone || 'green'; const n = geo.index ? geo.toNonIndexed() : geo.clone(); Object.keys(n.attributes).forEach(k => { if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); }); (byTone[t] ||= []).push(n); });
-  Object.entries(byTone).forEach(([t, list]) => g.add(new THREE.Mesh(mergeGeometries(list), solidMat(t, U))));
+  Object.entries(byTone).forEach(([t, list]) => g.add(new THREE.Mesh(mergeGeometries(list), solidMat(t, U, PROF[SLIDES[gi].key]))));
   g.userData.U = U; g.visible = false;
   return g;
 });
@@ -614,6 +619,12 @@ const cloudMat = new THREE.ShaderMaterial({
 const cloud = new THREE.Points(cloudGeo, cloudMat);
 const holder = new THREE.Group();
 holder.position.y = 0.15; holder.scale.setScalar(1.12);
+// 每件物品的包围盒：让底部落在展台上，镜头对准物体中心，解析框避开物体
+const HS = 1.12, FLOOR = -1.95;
+const BOX = SHAPES.map(sh => new THREE.Box3().setFromArray(sh.pos));
+const BASEY = BOX.map(b => FLOOR - b.min.y * HS);
+const CENY = BOX.map((b, i) => BASEY[i] + (b.min.y + b.max.y) * 0.5 * HS);
+let baseY = BASEY[0], cenY = CENY[0];
 holder.add(cloud); SOLIDS.forEach(g => holder.add(g));
 scene.add(holder);
 
@@ -642,12 +653,21 @@ const orbit = (() => {
   const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, 'rgba(10,30,18,0.75)'); gr.addColorStop(0.45, 'rgba(10,30,18,0.3)'); gr.addColorStop(1, 'rgba(10,30,18,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0.35 }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = -2.05 + 0.075; scene.add(sh);
 }
+// 接触阴影：物体脚下一块更实的暗斑，跟着物体大小走、物体化成粒子时淡出
+const contact = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(8,22,14,0.8)'); gr.addColorStop(0.35, 'rgba(8,22,14,0.5)'); gr.addColorStop(0.7, 'rgba(8,22,14,0.12)'); gr.addColorStop(1, 'rgba(8,22,14,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = -2.05 + 0.08; m.renderOrder = 1; scene.add(m); return m;
+})();
 
 // ───────── 后期：辉光 + 色差 + 颗粒 + 暗角 ─────────
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
 const renderPass = new RenderPass(scene, camera);
 composer.addPass(renderPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.6, 0.9);
@@ -742,7 +762,7 @@ function go(next) {
   A.array.set(SHAPES[cur].pos); NA.array.set(SHAPES[cur].nrm);
   B.array.set(SHAPES[next].pos); NB.array.set(SHAPES[next].nrm);
   [A, B, NA, NB].forEach(a => (a.needsUpdate = true));
-  progT = 0; idleT = 0; vEl = 0; abKick = 1; spinKick = 1; spinAng = 0;
+  progT = 0; idleT = 0; vEl = 0; wheelAcc = 0; abKick = 1; spinKick = 1; spinAng = 0;
   prev = cur; cur = next; renderUI(cur); whoosh();
   setTimeout(() => (busy = false), 1500);
 }
@@ -773,16 +793,19 @@ addEventListener('keydown', e => {
 });
 addEventListener('wheel', e => {
   if (mode === 'hero') { step(Math.sign(e.deltaY), Math.min(Math.abs(e.deltaY), 120) / 1400); return; }
+  const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+  if (busy) { wheelAcc = 0; return; }                       // 切换中吃掉触控板惯性
+  if (gap > 220) wheelAcc = 0;
   wheelAcc += e.deltaY; if (Math.abs(wheelAcc) > 80) { step(Math.sign(wheelAcc)); wheelAcc = 0; }
 }, { passive: true });
-let touchP = null;
-addEventListener('touchstart', e => (touchP = [e.touches[0].clientX, e.touches[0].clientY]));
+let touchP = null, lastWheel = 0;
+addEventListener('touchstart', e => (touchP = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]));
 addEventListener('touchmove', e => {
   if (mode !== 'hero' || !touchP) return;
   const y = e.touches[0].clientY; step(Math.sign(touchP[1] - y), Math.abs(touchP[1] - y) / 900); touchP[1] = y;
 });
 addEventListener('touchend', e => {
-  if (!touchP || mode !== 'show') return (touchP = null);
+  if (!touchP || mode !== 'show' || performance.now() - touchP[2] > 280) return (touchP = null);   // 只有快速轻扫才切换，慢拖是转镜头
   const dx = e.changedTouches[0].clientX - touchP[0], dy = e.changedTouches[0].clientY - touchP[1];
   const d = Math.abs(dx) > Math.abs(dy) ? -dx : dy;
   if (Math.abs(d) > 40) step(d > 0 ? 1 : -1); touchP = null;
@@ -832,30 +855,37 @@ addEventListener('pointermove', e => {
 
 // 解析标注：3D 锚点 → 屏幕，连线到说明框
 const noteEl = $('note'), noteSvg = $('noteSvg'), nLine = noteSvg.querySelector('line'), nDot = noteSvg.querySelector('circle');
-let noteShown = '', _np = new THREE.Vector3();
+let noteShown = '', _np = new THREE.Vector3(), _nb = new THREE.Vector3(), noteW = 0, noteH = 0, noteOn = false;
 function drawNote() {
   const on = noteIdx >= 0;
-  noteEl.classList.toggle('on', on); noteSvg.classList.toggle('on', on);
+  if (on !== noteOn) { noteOn = on; noteEl.classList.toggle('on', on); noteSvg.classList.toggle('on', on); document.body.classList.toggle('note-on', on); }
   if (!on) { noteShown = ''; return; }
   const key = SLIDES[cur].key + noteIdx, nt = NOTES[SLIDES[cur].key][noteIdx];
   if (noteShown !== key) {
     noteShown = key; const tot = NOTES[SLIDES[cur].key].length;
     noteEl.querySelector('.nidx').textContent = `解析 ${noteIdx + 1} / ${tot}`;
-    noteEl.querySelector('b').textContent = nt[2]; typeText2(noteEl.querySelector('p'), nt[3]);
+    noteEl.querySelector('b').textContent = nt[2]; typeText2(noteEl.querySelector('p'), nt[3]); noteW = 0; noteH = 0;
   }
   _np.fromArray(nt[1]); holder.localToWorld(_np); _np.project(camera);
   const x = (_np.x * 0.5 + 0.5) * innerWidth, y = (-_np.y * 0.5 + 0.5) * innerHeight;
-  const left = x < innerWidth * 0.5 || x + 150 + noteEl.offsetWidth > innerWidth * 0.96 - 430;   // 说明框放外侧，避开右侧信息栏
-  const bx = left ? x - 150 - noteEl.offsetWidth : x + 150, by = y - 110;
+  // 物体在屏幕上的左右边界：解析框贴在物体外侧，不压住物体
+  const b = BOX[cur]; let sx0 = 1e9, sx1 = -1e9;
+  for (let k = 0; k < 8; k++) { _nb.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z); holder.localToWorld(_nb).project(camera); const px = (_nb.x * 0.5 + 0.5) * innerWidth; sx0 = Math.min(sx0, px); sx1 = Math.max(sx1, px); }
+  const W = noteW || (noteW = noteEl.offsetWidth), H2 = noteH || (noteH = noteEl.offsetHeight), gap = 36, rightLimit = innerWidth * 0.96 - 440;
+  const fitL = sx0 - gap - W >= 24, fitR = sx1 + gap + W <= rightLimit;
+  const left = fitL && (!fitR || x < (sx0 + sx1) / 2);
+  const bx = left ? sx0 - gap - W : fitR ? sx1 + gap : Math.max(24, sx0 - gap - W);
+  const by = THREE.MathUtils.clamp(y - H2 * 0.5, 90, innerHeight - H2 - 130);
   noteEl.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
   nDot.setAttribute('cx', x.toFixed(1)); nDot.setAttribute('cy', y.toFixed(1));
   nLine.setAttribute('x1', x.toFixed(1)); nLine.setAttribute('y1', y.toFixed(1));
   nLine.setAttribute('x2', (left ? bx + noteEl.offsetWidth : bx).toFixed(1)); nLine.setAttribute('y2', (by + 28).toFixed(1));
+  noteEl.style.setProperty('--h', '');
 }
 let typeTimer2;
 function typeText2(el, txt) {
   clearInterval(typeTimer2); el.innerHTML = ''; let i = 0;
-  typeTimer2 = setInterval(() => { i++; el.innerHTML = txt.slice(0, i).replace(/\n/g, '<br>'); if (i >= txt.length) clearInterval(typeTimer2); }, 22);
+  typeTimer2 = setInterval(() => { i++; el.innerHTML = txt.slice(0, i).replace(/\n/g, '<br>'); if (i >= txt.length) { clearInterval(typeTimer2); noteW = 0; noteH = 0; } }, 22);
 }
 
 // 时钟
@@ -903,7 +933,10 @@ function tick() {
 
   spinAng += (Math.PI * 2 - spinAng) * Math.min(1, dt * 1.6) * (spinKick > 0.02 ? 1 : 0);
   holder.rotation.y = Math.sin(t * 0.32) * 0.06 + spinAng;
-  holder.position.y = 0.15 + Math.sin(t * 0.8) * 0.06;
+  { const k = 1 - Math.exp(-dt * 4); baseY += (BASEY[cur] - baseY) * k; cenY += (CENY[cur] - cenY) * k; }
+  holder.position.y = baseY;
+  contact.material.opacity = 0.85 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
+  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); }
   // 实体 ↔ 粒子：旧的溶成粒子，粒子飞去新造型，再凝成实体
   const S = THREE.MathUtils.smoothstep, introDis = 1 - S(ie, 0.55, 1);
   SOLIDS.forEach((g, i) => (g.visible = false));
@@ -918,7 +951,7 @@ function tick() {
   orbit.material.uniforms.uTime.value = t; SOLIDS.forEach(g => { g.userData.U.uTime.value = t; }); orbit.material.uniforms.uKick.value = abKick;
   lattice.rotation.y = -t * 0.05;
   halo.scale.setScalar(1 + Math.sin(t * 1.3) * 0.01 + abKick * 0.06);
-  podium.children.forEach(c => { if (c.userData.base !== undefined) c.material.color.setScalar(1).lerp(COL.lime, 0.25 + 0.25 * Math.sin(t * 1.5 - c.userData.base * 0.7)).multiplyScalar(1.35 + abKick * 1.0); });
+  podium.children.forEach(c => { if (c.userData.base !== undefined) c.material.color.setScalar(c.userData.base ? 0.86 : 1).lerp(COL.lime, (c.userData.base ? 0.1 : 0.3) + 0.15 * Math.sin(t * 1.5 - c.userData.base * 0.7)).multiplyScalar((c.userData.base ? 0.95 : 1.12) + abKick * 0.8); });
   huds.forEach(h => { h.material.opacity = 0.06 + 0.03 * Math.sin(t * 0.7 + h.userData.phase) + abKick * 0.06; h.position.y += Math.sin(t * 0.3 + h.userData.phase) * 0.0008; });
 
   // 相机：开场推进 + 视差
@@ -932,7 +965,7 @@ function tick() {
   // 吸附到最近的解析角度
   const notes = NOTES[SLIDES[cur].key] || [], H = holder.rotation.y - spinAng;   // 切换时的自转不参与吸附
   let snapT = null, best = 9, bi = -1;
-  notes.forEach(([a], i) => { const tgt = a + H + Math.round((tAz - a - H) / (Math.PI * 2)) * Math.PI * 2; const d = Math.abs(tgt - tAz); if (d < best) { best = d; snapT = tgt; bi = i; } });
+  notes.forEach(([a0], i) => { const a = a0 + AZ0; const tgt = a + H + Math.round((tAz - a - H) / (Math.PI * 2)) * Math.PI * 2; const d = Math.abs(tgt - tAz); if (d < best) { best = d; snapT = tgt; bi = i; } });
   const still = !drag && Math.abs(vAz) < 0.004 && Math.abs(vEl) < 0.004 && progT > 0.6;
   if (still && snapT !== null) tAz += (snapT - tAz) * (1 - Math.exp(-dt * 3.5));
   if (still) tEl += (0.08 - tEl) * (1 - Math.exp(-dt * 0.9));   // 松手后慢慢回到平视
@@ -941,8 +974,9 @@ function tick() {
   camEl += (THREE.MathUtils.clamp(tEl + mSm.y * 0.08, -0.08, 1.45) - camEl) * kc;
   noteIdx = still && best < 0.06 && progT >= 1 && mode === 'show' ? bi : -1;
   camR += (CAM_BASE.z + (1 - ie) * 5 - camR) * (1 - Math.exp(-dt * 3.5));
-  camera.position.set(Math.sin(camAz) * Math.cos(camEl) * camR, 0.25 + Math.sin(camEl) * camR, Math.cos(camAz) * Math.cos(camEl) * camR);
-  camera.lookAt(0, 0.25 - camEl * 0.6, 0);
+  const cy = cenY * 0.9 + 0.1;
+  camera.position.set(Math.sin(camAz) * Math.cos(camEl) * camR, cy + Math.sin(camEl) * camR, Math.cos(camAz) * Math.cos(camEl) * camR);
+  camera.lookAt(0, cy - camEl * 0.6, 0);
 
   drawNote();
   ray.setFromCamera(mouse, camera);
