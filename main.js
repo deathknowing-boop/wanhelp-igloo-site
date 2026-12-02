@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=56';
+import { createHero, fbm } from './hero.js?v=57';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -991,17 +991,18 @@ function drawNote() {
   const x = (_np.x * 0.5 + 0.5) * innerWidth, y = (-_np.y * 0.5 + 0.5) * innerHeight;
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;   // 视口高为 0（标签页隐藏）时投影是 NaN，跳过这一帧
   // 物体在屏幕上的左右边界：解析框贴在物体外侧，不压住物体
-  const b = BOX[cur]; let sx0 = 1e9, sx1 = -1e9;
-  for (let k = 0; k < 8; k++) { _nb.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z); holder.localToWorld(_nb).project(camera); const px = (_nb.x * 0.5 + 0.5) * innerWidth; sx0 = Math.min(sx0, px); sx1 = Math.max(sx1, px); }
+  const b = BOX[cur]; let sx0 = 1e9, sx1 = -1e9, sy0 = 1e9, sy1 = -1e9;
+  for (let k = 0; k < 8; k++) { _nb.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z); holder.localToWorld(_nb).project(camera); const px = (_nb.x * 0.5 + 0.5) * innerWidth, py = (-_nb.y * 0.5 + 0.5) * innerHeight; sx0 = Math.min(sx0, px); sx1 = Math.max(sx1, px); sy0 = Math.min(sy0, py); sy1 = Math.max(sy1, py); }
   const W = noteW || (noteW = noteEl.offsetWidth), H2 = noteH || (noteH = noteEl.offsetHeight), gap = 36, rightLimit = innerWidth * 0.96 - 440;
   const fitL = sx0 - gap - W >= 24, fitR = sx1 + gap + W <= rightLimit;
   const left = fitL && (!fitR || x < (sx0 + sx1) / 2);
-  const bx = left ? sx0 - gap - W : fitR ? sx1 + gap : Math.max(24, sx0 - gap - W);
-  const by = THREE.MathUtils.clamp(y - H2 * 0.5, 90, innerHeight - H2 - 130);
+  const stack = !fitL && !fitR, below = sy1 + 24 + H2 <= innerHeight - 130;   // 左右都放不下（偏方的视口）：卡片改放物体下方，放不下再放上方，不压住物体
+  const bx = stack ? THREE.MathUtils.clamp(sx0, 24, rightLimit - W) : left ? sx0 - gap - W : sx1 + gap;
+  const by = stack ? (below ? sy1 + 24 : Math.max(90, sy0 - 24 - H2)) : THREE.MathUtils.clamp(y - H2 * 0.5, 90, innerHeight - H2 - 130);
   noteEl.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
   nDot.setAttribute('cx', x.toFixed(1)); nDot.setAttribute('cy', y.toFixed(1));
   nLine.setAttribute('x1', x.toFixed(1)); nLine.setAttribute('y1', y.toFixed(1));
-  nLine.setAttribute('x2', (left ? bx + W : bx).toFixed(1)); nLine.setAttribute('y2', (by + 28).toFixed(1));
+  nLine.setAttribute('x2', (stack ? bx + 28 : left ? bx + W : bx).toFixed(1)); nLine.setAttribute('y2', (stack ? (below ? by : by + H2) : by + 28).toFixed(1));
 }
 let typeTimer2;
 function typeText2(el, txt) {
@@ -1109,7 +1110,7 @@ function tick() {
 }
 
 // 展品连同展台整体上移一截，让台面前缘落在底部导航上方
-function liftView() { const xo = innerWidth < 800 ? 0 : THREE.MathUtils.clamp((1700 - innerWidth) * 0.28, 0, 80); camera.setViewOffset(innerWidth, innerHeight, xo, innerHeight * 0.09, innerWidth, innerHeight); }   // 视口偏窄时展品整体左移，不贴进右侧正文
+function liftView() { const xo = innerWidth < 800 ? 0 : THREE.MathUtils.clamp((1700 - innerWidth) * 0.28, 0, innerWidth / innerHeight < 1.5 ? 150 : 80); camera.setViewOffset(innerWidth, innerHeight, xo, innerHeight * 0.09, innerWidth, innerHeight); }   // 视口偏窄时展品整体左移，不贴进右侧正文
 liftView(); camera.updateProjectionMatrix();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; liftView();

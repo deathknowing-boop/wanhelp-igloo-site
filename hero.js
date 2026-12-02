@@ -38,8 +38,8 @@ export function createHero(renderer, envTex, COL) {
 
   const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 200);
 
-  scene.add(new THREE.HemisphereLight(0xdfe6e1, 0x3a423d, 0.45));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+  scene.add(new THREE.HemisphereLight(0xdfe6e1, 0x3a423d, 0.32));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
   sun.position.set(-6, 10, 9.5);   // 主光挪到相机左前上方（方位约 32°、仰角约 42°），正墙亮、右墙暗
   scene.add(sun); scene.add(sun.target);
   // 柔和投影：砖块投到雪地上、雪丘互相遮挡
