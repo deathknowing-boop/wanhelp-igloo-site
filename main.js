@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=42';
+import { createHero, fbm } from './hero.js?v=43';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -97,6 +97,7 @@ renderer.toneMappingExposure = 0.92;
 
 const scene = new THREE.Scene();
 scene.background = COL.bg.clone();
+const RING_VH = { get value() { return renderer.domElement.height; } };   // 跟随自适应像素比   // 画布像素高度，台环屏幕空间淡出用
 scene.fog = new THREE.FogExp2(COL.fog, 0.012);
 
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
@@ -191,7 +192,8 @@ scene.add(podium);
     t.position.y = y + 0.05;
     if (i) t.material.onBeforeCompile = sh => {   // 外圈只留前弧，后弧淡出，不再和展品、引线叠出硬线
       sh.vertexShader = 'varying float vWZ;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWZ = (modelMatrix * vec4(transformed, 1.)).z;');
-      sh.fragmentShader = 'varying float vWZ;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(-1.2, 1.0, vWZ) * (1. - 0.75 * smoothstep(1.3, 2.5, vWZ));');   // 最靠镜头的前弧也淡出，不再切进底部导航
+      sh.fragmentShader = 'varying float vWZ;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(-1.2, 1.0, vWZ) * (1. - 0.75 * smoothstep(1.3, 2.5, vWZ)) * smoothstep(0.13, 0.26, gl_FragCoord.y / uVH);');   // 屏幕底部 26% 内再淡出，任何机位都不压底部导航
+      sh.uniforms.uVH = RING_VH; sh.fragmentShader = 'uniform float uVH;\n' + sh.fragmentShader;   // 最靠镜头的前弧也淡出，不再切进底部导航
     };
     t.userData.base = i;
     podium.add(t);
@@ -309,7 +311,7 @@ function geoSofa() {
     box(1.22, 0.24, 0.95, -0.63, -0.11, 0.1, 'lime'),  // 坐垫
     box(1.22, 0.24, 0.95, 0.63, -0.11, 0.1, 'lime'),
     box(1.2, 0.62, 0.2, -0.63, 0.2, -0.27, 'lime', 0.45), box(1.2, 0.62, 0.2, 0.63, 0.2, -0.27, 'lime', 0.45),   // 靠垫
-    ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.16, 6, 0.07); g.rotateX(-0.24); g.rotateZ(sx * 0.07); g.rotateY(sx * -0.12); g.translate(sx * 1.0, 0.22, -0.02); g.userData.tone = 'white'; return g; }),   // 抱枕：后仰、微斜
+    ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.2, 6, 0.08); { const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const e = Math.max((P.getX(k) / 0.23) ** 2, (P.getY(k) / 0.21) ** 2); P.setZ(k, P.getZ(k) * (1 - 0.6 * e)); P.setX(k, P.getX(k) * (1 - 0.08 * (P.getY(k) / 0.21) ** 2)); } g.computeVertexNormals(); } g.rotateX(-0.24); g.rotateZ(sx * 0.07); g.rotateY(sx * -0.12); g.translate(sx * 1.0, 0.22, -0.02); g.userData.tone = 'white'; return g; }),   // 抱枕：中间鼓、四边收薄，后仰微斜
     box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4),   // 底框
   ];
   // 靠垫上的拉扣、坐垫边的滚边
@@ -391,7 +393,7 @@ function geoAircon() {
     rbox(2.4, 0.06, 0.26, 0, -0.2, 0.36, 'lime', 0.4),
     rbox(0.42, 0.14, 0.04, 1.0, 0.48, 0.41, 'dark', 0.3),           // 显示窗
     rbox(3.0, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4)];              // 挂墙板
-  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.03, 0.05, 0, 0.62 - i * 0.07, 0.41, 'mint', 0.4));   // 进风格栅
+  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.035, 0.06, 0, 0.62 - i * 0.07, 0.41, 'green', 0.4));   // 叶片同机身色，靠暗槽读成风口   // 进风格栅
   out.push(rbox(2.56, 0.4, 0.02, 0, 0.445, 0.395, 'dark', 0.3));   // 格栅背后的暗槽，让横栅读成通风口而不是刻线
   [0.88, 0.98, 1.08].forEach((x, i) => out.push(ball(0.018, x, 0.48, 0.43, i ? 'white' : 'lime')));    // 指示灯
   for (let i = 0; i < 7; i++) out.push(rbox(0.02, 0.18, 0.2, -1.2 + i * 0.4, -0.12, 0.22, 'white', 0.4));   // 导风片
@@ -422,7 +424,8 @@ function geoSpray() {
     tube([[0, 0.6, 0], [0.05, 0, 0.1], [0.12, -0.8, 0.05], [0.25, -1.25, 0]], 0.022, 'white')];      // 吸管
   { const nz = cyl(0.05, 0.06, 0, 0, 0, 'dark'); nz.rotateZ(Math.PI / 2); nz.translate(0.87, 1.02, 0); out.push(nz); }
   [0.62, 0.7, 0.78].forEach(y => { const t = new THREE.TorusGeometry(0.245, 0.018, 8, 48); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'dark'; out.push(t); });  // 螺纹
-  [-0.3, -0.5, -0.7].forEach((y, i) => { const t = new THREE.CylinderGeometry(0.578, 0.578, i ? 0.016 : 0.09, 80, 1, true); t.translate(0, y, 0); t.userData.tone = i ? 'green' : 'lime'; out.push(t); });   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
+  { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.035, 80, 1, true); t.translate(0, -0.26, 0); t.userData.tone = 'lime'; out.push(t); }   // 标签上缘一道青柠窄边
+  [[-0.42, 0.9, 0.03], [-0.52, 0.62, 0.016], [-0.6, 0.7, 0.016], [-0.68, 0.48, 0.016]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -w / 2, w); t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
