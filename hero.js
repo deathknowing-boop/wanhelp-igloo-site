@@ -215,6 +215,9 @@ export function createHero(renderer, envTex, COL) {
   const roofIn = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-HD + 0.15, 0), new THREE.Vector2(HD - 0.15, 0), new THREE.Vector2(0, ridge - wallTop - 0.25)]), { depth: 2 * HW - 0.35, bevelEnabled: false }), glowMat);
   roofIn.rotation.y = Math.PI / 2; roofIn.position.set(-HW + 0.175, wallTop, 0); core.add(roofIn);
   scene.add(core);
+  { const jm = new THREE.MeshStandardMaterial({ color: 0x56615a, roughness: 0.9, envMapIntensity: 0.12 }), dz = 0.5, dh = 4 * BH;
+    for (const sx of [-1, 1]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.06, dh, dz), jm); j.position.set(sx * (DW + 0.03), base - BH / 2 + dh / 2, HD - 0.2 - dz / 2 + 0.05); j.receiveShadow = true; core.add(j); }
+    const so = new THREE.Mesh(new THREE.BoxGeometry(2 * DW + 0.12, 0.06, dz), jm); so.position.set(0, base - BH / 2 + dh - 0.03, HD - 0.2 - dz / 2 + 0.05); so.receiveShadow = true; core.add(so); }
   const inner = new THREE.PointLight(0xeaffd0, 0, 14, 1.6); inner.position.set(0, 1.2, 2.6); scene.add(inner);
   // 门口地面的光斑
   const spill = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshBasicMaterial({ color: 0xf0ffd8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -273,7 +276,7 @@ export function createHero(renderer, envTex, COL) {
     const wallDone = THREE.MathUtils.clamp((done - 0.2) / 0.55, 0.05, 1);
     cb.scale.y = wallDone; cb.position.y = base - BH * 0.5 + (ROWS * BH) * wallDone * 0.5;
     roofIn.visible = done > 0.9;
-    const glow = 0.16 + done * 0.32 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 2.0;   // 平时克制，推门时才亮
+    const glow = 0.12 + done * 0.22 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 2.0;   // 平时克制，推门时才亮
     glowMat.color.copy(GLOW_BASE).multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
     inner.intensity = glow * 3.5;
     spill.material.opacity = 0.015 + glow * 0.025;

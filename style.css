@@ -31,7 +31,7 @@ button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 /* 追踪点 */
 #trackers{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:opacity .3s}
 #trackers polyline{fill:none;stroke:rgba(20,28,24,.62);stroke-width:1}
-#trackers circle{fill:#c8f03c;stroke:rgba(25,34,30,.6);stroke-width:1}
+#trackers circle{fill:#c8f03c;stroke:#fff;stroke-width:1.5}
 #trackers rect{fill:rgba(20,26,23,.82);stroke:none;rx:2px}
 #trackers text{fill:#e9efe9;font:600 11px var(--mono);letter-spacing:.02em}
 
@@ -93,10 +93,10 @@ body.mode-show{color:#1d2a23;text-shadow:0 0 10px rgba(255,255,255,.55)}
 #noteSvg{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;opacity:0;transition:opacity .35s}
 #noteSvg.on{opacity:1}
 #noteSvg line{stroke:rgba(29,42,35,.42);stroke-width:1}
-#noteSvg circle{fill:#C9F55A;stroke:#1d2a23;stroke-width:1.5}
+#noteSvg circle{fill:#C9F55A;stroke:#fff;stroke-width:2}
 #note{position:fixed;left:0;top:0;z-index:9;width:300px;padding:16px 20px 18px;pointer-events:none;
   background:rgba(255,255,255,.68);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
-  border:1px solid rgba(29,42,35,.09);border-radius:4px;box-shadow:0 18px 40px -24px rgba(20,35,28,.35);border-left:3px solid #C9F55A;color:#1d2a23;text-shadow:none;
+  border:1px solid rgba(29,42,35,.09);border-radius:4px;box-shadow:0 14px 34px -26px rgba(20,35,28,.22);border-left:3px solid #C9F55A;color:#1d2a23;text-shadow:none;
   opacity:0;transition:opacity .35s;will-change:transform}
 #note.on{opacity:1}
 #note .nidx{font-size:12px;opacity:.6;margin-bottom:8px;letter-spacing:.06em}

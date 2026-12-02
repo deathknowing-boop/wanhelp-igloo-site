@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=28';
+import { createHero, fbm } from './hero.js?v=29';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -164,7 +164,7 @@ const podium = new THREE.Group();
 podium.position.y = -2.05;
 scene.add(podium);
 {
-  const steps = [[1.55, 0.0], [2.6, -0.14], [70, -0.26]];   // 展台收成两级，不再一圈圈抢戏
+  const steps = [[1.55, 0.0], [2.6, -0.07], [70, -0.13]];   // 展台收成两级，不再一圈圈抢戏
   const pts = [new THREE.Vector2(0, 0.06)];
   steps.forEach(([r, y], i) => {
     pts.push(new THREE.Vector2(r - 0.04, y + 0.06));
@@ -544,16 +544,16 @@ function solidMat(tone, U, prof) {
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uWeave = { value: fabric ? 1 : 0 }; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
+    sh.uniforms.uWeave = { value: fabric ? 1 : 0 }; sh.uniforms.uClean = { value: prof === 'enamel' || prof === 'alu' ? 1 : 0 }; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront, uWeave; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront, uWeave, uClean; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // 斑驳的石感 + 朝上的面落一层霜
         float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4 + uWeave * (sin(vOP.x*140.)*sin(vOP.y*140.+vOP.z*140.)) * 0.07;
-        diffuseColor.rgb *= 0.78 + 0.34 * mot;
+        diffuseColor.rgb *= mix(0.78 + 0.34 * mot, 0.95 + 0.08 * mot, uClean);
         float frost = smoothstep(0.35, 1.0, normalize(vON).y) * smoothstep(0.35, 0.75, whN(vOP*9.+3.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave) * (1. - uClean * 0.85));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // 静止时：一块侵蚀区在模型上缓慢流过，那里化成粒子飘走
         float eD = edgeD(vOP, uTime), eF = uFront;
