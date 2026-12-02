@@ -103,6 +103,12 @@ export function createHero(renderer, envTex, COL) {
     color: 0xffffff, vertexColors: true, roughness: 0.96, metalness: 0, bumpMap: snowMap, bumpScale: 5, envMapIntensity: 0.12,
   }));
   terrain.receiveShadow = true;
+  const houseAO = { value: 0 };   // 墙脚接触压暗：随落砖进度出现
+  terrain.material.onBeforeCompile = sh => {
+    sh.uniforms.uAO = houseAO;
+    sh.vertexShader = 'varying vec2 vXZ;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvXZ = (modelMatrix * vec4(transformed, 1.)).xz;');
+    sh.fragmentShader = 'uniform float uAO; varying vec2 vXZ;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = abs(vXZ) - vec2(2.15, 1.75); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.); diffuseColor.rgb *= 1. - uAO * 0.32 * (1. - smoothstep(-0.1, 0.45, d)); }');
+  };
   scene.add(terrain);
 
   // ── 远处一层层飘动的雾带（面朝镜头的大片，噪声滚动） ──
@@ -193,7 +199,7 @@ export function createHero(renderer, envTex, COL) {
   });
 
   const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.085);   // 倒角收窄约一半：砖棱硬朗，不再像泡棉块
-  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 1.8, envMapIntensity: 0.12 });
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 1.1, envMapIntensity: 0.12 });
   // 砖块边缘一圈克制的冷白 Fresnel，把小屋轮廓从远山里切出来
   bMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += vec3(0.82, 0.88, 0.9) * pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 3.) * 0.14;'); };
   const inst = new THREE.InstancedMesh(bGeo, bMat, bricks.length);
@@ -291,7 +297,7 @@ export function createHero(renderer, envTex, COL) {
     // 发光体只跟着已砌好的高度长
     const wallDone = THREE.MathUtils.clamp((done - 0.2) / 0.55, 0.05, 1);
     cb.scale.y = wallDone; cb.position.y = base - BH * 0.5 + (ROWS * BH) * wallDone * 0.5;
-    roofIn.visible = done > 0.9; mortar.visible = done > 0.9;
+    roofIn.visible = done > 0.9; mortar.visible = done > 0.9; houseAO.value = THREE.MathUtils.smoothstep(done, 0.05, 0.4);
     const glow = 0.12 + done * 0.22 + THREE.MathUtils.smoothstep(hp, 0.6, 0.92) * 2.0;   // 平时克制，推门时才亮
     glowMat.color.copy(GLOW_BASE).multiplyScalar(glow * (1 + Math.sin(t * 2.1) * 0.04));
     inner.intensity = glow * 3.5;

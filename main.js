@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=43';
+import { createHero, fbm } from './hero.js?v=44';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -311,7 +311,7 @@ function geoSofa() {
     box(1.22, 0.24, 0.95, -0.63, -0.11, 0.1, 'lime'),  // 坐垫
     box(1.22, 0.24, 0.95, 0.63, -0.11, 0.1, 'lime'),
     box(1.2, 0.62, 0.2, -0.63, 0.2, -0.27, 'lime', 0.45), box(1.2, 0.62, 0.2, 0.63, 0.2, -0.27, 'lime', 0.45),   // 靠垫
-    ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.2, 6, 0.08); { const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const e = Math.max((P.getX(k) / 0.23) ** 2, (P.getY(k) / 0.21) ** 2); P.setZ(k, P.getZ(k) * (1 - 0.6 * e)); P.setX(k, P.getX(k) * (1 - 0.08 * (P.getY(k) / 0.21) ** 2)); } g.computeVertexNormals(); } g.rotateX(-0.24); g.rotateZ(sx * 0.07); g.rotateY(sx * -0.12); g.translate(sx * 1.0, 0.22, -0.02); g.userData.tone = 'white'; return g; }),   // 抱枕：中间鼓、四边收薄，后仰微斜
+    ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.2, 6, 0.08); { const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const e = Math.max((P.getX(k) / 0.23) ** 2, (P.getY(k) / 0.21) ** 2); P.setZ(k, P.getZ(k) * (1 - 0.6 * e)); P.setX(k, P.getX(k) * (1 - 0.08 * (P.getY(k) / 0.21) ** 2)); } g.computeVertexNormals(); } g.rotateX(sx < 0 ? -0.28 : -0.2); g.rotateZ(sx < 0 ? -0.16 : 0.05); g.rotateY(sx < 0 ? 0.18 : -0.08); g.translate(sx * (sx < 0 ? 0.98 : 1.03), sx < 0 ? 0.2 : 0.24, sx < 0 ? -0.02 : -0.05); g.userData.tone = 'white'; return g; }),   // 抱枕：中间鼓、四边收薄，后仰微斜
     box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4),   // 底框
   ];
   // 靠垫上的拉扣、坐垫边的滚边
@@ -393,7 +393,7 @@ function geoAircon() {
     rbox(2.4, 0.06, 0.26, 0, -0.2, 0.36, 'lime', 0.4),
     rbox(0.42, 0.14, 0.04, 1.0, 0.48, 0.41, 'dark', 0.3),           // 显示窗
     rbox(3.0, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4)];              // 挂墙板
-  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.035, 0.06, 0, 0.62 - i * 0.07, 0.41, 'green', 0.4));   // 叶片同机身色，靠暗槽读成风口   // 进风格栅
+  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.024, 0.06, 0, 0.62 - i * 0.07, 0.41, 'green', 0.4));   // 叶片同机身色，靠暗槽读成风口   // 进风格栅
   out.push(rbox(2.56, 0.4, 0.02, 0, 0.445, 0.395, 'dark', 0.3));   // 格栅背后的暗槽，让横栅读成通风口而不是刻线
   [0.88, 0.98, 1.08].forEach((x, i) => out.push(ball(0.018, x, 0.48, 0.43, i ? 'white' : 'lime')));    // 指示灯
   for (let i = 0; i < 7; i++) out.push(rbox(0.02, 0.18, 0.2, -1.2 + i * 0.4, -0.12, 0.22, 'white', 0.4));   // 导风片
@@ -415,8 +415,10 @@ function geoWasher() {
   return out.map(g => { g.scale(0.92, 0.92, 0.92); return g; });
 }
 function geoSpray() {
-  const prof = [[0, 0.62], [0.2, 0.62], [0.22, 0.5], [0.5, 0.2], [0.56, -0.1], [0.56, -1.22], [0.5, -1.32], [0, -1.32]];
-  const body = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 80); body.userData.tone = 'mint';
+  const sh = new THREE.CubicBezierCurve(new THREE.Vector2(0.22, 0.5), new THREE.Vector2(0.4, 0.42), new THREE.Vector2(0.56, 0.2), new THREE.Vector2(0.56, -0.1));   // 瓶肩一条连续曲线，高光不再断两次
+  const bot = new THREE.QuadraticBezierCurve(new THREE.Vector2(0.56, -1.2), new THREE.Vector2(0.56, -1.32), new THREE.Vector2(0.48, -1.32));
+  const prof = [new THREE.Vector2(0, 0.62), new THREE.Vector2(0.2, 0.62), ...sh.getPoints(10), ...bot.getPoints(5), new THREE.Vector2(0, -1.32)];
+  const body = new THREE.LatheGeometry(prof, 80); body.userData.tone = 'mint';
   const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
   const trig = rbox(0.14, 0.5, 0.26, 0.42, 0.72, 0, 'lime', 0.4);
   const out = [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
