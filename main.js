@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=41';
+import { createHero, fbm } from './hero.js?v=42';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -191,7 +191,7 @@ scene.add(podium);
     t.position.y = y + 0.05;
     if (i) t.material.onBeforeCompile = sh => {   // 外圈只留前弧，后弧淡出，不再和展品、引线叠出硬线
       sh.vertexShader = 'varying float vWZ;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWZ = (modelMatrix * vec4(transformed, 1.)).z;');
-      sh.fragmentShader = 'varying float vWZ;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(-1.2, 1.6, vWZ);');
+      sh.fragmentShader = 'varying float vWZ;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(-1.2, 1.0, vWZ) * (1. - 0.75 * smoothstep(1.3, 2.5, vWZ));');   // 最靠镜头的前弧也淡出，不再切进底部导航
     };
     t.userData.base = i;
     podium.add(t);

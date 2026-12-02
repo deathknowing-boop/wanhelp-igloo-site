@@ -224,11 +224,11 @@ export function createHero(renderer, envTex, COL) {
     const so = new THREE.Mesh(new THREE.BoxGeometry(2 * DW + 0.12, 0.06, dz), jm); so.position.set(0, base - BH / 2 + dh - 0.03, HD - 0.2 - dz / 2 + 0.05); so.receiveShadow = true; core.add(so); }
   // 灰浆内衬：砖缝里透出深灰浆而不是空洞；门洞处挖空，只让门口透光
   const mortar = new THREE.Group();
-  { const mm = new THREE.MeshStandardMaterial({ color: 0x2c3430, roughness: 0.95, envMapIntensity: 0.1, side: THREE.DoubleSide }), H = ROWS * BH, y0 = base - BH / 2;
-    const front = new THREE.Shape([new THREE.Vector2(-HW, 0), new THREE.Vector2(HW, 0), new THREE.Vector2(HW, H), new THREE.Vector2(-HW, H)]);
+  { const mm = new THREE.MeshStandardMaterial({ color: 0x48514c, roughness: 0.96, bumpMap: bMat.bumpMap, bumpScale: 1.2, envMapIntensity: 0.1, side: THREE.DoubleSide }), H = ROWS * BH, y0 = base - BH / 2, HE = H + 0.4;   // 灰浆抬到中冷灰，带砂浆颗粒，不再像黑背板；前后墙往上补到瓦下，封住檐下暗带
+    const front = new THREE.Shape([new THREE.Vector2(-HW, 0), new THREE.Vector2(HW, 0), new THREE.Vector2(HW, HE), new THREE.Vector2(-HW, HE)]);
     front.holes.push(new THREE.Path([new THREE.Vector2(-DW, 0), new THREE.Vector2(-DW, 4 * BH), new THREE.Vector2(DW, 4 * BH), new THREE.Vector2(DW, 0)].reverse()));
     const f = new THREE.Mesh(new THREE.ShapeGeometry(front), mm); f.position.set(0, y0, HD - 0.04); mortar.add(f);
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, H), mm); b.position.set(0, y0 + H / 2, -HD + 0.04); mortar.add(b);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, HE), mm); b.position.set(0, y0 + HE / 2, -HD + 0.04); mortar.add(b);
     for (const sx of [-1, 1]) { const s = new THREE.Mesh(new THREE.PlaneGeometry(2 * HD, H), mm); s.rotation.y = Math.PI / 2; s.position.set(sx * (HW - 0.04), y0 + H / 2, 0); mortar.add(s); }
     const th = new THREE.Mesh(new THREE.BoxGeometry(2 * DW + 0.16, 0.07, BD + 0.12), new THREE.MeshStandardMaterial({ color: 0x3a423e, roughness: 0.9, envMapIntensity: 0.12 }));   // 门槛石
     th.position.set(0, y0 + 0.035, HD + 0.02); mortar.add(th);
