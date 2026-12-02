@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=36';
+import { createHero, fbm } from './hero.js?v=37';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -323,7 +323,8 @@ function geoSofa() {
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.014, 8, true); g.userData.tone = 'green'; out.push(g);
   });
   // 锥形木脚
-  [[-1.3, 0.5], [1.3, 0.5], [-1.3, -0.4], [1.3, -0.4]].forEach(([x, z]) => out.push(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark')));
+  [[-1.12, 0.5], [1.12, 0.5], [-1.12, -0.4], [1.12, -0.4]].forEach(([x, z]) =>   // 脚收进来，站在展台最上一级，不再悬在台阶外
+   out.push(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark')));
   return out.map(g => { g.translate(0, 0.25, 0); g.scale(1.05, 1.25, 1.05); return g; });
 }
 function geoWrench() {
@@ -754,6 +755,17 @@ const contact = (() => {
   return m;
 })();
 
+// 沙发落脚点小实影：挂在 holder 下，跟着物体缩放旋转（局部坐标 = 脚尖位置）
+const feet = new THREE.Group(); holder.add(feet);
+{
+  const fm = new THREE.MeshBasicMaterial({ map: contact.userData.core.material.map, transparent: true, depthWrite: false, opacity: 0 });
+  [[-1.211, 0.567], [1.211, 0.567], [-1.211, -0.454], [1.211, -0.454]].forEach(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), fm);
+    p.rotation.x = -Math.PI / 2; p.position.set(x, -0.8125 - 0.004, z); p.renderOrder = 2; feet.add(p);
+  });
+  feet.userData.mat = fm;
+}
+
 // ───────── 后期：辉光 + 色差 + 颗粒 + 暗角 ─────────
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
 const renderPass = new RenderPass(scene, camera);
@@ -1031,7 +1043,8 @@ function tick() {
   { const k = 1 - Math.exp(-dt * 4); baseY += (BASEY[cur] - baseY) * k; cenY += (CENY[cur] - cenY) * k; }
   holder.position.y = baseY;
   contact.material.opacity = 0.95 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
-  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); contact.userData.core.material.opacity = contact.material.opacity * 0.72; }
+  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); const sofa = SLIDES[cur].key === 'sofa'; contact.userData.core.material.opacity = contact.material.opacity * (sofa ? 0.5 : 0.72);
+    feet.visible = sofa; feet.userData.mat.opacity = contact.material.opacity * 0.8; }
   // 实体 ↔ 粒子：旧的溶成粒子，粒子飞去新造型，再凝成实体
   const S = THREE.MathUtils.smoothstep, introDis = 1 - S(ie, 0.55, 1);
   SOLIDS.forEach((g, i) => (g.visible = false));
