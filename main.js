@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=48';
+import { createHero, fbm } from './hero.js?v=49';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -388,8 +388,8 @@ function geoLamp() {
 function geoAircon() {
   const out = [rbox(2.9, 0.95, 0.8, 0, 0.25, 0, 'green', 0.28),
     rbox(2.75, 0.22, 0.5, 0, -0.1, 0.12, 'dark', 0.3),              // 出风口凹槽
-    (() => { const f = rbox(2.5, 0.16, 0.1, 0, 0, 0, 'white', 0.4); f.rotateX(0.2); f.translate(0, -0.11, 0.4); return f; })(),   // 导风板下压约 11°，上方露出暗口
-    rbox(2.4, 0.06, 0.26, 0, -0.2, 0.36, 'lime', 0.4),
+    (() => { const f = rbox(2.48, 0.15, 0.05, 0, 0, 0, 'white', 0.22); f.rotateX(0.2); f.translate(0, -0.11, 0.4); return f; })(),   // 导风板下压约 11°，上方露出暗口
+    rbox(2.36, 0.05, 0.24, 0, -0.2, 0.335, 'lime', 0.3),   // 青柠饰条退后一级，和导风板拉开台阶
     rbox(2.5, 0.045, 0.012, 0, -0.005, 0.403, 'dark', 0.3),        // 导风板上沿一道连续暗缝，读出出风口
     rbox(0.42, 0.14, 0.04, 1.0, 0.48, 0.41, 'dark', 0.3),           // 显示窗
     rbox(2.5, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4)];              // 挂墙板收进机身轮廓内，正面不露黑头
@@ -421,16 +421,16 @@ function geoSpray() {
   const body = new THREE.LatheGeometry(prof, 80); body.userData.tone = 'mint';
   const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
   const trig = rbox(0.13, 0.3, 0.24, 0.43, 0.8, 0, 'lime', 0.4);
-  { const lo = rbox(0.13, 0.28, 0.24, 0, 0, 0, 'lime', 0.4); lo.translate(0, -0.12, 0); lo.rotateZ(0.28); lo.translate(0.43, 0.66, 0); var trig2 = lo; }   // 扳机下段回弯约 16°
+  { const lo = rbox(0.13, 0.28, 0.24, 0, 0, 0, 'lime', 0.4); lo.translate(0, -0.12, 0); lo.rotateZ(0.28); lo.translate(0.43, 0.7, 0); var trig2 = lo; }   // 扳机下段回弯约 16°
   [trig, trig2].forEach(g => { g.translate(-0.43, -0.95, 0); g.rotateZ(0.22); g.translate(0.45, 0.95, 0); });   // 扳机以根部为轴外摆约 13°，和瓶颈留出空隙
   const out = [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
-    rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.35), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'white', 0.3), trig, trig2,
+    rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.18), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'white', 0.3), trig, trig2,
     (() => { const g = new THREE.TorusGeometry(0.056, 0.008, 8, 32); g.rotateY(Math.PI / 2); g.translate(0.905, 1.02, 0); g.userData.tone = 'dark'; return g; })(),   // 喷嘴台肩一圈深色限位环
     tube([[0, 0.6, 0], [0.05, 0, 0.1], [0.12, -0.8, 0.05], [0.25, -1.25, 0]], 0.022, 'mint')];      // 吸管：淡绿，读成泡在瓶里而不是画在瓶外
   { const nz = new THREE.LatheGeometry([[0, 0.0], [0.075, 0.0], [0.075, 0.05], [0.055, 0.06], [0.055, 0.11], [0.03, 0.115], [0.022, 0.1], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 24); nz.rotateZ(-Math.PI / 2); nz.translate(0.85, 1.02, 0); nz.userData.tone = 'white'; out.push(nz);   // 两级台肩喷嘴，端面内凹出喷孔
     const hole = cyl(0.02, 0.01, 0, 0, 0, 'dark'); hole.rotateZ(Math.PI / 2); hole.translate(0.952, 1.02, 0); out.push(hole); }
   { const c = new THREE.LatheGeometry([[0.2, 0.59], [0.262, 0.592], [0.262, 0.61], [0.248, 0.62], [0.27, 0.632], [0.27, 0.86], [0.2, 0.865]].map(([x, y]) => new THREE.Vector2(x, y)), 48); c.userData.tone = 'white'; out.push(c); }   // 一体主套筒（约占颈圈 75%）+ 薄底缘，上沿嵌进喷头底面
-  { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.035, 80, 1, true); t.translate(0, -0.26, 0); t.userData.tone = 'lime'; out.push(t); }   // 标签上缘一道青柠窄边
+  { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.02, 80, 1, true); t.translate(0, -0.252, 0); t.userData.tone = 'lime'; out.push(t); }   // 标签上缘一道青柠窄边
   [[-0.42, 0.9, 0.03], [-0.52, 0.62, 0.016], [-0.6, 0.7, 0.016], [-0.68, 0.48, 0.016]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -w / 2, w); t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
@@ -987,6 +987,7 @@ function drawNote() {
   }
   _np.fromArray(nt[1]); holder.localToWorld(_np); _np.project(camera);
   const x = (_np.x * 0.5 + 0.5) * innerWidth, y = (-_np.y * 0.5 + 0.5) * innerHeight;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;   // 视口高为 0（标签页隐藏）时投影是 NaN，跳过这一帧
   // 物体在屏幕上的左右边界：解析框贴在物体外侧，不压住物体
   const b = BOX[cur]; let sx0 = 1e9, sx1 = -1e9;
   for (let k = 0; k < 8; k++) { _nb.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z); holder.localToWorld(_nb).project(camera); const px = (_nb.x * 0.5 + 0.5) * innerWidth; sx0 = Math.min(sx0, px); sx1 = Math.max(sx1, px); }
