@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=24';
+import { createHero, fbm } from './hero.js?v=25';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -125,11 +125,11 @@ function studioEnv() {
 }
 scene.environment = studioEnv();
 
-scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.55));   // 补光压低，主补光比约 3:1
-const key = new THREE.DirectionalLight(0xffffff, 2.3);
+scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.45));   // 补光压低，主补光比约 3:1
+const key = new THREE.DirectionalLight(0xfffdf8, 2.55);
 key.position.set(2, 6, 4);
 scene.add(key);
-const rimL = new THREE.DirectionalLight(0xe6ffd0, 0.9); rimL.position.set(-4, 3, -5); scene.add(rimL);
+const rimL = new THREE.DirectionalLight(0xe2f0ff, 1.35); rimL.position.set(-4, 3.5, -5); scene.add(rimL);
 
 // ───────── 背景：竖向渐变穹顶 ─────────
 {
@@ -537,10 +537,10 @@ const PROF = { sofa: 'fabric', laptop: 'alu', washer: 'enamel', aircon: 'enamel'
 function solidMat(tone, U, prof) {
   const fabric = prof === 'fabric' && tone !== 'dark', alu = prof === 'alu' && (tone === 'white' || tone === 'dark'), enamel = prof === 'enamel' && tone !== 'dark';
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: fabric ? 0.9 : alu ? 0.3 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
-    metalness: alu ? 0.7 : tone === 'dark' ? 0.25 : 0.0,
-    clearcoat: fabric ? 0 : enamel ? 0.8 : 0.45, clearcoatRoughness: enamel ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
-    sheen: fabric ? 1.0 : 0.25, sheenRoughness: fabric ? 0.45 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
+    color: TONES[tone], roughness: fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
+    metalness: alu ? 0.85 : tone === 'dark' ? 0.25 : 0.0,
+    clearcoat: fabric ? 0 : enamel ? 0.8 : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: enamel || prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
+    sheen: fabric ? 1.0 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
@@ -550,7 +550,7 @@ function solidMat(tone, U, prof) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront, uWeave; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // 斑驳的石感 + 朝上的面落一层霜
-        float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4 + uWeave * (sin(vOP.x*220.)*sin(vOP.y*220.+vOP.z*220.)) * 0.18;
+        float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4 + uWeave * (sin(vOP.x*140.)*sin(vOP.y*140.+vOP.z*140.)) * 0.07;
         diffuseColor.rgb *= 0.78 + 0.34 * mot;
         float frost = smoothstep(0.35, 1.0, normalize(vON).y) * smoothstep(0.35, 0.75, whN(vOP*9.+3.));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave));`)
@@ -711,11 +711,11 @@ const orbit = (() => {
     uniforms: { uTime: { value: 0 }, uPR: PR_U, uKick: { value: 0 } },
     vertexShader: `attribute vec2 aR; uniform float uTime,uPR,uKick; varying float vA;
       void main(){ float a = aR.x*6.2832 + uTime*(0.25+aR.y*0.35)*(1.+uKick*3.);
-        float rad = 1.9 + aR.y*0.9 + sin(aR.x*40.+uTime)*0.08 + uKick*0.6;
-        vec3 p = vec3(cos(a)*rad, -1.1 + aR.y*0.25 + sin(a*3.+aR.x*9.)*0.12 + fract(aR.x*7.+uTime*0.05)*uKick*3., sin(a)*rad);
+        float rad = 2.35 + aR.y*0.8 + sin(aR.x*40.+uTime)*0.08 + uKick*0.6;
+        vec3 p = vec3(cos(a)*rad, -1.6 + aR.y*0.2 + sin(a*3.+aR.x*9.)*0.12 + fract(aR.x*7.+uTime*0.05)*uKick*3., sin(a)*rad);
         vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
         gl_PointSize = (1.2+aR.y*1.8)*uPR*(9./-mv.z); vA = 0.35+0.65*fract(aR.x*13.+uTime*0.3); }`,
-    fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(mix(vec3(0.3,0.5,0.4), vec3(0.92,0.98,0.9), vA), smoothstep(.5,.2,d)*(0.35+0.5*vA)); }`,
+    fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(mix(vec3(0.3,0.5,0.4), vec3(0.92,0.98,0.9), vA), smoothstep(.5,.2,d)*(0.18+0.32*vA)); }`,
   });
   const o = new THREE.Points(g, m); o.frustumCulled = false; scene.add(o); return o;
 })();
@@ -736,7 +736,15 @@ const contact = (() => {
   gr.addColorStop(0, 'rgba(8,22,14,0.8)'); gr.addColorStop(0.35, 'rgba(8,22,14,0.5)'); gr.addColorStop(0.7, 'rgba(8,22,14,0.12)'); gr.addColorStop(1, 'rgba(8,22,14,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
-  m.rotation.x = -Math.PI / 2; m.position.y = -2.05 + 0.08; m.renderOrder = 1; scene.add(m); return m;
+  m.rotation.x = -Math.PI / 2; m.position.y = -2.05 + 0.08; m.renderOrder = 1; scene.add(m);
+  // 贴地核心影：更小更实，把支撑点钉在台面上
+  const c2 = document.createElement('canvas'); c2.width = c2.height = 256; const x2 = c2.getContext('2d');
+  const g2 = x2.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g2.addColorStop(0, 'rgba(6,16,10,0.95)'); g2.addColorStop(0.45, 'rgba(6,16,10,0.75)'); g2.addColorStop(0.75, 'rgba(6,16,10,0.2)'); g2.addColorStop(1, 'rgba(6,16,10,0)');
+  x2.fillStyle = g2; x2.fillRect(0, 0, 256, 256);
+  const core = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c2), transparent: true, depthWrite: false, opacity: 0 }));
+  core.position.z = 0.002; core.scale.setScalar(0.78); core.renderOrder = 1; m.add(core); m.userData.core = core;
+  return m;
 })();
 
 // ───────── 后期：辉光 + 色差 + 颗粒 + 暗角 ─────────
@@ -1013,8 +1021,8 @@ function tick() {
   holder.rotation.y = Math.sin(t * 0.32) * 0.06 + spinAng;
   { const k = 1 - Math.exp(-dt * 4); baseY += (BASEY[cur] - baseY) * k; cenY += (CENY[cur] - cenY) * k; }
   holder.position.y = baseY;
-  contact.material.opacity = 0.85 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
-  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); }
+  contact.material.opacity = 0.95 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
+  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); contact.userData.core.material.opacity = contact.material.opacity * 0.55; }
   // 实体 ↔ 粒子：旧的溶成粒子，粒子飞去新造型，再凝成实体
   const S = THREE.MathUtils.smoothstep, introDis = 1 - S(ie, 0.55, 1);
   SOLIDS.forEach((g, i) => (g.visible = false));
