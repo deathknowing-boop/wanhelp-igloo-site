@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=25';
+import { createHero, fbm } from './hero.js?v=27';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -895,18 +895,20 @@ addEventListener('touchend', e => {
 
 // 追踪点（SVG）
 const svg = $('trackers');
-svg.innerHTML = '<polyline/>' + [0, 1, 2, 3].map(() => '<g><rect width="26" height="16" x="-13" y="-8"/><text y="4">00</text></g>').join('');
-const tPoly = svg.querySelector('polyline'), tG = [...svg.querySelectorAll('g')];
+svg.innerHTML = [0, 1, 2, 3].map(() => '<polyline/><circle r="2.5"/>').join('') + [0, 1, 2, 3].map(() => '<g><rect width="26" height="16" x="0" y="-8"/><text x="8" y="4">00</text></g>').join('');
+const tPoly = [...svg.querySelectorAll('polyline')], tDot = [...svg.querySelectorAll('circle')], tG = [...svg.querySelectorAll('g')];
 function drawTrackers(alpha) {
   svg.style.opacity = alpha;
   if (alpha < 0.01) return;
   const pts = hero.trackers();
-  const vis = pts.filter(p => p.vis);
-  tPoly.setAttribute('points', vis.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
   pts.forEach((p, k) => {
-    const g = tG[k]; g.style.display = p.vis ? '' : 'none'; if (!p.vis) return;
+    const g = tG[k], show = p.vis ? '' : 'none'; g.style.display = tPoly[k].style.display = tDot[k].style.display = show; if (!p.vis) return;
+    // 锚点 → 水平引线 → 标签（左对齐成一列）
+    const ex = p.x - 10;
+    tPoly[k].setAttribute('points', `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${(ex - 14).toFixed(1)},${p.y.toFixed(1)} ${ex.toFixed(1)},${p.y.toFixed(1)}`);
+    tDot[k].setAttribute('cx', p.ax.toFixed(1)); tDot[k].setAttribute('cy', p.ay.toFixed(1));
     g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
-    if (g.lastChild.textContent !== p.n) { g.lastChild.textContent = p.n; const w = p.n.length * 7 + 12; g.firstChild.setAttribute('width', w); g.firstChild.setAttribute('x', -w / 2); }
+    if (g.lastChild.textContent !== p.n) { g.lastChild.textContent = p.n; g.firstChild.setAttribute('width', p.n.length * 7 + 16); }
   });
 }
 
@@ -1072,8 +1074,11 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
+// 展品连同展台整体上移一截，让台面前缘落在底部导航上方
+function liftView() { camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.07, innerWidth, innerHeight); }
+liftView(); camera.updateProjectionMatrix();
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+  camera.aspect = innerWidth / innerHeight; liftView();
   camera.fov = innerWidth < 800 ? 48 : 34;
   camera.updateProjectionMatrix();
   hero.camera.aspect = innerWidth / innerHeight; hero.camera.updateProjectionMatrix();

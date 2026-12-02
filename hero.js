@@ -147,15 +147,19 @@ export function createHero(renderer, envTex, COL) {
 
   // ── 小屋：砖块（圆角盒）拼成，墙＋山墙＋坡顶，门洞 ──
   const bricks = [];       // {pos, rot, size, delay, row}
-  const BW = 0.8, BH = 0.42, BD = 0.4, ROWS = 6, HW = 2.0, HD = 1.6, base = 0.21;
+  const BW = 0.8, BH = 0.42, BD = 0.4, ROWS = 6, HW = 2.0, HD = 1.6, base = 0.21, DW = 0.6, LW = 0.85;   // DW 门洞半宽，LW 门楣半宽
   const add = (x, y, z, w, h, d, rx = 0, ry = 0, rz = 0, row = 0) => bricks.push({ pos: new THREE.Vector3(x, y, z), rot: new THREE.Euler(rx, ry, rz), size: new THREE.Vector3(w, h, d), row });
   for (let r = 0; r < ROWS; r++) {
     const y = base + r * BH, off = (r % 2) * BW * 0.5;
     // 前后墙（沿 x）
     for (let k = -3; k <= 3; k++) {
       const x = k * BW + off; if (Math.abs(x) > HW - BW * 0.25) continue;
-      if (!(Math.abs(x) < 0.55 && r < 4)) add(x, y, HD, BW, BH, BD, 0, 0, 0, r);   // 前墙留门洞
       add(x, y, -HD, BW, BH, BD, 0, 0, 0, r);
+      // 前墙：门洞两侧按门框切成半砖，门洞边缘每排都对齐
+      const cut = r < 4 ? DW : r === 4 ? LW : 0;
+      let a = x - BW / 2, b = x + BW / 2;
+      const segs = cut ? [[a, Math.min(b, -cut)], [Math.max(a, cut), b]] : [[a, b]];
+      for (const [s0, s1] of segs) if (s1 - s0 > 0.14) add((s0 + s1) / 2, y, HD, s1 - s0, BH, BD, 0, 0, 0, r);
     }
     // 侧墙（沿 z）
     for (let k = -2; k <= 2; k++) {
@@ -164,7 +168,7 @@ export function createHero(renderer, envTex, COL) {
     }
   }
   // 门楣
-  add(0, base + 4 * BH, HD, 1.3, BH, BD + 0.04, 0, 0, 0, 4);
+  add(0, base + 4 * BH, HD + 0.02, 2 * LW, BH, BD + 0.06, 0, 0, 0, 4);
   // 山墙（两侧三角）
   const wallTop = base + ROWS * BH - BH * 0.5, ridge = wallTop + 1.55, slope = Math.atan2(ridge - wallTop, HD + 0.35);
   for (let r = 0; r < 3; r++) {
@@ -234,8 +238,12 @@ export function createHero(renderer, envTex, COL) {
 
   // ── 追踪点（屏幕上的数字＋连线） ──
   const trackIdx = [];
-  const front = bricks.map((b, i) => [b, i]).filter(([b]) => b.pos.z > HD - 0.01 && b.row >= 1 && b.row <= 5);
-  for (let k = 0; k < 4; k++) trackIdx.push(front[Math.floor((k + 0.5) / 4 * front.length)][1]);
+  // 锚点放在右侧山墙上（镜头看得到的那面），标签排成一列放到小屋右侧留白处
+  for (const row of [4, 3, 2, 1]) {
+    const c = bricks.map((b, i) => [b, i]).filter(([b]) => b.pos.x > HW - 0.01 && b.row === row && b.size.y === BH).sort((p, q) => Math.abs(p[0].pos.z) - Math.abs(q[0].pos.z));
+    trackIdx.push(c[0][1]);
+  }
+  const OUTLINE = [[HW + 0.2, base - BH / 2, HD + 0.2], [HW + 0.2, base - BH / 2, -HD - 0.2], [HW + 0.3, wallTop + 0.3, HD + 0.35], [HW + 0.3, wallTop + 0.3, -HD - 0.35], [-HW - 0.3, wallTop + 0.3, HD + 0.35], [HW + 0.3, ridge, 0]].map(a => new THREE.Vector3(...a));
   // 标签有实际含义：拼装进度、已砌砖数、香港经纬度
   let doneNow = 0, placedNow = 0;
 
@@ -285,10 +293,13 @@ export function createHero(renderer, envTex, COL) {
   const v = new THREE.Vector3();
   function trackers() {
     const lab = [Math.round(doneNow * 100) + '%', placedNow + '/' + bricks.length, '22.3°N', '114.2°E'];
+    let mx = -1e9, y0 = 1e9, y1 = -1e9;
+    OUTLINE.forEach(o => { v.copy(o).project(camera); const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight; mx = Math.max(mx, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); });
+    const lx = Math.min(mx + 44, innerWidth - 90), top = y0 + (y1 - y0) * 0.3, gap = Math.max(22, Math.min(30, (y1 - y0) * 0.14));
     return trackIdx.map((i, k) => {
       v.copy(worldPos[i]).project(camera);
-      return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, n: lab[k], vis: v.z < 1 };
-    }).sort((a, b) => a.x - b.x);
+      return { ax: (v.x * 0.5 + 0.5) * innerWidth, ay: (-v.y * 0.5 + 0.5) * innerHeight, x: lx, y: top + k * gap, n: lab[k], vis: v.z < 1 };
+    });
   }
   return { scene, camera, update, trackers, setPR: pr => (PR_H.value = pr) };
 }
