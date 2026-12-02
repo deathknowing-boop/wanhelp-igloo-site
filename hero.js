@@ -180,7 +180,7 @@ export function createHero(renderer, envTex, COL) {
   for (const s of [1, -1]) for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) {
     const t = (i + 0.5) / 4, x = -HW - 0.32 + (k + 0.5) * ((2 * HW + 0.64) / 6) + (i % 2 ? 0.12 : -0.12);
     const z = s * (HD + 0.35) * (1 - t), y = wallTop + (ridge - wallTop) * t + 0.12;
-    add(x, y, z, (2 * HW + 0.64) / 6, 0.17, rl / 4, s * slope, 0, 0, ROWS + 3 + i);
+    add(x, y, z, (2 * HW + 0.64) / 6, 0.11, rl / 4 + 0.08, s * slope, 0, 0, ROWS + 3 + i);   // 瓦压薄、加长互相叠压
   }
   const maxRow = Math.max(...bricks.map(b => b.row));
   const rnd = () => Math.random();
@@ -192,22 +192,24 @@ export function createHero(renderer, envTex, COL) {
     b.phase = rnd() * 6.28;
   });
 
-  const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.16);
-  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 3, envMapIntensity: 0.12 });
+  const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.085);   // 倒角收窄约一半：砖棱硬朗，不再像泡棉块
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 1.8, envMapIntensity: 0.12 });
   // 砖块边缘一圈克制的冷白 Fresnel，把小屋轮廓从远山里切出来
   bMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += vec3(0.82, 0.88, 0.9) * pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 3.) * 0.14;'); };
   const inst = new THREE.InstancedMesh(bGeo, bMat, bricks.length);
   inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   inst.castShadow = true; inst.receiveShadow = true;
   // 每块砖 ±5% 明度、轻微冷暖差，不再是一模一样的灰块
-  { const c = new THREE.Color(); bricks.forEach((b, i) => { const v = 0.93 + rnd() * 0.12, w = (rnd() - 0.5) * 0.04; inst.setColorAt(i, c.setRGB(v * (1 + w), v, v * (1 - w))); }); inst.instanceColor.needsUpdate = true; }
+  { const c = new THREE.Color(); bricks.forEach((b, i) => { const v = 0.93 + rnd() * 0.12, w = (rnd() - 0.5) * 0.04; if (b.size.y < 0.2) { const u = 0.62 + rnd() * 0.08; inst.setColorAt(i, c.setRGB(u * 0.94, u * 0.98, u * 1.06)); } else inst.setColorAt(i, c.setRGB(v * (1 + w), v, v * (1 - w))); }); inst.instanceColor.needsUpdate = true; }   // 瓦片偏深冷石板色，和墙砖分开
   scene.add(inst);
 
   // 屋内发光体（从砖缝透出来）
   const glowTex = (() => {   // 屋内光：底部最亮、往上渐暗，带一点不均匀，看起来像光而不是一块色板
     const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#d9e8c4'); g.addColorStop(1, '#8fa58a');
+    const g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#cfe0b6'); g.addColorStop(0.8, '#6f8a66'); g.addColorStop(1, '#3e5238');   // 檐下压暗，不再整条亮绿缝
     x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    const hz = x.createLinearGradient(0, 0, 64, 0); hz.addColorStop(0, 'rgba(18,34,20,0.5)'); hz.addColorStop(0.3, 'rgba(18,34,20,0)'); hz.addColorStop(0.7, 'rgba(18,34,20,0)'); hz.addColorStop(1, 'rgba(18,34,20,0.5)');
+    x.fillStyle = hz; x.fillRect(0, 0, 64, 256);   // 两侧内角压暗，门洞中央最亮，读出纵深
     for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`; x.fillRect(Math.random() * 64, Math.random() * 256, 6, 18); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
