@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=37';
+import { createHero, fbm } from './hero.js?v=39';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -264,7 +264,8 @@ const huds = [];
 const dust = (() => {
   const n = 900, p = new Float32Array(n * 3), s = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    p[i * 3] = (Math.random() - 0.5) * 22; p[i * 3 + 1] = Math.random() * 9 - 2.5; p[i * 3 + 2] = (Math.random() - 0.5) * 16 - 2;
+    do { p[i * 3] = (Math.random() - 0.5) * 22; p[i * 3 + 2] = (Math.random() - 0.5) * 16 - 2; } while (Math.abs(p[i * 3]) < 3.4 && p[i * 3 + 2] > -2.6);   // 展品前方留空，免得像坏点
+    p[i * 3 + 1] = Math.random() * 9 - 2.5;
     s[i] = Math.random();
   }
   const g = new THREE.BufferGeometry();
@@ -312,9 +313,9 @@ function geoSofa() {
     box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4),   // 底框
   ];
   // 靠垫上的拉扣、坐垫边的滚边
-  [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => out.push(ball(0.035, x, i % 2 ? 0.3 : 0.12, -0.165, 'dark')));
+  [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => { const b = ball(0.034, 0, 0, 0, 'lime'); b.scale(1, 1, 0.45); b.translate(x, i % 2 ? 0.3 : 0.12, -0.172); out.push(b); });   // 包布扣：同色软包、压进靠垫，不再像五金孔
   // 拉扣周围一圈压褶（暗环假凹陷）
-  [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => { const t = new THREE.TorusGeometry(0.052, 0.013, 8, 32); t.translate(x, i % 2 ? 0.3 : 0.12, -0.172); t.userData.tone = 'green'; out.push(t); });
+  [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => { const t = new THREE.TorusGeometry(0.044, 0.008, 8, 32); t.scale(1, 1, 0.5); t.translate(x, i % 2 ? 0.3 : 0.12, -0.176); t.userData.tone = 'green'; out.push(t); });
   // 坐垫顶面一圈包边滚条（闭合圆角矩形）
   [-0.63, 0.63].forEach(x => {
     const w = 0.58, d = 0.455, r = 0.06, y = 0.0, pts = [];
@@ -386,11 +387,12 @@ function geoLamp() {
 function geoAircon() {
   const out = [rbox(2.9, 0.95, 0.8, 0, 0.25, 0, 'green', 0.28),
     rbox(2.75, 0.22, 0.5, 0, -0.1, 0.12, 'dark', 0.3),              // 出风口凹槽
-    rbox(2.5, 0.16, 0.12, 0, -0.08, 0.38, 'white', 0.4),
+    (() => { const f = rbox(2.5, 0.16, 0.1, 0, 0, 0, 'white', 0.4); f.rotateX(0.2); f.translate(0, -0.11, 0.4); return f; })(),   // 导风板下压约 11°，上方露出暗口
     rbox(2.4, 0.06, 0.26, 0, -0.2, 0.36, 'lime', 0.4),
     rbox(0.42, 0.14, 0.04, 1.0, 0.48, 0.41, 'dark', 0.3),           // 显示窗
     rbox(3.0, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4)];              // 挂墙板
-  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.03, 0.05, 0, 0.62 - i * 0.07, 0.4, 'mint', 0.4));   // 进风格栅
+  for (let i = 0; i < 6; i++) out.push(rbox(2.6, 0.03, 0.05, 0, 0.62 - i * 0.07, 0.41, 'mint', 0.4));   // 进风格栅
+  out.push(rbox(2.56, 0.4, 0.02, 0, 0.445, 0.395, 'dark', 0.3));   // 格栅背后的暗槽，让横栅读成通风口而不是刻线
   [0.88, 0.98, 1.08].forEach((x, i) => out.push(ball(0.018, x, 0.48, 0.43, i ? 'white' : 'lime')));    // 指示灯
   for (let i = 0; i < 7; i++) out.push(rbox(0.02, 0.18, 0.2, -1.2 + i * 0.4, -0.12, 0.22, 'white', 0.4));   // 导风片
   [-1.36, 1.36].forEach(x => out.push(cyl(0.025, 0.02, x, 0.6, 0.41, 'dark', Math.PI / 2)));          // 螺丝
@@ -420,7 +422,7 @@ function geoSpray() {
     tube([[0, 0.6, 0], [0.05, 0, 0.1], [0.12, -0.8, 0.05], [0.25, -1.25, 0]], 0.022, 'white')];      // 吸管
   { const nz = cyl(0.05, 0.06, 0, 0, 0, 'dark'); nz.rotateZ(Math.PI / 2); nz.translate(0.87, 1.02, 0); out.push(nz); }
   [0.62, 0.7, 0.78].forEach(y => { const t = new THREE.TorusGeometry(0.245, 0.018, 8, 48); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'dark'; out.push(t); });  // 螺纹
-  [-0.3, -0.5, -0.7].forEach((y, i) => { const t = new THREE.CylinderGeometry(0.578, 0.578, i ? 0.025 : 0.09, 80, 1, true); t.translate(0, y, 0); t.userData.tone = i ? 'dark' : 'lime'; out.push(t); });  // 标签上的字线
+  [-0.3, -0.5, -0.7].forEach((y, i) => { const t = new THREE.CylinderGeometry(0.578, 0.578, i ? 0.016 : 0.09, 80, 1, true); t.translate(0, y, 0); t.userData.tone = i ? 'green' : 'lime'; out.push(t); });   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
