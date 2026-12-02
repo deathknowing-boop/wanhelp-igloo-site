@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=49';
+import { createHero, fbm } from './hero.js?v=50';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -568,9 +568,9 @@ function solidMat(tone, U, prof) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         // 斑驳的石感 + 朝上的面落一层霜
         float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4 + uWeave * (sin(vOP.x*140.)*sin(vOP.y*140.+vOP.z*140.)) * 0.07;
-        diffuseColor.rgb *= mix(0.78 + 0.34 * mot, 0.95 + 0.08 * mot, uClean);
+        diffuseColor.rgb *= mix(0.78 + 0.34 * mot, 0.97 + 0.04 * mot, uClean);
         float frost = smoothstep(0.35, 1.0, normalize(vON).y) * smoothstep(0.35, 0.75, whN(vOP*9.+3.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave) * (1. - uClean * 0.85));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave) * (1. - uClean));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // 静止时：一块侵蚀区在模型上缓慢流过，那里化成粒子飘走
         float eD = edgeD(vOP, uTime), eF = uFront;

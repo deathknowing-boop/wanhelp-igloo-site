@@ -186,8 +186,9 @@ export function createHero(renderer, envTex, COL) {
   for (const s of [1, -1]) for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) {
     const W = (2 * HW + 0.64) / 6, t = (i + 0.5) / 4, L = k ? -HW - 0.32 + k * W + (i % 2 ? 0.12 : -0.12) : -HW - 0.32, R = k < 5 ? -HW - 0.32 + (k + 1) * W + (i % 2 ? 0.12 : -0.12) : HW + 0.32, x = (L + R) / 2;   // 错缝只在中间，两端瓦头收齐成一条斜线
     const z = s * (HD + 0.35) * (1 - t), y = wallTop + (ridge - wallTop) * t + 0.12;
-    add(x, y, z, R - L, 0.11, rl / 4 + 0.08, s * slope, 0, 0, ROWS + 3 + i);   // 瓦压薄、加长互相叠压
+    add(x, y + 0.035 * i, z, R - L, 0.12, rl / 4 + 0.12, s * (slope - 0.07), 0, 0, ROWS + 3 + i);   // 每排比坡面缓约 4°，下沿翘出、上沿压进上一排底下，读出逐排搭接
   }
+  for (let k = 0; k < 6; k++) { const W = (2 * HW + 0.64) / 6; add(-HW - 0.32 + (k + 0.5) * W, ridge + 0.2, 0, W + 0.02, 0.19, 0.19, Math.PI / 4, 0, 0, ROWS + 7); }   // 盖脊瓦：一排倒 V，包住两坡交缝
   const maxRow = Math.max(...bricks.map(b => b.row));
   const rnd = () => Math.random();
   bricks.forEach(b => {
