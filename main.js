@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=29';
+import { createHero, fbm } from './hero.js?v=30';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -164,7 +164,7 @@ const podium = new THREE.Group();
 podium.position.y = -2.05;
 scene.add(podium);
 {
-  const steps = [[1.55, 0.0], [2.6, -0.07], [70, -0.13]];   // 展台收成两级，不再一圈圈抢戏
+  const steps = [[1.55, 0.0], [2.6, -0.025], [70, -0.05]];   // 第二级几乎贴平，后弧不再出现背光黑边   // 展台收成两级，不再一圈圈抢戏
   const pts = [new THREE.Vector2(0, 0.06)];
   steps.forEach(([r, y], i) => {
     pts.push(new THREE.Vector2(r - 0.04, y + 0.06));
@@ -540,7 +540,7 @@ function solidMat(tone, U, prof) {
     color: TONES[tone], roughness: fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
     metalness: alu ? 0.85 : tone === 'dark' ? 0.25 : 0.0,
     clearcoat: fabric ? 0 : enamel ? 0.4 : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: enamel ? 0.3 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
-    sheen: fabric ? 0.6 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
+    sheen: fabric ? 0.35 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
@@ -686,6 +686,8 @@ const cloudMat = new THREE.ShaderMaterial({
       if (a < 0.01) discard;
       vec3 c = mix(vec3(0.07,0.2,0.13), vec3(0.45,0.62,0.52), clamp(vShade, 0., 1.));
       c = mix(c, uLime, clamp(vSpark, 0., 1.) * 0.7);
+      // 飘走的粒子提亮，在浅底上读成雪尘而不是脏点
+      c = mix(c, vec3(0.86, 0.92, 0.88), clamp(max(vTrail, vFlow * 0.7), 0., 1.) * 0.65);
       gl_FragColor = vec4(c, a);
     }`,
 });
@@ -1024,7 +1026,7 @@ function tick() {
   { const k = 1 - Math.exp(-dt * 4); baseY += (BASEY[cur] - baseY) * k; cenY += (CENY[cur] - cenY) * k; }
   holder.position.y = baseY;
   contact.material.opacity = 0.95 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
-  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); contact.userData.core.material.opacity = contact.material.opacity * 0.55; }
+  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); contact.userData.core.material.opacity = contact.material.opacity * 0.72; }
   // 实体 ↔ 粒子：旧的溶成粒子，粒子飞去新造型，再凝成实体
   const S = THREE.MathUtils.smoothstep, introDis = 1 - S(ie, 0.55, 1);
   SOLIDS.forEach((g, i) => (g.visible = false));

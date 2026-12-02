@@ -194,6 +194,8 @@ export function createHero(renderer, envTex, COL) {
 
   const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.16);
   const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 3, envMapIntensity: 0.12 });
+  // 砖块边缘一圈克制的冷白 Fresnel，把小屋轮廓从远山里切出来
+  bMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb += vec3(0.82, 0.88, 0.9) * pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 3.) * 0.14;'); };
   const inst = new THREE.InstancedMesh(bGeo, bMat, bricks.length);
   inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   inst.castShadow = true; inst.receiveShadow = true;
