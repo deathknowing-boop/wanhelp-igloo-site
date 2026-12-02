@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=54';
+import { createHero, fbm } from './hero.js?v=56';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -420,8 +420,8 @@ function geoSpray() {
   const prof = [new THREE.Vector2(0, 0.62), new THREE.Vector2(0.2, 0.62), ...sh.getPoints(10), ...bot.getPoints(5), new THREE.Vector2(0, -1.32)];
   const body = new THREE.LatheGeometry(prof, 80); body.userData.tone = 'mint';
   const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
-  const trig = rbox(0.13, 0.3, 0.24, 0.43, 0.8, 0, 'lime', 0.4);
-  { const lo = rbox(0.13, 0.28, 0.24, 0, 0, 0, 'lime', 0.4); lo.translate(0, -0.12, 0); lo.rotateZ(0.28); lo.translate(0.43, 0.7, 0); var trig2 = lo; }   // 扳机下段回弯约 16°
+  const trig = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.43, 0.98, 0], [0.43, 0.74, 0], [0.465, 0.57, 0], [0.52, 0.45, 0]].map(p => new THREE.Vector3(...p))), 40, 0.065, 16); trig.scale(1, 1, 1.85); trig.userData.tone = 'lime';   // 扳机：一根扁椭圆截面的弯管，前侧自然内凹，没有拼接折痕
+  const trig2 = new THREE.SphereGeometry(0.065, 16, 12); trig2.scale(1, 1, 1.85); trig2.translate(0.52, 0.45, 0); trig2.userData.tone = 'lime';   // 圆钝末端
   [trig, trig2].forEach(g => { g.translate(-0.43, -0.95, 0); g.rotateZ(0.22); g.translate(0.45, 0.95, 0); });   // 扳机以根部为轴外摆约 13°，和瓶颈留出空隙
   const out = [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
     (() => { const g = rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.18); const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const t = Math.max(0, (0.2 - P.getX(k)) / 0.475); P.setZ(k, P.getZ(k) * (1 - 0.1 * t)); if (P.getY(k) < 1.0) P.setY(k, P.getY(k) + 0.035 * t * (1.0 - P.getY(k)) / 0.17); } return g; })(), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'lime', 0.3), trig, trig2,
@@ -1016,7 +1016,7 @@ setInterval(() => {
 
 // ───────── 循环 ─────────
 const clock = new THREE.Clock();
-let intro = 0, started = false;
+let intro = 0, started = false, fitK = 1;
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   if (mode === 'hero') {
@@ -1055,9 +1055,9 @@ function tick() {
   spinAng += (Math.PI * 2 - spinAng) * Math.min(1, dt * 1.6) * (spinKick > 0.02 ? 1 : 0);
   holder.rotation.y = Math.sin(t * 0.32) * 0.06 + spinAng;
   { const k = 1 - Math.exp(-dt * 4); baseY += (BASEY[cur] - baseY) * k; cenY += (CENY[cur] - cenY) * k; }
-  holder.position.y = baseY;
+  { const b = BOX[cur], wide = b.max.x - b.min.x > 2.7; const kT = wide ? THREE.MathUtils.clamp(0.2 + 0.45 * camera.aspect, 0.78, 1) : 1; fitK += (kT - fitK) * (1 - Math.exp(-dt * 4)); holder.scale.setScalar(HS * fitK); holder.position.y = baseY + b.min.y * HS * (1 - fitK); }   // 宽展品在偏方的视口里略缩，给两侧卡片和正文留白
   contact.material.opacity = 0.95 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
-  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * 0.62 + 0.4, (b.max.z - b.min.z) * HS * 0.62 + 0.4, 1); const sofa = SLIDES[cur].key === 'sofa'; contact.userData.core.material.opacity = contact.material.opacity * (sofa ? 0.5 : 0.72);
+  { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * fitK * 0.62 + 0.4, (b.max.z - b.min.z) * HS * fitK * 0.62 + 0.4, 1); const sofa = SLIDES[cur].key === 'sofa'; contact.userData.core.material.opacity = contact.material.opacity * (sofa ? 0.5 : 0.72);
     feet.visible = sofa; feet.userData.mat.opacity = contact.material.opacity * 0.8; }
   // 实体 ↔ 粒子：旧的溶成粒子，粒子飞去新造型，再凝成实体
   const S = THREE.MathUtils.smoothstep, introDis = 1 - S(ie, 0.55, 1);
@@ -1139,4 +1139,4 @@ renderer.compile(scene, camera); renderer.compile(hero.scene, hero.camera);
 renderer.setRenderTarget(null);
 SOLIDS.forEach(g => (g.visible = false));
 tick();
-window.__wh = { go, setMode, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };
+window.__wh = { go, setMode, boxW: BOX.map(b => +(b.max.x - b.min.x).toFixed(2)), get fitK() { return fitK; }, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };

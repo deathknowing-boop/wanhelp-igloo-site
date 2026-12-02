@@ -40,7 +40,8 @@ export function createHero(renderer, envTex, COL) {
 
   scene.add(new THREE.HemisphereLight(0xdfe6e1, 0x3a423d, 0.45));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
-  sun.position.set(-10, 5.5, 4); scene.add(sun); scene.add(sun.target);
+  sun.position.set(-6, 10, 9.5);   // 主光挪到相机左前上方（方位约 32°、仰角约 42°），正墙亮、右墙暗
+  scene.add(sun); scene.add(sun.target);
   // 柔和投影：砖块投到雪地上、雪丘互相遮挡
   const PR_H = { value: renderer.getPixelRatio() };
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -201,7 +202,7 @@ export function createHero(renderer, envTex, COL) {
   });
 
   const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.055);   // 倒角再收约三分之一：亮边只剩细线，整面墙先读成墙
-  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 1.1, envMapIntensity: 0.12 });
+  const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 0.6, envMapIntensity: 0.12 });
   // 砖块边缘一圈克制的冷白 Fresnel，把小屋轮廓从远山里切出来
   bMat.onBeforeCompile = sh => {
     sh.vertexShader = 'varying float vWY; varying float vLY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwp = instanceMatrix * wp;\n#endif\nvWY = (modelMatrix * wp).y; vLY = position.y; }');
@@ -235,7 +236,7 @@ export function createHero(renderer, envTex, COL) {
     const so = new THREE.Mesh(new THREE.BoxGeometry(2 * DW + 0.12, 0.06, dz), jm); so.position.set(0, base - BH / 2 + dh - 0.03, HD - 0.2 - dz / 2 + 0.05); so.receiveShadow = true; core.add(so); }
   // 灰浆内衬：砖缝里透出深灰浆而不是空洞；门洞处挖空，只让门口透光
   const mortar = new THREE.Group();
-  { const mm = new THREE.MeshStandardMaterial({ color: 0x48514c, roughness: 0.96, bumpMap: bMat.bumpMap, bumpScale: 1.2, envMapIntensity: 0.1, side: THREE.DoubleSide }), H = ROWS * BH, y0 = base - BH / 2, HE = H + 0.4;   // 灰浆抬到中冷灰，带砂浆颗粒，不再像黑背板；前后墙往上补到瓦下，封住檐下暗带
+  { const mm = new THREE.MeshStandardMaterial({ color: 0x48514c, roughness: 0.96, bumpMap: bMat.bumpMap, bumpScale: 0.7, envMapIntensity: 0.1, side: THREE.DoubleSide }), H = ROWS * BH, y0 = base - BH / 2, HE = H + 0.4;   // 灰浆抬到中冷灰，带砂浆颗粒，不再像黑背板；前后墙往上补到瓦下，封住檐下暗带
     const front = new THREE.Shape([new THREE.Vector2(-HW, 0), new THREE.Vector2(HW, 0), new THREE.Vector2(HW, HE), new THREE.Vector2(-HW, HE)]);
     front.holes.push(new THREE.Path([new THREE.Vector2(-DW, 0), new THREE.Vector2(-DW, 4 * BH), new THREE.Vector2(DW, 4 * BH), new THREE.Vector2(DW, 0)].reverse()));
     const f = new THREE.Mesh(new THREE.ShapeGeometry(front), mm); f.position.set(0, y0, HD - 0.04); mortar.add(f);
