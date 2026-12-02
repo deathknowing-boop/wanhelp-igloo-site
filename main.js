@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=30';
+import { createHero, fbm } from './hero.js?v=33';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -185,7 +185,7 @@ scene.add(podium);
   steps.slice(0, 2).forEach(([r, y], i) => {
     const t = new THREE.Mesh(
       new THREE.TorusGeometry(r, i === 0 ? 0.03 : 0.014, 8, 220),
-      new THREE.MeshBasicMaterial({ color: i % 2 ? COL.mint : new THREE.Color('#e6ffb0'), fog: true })
+      new THREE.MeshBasicMaterial({ color: i % 2 ? COL.mint : new THREE.Color('#e6ffb0'), fog: true, transparent: i > 0, opacity: i ? 0.4 : 1, depthWrite: !i })   // 外圈收成半透明细线，不像 CAD 描边
     );
     t.rotation.x = Math.PI / 2;
     t.position.y = y + 0.05;
@@ -536,10 +536,11 @@ float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
 const PROF = { sofa: 'fabric', laptop: 'alu', washer: 'enamel', aircon: 'enamel', lamp: 'enamel', mic: 'alu', spray: 'enamel' };
 function solidMat(tone, U, prof) {
   const fabric = prof === 'fabric' && tone !== 'dark', alu = prof === 'alu' && (tone === 'white' || tone === 'dark'), enamel = prof === 'enamel' && tone !== 'dark';
+  const satin = prof === 'enamel' && tone === 'white', glass = prof === 'enamel' && tone === 'dark';   // 家电：外壳细磨砂、导风片哑光、显示窗亮面玻璃
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
+    color: TONES[tone], roughness: satin ? 0.58 : glass ? 0.12 : enamel && tone === 'green' ? 0.36 : fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
     metalness: alu ? 0.85 : tone === 'dark' ? 0.25 : 0.0,
-    clearcoat: fabric ? 0 : enamel ? 0.4 : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: enamel ? 0.3 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
+    clearcoat: fabric || satin ? 0 : glass ? 1.0 : enamel ? (tone === 'green' ? 0.25 : 0.4) : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: glass ? 0.05 : enamel ? 0.28 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
     sheen: fabric ? 0.35 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });
@@ -631,7 +632,7 @@ const cloudMat = new THREE.ShaderMaterial({
   vertexShader: NOISE + EDGE + /* glsl */`
     attribute vec3 aPosB, aNrmA, aNrmB; attribute vec4 aRnd;
     uniform float uTime, uProg, uPR, uIntro, uIdle, uEx, uFront; uniform vec3 uMouse;
-    varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow;
+    varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow, vLift;
     void main(){
       // 由下往上扫过的变形，每颗粒子有自己的延迟
       float delay = (aPosB.y + 1.6) / 3.4 * 0.35 + aRnd.x * 0.15;
@@ -653,7 +654,7 @@ const cloudMat = new THREE.ShaderMaterial({
       vec3 sw = curl(aPosB * 0.8 + vec3(0., uTime * 0.18, aRnd.y));
       p += (normalize(WIND) * 0.75 + vec3(0., 0.35 * aRnd.x, 0.) + sw * 0.5) * k * (0.35 + aRnd.w * 0.7);
       p += curl(p * 1.6 + uTime * 0.3) * 0.06 * ef;
-      vFlow = ef * (1. - k * 0.55);
+      vFlow = ef * (1. - k * 0.55); vLift = smoothstep(0.02, 0.3, k);
       // 风吹拖尾：少数粒子不断从表面剥离、往右上飘走
       float trailer = step(0.985, aRnd.w);
       float tr = fract(uTime * 0.11 + aRnd.y * 7.3);
@@ -678,11 +679,11 @@ const cloudMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader: /* glsl */`
     uniform vec3 uInk, uMint, uLime, uFogCol; uniform float uVis;
-    varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow;
+    varying float vShade, vSpark, vFog, vA, vTrail, vKeep, vFlow, vLift;
     void main(){
       vec2 q = gl_PointCoord - .5; float d = length(q);
       if (d > .5) discard;
-      float a = smoothstep(.5, .25, d) * max(max(uVis * vKeep, vTrail), vFlow * 0.95) * vA;
+      float a = smoothstep(.5, .25, d) * max(max(uVis * vKeep, vTrail), vFlow * 0.95 * mix(0.25, 1., vLift)) * vA;   // 还贴在机身上的粒子压淡，免得读成白斑
       if (a < 0.01) discard;
       vec3 c = mix(vec3(0.07,0.2,0.13), vec3(0.45,0.62,0.52), clamp(vShade, 0., 1.));
       c = mix(c, uLime, clamp(vSpark, 0., 1.) * 0.7);
