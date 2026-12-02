@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=33';
+import { createHero, fbm } from './hero.js?v=36';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -123,11 +123,11 @@ function studioEnv() {
   env.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
   return rt.texture;
 }
-scene.environment = studioEnv();
+scene.environment = studioEnv(); scene.environmentIntensity = 0.82;   // 环境光略收，让主光方向读得出来
 
-scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.45));   // 补光压低，主补光比约 3:1
-const key = new THREE.DirectionalLight(0xfffdf8, 2.55);
-key.position.set(2, 6, 4);
+scene.add(new THREE.HemisphereLight(0xf4fbef, 0x3e4a42, 0.36));   // 补光压低，主补光比约 3:1
+const key = new THREE.DirectionalLight(0xfffdf8, 2.45);
+key.position.set(-3, 5.5, 4);   // 主光挪到左前上，和环境里的主软箱同侧，转折更清楚
 scene.add(key);
 const rimL = new THREE.DirectionalLight(0xe2f0ff, 1.35); rimL.position.set(-4, 3.5, -5); scene.add(rimL);
 
@@ -189,6 +189,10 @@ scene.add(podium);
     );
     t.rotation.x = Math.PI / 2;
     t.position.y = y + 0.05;
+    if (i) t.material.onBeforeCompile = sh => {   // 外圈只留前弧，后弧淡出，不再和展品、引线叠出硬线
+      sh.vertexShader = 'varying float vWZ;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWZ = (modelMatrix * vec4(transformed, 1.)).z;');
+      sh.fragmentShader = 'varying float vWZ;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(-1.2, 1.6, vWZ);');
+    };
     t.userData.base = i;
     podium.add(t);
   });
@@ -538,9 +542,9 @@ function solidMat(tone, U, prof) {
   const fabric = prof === 'fabric' && tone !== 'dark', alu = prof === 'alu' && (tone === 'white' || tone === 'dark'), enamel = prof === 'enamel' && tone !== 'dark';
   const satin = prof === 'enamel' && tone === 'white', glass = prof === 'enamel' && tone === 'dark';   // 家电：外壳细磨砂、导风片哑光、显示窗亮面玻璃
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: satin ? 0.58 : glass ? 0.12 : enamel && tone === 'green' ? 0.36 : fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
+    color: TONES[tone], roughness: prof === 'fabric' && tone === 'dark' ? 0.72 : satin ? 0.58 : glass ? 0.12 : enamel && tone === 'green' ? 0.36 : fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
     metalness: alu ? 0.85 : tone === 'dark' ? 0.25 : 0.0,
-    clearcoat: fabric || satin ? 0 : glass ? 1.0 : enamel ? (tone === 'green' ? 0.25 : 0.4) : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: glass ? 0.05 : enamel ? 0.28 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
+    clearcoat: fabric || satin || (prof === 'fabric' && tone === 'dark') ? 0 : glass ? 1.0 : enamel ? (tone === 'green' ? 0.25 : 0.4) : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: glass ? 0.05 : enamel ? 0.28 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
     sheen: fabric ? 0.35 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });

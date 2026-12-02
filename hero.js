@@ -303,7 +303,8 @@ export function createHero(renderer, envTex, COL) {
     const lx = Math.min(mx + 44, innerWidth - 90), top = y0 + (y1 - y0) * 0.3, gap = Math.max(24, Math.min(30, (y1 - y0) * 0.14));
     return trackIdx.map((i, k) => {
       v.copy(worldPos[i]).project(camera);
-      return { ax: (v.x * 0.5 + 0.5) * innerWidth, ay: (-v.y * 0.5 + 0.5) * innerHeight, x: lx, y: top + k * gap, n: lab[k], vis: v.z < 1 };
+      const ok = Number.isFinite(lx + top + v.x + v.y);   // 窗口尺寸为 0（面板隐藏）时投影是 NaN，直接隐藏
+      return ok ? { ax: (v.x * 0.5 + 0.5) * innerWidth, ay: (-v.y * 0.5 + 0.5) * innerHeight, x: lx, y: top + k * gap, n: lab[k], vis: v.z < 1 } : { ax: 0, ay: 0, x: 0, y: 0, n: lab[k], vis: false };
     });
   }
   return { scene, camera, update, trackers, setPR: pr => (PR_H.value = pr) };
