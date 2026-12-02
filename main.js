@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=23';
+import { createHero, fbm } from './hero.js?v=24';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -304,12 +304,20 @@ function geoSofa() {
     box(1.22, 0.24, 0.95, -0.63, -0.11, 0.1, 'lime'),  // 坐垫
     box(1.22, 0.24, 0.95, 0.63, -0.11, 0.1, 'lime'),
     box(1.2, 0.62, 0.2, -0.63, 0.2, -0.27, 'lime', 0.45), box(1.2, 0.62, 0.2, 0.63, 0.2, -0.27, 'lime', 0.45),   // 靠垫
-    box(0.46, 0.4, 0.16, -1.0, 0.22, -0.02, 'white').rotateZ(0).rotateY(0), box(0.46, 0.4, 0.16, 1.0, 0.22, -0.02, 'white'),        // 抱枕
+    ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.16, 6, 0.07); g.rotateX(-0.24); g.rotateZ(sx * 0.07); g.rotateY(sx * -0.12); g.translate(sx * 1.0, 0.22, -0.02); g.userData.tone = 'white'; return g; }),   // 抱枕：后仰、微斜
     box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4),   // 底框
   ];
   // 靠垫上的拉扣、坐垫边的滚边
   [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => out.push(ball(0.035, x, i % 2 ? 0.3 : 0.12, -0.165, 'dark')));
-  [-0.63, 0.63].forEach(x => { out.push(rod(0.022, 0.022, [x - 0.6, 0.01, 0.575], [x + 0.6, 0.01, 0.575], 'white')); });
+  // 拉扣周围一圈压褶（暗环假凹陷）
+  [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => { const t = new THREE.TorusGeometry(0.052, 0.013, 8, 32); t.translate(x, i % 2 ? 0.3 : 0.12, -0.172); t.userData.tone = 'green'; out.push(t); });
+  // 坐垫顶面一圈包边滚条（闭合圆角矩形）
+  [-0.63, 0.63].forEach(x => {
+    const w = 0.58, d = 0.455, r = 0.06, y = 0.0, pts = [];
+    for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cz = (q < 2 ? 1 : -1) * (d - r) + 0.1;
+      for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)); } }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.014, 8, true); g.userData.tone = 'green'; out.push(g);
+  });
   // 锥形木脚
   [[-1.3, 0.5], [1.3, 0.5], [-1.3, -0.4], [1.3, -0.4]].forEach(([x, z]) => out.push(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark')));
   return out.map(g => { g.translate(0, 0.25, 0); g.scale(1.05, 1.25, 1.05); return g; });
@@ -431,15 +439,41 @@ function geoLaptop() {
   return out.map(g => { g.translate(0, 0.2, 0.1); return g; });
 }
 function geoMic() {
-  const cap = new THREE.CapsuleGeometry(0.45, 0.9, 10, 40); cap.translate(0, 0.6, 0); cap.userData.tone = 'green';
-  const out = [cap];
-  [0.3, 0.6, 0.9].forEach(y => { const t = new THREE.TorusGeometry(0.465, 0.035, 12, 72); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); });
-  // 网罩：头部一圈圈细纹
-  for (let i = 0; i < 6; i++) { const a = 0.15 + i * 0.22, r = Math.sin(a) * 0.46; const t = new THREE.TorusGeometry(r, 0.012, 6, 64); t.rotateX(Math.PI / 2); t.translate(0, 1.05 + Math.cos(a) * 0.46, 0); t.userData.tone = 'dark'; out.push(t); }
-  const yoke = new THREE.TorusGeometry(0.62, 0.055, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.6, 0); yoke.userData.tone = 'white'; out.push(yoke);
-  [-0.64, 0.64].forEach(x => { const k = cyl(0.1, 0.1, 0, 0, 0, 'dark'); k.rotateZ(Math.PI / 2); k.translate(x, 0.6, 0); out.push(k); });   // 两侧旋钮
+  const out = [];
+  // 机身：下半截绿色烤漆壳（车床轮廓），顶部收口接网罩
+  const bodyP = []; for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI / 2; bodyP.push(new THREE.Vector2(Math.cos(a) * 0.45, 0.15 + Math.sin(a) * 0.45)); }
+  bodyP.push(new THREE.Vector2(0.45, 0.7), new THREE.Vector2(0.43, 0.72));
+  const body = new THREE.LatheGeometry(bodyP, 64); body.userData.tone = 'green'; out.push(body);
+  // 分件缝：机身两道细金属环 + 颈部较粗的收口环
+  [0.28, 0.5].forEach(y => { const t = new THREE.TorusGeometry(0.455, 0.012, 10, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); });
+  const collar = new THREE.TorusGeometry(0.462, 0.03, 14, 96); collar.rotateX(Math.PI / 2); collar.translate(0, 0.74, 0); collar.userData.tone = 'white'; out.push(collar);
+  // 网罩内胆：深色吸音海绵
+  const coreP = [new THREE.Vector2(0.42, 0.74), new THREE.Vector2(0.42, 1.05)];
+  for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI / 2; coreP.push(new THREE.Vector2(Math.cos(a) * 0.42, 1.05 + Math.sin(a) * 0.42)); }
+  const core = new THREE.LatheGeometry(coreP, 48); core.userData.tone = 'dark'; out.push(core);
+  // 金属网罩：横向细环 + 8 条经线筋
+  const R = 0.455;
+  for (let y = 0.8; y <= 1.05; y += 0.05) { const t = new THREE.TorusGeometry(R, 0.007, 6, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); }
+  for (let a = 0.11; a < Math.PI / 2 - 0.05; a += 0.11) { const t = new THREE.TorusGeometry(Math.cos(a) * R, 0.007, 6, 72); t.rotateX(Math.PI / 2); t.translate(0, 1.05 + Math.sin(a) * R, 0); t.userData.tone = 'white'; out.push(t); }
+  for (let k = 0; k < 8; k++) {
+    const ph = k / 8 * Math.PI * 2, pts = [[Math.cos(ph) * R, 0.76, Math.sin(ph) * R], [Math.cos(ph) * R, 1.05, Math.sin(ph) * R]];
+    for (let i = 1; i <= 6; i++) { const a = i / 6 * Math.PI / 2 * 0.97; pts.push([Math.cos(ph) * Math.cos(a) * R, 1.05 + Math.sin(a) * R, Math.sin(ph) * Math.cos(a) * R]); }
+    out.push(tube(pts, 0.011, 'white'));
+  }
+  out.push(ball(0.03, 0, 1.05 + R, 0, 'white'));   // 顶部铆点
+  // 支架 + 带滚花圈的旋钮
+  const yoke = new THREE.TorusGeometry(0.62, 0.05, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.5, 0); yoke.userData.tone = 'white'; out.push(yoke);
+  [-0.64, 0.64].forEach(x => {
+    const k = cyl(0.1, 0.1, 0, 0, 0, 'dark'); k.rotateZ(Math.PI / 2); k.translate(x, 0.5, 0); out.push(k);
+    for (let j = 0; j < 3; j++) { const t = new THREE.TorusGeometry(0.102, 0.006, 6, 40); t.rotateY(Math.PI / 2); t.translate(x + Math.sign(x) * (-0.03 + j * 0.03), 0.5, 0); t.userData.tone = 'white'; out.push(t); }
+    const w = cyl(0.13, 0.015, 0, 0, 0, 'white'); w.rotateZ(Math.PI / 2); w.translate(x - Math.sign(x) * 0.055, 0.5, 0); out.push(w);   // 垫片
+  });
+  // 正面指示灯：深色胶圈包住
+  const bez = new THREE.TorusGeometry(0.075, 0.016, 12, 48); bez.translate(0, 0.39, 0.445); bez.userData.tone = 'dark'; out.push(bez);
   const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white';
-  out.push(rod(0.07, 0.07, [0, -0.02, 0], [0, -1.22, 0], 'green'), base, cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), ball(0.07, 0, 0.6, 0.46, 'lime'),
+  const baseRim = new THREE.TorusGeometry(0.62, 0.012, 8, 96); baseRim.rotateX(Math.PI / 2); baseRim.translate(0, -1.21, 0); baseRim.userData.tone = 'dark';
+  out.push(rod(0.07, 0.07, [0, -0.12, 0], [0, -1.22, 0], 'green'), base, baseRim, cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), ball(0.06, 0, 0.39, 0.43, 'lime'),
+    cyl(0.09, 0.14, 0, -0.19, 0, 'dark'),   // 底部 XLR 接口
     tube([[0, -1.25, -0.5], [0, -1.32, -0.9], [0.4, -1.35, -1.2], [1.0, -1.35, -1.2]], 0.03, 'dark'));
   return out;
 }
@@ -621,7 +655,7 @@ const cloudMat = new THREE.ShaderMaterial({
       p += curl(p * 1.6 + uTime * 0.3) * 0.06 * ef;
       vFlow = ef * (1. - k * 0.55);
       // 风吹拖尾：少数粒子不断从表面剥离、往右上飘走
-      float trailer = step(0.965, aRnd.w);
+      float trailer = step(0.985, aRnd.w);
       float tr = fract(uTime * 0.11 + aRnd.y * 7.3);
       p += (vec3(1.5, 0.55, -0.5) + curl(p * 0.7 + uTime * 0.2) * 0.6) * tr * tr * 1.6 * trailer;
       vA = 1. - tr * trailer;
@@ -872,7 +906,7 @@ function drawTrackers(alpha) {
 let idleT = 0;
 // 停留节奏：完整 → 外缘慢慢碎 → 快速由外到内整体化成粒子 → 停一下 → 由内到外重新凝回，循环
 function frontAt(T, ex) {
-  const S = THREE.MathUtils.smoothstep, whole = ex + 0.5, edge = ex * 0.86, gone = -0.7;
+  const S = THREE.MathUtils.smoothstep, whole = ex + 0.5, edge = ex * 0.96, gone = -0.7;   // 静止时只碎最外一圈，正面保持干净
   if (T < 4) return THREE.MathUtils.lerp(whole, edge, S(T, 1, 4));
   const c = (T - 4) % 8.5;
   if (c < 2.5) return edge + Math.sin(c * 1.3) * 0.03;

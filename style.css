@@ -30,9 +30,9 @@ button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 
 /* 追踪点 */
 #trackers{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;transition:opacity .3s}
-#trackers polyline{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1}
-#trackers rect{fill:none;stroke:#fff;stroke-width:1}
-#trackers text{fill:#fff;font:600 11px var(--mono);letter-spacing:.02em;text-anchor:middle}
+#trackers polyline{fill:none;stroke:rgba(25,34,30,.45);stroke-width:1}
+#trackers rect{fill:rgba(255,255,255,.55);stroke:rgba(25,34,30,.35);stroke-width:1;rx:2px}
+#trackers text{fill:#1e2723;font:600 11px var(--mono);letter-spacing:.02em;text-anchor:middle}
 
 /* 开场文字 */
 .manifesto{position:fixed;right:4vw;top:50%;transform:translateY(-50%);z-index:10;width:380px;font-size:17px;line-height:1.85;

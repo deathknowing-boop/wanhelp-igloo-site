@@ -193,6 +193,8 @@ export function createHero(renderer, envTex, COL) {
   const inst = new THREE.InstancedMesh(bGeo, bMat, bricks.length);
   inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   inst.castShadow = true; inst.receiveShadow = true;
+  // 每块砖 ±5% 明度、轻微冷暖差，不再是一模一样的灰块
+  { const c = new THREE.Color(); bricks.forEach((b, i) => { const v = 0.93 + rnd() * 0.12, w = (rnd() - 0.5) * 0.04; inst.setColorAt(i, c.setRGB(v * (1 + w), v, v * (1 - w))); }); inst.instanceColor.needsUpdate = true; }
   scene.add(inst);
 
   // 屋内发光体（从砖缝透出来）
