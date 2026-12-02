@@ -31,7 +31,7 @@ export const snowTex = (rep) => noiseTexture(256, (u, v) => {
 
 export function createHero(renderer, envTex, COL) {
   const scene = new THREE.Scene();
-  const FOG = new THREE.Color('#c2cac4');
+  const FOG = new THREE.Color('#d3d9d5');   // 白场提亮，屋顶从远山里跳出来
   scene.background = FOG.clone();
   scene.fog = new THREE.FogExp2(FOG, 0.016);
   scene.environment = envTex;
@@ -57,7 +57,7 @@ export function createHero(renderer, envTex, COL) {
   // 天空穹顶（上亮下暗，带缓慢飘动的云）
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { a: { value: new THREE.Color('#e3e8e4') }, b: { value: FOG }, uTime: skyTime },
+    uniforms: { a: { value: new THREE.Color('#eef1ef') }, b: { value: FOG }, uTime: skyTime },
     vertexShader: `varying vec3 vd; void main(){ vd = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: GN + `uniform vec3 a,b; uniform float uTime; varying vec3 vd;
       void main(){ float vy = vd.y; vec3 c = mix(b, a, smoothstep(0.0, 0.35, vy));
@@ -211,7 +211,7 @@ export function createHero(renderer, envTex, COL) {
   })();
   const glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#eaffc8'), map: glowTex, fog: false });
   const core = new THREE.Group();
-  const cb = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - 0.35, ROWS * BH - 0.05, 2 * HD - 0.35), glowMat); cb.position.y = base + ROWS * BH * 0.5 - BH * 0.5; core.add(cb);
+  const cb = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - 0.35, ROWS * BH - 0.05, 2 * HD - 1.1), glowMat); cb.position.y = base + ROWS * BH * 0.5 - BH * 0.5; core.add(cb);
   const roofIn = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-HD + 0.15, 0), new THREE.Vector2(HD - 0.15, 0), new THREE.Vector2(0, ridge - wallTop - 0.25)]), { depth: 2 * HW - 0.35, bevelEnabled: false }), glowMat);
   roofIn.rotation.y = Math.PI / 2; roofIn.position.set(-HW + 0.175, wallTop, 0); core.add(roofIn);
   scene.add(core);
@@ -295,7 +295,7 @@ export function createHero(renderer, envTex, COL) {
     const lab = [Math.round(doneNow * 100) + '%', placedNow + '/' + bricks.length, '22.3°N', '114.2°E'];
     let mx = -1e9, y0 = 1e9, y1 = -1e9;
     OUTLINE.forEach(o => { v.copy(o).project(camera); const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight; mx = Math.max(mx, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); });
-    const lx = Math.min(mx + 44, innerWidth - 90), top = y0 + (y1 - y0) * 0.3, gap = Math.max(22, Math.min(30, (y1 - y0) * 0.14));
+    const lx = Math.min(mx + 44, innerWidth - 90), top = y0 + (y1 - y0) * 0.3, gap = Math.max(24, Math.min(30, (y1 - y0) * 0.14));
     return trackIdx.map((i, k) => {
       v.copy(worldPos[i]).project(camera);
       return { ax: (v.x * 0.5 + 0.5) * innerWidth, ay: (-v.y * 0.5 + 0.5) * innerHeight, x: lx, y: top + k * gap, n: lab[k], vis: v.z < 1 };

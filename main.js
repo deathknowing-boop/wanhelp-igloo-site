@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=27';
+import { createHero, fbm } from './hero.js?v=28';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -539,8 +539,8 @@ function solidMat(tone, U, prof) {
   const m = new THREE.MeshPhysicalMaterial({
     color: TONES[tone], roughness: fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
     metalness: alu ? 0.85 : tone === 'dark' ? 0.25 : 0.0,
-    clearcoat: fabric ? 0 : enamel ? 0.8 : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: enamel || prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
-    sheen: fabric ? 1.0 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
+    clearcoat: fabric ? 0 : enamel ? 0.4 : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: enamel ? 0.3 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
+    sheen: fabric ? 0.6 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });
   m.onBeforeCompile = sh => {
@@ -1075,7 +1075,7 @@ function tick() {
 }
 
 // 展品连同展台整体上移一截，让台面前缘落在底部导航上方
-function liftView() { camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.07, innerWidth, innerHeight); }
+function liftView() { camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.09, innerWidth, innerHeight); }
 liftView(); camera.updateProjectionMatrix();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; liftView();
