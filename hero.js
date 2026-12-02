@@ -198,7 +198,7 @@ export function createHero(renderer, envTex, COL) {
     b.phase = rnd() * 6.28;
   });
 
-  const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.085);   // 倒角收窄约一半：砖棱硬朗，不再像泡棉块
+  const bGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.055);   // 倒角再收约三分之一：亮边只剩细线，整面墙先读成墙
   const bMat = new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.92, bumpMap: snowTex(1), bumpScale: 1.1, envMapIntensity: 0.12 });
   // 砖块边缘一圈克制的冷白 Fresnel，把小屋轮廓从远山里切出来
   bMat.onBeforeCompile = sh => {

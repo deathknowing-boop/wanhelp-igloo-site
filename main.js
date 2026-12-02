@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=47';
+import { createHero, fbm } from './hero.js?v=48';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -61,7 +61,7 @@ const NOTES = {
   washer: [[0, [0, -0.25, 0.78], '先讲症状', '不排水、漏水、震得厉害，\n原因各不相同。'],
            [2.1, [0.88, 0.3, -0.3], '型号', '拍一张机身铭牌，\n师傅好带对配件。'],
            [-2.1, [-0.88, 0.3, -0.3], '雪柜、热水炉', '同样流程：描述、拍照、\n报价、上门。']],
-  spray:  [[0, [0, -0.45, 0.6], '日常清洁', '按时数报价，\n厨房厕所重点做。'],
+  spray:  [[0, [-0.36, -0.7, 0.46], '日常清洁', '按时数报价，\n厨房厕所重点做。'],
            [2.1, [0.74, 1.12, 0], '开荒', '装修后清灰、除胶、擦窗，\n按面积报价。'],
            [-2.1, [-0.55, -0.6, 0], '退租执屋', '对照租约要求做，\n交楼前拍照留底。']],
   laptop: [[0, [0, 0.35, -0.45], '接什么单', '小程序、网站、自动化脚本、\nAI 客服和数据整理。'],
@@ -429,7 +429,7 @@ function geoSpray() {
     tube([[0, 0.6, 0], [0.05, 0, 0.1], [0.12, -0.8, 0.05], [0.25, -1.25, 0]], 0.022, 'mint')];      // 吸管：淡绿，读成泡在瓶里而不是画在瓶外
   { const nz = new THREE.LatheGeometry([[0, 0.0], [0.075, 0.0], [0.075, 0.05], [0.055, 0.06], [0.055, 0.11], [0.03, 0.115], [0.022, 0.1], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 24); nz.rotateZ(-Math.PI / 2); nz.translate(0.85, 1.02, 0); nz.userData.tone = 'white'; out.push(nz);   // 两级台肩喷嘴，端面内凹出喷孔
     const hole = cyl(0.02, 0.01, 0, 0, 0, 'dark'); hole.rotateZ(Math.PI / 2); hole.translate(0.952, 1.02, 0); out.push(hole); }
-  { const c = new THREE.LatheGeometry([[0.2, 0.59], [0.255, 0.6], [0.268, 0.63], [0.268, 0.69], [0.252, 0.705], [0.252, 0.725], [0.268, 0.74], [0.268, 0.8], [0.25, 0.83], [0.2, 0.84]].map(([x, y]) => new THREE.Vector2(x, y)), 48); c.userData.tone = 'white'; out.push(c); }   // 一个锁紧环、一道浅槽，替掉三道黑缝白圈
+  { const c = new THREE.LatheGeometry([[0.2, 0.59], [0.262, 0.592], [0.262, 0.61], [0.248, 0.62], [0.27, 0.632], [0.27, 0.86], [0.2, 0.865]].map(([x, y]) => new THREE.Vector2(x, y)), 48); c.userData.tone = 'white'; out.push(c); }   // 一体主套筒（约占颈圈 75%）+ 薄底缘，上沿嵌进喷头底面
   { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.035, 80, 1, true); t.translate(0, -0.26, 0); t.userData.tone = 'lime'; out.push(t); }   // 标签上缘一道青柠窄边
   [[-0.42, 0.9, 0.03], [-0.52, 0.62, 0.016], [-0.6, 0.7, 0.016], [-0.68, 0.48, 0.016]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -w / 2, w); t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
