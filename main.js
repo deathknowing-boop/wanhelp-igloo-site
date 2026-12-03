@@ -624,6 +624,16 @@ function geoMic() {
     out.push(fin(tube(pts, 0.011, 'white'), 'chrome'));
   }
   out.push(fin(ball(0.03, 0, 1.05 + R, 0, 'white'), 'chrome'));   // 顶部铆点
+  // 内层细网：经纬更密更细的拉丝钢丝，夹在海绵和外罩之间
+  const Ri = 0.438;
+  for (let y = 0.775; y <= 1.05; y += 0.025) { const t = new THREE.TorusGeometry(Ri, 0.0035, 4, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; t.userData.fin = 'steel'; out.push(t); }
+  for (let a = 0.055; a < Math.PI / 2 - 0.08; a += 0.055) { const t = new THREE.TorusGeometry(Math.cos(a) * Ri, 0.0035, 4, 72); t.rotateX(Math.PI / 2); t.translate(0, 1.05 + Math.sin(a) * Ri, 0); t.userData.tone = 'white'; t.userData.fin = 'steel'; out.push(t); }
+  for (let k = 0; k < 24; k++) {
+    if (k % 3 === 0) continue;   // 与外罩经线错开
+    const ph = k / 24 * Math.PI * 2, pts = [[Math.cos(ph) * Ri, 0.76, Math.sin(ph) * Ri], [Math.cos(ph) * Ri, 1.05, Math.sin(ph) * Ri]];
+    for (let i = 1; i <= 5; i++) { const a = i / 5 * Math.PI / 2 * 0.9; pts.push([Math.cos(ph) * Math.cos(a) * Ri, 1.05 + Math.sin(a) * Ri, Math.sin(ph) * Math.cos(a) * Ri]); }
+    out.push(fin(tube(pts, 0.004, 'white'), 'steel'));
+  }
   // 支架 + 带滚花圈的旋钮
   const yoke = new THREE.TorusGeometry(0.62, 0.05, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.5, 0); yoke.userData.tone = 'white'; yoke.userData.fin = 'steel'; out.push(yoke);
   [-0.64, 0.64].forEach(x => {
@@ -634,10 +644,10 @@ function geoMic() {
     const w = cyl(0.13, 0.015, 0, 0, 0, 'white'); w.rotateZ(Math.PI / 2); w.translate(x - Math.sign(x) * 0.055, 0.5, 0); out.push(fin(w, 'chrome'));   // 垫片
   });
   // 正面指示灯：深色胶圈包住
-  const bez = new THREE.TorusGeometry(0.075, 0.016, 12, 48); bez.translate(0, 0.39, 0.445); bez.userData.tone = 'dark'; bez.userData.fin = 'rubber'; out.push(bez);
+  const bez = new THREE.TorusGeometry(0.062, 0.013, 12, 48); bez.translate(0, 0.39, 0.445); bez.userData.tone = 'dark'; bez.userData.fin = 'rubber'; out.push(bez);
   const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white'; base.userData.fin = 'steel';
   const baseRim = new THREE.TorusGeometry(0.62, 0.012, 8, 96); baseRim.rotateX(Math.PI / 2); baseRim.translate(0, -1.21, 0); baseRim.userData.tone = 'dark'; baseRim.userData.fin = 'chrome';
-  out.push(fin(rod(0.07, 0.07, [0, -0.12, 0], [0, -1.22, 0], 'white'), 'chrome'), base, baseRim, fin(cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), 'rubber'), fin(cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), 'gloss'), fin(ball(0.06, 0, 0.39, 0.43, 'lime'), 'led'),
+  out.push(fin(rod(0.07, 0.07, [0, -0.12, 0], [0, -1.22, 0], 'white'), 'chrome'), base, baseRim, fin(cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), 'rubber'), fin(cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), 'gloss'), fin(ball(0.04, 0, 0.39, 0.432, 'lime'), 'led'),
     fin(cyl(0.09, 0.14, 0, -0.19, 0, 'white'), 'steel'), fin(cyl(0.1, 0.02, 0, -0.255, 0, 'white'), 'chrome'),   // 底部 XLR 接口：拉丝钢 + 镀铬锁圈
     fin(cyl(0.72, 0.025, 0, -1.365, 0, 'dark'), 'rubber'),   // 底座防滑胶垫
     fin(rbox(0.24, 0.07, 0.02, 0, 0.12, 0.44, 'dark', 0.3), 'gloss'), fin(rbox(0.13, 0.014, 0.006, 0, 0.12, 0.452, 'lime', 0.4), 'code'),   // 机身铭牌：亮黑小牌 + 青柠字线
