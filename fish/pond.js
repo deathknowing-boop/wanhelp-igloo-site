@@ -234,9 +234,9 @@ export function createPond(canvas) {
     }, undefined, e => console.warn('dafeiyu.glb 载入失败，继续用立绘', e));
   }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
-  const CHUB = { Hips: ['Spine', 1.16], Spine: ['Spine1', 1.3], Spine1: ['Spine2', 1.26], Spine2: ['Neck', 1.1],
-    LeftUpLeg: ['LeftLeg', 1.1], RightUpLeg: ['RightLeg', 1.1], LeftLeg: ['LeftFoot', 1.06], RightLeg: ['RightFoot', 1.06],
-    LeftArm: ['LeftForeArm', 1.14], RightArm: ['RightForeArm', 1.14], LeftForeArm: ['LeftHand', 1.1], RightForeArm: ['RightHand', 1.1] };
+  const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
+    LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],
+    LeftArm: ['LeftForeArm', 1.22], RightArm: ['RightForeArm', 1.22], LeftForeArm: ['LeftHand', 1.15], RightForeArm: ['RightHand', 1.15] };
   function chubby(root) {
     root.updateMatrixWorld(true);
     root.traverse(o => {
