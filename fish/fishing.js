@@ -135,6 +135,12 @@ function buildJunk(j) {
 
 // ───── 缩略图：单独一个小渲染器，把模型拍成图（图鉴、收获卡片用）─────
 const thumbs = {}; let tR = null, tScene, tCam;
+// 收进鱼篓换鱼票：稀有度为主，个头和完美收线加成
+export function priceOf(c) {
+  if (!c || c.npc) return 0; const sp = c.sp; if (sp.junk) return 2;
+  const sz = sp.cm ? (c.cm - sp.cm[0]) / Math.max(1, sp.cm[1] - sp.cm[0]) : 0.5;
+  return Math.round((4 + sp.rar * sp.rar * 4) * (0.75 + Math.max(0, Math.min(1, sz)) * 0.5) * (c.perfect ? 1.3 : 1));
+}
 export function fishThumb(key, w = 240, h = 150) {
   const ck = key + ':' + w; if (thumbs[ck]) return thumbs[ck];
   const sp = ALL.find(s => s.key === key); if (!sp) return '';
@@ -255,16 +261,16 @@ export function createFishing(pond, ui) {
 
   // 选这一竿会钓到什么
   function cheer(lines, chance = 1) { const c = ui.companion && ui.companion(); if (c && !c.hooked && !c.sleep && Math.random() < chance) ui.say(c, pick(lines), 1800); }
-  function rollCatch(isHot) {
-    if (isHot) { const a = rollCatch(false), b = rollCatch(false); const rr = x => x.npc ? 2.5 : x.sp.junk ? 0 : x.sp.rar; return rr(a) >= rr(b) ? a : b; }
+  function rollCatch(isHot, bait = {}) {
+    if (isHot || bait.twice) { const a = rollCatch(false, { ...bait, twice: false }), b = rollCatch(false, { ...bait, twice: false }); const rr = x => x.npc ? 2.5 : x.sp.junk ? 0 : x.sp.rar; return rr(a) >= rr(b) ? a : b; }
     const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.sleep && !f.held && !f.falling && !f.hooked);
     const mine = fishes.find(f => f.mine), boss = fishes.find(f => f.boss), npcs = fishes.filter(f => !f.mine && !f.boss);
     const r = Math.random();
     if (boss && r < 0.012) return { npc: boss };
     if (mine && r < 0.05) return { npc: mine };
     if (npcs.length && r < 0.15) return { npc: pick(npcs) };
-    if (Math.random() < 0.1) return { sp: pick(JUNK) };
-    const pool = SPECIES.filter(s => !s.night || night), wt = s => s.w * (night ? (s.night ? 2.5 : s.nightK || 1) : 1);
+    if (Math.random() < (bait.junk ?? 0.1)) return { sp: pick(JUNK) };
+    const pool = SPECIES.filter(s => !s.night || night || bait.night), wt = s => s.w * (night ? (s.night ? 2.5 : s.nightK || 1) : 1) * ((bait.boost && bait.boost[s.key]) || 1);
     let w = Math.random() * pool.reduce((n, s) => n + wt(s), 0);
     for (const s of pool) { w -= wt(s); if (w <= 0) return { sp: s }; }
     return { sp: pool[0] };
@@ -358,8 +364,9 @@ export function createFishing(pond, ui) {
 
     // 状态机
     if (st === 'cast') { const k = Math.min(tSt / 0.7, 1); bobPos.lerpVectors(castFrom, bobGoal, k); bobPos.y += Math.sin(k * Math.PI) * 3.2;
-      if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z);
-        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot); forced = null; prepCatch(catchObj);
+      if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z), bait = (!forced && ui.useBait && ui.useBait()) || {};
+        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot, bait); forced = null; prepCatch(catchObj);
+        if (bait.wait) catchObj.wait *= bait.wait;
         if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + 4); } } }
     if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0; } }
     if (st === 'approach') {
@@ -437,9 +444,10 @@ export function createFishing(pond, ui) {
       if (calmT <= 0) { run = 1; runT = rand(0.7, 1.5) * (erratic ? 0.6 : 1) * (0.8 + S * 0.15); runDir = Math.random() < 0.5 ? -1 : 1; splash(fishPos.clone().setY(SURF), 10, 0.8); sfx.splash(0.6); pond.shake(0.22); alertOn(false); } }
     // 张力和距离
     const reelK = holding ? 1 : 0;
-    if (holding) { T += (0.35 + run * 1.1 * S) * dt; p += (0.17 / (0.75 + S * 0.35)) * (1 - run * 0.7) * dt; }
+    const lineK = (ui.gear && ui.gear().thick) ? 0.82 : 1;
+    if (holding) { T += (0.35 + run * 1.1 * S) * lineK * dt; p += (0.17 / (0.75 + S * 0.35)) * (1 - run * 0.7) * dt; }
     else { T -= (0.7 - run * 0.2) * dt; p -= (0.012 + run * 0.045 * S) * dt; }
-    T += run * 0.12 * S * dt; T = clamp(T, 0, 1.05);
+    T += run * 0.12 * S * lineK * dt; T = clamp(T, 0, 1.05);
     if (erratic && Math.random() < dt * 2) T += rand(-0.06, 0.1);
     if (T > 0.9 || slackT > 1.2) clean = false;
     // 线太松：鱼会脱钩
@@ -559,8 +567,8 @@ export function createFishing(pond, ui) {
     card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ''}<h3>${name}${size}</h3><p>${desc}</p>
       ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button><button class="ghost mono" data-c="share">晒一晒</button>`
-        : sp.junk ? `<button class="cta" data-c="keep">收好<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
-        : `<button class="cta" data-c="keep">收进鱼篓<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
+        : sp.junk ? `<button class="cta" data-c="keep">收好 +${priceOf(c)}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
+        : `<button class="cta" data-c="keep">收进鱼篓 +${priceOf(c)}票<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
     card.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.c === 'share') return ui.onShare && ui.onShare(c); finish(b.dataset.c); });
   }
@@ -572,7 +580,7 @@ export function createFishing(pond, ui) {
       const fall = dt => { k += dt; v.y -= 18 * dt; m.position.addScaledVector(v, dt); m.rotation.z += dt * 6;
         if (m.position.y < SURF && !m.userData.sp2) { m.userData.sp2 = 1; splash(m.position.clone().setY(SURF), 14, 0.8); addR(m.position, 1.6); sfx.splash(0.8); pond.hooks.ticks.splice(pond.hooks.ticks.indexOf(fall), 1); escapeAnim(m); } };
       pond.hooks.ticks.push(fall); ui.onFree && ui.onFree(c); }
-    else { const m = prey; prey = null; sfx.pop(); let k = 0; const s0 = m.scale.x;
+    else { const m = prey; prey = null; sfx.pop(); ui.onKeep && ui.onKeep(c, priceOf(c)); let k = 0; const s0 = m.scale.x;
       const shrink = dt => { k += dt * 3; m.scale.setScalar(s0 * Math.max(0, 1 - k) * (1 + Math.sin(k * 9) * 0.2)); m.position.y += dt * 2; if (k >= 1) { scene.remove(m); pond.hooks.ticks.splice(pond.hooks.ticks.indexOf(shrink), 1); } };
       pond.hooks.ticks.push(shrink); }
     catchObj = null; pond.setZoom(1); pond.setFocus(ui.focusDefault()); set('idle'); tipText(IDLE_TIP);

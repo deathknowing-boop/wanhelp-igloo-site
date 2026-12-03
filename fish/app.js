@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=33';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=8';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=9';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -10,7 +10,7 @@ const KEY = 'wanhelp-fish-v1';
 const store = { load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
   save(s) { localStorage.setItem(KEY, JSON.stringify(s)); } };
 let S = store.load();             // { fish, feeds:{date:n}, lastFed, chat:[] }
-S.feeds ||= {}; S.chat ||= []; S.fishing ||= { dex: {}, total: 0 };
+S.feeds ||= {}; S.chat ||= []; S.fishing ||= { dex: {}, total: 0 }; S.fishing.coins ||= 0; S.fishing.inv ||= {}; S.fishing.bait ||= 'worm';
 
 $('gameLink').href = LINKS.game;
 
@@ -552,6 +552,11 @@ const fishing = createFishing(pond, {
     return { isNew, isRecord, quest };
   },
   onShare(c) { catchShare(c); },
+  onKeep(c, price) { if (!price) return; S.fishing.coins += price; store.save(S); updateFishBar(); toast(`+${price} 鱼票`); },
+  useBait() { const F = S.fishing, b = BAITS[F.bait]; if (!b || F.bait === 'worm') return null;
+    if (!(F.inv[F.bait] > 0)) { F.bait = 'worm'; store.save(S); updateFishBar(); return null; }
+    F.inv[F.bait]--; if (!F.inv[F.bait]) { F.bait = 'worm'; setTimeout(() => toast(`${b.name}用完了，换回蚯蚓`), 1600); } store.save(S); updateFishBar(); return { name: b.name, ...b.fx }; },
+  gear: () => S.fishing.gear || {},
   onFree(c) { if (S.fish && !c.npc) { logEv('freed'); bump(mine, 2, 0.2); } },
 });
 // 塘主每日委托：每天 3 条，按日期固定生成
@@ -570,13 +575,38 @@ function questProgress(c) {
     const hit = q.t === 'sp' ? c.sp?.key === q.key : q.t === 'junk' ? c.sp?.junk : q.t === 'perfect' ? c.perfect : q.t === 'size' ? fish && c.cm >= q.cm : q.t === 'rare' ? fish && c.sp.rar >= 3 : q.t === 'any' ? fish : false;
     if (!hit) continue; q.got++;
     msg = q.got >= q.n ? `委托完成：${q.txt} ✓` : `委托进度：${q.txt}（${q.got}/${q.n}）`;
-    if (q.got >= q.n) { gainXp('play', 3); const b = pond.fishes.find(f => f.boss); if (b) setTimeout(() => sayTag(b, Q.list.every(x => x.got >= x.n) ? '今天的委托全做完了，不错不错！' : '嗯，这单算你完成。', 3000), 1500); } }
+    if (q.got >= q.n) { gainXp('play', 3); S.fishing.coins += 15; msg += '  +15 鱼票'; const b = pond.fishes.find(f => f.boss); if (b) setTimeout(() => sayTag(b, Q.list.every(x => x.got >= x.n) ? '今天的委托全做完了，不错不错！' : '嗯，这单算你完成。', 3000), 1500); } }
   renderQuest(); return msg;
 }
 function renderQuest() {
   const Q = questToday(), done = Q.list.filter(q => q.got >= q.n).length;
   $('fquest').innerHTML = `<div class="fq-h">塘主委托 <b>${done}/3</b></div>` + Q.list.map(q => `<div class="fq ${q.got >= q.n ? 'ok' : ''}"><i>${q.got >= q.n ? '✓' : ''}</i><span>${esc(q.txt)}</span><em>${Math.min(q.got, q.n)}/${q.n}</em></div>`).join('');
 }
+// 鱼饵铺：鱼票换鱼饵和鱼线
+const BAITS = {
+  worm: { name: '蚯蚓', icon: '🪱', desc: '塘边随手挖的，用不完。', fx: {} },
+  shrimp: { name: '虾饵', icon: '🦐', price: 12, pack: 5, desc: '咬钩快一点，稀有鱼多一点，杂物少。', fx: { twice: true, wait: 0.75, junk: 0.05 } },
+  glow: { name: '夜光饵', icon: '✨', price: 20, pack: 5, desc: '白天也能钓到夜光鱼，塘角鱼更爱吃。', fx: { night: true, boost: { glow: 3, catfish: 2 }, wait: 0.9 } },
+  gold: { name: '金饵', icon: '🌟', price: 50, pack: 3, desc: '金龙鱼和冷气鱼闻到会游过来。', fx: { twice: true, boost: { golden: 6, aircon: 2.5 }, junk: 0.03 } },
+};
+function openBaitShop() {
+  const F = S.fishing, g = F.gear || {};
+  const row = (k, b) => `<div class="bt ${F.bait === k ? 'on' : ''}"><div class="bt-i">${b.icon}</div><div class="bt-t"><b>${b.name}</b>${k === 'worm' ? '' : `<span class="mono">剩 ${F.inv[k] || 0}</span>`}<div>${b.desc}</div></div>
+    <div class="bt-b">${k !== 'worm' ? `<button class="ghost mono" data-buy="${k}" ${F.coins < b.price ? 'disabled' : ''}>${b.pack} 个 · ${b.price}票</button>` : ''}
+    ${F.bait === k ? '<span class="mono bt-on">用着</span>' : `<button class="ghost mono" data-use="${k}" ${k !== 'worm' && !(F.inv[k] > 0) ? 'disabled' : ''}>换上</button>`}</div></div>`;
+  modal(`<div class="dt mono">鱼饵铺 · 鱼票 ${F.coins}</div><h2>换鱼饵</h2>
+    <div class="baits">${Object.entries(BAITS).map(([k, b]) => row(k, b)).join('')}
+    <div class="bt ${g.thick ? 'on' : ''}"><div class="bt-i">🧵</div><div class="bt-t"><b>加粗鱼线</b><div>张力涨得慢一些，大鱼冲的时候不容易断。买一次一直有效。</div></div>
+    <div class="bt-b">${g.thick ? '<span class="mono bt-on">已装上</span>' : `<button class="ghost mono" data-buy="thick" ${F.coins < 100 ? 'disabled' : ''}>100票</button>`}</div></div></div>
+    <div class="body" style="font-size:12px;opacity:.6;margin-top:10px">鱼票怎么来：鱼收进鱼篓（越稀有、越大越多，完美收线再加三成），完成塘主委托每条 +15。</div>`);
+  const mb = $('modalBody');
+  mb.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy;
+    if (k === 'thick') { if (F.coins < 100) return; F.coins -= 100; F.gear = { ...g, thick: 1 }; toast('换上加粗鱼线了'); }
+    else { const x = BAITS[k]; if (F.coins < x.price) return; F.coins -= x.price; F.inv[k] = (F.inv[k] || 0) + x.pack; if (F.bait === 'worm') F.bait = k; toast(`买了 ${x.pack} 个${x.name}`); }
+    sfx.pop(); store.save(S); updateFishBar(); openBaitShop(); });
+  mb.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { F.bait = b.dataset.use; store.save(S); updateFishBar(); openBaitShop(); });
+}
+$('fbBait').onclick = () => openBaitShop();
 function startFishing() {
   if (held) return; fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
@@ -597,7 +627,8 @@ function stopFishing() {
 }
 function updateFishBar() {
   const F = S.fishing, sp = FISH_ALL.filter(x => !x.junk), got = sp.filter(x => F.dex[x.key]).length;
-  $('fbDex').innerHTML = `图鉴 <b>${got}/${sp.length}</b>`; $('fbTotal').textContent = F.total; $('fbMute').textContent = sfx.muted ? '🔇' : '🔊';
+  $('fbDex').innerHTML = `图鉴 <b>${got}/${sp.length}</b>`; $('fbTotal').textContent = F.total; $('fbCoin').textContent = F.coins || 0;
+  { const b = BAITS[F.bait] || BAITS.worm; $('fbBait').firstChild.textContent = b.icon + ' '; $('fbBaitN').textContent = F.bait === 'worm' ? b.name : `${b.name}×${F.inv[F.bait] || 0}`; } $('fbMute').textContent = sfx.muted ? '🔇' : '🔊';
 }
 $('fbDex').onclick = () => openDex();
 $('fbMute').onclick = () => { sfx.setMuted(!sfx.muted); updateFishBar(); };

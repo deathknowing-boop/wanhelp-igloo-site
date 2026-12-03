@@ -8,7 +8,7 @@
 <meta property="og:title" content="Wanhelp 鱼塘 · 领一条会打工的大肥鱼">
 <meta property="og:description" content="它每天去 Wanhelp 打工，回来给你写日记。点水面就能喂它。">
 <link rel="icon" href="./assets/dafeiyu-icon.png">
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=17">
 <script type="importmap">
 { "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
 </script>
@@ -120,13 +120,15 @@
 
 <div class="fishbar mono hidden" id="fishbar">
   <button id="fbDex">图鉴 <b>0/9</b></button>
-  <span>鱼篓 <b id="fbTotal">0</b></span>
+  <span class="fb-hide">鱼篓 <b id="fbTotal">0</b></span>
+  <button id="fbBait" title="鱼饵铺">🪱 <span id="fbBaitN">蚯蚓</span></button>
+  <span title="鱼票：收鱼和完成委托获得">🎫 <b id="fbCoin">0</b></span>
   <button id="fbMute" title="音效">🔊</button>
   <button id="fbExit">收竿 ×</button>
 </div>
 
 <div class="fquest mono hidden" id="fquest"></div>
 <div class="toast mono" id="toast"></div>
-<script type="module" src="./app.js?v=42"></script>
+<script type="module" src="./app.js?v=43"></script>
 </body>
 </html>
