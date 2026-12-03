@@ -1,5 +1,5 @@
 // Wanhelp 鱼塘 · 3D 场景：浅塘、水面涟漪、会打工的大肥鱼
-// 默认：Tripo 3D 模型（assets/dafeiyu.glb，Mixamo 骨架 + 13 段动作）；?fish=sprite 退回立绘精灵；?fish=whale 为原创胖鲸鱼
+// 默认：Tripo 3D 模型（assets/dafeiyu-v2.glb：在打勾版 dafeiyu.glb 上收短长发、放大尾巴和耳鳍；?m=v1 用原版；Mixamo 骨架 + 13 段动作）；?fish=sprite 退回立绘精灵；?fish=whale 为原创胖鲸鱼
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -361,7 +361,7 @@ export function createPond(canvas) {
   const pickGeo = new THREE.CapsuleGeometry(0.42, 1.1, 4, 8).translate(0, 1.0, 0);
   const pickMat = new THREE.MeshBasicMaterial({ visible: false });
   if (!USE_WHALE && FISH_MODE !== 'sprite') {
-    new GLTFLoader().load('./assets/dafeiyu.glb', gltf => {
+    new GLTFLoader().load(QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', gltf => {
       const box = new THREE.Box3().setFromObject(gltf.scene);
       gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
         const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0; } } });
@@ -405,7 +405,10 @@ export function createPond(canvas) {
           float c1 = 0.5 + 0.5 * sin(vWP.x * 2.1 + uT * 1.3 + sin(vWP.z * 1.7 + uT)), c2 = 0.5 + 0.5 * sin(vWP.z * 2.3 - uT * 1.1 + sin(vWP.x * 1.5 - uT * .7));
           float cs = pow(c1 * c2, 3.) * under * (1. - dep * .6);
           gl_FragColor.rgb += vec3(.9, 1., .86) * cs * .22;
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.64, .82, .76), under * (.12 + .3 * dep)); }`);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.64, .82, .76), under * (.07 + .18 * dep));
+          // 轮廓光：边缘一圈淡青白，把鱼从水里「勾」出来
+          float rim = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
+          gl_FragColor.rgb += vec3(.85, .97, 1.) * rim * .32; }`);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sway;\nuniform vec4 uSway;\nvarying vec3 vWP;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
