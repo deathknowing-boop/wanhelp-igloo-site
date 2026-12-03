@@ -354,8 +354,16 @@ function geoWrench() {
   const s = shapeFromPts(pts);
   const hole = new THREE.Path(); hole.absarc(0, -0.95, 0.07, 0, Math.PI * 2, true); s.holes.push(hole);
   const g = new THREE.ExtrudeGeometry(s, EXT(0.42, 0.07));
-  g.center(); g.rotateZ(-0.62); g.scale(1.25, 1.25, 1.25);
-  return [g];
+  g.computeBoundingBox(); const C = g.boundingBox.getCenter(new THREE.Vector3()), zf = g.boundingBox.max.z - C.z;
+  const out = [g];
+  [1, -1].forEach(sd => {   // 正反两面
+    out.push(fin(rbox(0.2, 0.72, 0.03, 0, -0.3, C.z + sd * (zf + 0.002), 'dark', 0.5), 'rubber'));   // 手柄防滑胶条
+    const t = []; segText(t, '17', -0.055, -0.15, C.z + sd * (zf + 0.02), 0.13); t.forEach(q => { q.userData.tone = 'white'; out.push(fin(q, 'chrome')); });   // 钢印尺寸
+    const r = new THREE.TorusGeometry(0.1, 0.018, 10, 40); r.translate(0, -0.95, C.z + sd * (zf - 0.005)); r.userData.tone = 'lime'; out.push(fin(r, 'anod'));   // 挂孔护圈
+  });
+  [-1, 1].forEach(sx => out.push(fin(rbox(0.03, 0.38, 0.46, sx * 0.1, cy + 0.24, C.z, 'white', 0.3), 'chrome')));   // 开口两侧夹持面
+  out.push(fin(rbox(0.2, 0.03, 0.46, 0, cy + 0.055, C.z, 'white', 0.3), 'chrome'));
+  return out.map(q => { if (q !== g) q.translate(-C.x, -C.y, -C.z); else g.center(); q.rotateZ(-0.62); q.scale(1.25, 1.25, 1.25); return q; });
 }
 function geoDrop() {
   const prof = [];
