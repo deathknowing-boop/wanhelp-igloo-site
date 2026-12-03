@@ -521,6 +521,13 @@ function geoAircon() {
   out.push(fin(rbox(2.5, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4), 'rubber'));
   out.push(fin(tube([[-1.15, -0.05, -0.32], [-1.3, -0.3, -0.34], [-1.36, -0.55, -0.3], [-1.38, -0.75, -0.28]], 0.055, 'white'), 'satin'));
   out.push(fin(tube([[-1.05, -0.12, -0.3], [-1.12, -0.4, -0.3], [-1.18, -0.6, -0.26], [-1.15, -0.78, -0.22]], 0.022, 'dark'), 'rubber'));
+  { // 排水管做成波纹管：沿管身一圈圈细棱；管口一只镀铬喉箍；保温管下口露出镀铬喇叭口螺母
+    const cv = new THREE.CatmullRomCurve3([[-1.05, -0.12, -0.3], [-1.12, -0.4, -0.3], [-1.18, -0.6, -0.26], [-1.15, -0.78, -0.22]].map(p => new THREE.Vector3(...p)));
+    const up = new THREE.Vector3(0, 0, 1);
+    for (let i = 1; i < 22; i++) { const u = i / 22, p = cv.getPoint(u), tg = cv.getTangent(u); const r = new THREE.TorusGeometry(0.024, 0.005, 6, 20); r.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, tg)); r.translate(p.x, p.y, p.z); r.userData.tone = 'dark'; out.push(fin(r, 'rubber')); }
+    { const p = cv.getPoint(0.06), tg = cv.getTangent(0.06), c = new THREE.CylinderGeometry(0.032, 0.032, 0.03, 20); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tg)); c.translate(p.x, p.y, p.z); c.userData.tone = 'white'; out.push(fin(c, 'chrome')); }
+    const n = new THREE.CylinderGeometry(0.045, 0.045, 0.05, 6); n.translate(-1.38, -0.79, -0.28); n.userData.tone = 'white'; out.push(fin(n, 'chrome'));
+  }
   for (let i = 0; i < 4; i++) { const t = new THREE.TorusGeometry(0.058, 0.006, 6, 24); t.rotateX(Math.PI / 2); t.rotateZ(0.12); t.translate(-1.3 - i * 0.015, -0.22 - i * 0.1, -0.33); t.userData.tone = 'lime'; out.push(t); }   // 管上的扎带
   return out.map(g => { g.translate(0, 0.15, 0); return g; });
 }
