@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=33';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=6';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=8';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';

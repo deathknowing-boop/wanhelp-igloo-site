@@ -29,6 +29,12 @@ export const SPECIES = [
     desc: '只在夜班出没，身上会发光，像冷气机的指示灯。', hint: '只在夜里出现' },
   { key: 'crab', name: '小螃蟹', w: 6, str: 0.5, cm: [5, 12], rar: 2, crab: true, body: '#e06a3b', belly: '#f2a77c', fin: '#c5522a',
     desc: '横着上岸，夹着钩子不放。', hint: '会夹住鱼钩' },
+  { key: 'catfish', name: '塘角鱼', w: 10, str: 0.85, cm: [18, 40], rar: 2, body: '#3d3a36', belly: '#8d8577', fin: '#2e2b28', shape: [1.35, 0.3, 0.3], barbels: true, nightK: 2.2,
+    desc: '香港塘边老面孔，胡须长，夜里特别精神。', hint: '夜里更容易遇到' },
+  { key: 'goldfish', name: '金鱼', w: 7, str: 0.45, cm: [6, 15], rar: 2, body: '#f07a2a', belly: '#ffd08a', fin: '#f6a35c', shape: [0.85, 0.6, 0.42], tailK: 1.9,
+    desc: '不知道谁从旺角金鱼街放生的，尾巴比身子还大。', hint: '尾巴很大很飘' },
+  { key: 'aircon', name: '冷气鱼', w: 3.5, str: 0.9, cm: [20, 38], rar: 3, body: '#eef5f8', belly: '#ffffff', fin: '#7cc3e6', shape: [1.1, 0.44, 0.3], vents: '#9fb4bf', glow: '#bfe9ff',
+    desc: 'Wanhelp 冷气清洗组的吉祥物。身上有出风口，摸起来凉凉的。', hint: '白色带条纹，冷冰冰' },
   { key: 'golden', name: '金龙鱼', w: 1.2, str: 1.2, cm: [40, 80], rar: 4, body: '#f2c14e', belly: '#fff1b8', fin: '#e8a020', shape: [1.25, 0.38, 0.26], glow: '#ffcf4a', shiny: true,
     desc: '塘主的镇塘之宝。钓到记得别告诉他。', hint: '传说级，极少出现' },
 ];
@@ -36,6 +42,7 @@ export const JUNK = [
   { key: 'slipper', name: '旧拖鞋', junk: true, rar: 0, desc: '一只蓝白拖。另一只还在塘底。', hint: '杂物' },
   { key: 'can', name: '汽水罐', junk: true, rar: 0, desc: '柠檬茶，已经喝完了。谁扔的？', hint: '杂物' },
   { key: 'filter', name: '冷气滤网', junk: true, rar: 0, desc: '阿鲸洗完冷气忘了收。脏得发灰。', hint: '杂物' },
+  { key: 'helmet', name: '安全帽', junk: true, rar: 0, desc: '装修组的黄色安全帽，里面住了一只田螺。', hint: '杂物' },
   { key: 'driver', name: '师傅的螺丝刀', junk: true, rar: 0, desc: '装衣柜组找了一整天的那把。', hint: '杂物' },
 ];
 export const ALL = [...SPECIES, ...JUNK];
@@ -68,6 +75,7 @@ function buildFish(sp) {
     const d = new THREE.Mesh(new THREE.SphereGeometry(s, 12, 8), m); d.scale.set(sx || 1.3, 1, 0.35); d.position.set(x, y, z); body.add(d); const d2 = d.clone(); d2.position.z = -z; body.add(d2); } };
   if (sp.patches) deco(sp.patches, [[0.22, 0.1, W * 0.42, 0.13], [-0.05, 0.13, W * 0.38, 0.15, 1.6], [-0.28, 0.04, W * 0.3, 0.09]]);
   if (sp.stripes) deco(sp.stripes, [[0.12, 0.02, W * 0.47, 0.05, 0.4], [-0.02, 0.02, W * 0.47, 0.055, 0.4], [-0.16, 0.02, W * 0.42, 0.05, 0.4]]);
+  if (sp.vents) deco(sp.vents, [0.12, 0.06, 0, -0.06].map(y => [0.02, y, W * 0.44, 0.02, 9]));
   if (sp.spots) { const L2 = []; for (let i = 0; i < 6; i++) L2.push([rand(-0.35, 0.3) * L, rand(0, H * 0.4), W * 0.43, 0.035, 1]); deco(sp.spots, L2); }
   // 眼睛
   for (const s of [1, -1]) { const e = new THREE.Mesh(eyeGeo, eyeMat); e.position.set(L * 0.33, H * 0.12, s * W * 0.36); g.add(e);
@@ -75,7 +83,10 @@ function buildFish(sp) {
   // 尾巴（三角形，在 tail 组里摆）
   const tail = new THREE.Group(); tail.position.x = -L * 0.46; g.add(tail); g.userData.tail = tail;
   const ts = new THREE.Shape(); ts.moveTo(0, 0); ts.lineTo(-0.38, 0.28); ts.quadraticCurveTo(-0.28, 0, -0.38, -0.28); ts.lineTo(0, 0);
-  const tm = new THREE.Mesh(new THREE.ShapeGeometry(ts), finMat); tm.scale.setScalar(Math.max(0.7, H * 1.6)); tail.add(tm);
+  const tm = new THREE.Mesh(new THREE.ShapeGeometry(ts), finMat); tm.scale.setScalar(Math.max(0.7, H * 1.6) * (sp.tailK || 1)); if (sp.tailK) tm.scale.x *= 1.25; tail.add(tm);
+  if (sp.barbels) { const bm = new THREE.MeshStandardMaterial({ color: sp.fin, roughness: 0.7 }); for (const s of [1, -1]) for (const k of [0, 1]) {
+    const pts = [0, 1, 2, 3].map(i => new THREE.Vector3(L * 0.48 + i * 0.07, -H * 0.05 - i * 0.04 * (k + 1), s * (W * 0.18 + i * 0.07 * (k ? 1.4 : 0.8))));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.012, 4), bm)); } }
   // 背鳍、胸鳍
   const ds = new THREE.Shape(); ds.moveTo(0.15, 0); ds.quadraticCurveTo(0, 0.2, -0.2, 0.16); ds.lineTo(-0.22, 0); ds.lineTo(0.15, 0);
   const dorsal = new THREE.Mesh(new THREE.ShapeGeometry(ds), finMat); dorsal.position.set(0, H * 0.42, 0); dorsal.scale.setScalar(Math.max(0.6, H * 1.5)); g.add(dorsal);
@@ -112,6 +123,10 @@ function buildJunk(j) {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.162, 0.162, 0.2, 16), M('#2f8a4a')); band.rotation.z = Math.PI / 2; g.add(band); }
   if (j.key === 'filter') { const f = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.04, 0.5), M('#8d9290')); g.add(f);
     for (let i = -3; i <= 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.05, 0.5), M('#5d625f')); b.position.x = i * 0.11; g.add(b); } }
+  if (j.key === 'helmet') { const h = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M('#f2c12e')); g.add(h);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.03, 20), M('#e3b021')); brim.position.set(0.05, 0, 0); g.add(brim);
+    const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.03, 6, 24, Math.PI), M('#e3b021')); ridge.rotation.y = Math.PI / 2; g.add(ridge);
+    const snail = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.035, 6, 10), M('#7a5a3a')); snail.position.set(-0.05, 0.08, 0.27); g.add(snail); }
   if (j.key === 'driver') { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.36, 10), M('#e5542b')); h.rotation.z = Math.PI / 2; h.position.x = -0.2; g.add(h);
     const s = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 8), new THREE.MeshStandardMaterial({ color: '#c9ccd0', metalness: 0.8, roughness: 0.3 })); s.rotation.z = Math.PI / 2; s.position.x = 0.22; g.add(s); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -249,8 +264,9 @@ export function createFishing(pond, ui) {
     if (mine && r < 0.05) return { npc: mine };
     if (npcs.length && r < 0.15) return { npc: pick(npcs) };
     if (Math.random() < 0.1) return { sp: pick(JUNK) };
-    const pool = SPECIES.filter(s => !s.night || night); let w = Math.random() * pool.reduce((n, s) => n + s.w * (s.night && night ? 2.5 : 1), 0);
-    for (const s of pool) { w -= s.w * (s.night && night ? 2.5 : 1); if (w <= 0) return { sp: s }; }
+    const pool = SPECIES.filter(s => !s.night || night), wt = s => s.w * (night ? (s.night ? 2.5 : s.nightK || 1) : 1);
+    let w = Math.random() * pool.reduce((n, s) => n + wt(s), 0);
+    for (const s of pool) { w -= wt(s); if (w <= 0) return { sp: s }; }
     return { sp: pool[0] };
   }
 
