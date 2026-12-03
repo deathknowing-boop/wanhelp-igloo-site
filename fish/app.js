@@ -1,5 +1,5 @@
-import { createPond } from './pond.js?v=34';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=9';
+import { createPond } from './pond.js?v=37';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=10';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -508,8 +508,17 @@ document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
 
 // ───── 作息：按香港时间昼夜换天色；深夜大部分鱼去睡（参考 dsh_soul 的精力曲线）─────
 for (const f of pond.fishes) f.sleepSeed = Math.random();
+// 天气：每 3 小时一段，按日期固定，大约五分之一的时段下雨（?rain=1 / 0 调试）
+const QR = new URLSearchParams(location.search).get('rain');
+function isRaining(h = hourNow()) { if (QR !== null) return QR === '1'; return seeded('wanhelp-rain-' + today() + '-' + Math.floor(h / 3))() < 0.2; }
+let wasRain = null;
+{ const tile = (n, len, sz, op) => { let d = ''; for (let i = 0; i < n; i++) { const x = (Math.random() * sz).toFixed(1), y = (Math.random() * sz).toFixed(1), l = (len * (0.6 + Math.random() * 0.8)).toFixed(1);
+    d += `<line x1='${x}' y1='${y}' x2='${x}' y2='${(+y + +l).toFixed(1)}'/>`; }
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${sz}' height='${sz}'><g stroke='rgb(110,140,155)' stroke-opacity='${op}' stroke-width='1.6' stroke-linecap='round'>${d}</g></svg>`)}")`; };
+  const el = document.querySelector('.rainfx'); el.style.setProperty('--rain1', tile(28, 36, 320, 0.7)); el.style.setProperty('--rain2', tile(30, 20, 240, 0.45)); }
 function schedule() {
   const h = hourNow(), now = Date.now(); pond.setHour(h); document.body.classList.toggle('night', pond.night > 0.5);
+  { const r = isRaining(h); pond.setRain(r ? 1 : 0); document.body.classList.toggle('raining', r); if (wasRain !== null && r !== wasRain && fishing.on) toast(r ? '下雨了 · 雨天鱼咬钩更快，塘角鱼、泥鳅也多' : '雨停了'); wasRain = r; }
   for (const f of pond.fishes) {
     if (f.visitor || f.held || f.egg || f.hooked) continue; f.sleepSeed ??= Math.random();
     const want = (f.wokeUntil || 0) > now ? false : f.mine ? isLate(h) : f.boss ? (h >= 1 && h < 6) : isLate(h, f.persona) && f.sleepSeed < 0.75;

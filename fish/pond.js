@@ -49,14 +49,23 @@ export function createPond(canvas) {
     [19.5, '#4f5b78', 0.45, '#c3b8ff', 0.7, 0.9, 0.75], [21, '#1c2b38', 0.32, '#a9bcff', 0.45, 0.9, 1], [24, '#1c2b38', 0.32, '#a9bcff', 0.45, 0.9, 1]];
   const _c1 = new THREE.Color(), _c2 = new THREE.Color();
   let hour = 12;
+  // ── 下雨：水面随机起小涟漪，天色、阳光跟着暗一点；雨丝是网页上的 CSS 层（.rainfx），俯视镜头下 3D 雨丝看不清 ──
+  const bgBase = BG.clone(), RAIN_GREY = new THREE.Color('#7d8b90'); let expBase = 0.92, sunBase = 1.7, hemiBase = 0.55, envBase = 0.32, rain = 0, rainGoal = 0, rainRip = 0;
+  function applyRainLight() { sun.intensity = sunBase * (1 - 0.5 * rain); hemi.intensity = hemiBase * (1 - 0.15 * rain); BG.copy(bgBase).lerp(RAIN_GREY, rain * (0.45 - 0.3 * nightU.value)); scene.environmentIntensity = envBase * (1 - 0.35 * rain);
+    renderer.toneMappingExposure = expBase * (1 - 0.12 * rain); }
+  function rainStep(dt) {
+    const was = rain; rain += (rainGoal - rain) * Math.min(1, dt * 0.4); if (Math.abs(rain - rainGoal) < 0.002) rain = rainGoal;
+    if (rain === 0) { if (was) applyRainLight(); return; } applyRainLight();
+    rainRip += dt * 5 * rain; while (rainRip > 1) { rainRip--; const a = rand(0, 6.28), r = Math.sqrt(Math.random()) * R * 0.92; addRipple(Math.cos(a) * r, Math.sin(a) * r, 0.25); }
+  }
   function setHour(h) {
     hour = ((h % 24) + 24) % 24; let i = 0; while (SKY[i + 1][0] <= hour && i < SKY.length - 2) i++;
     const a = SKY[i], b = SKY[i + 1], k = (hour - a[0]) / (b[0] - a[0] || 1), L = (x, y) => x + (y - x) * k;
-    BG.copy(_c1.set(a[1])).lerp(_c2.set(b[1]), k);
+    BG.copy(_c1.set(a[1])).lerp(_c2.set(b[1]), k); bgBase.copy(BG);
     hemi.intensity = L(a[2], b[2]); hemi.groundColor.set('#9fb5a8').lerp(_c1.set('#2b3a44'), L(a[6], b[6]));
-    sun.color.copy(_c1.set(a[3])).lerp(_c2.set(b[3]), k); sun.intensity = L(a[4], b[4]);
-    renderer.toneMappingExposure = L(a[5], b[5]); nightU.value = L(a[6], b[6]);
-    scene.environmentIntensity = 0.32 * (1 - 0.5 * nightU.value);
+    sun.color.copy(_c1.set(a[3])).lerp(_c2.set(b[3]), k); sun.intensity = L(a[4], b[4]); sunBase = sun.intensity; hemiBase = hemi.intensity; applyRainLight();
+    renderer.toneMappingExposure = expBase = L(a[5], b[5]); nightU.value = L(a[6], b[6]);
+    envBase = 0.32 * (1 - 0.5 * nightU.value); scene.environmentIntensity = envBase;
     const nk = nightU.value;   // 地面、塘边石板夜里一起暗下来，不然一圈白边很亮
     ground.material.color.set('#f1f5f0').lerp(_c1.set('#33434d'), nk); floor.material.color.set('#ffffff').lerp(_c1.set('#5d7480'), nk); rimMat.color.set('#eaf0e7').lerp(_c1.set('#56656b'), nk);
     for (const m of rockMats) { m.userData.c0 ??= m.color.clone(); m.color.copy(m.userData.c0).lerp(_c1.set('#4a5a5e'), nk * 0.8); }
@@ -923,6 +932,7 @@ export function createPond(canvas) {
     if (shakeAmt > 0) { shakeV.set(Math.sin(t * 61), Math.sin(t * 47 + 1), Math.sin(t * 53 + 2)).multiplyScalar(shakeAmt * shakeAmt * 0.35); camera.position.add(shakeV); }
     camera.lookAt(look);
     for (const fn of hooks.ticks) fn(dt, t);
+    rainStep(dt);
 
     renderer.render(scene, camera);
     hooks.frame && hooks.frame(t);
@@ -945,7 +955,7 @@ export function createPond(canvas) {
     setMouse(x, y) { setPointer(x, y); hasPointer.v = true; mx = x / innerWidth - 0.5; my = y / innerHeight - 0.5; },
     pick(x, y) { setPointer(x, y); return pickFish(); },
     pickZone(x, y) { setPointer(x, y); return pickZone(); },
-    hold, moveHold, release, nudge, setHour,
+    hold, moveHold, release, nudge, setHour, setRain(v) { rainGoal = v; }, get rain() { return rain; },
     addRipple, floorY, SURF, R, M3_H, renderer, play(f, name, fade, once) { play(f, name, fade, once); },
     shake(a) { shakeAmt = Math.max(shakeAmt, a); }, setZoom(z) { zoomGoal = z; }, get dpr() { return renderer.getPixelRatio(); }, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },

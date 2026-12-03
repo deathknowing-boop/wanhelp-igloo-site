@@ -291,3 +291,14 @@ body.night .bt{background:rgba(255,255,255,.06)}
 .tank-say.on{opacity:1}
 .tank-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;text-align:center;padding:20px}
 @media (max-width:640px){.tank{height:300px}}
+
+/* 下雨：两层斜雨丝，贴图在 app.js 里随机生成（SVG），CSS 只负责往下滚 */
+.rainfx{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 3s;overflow:hidden}
+body.raining .rainfx{opacity:1}
+.rainfx::before,.rainfx::after{content:'';position:absolute;inset:-300px;transform:rotate(10deg);background-repeat:repeat}
+.rainfx::before{background-image:var(--rain1);background-size:320px 320px;animation:rainA .5s linear infinite}
+.rainfx::after{background-image:var(--rain2);background-size:240px 240px;opacity:.6;animation:rainB .75s linear infinite}
+@keyframes rainA{to{background-position:0 320px}}
+@keyframes rainB{to{background-position:0 240px}}
+body.night .rainfx{filter:brightness(1.9)}
+@media (prefers-reduced-motion:reduce){.rainfx::before,.rainfx::after{animation:none}}

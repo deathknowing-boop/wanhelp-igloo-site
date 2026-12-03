@@ -270,7 +270,8 @@ export function createFishing(pond, ui) {
     if (mine && r < 0.05) return { npc: mine };
     if (npcs.length && r < 0.15) return { npc: pick(npcs) };
     if (Math.random() < (bait.junk ?? 0.1)) return { sp: pick(JUNK) };
-    const pool = SPECIES.filter(s => !s.night || night || bait.night), wt = s => s.w * (night ? (s.night ? 2.5 : s.nightK || 1) : 1) * ((bait.boost && bait.boost[s.key]) || 1);
+    const wet = pond.rain > 0.5, RAINK = { catfish: 1.8, loach: 1.6 };
+    const pool = SPECIES.filter(s => !s.night || night || bait.night), wt = s => s.w * (night ? (s.night ? 2.5 : s.nightK || 1) : 1) * ((bait.boost && bait.boost[s.key]) || 1) * ((wet && RAINK[s.key]) || 1);
     let w = Math.random() * pool.reduce((n, s) => n + wt(s), 0);
     for (const s of pool) { w -= wt(s); if (w <= 0) return { sp: s }; }
     return { sp: pool[0] };
@@ -366,7 +367,7 @@ export function createFishing(pond, ui) {
     if (st === 'cast') { const k = Math.min(tSt / 0.7, 1); bobPos.lerpVectors(castFrom, bobGoal, k); bobPos.y += Math.sin(k * Math.PI) * 3.2;
       if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z), bait = (!forced && ui.useBait && ui.useBait()) || {};
         tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot, bait); forced = null; prepCatch(catchObj);
-        if (bait.wait) catchObj.wait *= bait.wait;
+        if (bait.wait) catchObj.wait *= bait.wait; if (pond.rain > 0.5) catchObj.wait *= 0.7;
         if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + 4); } } }
     if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0; } }
     if (st === 'approach') {
