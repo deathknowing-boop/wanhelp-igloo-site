@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=32';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=3';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=4';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -548,7 +548,7 @@ function startFishing() {
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
   if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
     modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
-      <ul><li><b>抛竿</b>：点水面，浮漂落到哪里就在哪里等鱼。</li>
+      <ul><li><b>抛竿</b>：点水面，浮漂落到哪里就在哪里等鱼。水面<b>冒泡</b>的地方是鱼群，抛过去咬钩快、稀有鱼多。</li>
       <li><b>等咬钩</b>：浮漂轻轻点几下是鱼在试探，别急；猛地沉下去、出现「!」时<b>马上点</b>。</li>
       <li><b>拉扯</b>：按住收线（电脑也可以按空格）。鱼冲刺、张力条变红时<b>松手</b>，不然线会断；也别一直松着，线太松鱼会脱钩。</li>
       <li><b>钓上来</b>：它会吊在线上挣扎。可以收进鱼篓，也可以放生。</li></ul>
