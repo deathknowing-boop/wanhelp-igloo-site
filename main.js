@@ -707,6 +707,9 @@ function geoClap() {
   out.push(fin(rbox(0.32, 0.045, 0.01, -0.72, 0.17, 0.09, 'lime', 0.4), 'code'));
   [[-0.38, 0.06, 1.0], [-0.52, -0.04, 0.72]].forEach(([x, y, w]) => { const g = rbox(w, 0.032, 0.008, x, y, 0.088, 'white', 0.4); out.push(fin(g, 'codeW')); });
   { const t = []; segText(t, '1203', 0.62, 0.02, 0.092, 0.12); t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }
+  // 底栏右侧补齐：一行粉笔签名线 + 帧率 25（真场记板底栏写导演 / 摄影 / 帧率）
+  out.push(fin(rbox(0.46, 0.028, 0.008, 0.2, -0.95, 0.088, 'white', 0.4), 'codeW'), fin(rbox(0.26, 0.028, 0.008, 0.1, -1.01, 0.088, 'white', 0.4), 'codeW'));
+  { const t = []; segText(t, '25', 0.78, -0.98, 0.092, 0.12); t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }
   // 右侧夹一支白板笔：亮黑笔杆 + 青柠笔帽 + 镀铬笔夹
   out.push(fin(rod(0.042, 0.042, [1.2, -0.42, 0.04], [1.2, -1.05, 0.04], 'dark'), 'gloss'));
   out.push(fin(rod(0.048, 0.048, [1.2, -0.2, 0.04], [1.2, -0.44, 0.04], 'lime'), 'anod'), fin(ball(0.048, 1.2, -0.2, 0.04, 'lime'), 'anod'));
