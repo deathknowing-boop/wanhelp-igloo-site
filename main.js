@@ -419,6 +419,11 @@ function geoDrop() {
     const b = new THREE.SphereGeometry(0.02 + 0.008 * Math.abs(Math.cos(i * 1.7)), 12, 10); b.translate(0, h + 0.012, 0);
     [c, b].forEach(q => { q.rotateZ(-0.38); q.translate(0.6, -1.5, 0); q.rotateY(a); q.userData.tone = 'mint'; out.push(q); });
   }
+  // 水冠薄壁：水柱根部连成一圈向外微张的薄水膜，上沿呈波浪齿，齿尖正对每根水柱
+  { const w = new THREE.CylinderGeometry(0.635, 0.6, 1, 120, 1, true), P = w.attributes.position;
+    for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), top = P.getY(k) > 0, ph = Math.atan2(-z, x);
+      const crest = Math.pow(0.5 + 0.5 * Math.cos(12 * (ph - 0.13)), 3); P.setY(k, top ? -1.5 + 0.035 + 0.07 * crest : -1.505); if (top) { const rr = 0.6 + 0.37 * (0.035 + 0.07 * crest); const q = Math.hypot(x, z); P.setX(k, x / q * rr); P.setZ(k, z / q * rr); } }
+    w.computeVertexNormals(); w.userData.tone = 'mint'; out.push(w); }
   // 溅起的小水珠
   [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
     const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
