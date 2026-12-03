@@ -191,7 +191,7 @@ function openWeek() {
 }
 const esc = s => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
 
-const QIMG = new Image(); QIMG.src = './assets/dafeiyu-q.svg';
+const QIMG = new Image(); QIMG.src = './assets/dafeiyu-go.webp';
 function shareCard(title, date, text) {
   const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   g.fillStyle = '#eef3ee'; g.fillRect(0, 0, W, H);
@@ -206,7 +206,7 @@ function shareCard(title, date, text) {
   g.font = '30px Menlo,monospace'; g.globalAlpha = .65; g.fillText(`${personaOf(S.fish.persona).label} · ${jobOf(S.fish.job).label}组`, W / 2, 960); g.globalAlpha = 1;
   g.textAlign = 'left'; g.font = '34px -apple-system,"PingFang HK",sans-serif'; let y = 1040;
   for (const para of text.split('\n')) for (const line of wrap(g, para, W - 240)) { g.fillText(line, 120, y); y += 54; }
-  if (QIMG.complete && QIMG.naturalWidth) g.drawImage(QIMG, 700, 610, 240, 222);
+  if (QIMG.complete && QIMG.naturalWidth) g.drawImage(QIMG, 736, 566, 198, 266);
   g.fillStyle = '#C9F55A'; round(g, 110, H - 200, W - 220, 90, 45); g.fill();
   g.fillStyle = '#17201A'; g.font = '700 32px -apple-system,"PingFang HK",sans-serif'; g.textAlign = 'center';
   g.fillText('领一条会打工的大肥鱼 → Wanhelp 鱼塘', W / 2, H - 143);

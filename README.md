@@ -227,7 +227,7 @@
 - 文件：`pond.js` 3D 鱼塘（three.js，复用 `vendor/three`）、`brain.js` 离线鱼脑（模板＋规则，不报价，带到 App）、`app.js` 界面和 localStorage（`wanhelp-fish-v1`）、`config.js`（`FISH_API` 留空 = 离线；填 Worker 地址后改走 DeepSeek）。
 - 踩坑：鱼转向用 `angleTo/dt`，dt 为 0 时出 NaN，整条鱼消失但名牌还在。现在 dt 夹在 1/240–0.05、turn 非有限值归零。焦散加法层过亮会在塘中心糊一片白，强度降到 0.12。
 - 调试：`fish/?hide=water,caustic,wall` 隐藏图层；`window.__pond` 可读鱼和相机。
-- Q 版形象：`fish/assets/dafeiyu-q.svg`（自己画的原创 Q 版胖鱼＋青柠 W 安全帽），用在鱼塘首屏、主站入口徽章、分享卡贴纸和鱼塘页图标。社区大肥鱼原图是 CC BY-NC-SA 不能商用，没有用；要换形象直接替换这个文件。
+- Q 版形象（2026-12-03 换）：用社区共创的 DeepSeek 萌娘「大肥鱼」Q 版女仆鲸鱼娘（用户确认可用，已有企业拿来做宣传）。素材取自本机 `~/Desktop/project/bili-dafeiyu/art/sprites/ds_A_2.png`（挥手，`fish/assets/dafeiyu-hi.webp`：鱼塘首屏＋主站鱼塘区）、`ds_A_4.png`（握拳开工，`dafeiyu-go.webp`：分享卡贴纸）、头像裁切 `dafeiyu-icon.png`（鱼塘页图标）。鱼塘页底部小字注明「社区共创二创，与 DeepSeek 官方无关」。旧的原创胖鱼 `dafeiyu-q.svg` 留着备用。更多表情在 `art/sprites/ds_*.png`（无字透明底）和 `art/stickers/ds_*.png`（带框带字贴纸）。
 - 待定：分享卡下半部分偏空，可加数据格；直播间要等 B 站账号和推流方案定了再做。
 
 ## v37 全部服务书架入口 + 展品手感（评审第 28 轮，main ?v=63，css ?v=66）
