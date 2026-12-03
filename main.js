@@ -96,6 +96,7 @@ const PR_U = { value: renderer.getPixelRatio() }, PR_UNIS = [PR_U];   // 所有�
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
+renderer.transmissionResolutionScale = 0.5;   // 水滴、喷壶的透射缓冲用半分辨率，背后只是虚化的底色，看不出差别
 
 const scene = new THREE.Scene();
 scene.background = COL.bg.clone();
@@ -381,11 +382,11 @@ function geoLamp() {
   const base = new THREE.CylinderGeometry(0.62, 0.72, 0.16, 64); base.translate(-0.25, -1.3, 0); base.userData.tone = 'white';
   const shade = new THREE.CylinderGeometry(0.2, 0.72, 0.78, 64, 1, true); shade.rotateZ(0.75); shade.translate(0.72, 0.55, 0); shade.userData.tone = 'lime';
   const shadeIn = new THREE.CylinderGeometry(0.19, 0.7, 0.76, 64, 1, true); shadeIn.rotateZ(0.75); shadeIn.translate(0.72, 0.55, 0); shadeIn.userData.tone = 'white';
-  const rim = new THREE.TorusGeometry(0.72, 0.03, 10, 64); rim.rotateX(Math.PI / 2); rim.translate(0, -0.39, 0); rim.rotateZ(0.75); rim.translate(0.72, 0.55, 0); rim.userData.tone = 'dark';
-  return [base, cyl(0.5, 0.03, -0.25, -1.21, 0, 'dark'), cyl(0.07, 0.06, 0.1, -1.2, 0.35, 'lime'),        // 底座压圈、开关
-    rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), ball(0.13, -0.05, 0.45, 0, 'dark'), cyl(0.05, 0.3, -0.05, 0.45, 0, 'white', Math.PI / 2),
-    rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), ball(0.11, 0.5, 0.92, 0, 'dark'), shade, shadeIn, rim, ball(0.22, 0.88, 0.38, 0, 'white'),
-    tube([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]], 0.025, 'dark')];   // 电线
+  const rim = new THREE.TorusGeometry(0.72, 0.03, 10, 64); rim.rotateX(Math.PI / 2); rim.translate(0, -0.39, 0); rim.rotateZ(0.75); rim.translate(0.72, 0.55, 0); rim.userData.tone = 'dark'; rim.userData.fin = 'chrome';
+  return [base, fin(cyl(0.5, 0.03, -0.25, -1.21, 0, 'dark'), 'chrome'), cyl(0.07, 0.06, 0.1, -1.2, 0.35, 'lime'),        // 底座压圈、开关
+    rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), fin(ball(0.13, -0.05, 0.45, 0, 'dark'), 'chrome'), cyl(0.05, 0.3, -0.05, 0.45, 0, 'white', Math.PI / 2),
+    rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), fin(ball(0.11, 0.5, 0.92, 0, 'dark'), 'chrome'), shade, shadeIn, rim, fin(ball(0.2, 0.88, 0.38, 0, 'white'), 'led'),
+    fin(tube([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]], 0.025, 'dark'), 'rubber')];   // 电线
 }
 function geoAircon() {
   const out = [rbox(2.9, 0.95, 0.8, 0, 0.25, 0, 'green', 0.28),
@@ -402,25 +403,62 @@ function geoAircon() {
   for (let i = 0; i < 7; i++) out.push(rbox(0.02, 0.18, 0.2, -1.2 + i * 0.4, -0.12, 0.22, 'white', 0.4));   // 导风片
   return out.map(g => { g.translate(0, 0.15, 0); return g; });
 }
+function fin(g, f) { g.userData.fin = f; return g; }
 function geoWasher() {
-  const ring = new THREE.TorusGeometry(0.56, 0.1, 24, 96); ring.translate(0, -0.25, 0.78); ring.userData.tone = 'white';
-  const glass = new THREE.CylinderGeometry(0.5, 0.5, 0.08, 64); glass.rotateX(Math.PI / 2); glass.translate(0, -0.25, 0.74); glass.userData.tone = 'lime';
-  const seal = new THREE.TorusGeometry(0.47, 0.05, 16, 80); seal.translate(0, -0.25, 0.79); seal.userData.tone = 'dark';
-  const out = [rbox(1.9, 2.3, 1.5, 0, -0.1, 0, 'green', 0.1), ring, glass, seal,
-    rbox(1.6, 0.3, 0.08, 0, 0.82, 0.76, 'white', 0.4), rbox(0.5, 0.18, 0.08, -0.45, 0.82, 0.8, 'mint', 0.4),
-    rod(0.13, 0.13, [0.55, 0.82, 0.76], [0.55, 0.82, 0.92], 'lime'), cyl(0.09, 0.03, 0.55, 0.82, 0.935, 'dark', Math.PI / 2),
-    rbox(0.08, 0.36, 0.1, 0.62, -0.25, 0.84, 'dark', 0.45),                 // 门把手
-    rbox(0.5, 0.08, 0.1, 0, -1.2, 0.76, 'white', 0.4),
-    rbox(1.92, 0.02, 1.52, 0, 0.62, 0, 'dark', 0.4)];                       // 顶板分缝
-  [0.12, 0.25].forEach((x, i) => out.push(cyl(0.04, 0.05, x, 0.82, 0.82, i ? 'lime' : 'white', Math.PI / 2)));   // 小按钮
-  [[-0.75, 0.6], [0.75, 0.6], [-0.75, -0.6], [0.75, -0.6]].forEach(([x, z]) => out.push(cyl(0.1, 0.12, x, -1.31, z, 'dark')));  // 脚垫
+  const Z = 0.75, cy = -0.25, out = [];
+  const disc = (r, z, tone, f, seg = 64) => { const g = new THREE.CircleGeometry(r, seg); g.translate(0, cy, z); g.userData.tone = tone; return f ? fin(g, f) : g; };
+  const torus = (R, t, z, tone, f, x = 0, y = cy) => { const g = new THREE.TorusGeometry(R, t, 24, 128); g.translate(x, y, z); g.userData.tone = tone; return f ? fin(g, f) : g; };
+  // 机身：后箱 + 前面板分两块，侧面看得到一道钣金接缝；前面板挖出筒口
+  out.push(rbox(1.9, 2.3, 1.12, 0, -0.1, -0.19, 'green', 0.07));
+  { const w = 0.95 - 0.03, h = 1.15 - 0.03, r = 0.1, sh = new THREE.Shape();
+    sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
+    const hole = new THREE.Path(); hole.absarc(0, cy + 0.1, 0.47, 0, Math.PI * 2, true); sh.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 48 });
+    g.translate(0, -0.1, Z - 0.34 - 0.03 + 0.0); g.userData.tone = 'green'; out.push(g); }
+  out.push(fin(rbox(1.905, 0.012, 1.0, 0, 0.6, -0.19, 'dark', 0.3), 'rubber'));   // 顶部一圈细分缝（收在轮廓内，不再冒出一圈黑边）
+  out.push(fin(rbox(1.94, 0.05, 1.54, 0, 1.075, 0, 'white', 0.4), 'satin'));     // 台面
+  // 筒：拉丝不锈钢内筒 + 筒底一圈圈小孔 + 三根提升筋 + 一团青柠毛巾
+  { const d = new THREE.CylinderGeometry(0.47, 0.44, 0.36, 64, 1, true); d.rotateX(Math.PI / 2); d.translate(0, cy, Z - 0.2); d.userData.tone = 'white'; out.push(fin(d, 'steel')); }
+  out.push(disc(0.45, Z - 0.37, 'white', 'steel'));
+  for (let ring = 1; ring <= 4; ring++) { const n = ring * 7; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + ring * 0.3, rr = ring * 0.085; const h = new THREE.CircleGeometry(0.013, 10); h.translate(Math.cos(a) * rr, cy + Math.sin(a) * rr, Z - 0.368); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); } }
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.5, g = rbox(0.06, 0.09, 0.3, 0, 0, 0, 'white', 0.4); g.translate(0, 0.42, 0); g.rotateZ(a); g.translate(0, cy, Z - 0.2); out.push(fin(g, 'steel')); }
+  { const t = new THREE.SphereGeometry(0.22, 32, 20); const P = t.attributes.position; for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); const w = 1 + 0.12 * Math.sin(x * 22) * Math.sin(z * 19 + y * 9); P.setXYZ(k, x * w * 1.35, y * w * 0.62, z * w * 0.9); } t.computeVertexNormals(); t.translate(-0.06, cy - 0.27, Z - 0.2); t.userData.tone = 'lime'; out.push(fin(t, 'cloth')); }
+  // 门：橡胶门封、白色门框、内外两圈镀铬饰边、鼓起的深色玻璃
+  out.push(torus(0.475, 0.045, Z + 0.0, 'dark', 'rubber'));
+  out.push(torus(0.555, 0.085, Z + 0.06, 'white', 'satin'));
+  out.push(torus(0.645, 0.02, Z + 0.075, 'white', 'chrome'), torus(0.468, 0.014, Z + 0.1, 'white', 'chrome'));
+  { const R = 0.78, th = Math.asin(0.47 / R), g = new THREE.SphereGeometry(R, 64, 12, 0, Math.PI * 2, 0, th); g.rotateX(Math.PI / 2); g.translate(0, cy, Z + 0.08 - R * Math.cos(th)); g.userData.tone = 'dark'; out.push(fin(g, 'glass')); }
+  out.push(fin(rbox(0.06, 0.34, 0.07, 0.6, cy, Z + 0.11, 'white', 0.45), 'chrome'));   // 门把手
+  [0.18, -0.18].forEach(dy => out.push(fin(rbox(0.12, 0.12, 0.05, -0.62, cy + dy, Z + 0.04, 'white', 0.35), 'chrome')));   // 铰链
+  // 控制面板：洗衣液抽屉（带分缝和抠手）、亮黑显示屏 + 青柠数码管、按键、拉丝旋钮 + 刻度点
+  const PY = 0.84;
+  out.push(fin(rbox(1.72, 0.34, 0.05, 0, PY, Z + 0.02, 'white', 0.3), 'satin'));
+  out.push(fin(rbox(0.54, 0.25, 0.02, -0.52, PY, Z + 0.04, 'dark', 0.3), 'rubber'), fin(rbox(0.52, 0.23, 0.04, -0.52, PY, Z + 0.05, 'white', 0.3), 'satin'));
+  out.push(fin(rbox(0.3, 0.035, 0.02, -0.52, PY - 0.08, Z + 0.072, 'dark', 0.45), 'rubber'));
+  out.push(fin(rbox(0.38, 0.17, 0.02, 0.05, PY + 0.01, Z + 0.05, 'dark', 0.25), 'gloss'));
+  { const SEG = { a: [0, 1, 1], b: [1, 0.5, 0], c: [1, -0.5, 0], d: [0, -1, 1], e: [-1, -0.5, 0], f: [-1, 0.5, 0], g: [0, 0, 1] }, DIG = { 1: 'bc', 2: 'abged', 8: 'abcdefg' };
+    const seg = (x, y, k) => { const [sx, sy, hz] = SEG[k]; out.push(fin(rbox(hz ? 0.036 : 0.008, hz ? 0.008 : 0.034, 0.004, x + sx * 0.02, y + sy * 0.038, Z + 0.062, 'lime', 0.5), 'led')); };
+    [[1, -0.07], [2, 0.03], [8, 0.1]].forEach(([d, x]) => [...DIG[d]].forEach(k => seg(x, PY + 0.01, k)));
+    [0.022, -0.002].forEach(dy => out.push(fin(rbox(0.01, 0.01, 0.004, -0.015, PY + 0.01 + dy, Z + 0.062, 'lime', 0.5), 'led')));
+    out.push(fin(rbox(0.03, 0.008, 0.004, 0.17, PY - 0.03, Z + 0.062, 'lime', 0.5), 'led')); }
+  [0.3, 0.38].forEach((x, i) => { out.push(fin(cyl(0.032, 0.03, x, PY, Z + 0.055, 'white', Math.PI / 2), 'chrome'), cyl(0.024, 0.03, x, PY, Z + 0.07, i ? 'lime' : 'white', Math.PI / 2)); });
+  { const KX = 0.64; out.push(torus(0.125, 0.014, Z + 0.06, 'white', 'chrome', KX, PY));
+    out.push(fin(cyl(0.11, 0.1, KX, PY, Z + 0.1, 'white', Math.PI / 2), 'steel'), fin(cyl(0.08, 0.02, KX, PY, Z + 0.155, 'white', Math.PI / 2), 'chrome'));
+    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, g = rbox(0.012, 0.02, 0.09, 0, 0, 0, 'white', 0.4); g.translate(0, 0.113, 0); g.rotateZ(a); g.translate(KX, PY, Z + 0.1); out.push(fin(g, 'steel')); }   // 滚花
+    out.push(rbox(0.016, 0.05, 0.01, KX, PY + 0.045, Z + 0.168, 'lime', 0.4));
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.95 - i * 0.2); out.push(ball(0.009, KX + Math.cos(a) * 0.165, PY + Math.sin(a) * 0.15, Z + 0.05, i === 3 ? 'lime' : 'dark')); } }
+  // 底部：踢脚分缝、过滤器小门、可调脚（镀铬螺杆 + 橡胶垫）
+  out.push(fin(rbox(1.66, 0.012, 0.012, 0, -0.98, Z + 0.035, 'dark', 0.4), 'rubber'));
+  out.push(fin(rbox(0.4, 0.22, 0.012, 0.58, -1.11, Z + 0.03, 'dark', 0.3), 'rubber'), rbox(0.38, 0.2, 0.03, 0.58, -1.11, Z + 0.04, 'green', 0.3));
+  out.push(fin(rbox(0.12, 0.025, 0.02, 0.58, -1.04, Z + 0.06, 'dark', 0.45), 'rubber'));
+  [[-0.75, 0.6], [0.75, 0.6], [-0.75, -0.6], [0.75, -0.6]].forEach(([x, z]) => { out.push(fin(cyl(0.045, 0.1, x, -1.28, z, 'white'), 'chrome'), fin(cyl(0.11, 0.05, x, -1.345, z, 'dark'), 'rubber')); });
   return out.map(g => { g.scale(0.92, 0.92, 0.92); return g; });
 }
 function geoSpray() {
   const sh = new THREE.CubicBezierCurve(new THREE.Vector2(0.22, 0.5), new THREE.Vector2(0.4, 0.42), new THREE.Vector2(0.56, 0.2), new THREE.Vector2(0.56, -0.1));   // 瓶肩一条连续曲线，高光不再断两次
   const bot = new THREE.QuadraticBezierCurve(new THREE.Vector2(0.56, -1.2), new THREE.Vector2(0.56, -1.32), new THREE.Vector2(0.48, -1.32));
   const prof = [new THREE.Vector2(0, 0.62), new THREE.Vector2(0.2, 0.62), ...sh.getPoints(10), ...bot.getPoints(5), new THREE.Vector2(0, -1.32)];
-  const body = new THREE.LatheGeometry(prof, 80); body.userData.tone = 'mint';
+  const body = new THREE.LatheGeometry(prof, 80); body.userData.tone = 'mint'; body.userData.fin = 'bottle';
   const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
   const trig = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.43, 0.98, 0], [0.43, 0.74, 0], [0.465, 0.57, 0], [0.52, 0.45, 0]].map(p => new THREE.Vector3(...p))), 40, 0.065, 16); trig.scale(1, 1, 1.85); trig.userData.tone = 'lime';   // 扳机：一根扁椭圆截面的弯管，前侧自然内凹，没有拼接折痕
   const trig2 = new THREE.SphereGeometry(0.065, 16, 12); trig2.scale(1, 1, 1.85); trig2.translate(0.52, 0.45, 0); trig2.userData.tone = 'lime';   // 圆钝末端
@@ -553,28 +591,57 @@ float whN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
   return mix(mix(mix(whH(i),whH(i+vec3(1,0,0)),f.x),mix(whH(i+vec3(0,1,0)),whH(i+vec3(1,1,0)),f.x),f.y),
              mix(mix(whH(i+vec3(0,0,1)),whH(i+vec3(1,0,1)),f.x),mix(whH(i+vec3(0,1,1)),whH(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 // 按物品给材质分类：布艺哑光带绒感、铝壳偏金属、家电烤漆高光
-const PROF = { sofa: 'fabric', laptop: 'alu', washer: 'enamel', aircon: 'enamel', lamp: 'enamel', mic: 'alu', spray: 'enamel' };
-function solidMat(tone, U, prof) {
+const PROF = { sofa: 'fabric', laptop: 'alu', washer: 'enamel', aircon: 'enamel', lamp: 'enamel', mic: 'alu', spray: 'enamel', wrench: 'anod', drop: 'water', clap: 'enamel', logo: 'enamel', house: 'enamel' };
+// 单个零件可用 userData.fin 指定表面：镀铬、拉丝钢、橡胶、深色玻璃、亮黑面板、发光数码管、布料
+const FIN = {
+  chrome: { color: '#e4ebe7', metalness: 1, roughness: 0.1, clearcoat: 0, envMapIntensity: 1.25 },
+  steel: { color: '#aeb8b2', metalness: 1, roughness: 0.3, clearcoat: 0, envMapIntensity: 1.1, side: THREE.DoubleSide },
+  rubber: { color: '#151b18', metalness: 0, roughness: 0.82, clearcoat: 0, sheen: 0.15, envMapIntensity: 0.5 },
+  glass: { color: '#163a2c', metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.38, depthWrite: false, envMapIntensity: 1.6 },
+  gloss: { color: '#0f1513', metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.3 },
+  led: { color: '#2a3a20', emissive: '#c8ff5a', emissiveIntensity: 2.2, roughness: 0.4, clearcoat: 0 },
+  cloth: { metalness: 0, roughness: 0.92, clearcoat: 0, sheen: 0.6, sheenRoughness: 0.5 },
+  bottle: { color: '#d4f0e2', metalness: 0, roughness: 0.12, transmission: 0.92, thickness: 0.35, ior: 1.46, attenuationColor: '#5fbf90', attenuationDistance: 0.9, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 1.2 },
+  satin: { metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 },
+};
+function solidMat(tone, U, prof, fin) {
   const fabric = prof === 'fabric' && tone !== 'dark', alu = prof === 'alu' && (tone === 'white' || tone === 'dark'), enamel = prof === 'enamel' && tone !== 'dark';
   const satin = prof === 'enamel' && tone === 'white', glass = prof === 'enamel' && tone === 'dark';   // 家电：外壳细磨砂、导风片哑光、显示窗亮面玻璃
+  const paint = enamel && !satin;   // 烤漆：底漆带细橘皮，上面一层很亮的清漆，高光干净、底色有深度，不像注塑塑料
   const m = new THREE.MeshPhysicalMaterial({
-    color: TONES[tone], roughness: prof === 'fabric' && tone === 'dark' ? 0.72 : satin ? 0.58 : glass ? 0.12 : enamel && tone === 'green' ? 0.36 : fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : enamel ? 0.3 : tone === 'dark' ? 0.55 : 0.42,
+    color: TONES[tone], roughness: prof === 'fabric' && tone === 'dark' ? 0.72 : satin ? 0.5 : glass ? 0.08 : paint ? 0.42 : fabric ? 0.9 : alu ? 0.22 : prof === 'alu' ? 0.32 : tone === 'dark' ? 0.55 : 0.42,
     metalness: alu ? 0.85 : tone === 'dark' ? 0.25 : 0.0,
-    clearcoat: fabric || satin || (prof === 'fabric' && tone === 'dark') ? 0 : glass ? 1.0 : enamel ? (tone === 'green' ? 0.25 : 0.4) : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: glass ? 0.05 : enamel ? 0.28 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : 0.75, fog: true,
-    sheen: fabric ? 0.35 : prof === 'fabric' ? 0.25 : 0.12, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
+    clearcoat: fabric || (prof === 'fabric' && tone === 'dark') ? 0 : satin ? 0.35 : glass ? 1.0 : paint ? 1.0 : prof === 'alu' ? 0.85 : 0.45, clearcoatRoughness: glass ? 0.03 : paint ? 0.06 : satin ? 0.35 : prof === 'alu' ? 0.12 : 0.28, envMapIntensity: alu ? 1.0 : paint ? 0.95 : 0.75, fog: true,
+    sheen: fabric ? 0.35 : prof === 'fabric' ? 0.25 : 0.0, sheenRoughness: fabric ? 0.55 : 0.7, sheenColor: new THREE.Color(fabric ? '#f2ffe6' : '#e4f2e8'),
     emissive: new THREE.Color(0),
   });
+  if (prof === 'anod' && !fin) Object.assign(m, { metalness: 0.7, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 1.15 });   // 阳极氧化铝：带金属反射的绿
+  if (prof === 'water' && !fin) Object.assign(m, { transmission: 1, thickness: 1.4, ior: 1.33, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, attenuationColor: new THREE.Color('#4fb886'), attenuationDistance: 1.5, envMapIntensity: 1.3, specularIntensity: 1 }), m.color.set('#cdeedc'), m.thickness = 0.9;
+  const F = FIN[fin];
+  if (F) { const { color, emissive, attenuationColor, ...rest } = F; Object.assign(m, rest); if (attenuationColor) m.attenuationColor.set(attenuationColor); if (color) m.color.set(color); if (emissive) m.emissive.set(emissive); }
+  const peel = paint && !F ? 1 : prof === 'anod' && !F ? 0.5 : 0, brush = (fin === 'steel' || prof === 'anod') && !(F && fin !== 'steel') ? 1 : 0;
   m.onBeforeCompile = sh => {
-    sh.uniforms.uWeave = { value: fabric ? 1 : 0 }; sh.uniforms.uClean = { value: prof === 'enamel' || prof === 'alu' ? 1 : 0 }; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
+    sh.uniforms.uWeave = { value: fabric && (!F || fin === 'cloth') ? 1 : 0 }; sh.uniforms.uClean = { value: prof !== 'fabric' || F ? 1 : 0 }; sh.uniforms.uPeel = { value: peel }; sh.uniforms.uBrush = { value: brush }; sh.uniforms.uY0 = U.uY0; sh.uniforms.uY1 = U.uY1; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront, uWeave, uClean; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; uniform float uDis, uTime, uIdle, uEx, uFront, uWeave, uClean, uPeel, uBrush, uY0, uY1; uniform vec3 uEdge;' + DISSOLVE + NOISE + EDGE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // 斑驳的石感 + 朝上的面落一层霜
         float mot = whN(vOP*4.5)*0.6 + whN(vOP*13.)*0.4 + uWeave * (sin(vOP.x*140.)*sin(vOP.y*140.+vOP.z*140.)) * 0.07;
         diffuseColor.rgb *= mix(0.78 + 0.34 * mot, 0.97 + 0.04 * mot, uClean);
         float frost = smoothstep(0.35, 1.0, normalize(vON).y) * smoothstep(0.35, 0.75, whN(vOP*9.+3.));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.91, 0.88), frost * 0.55 * (1. - uWeave) * (1. - uClean));`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        // 拉丝：沿 x 的细长条纹让粗糙度有起伏，高光被拉成一缕缕
+        roughnessFactor = clamp(roughnessFactor + uBrush * (whN(vec3(vOP.x*3., vOP.y*240., vOP.z*240.)) - 0.5) * 0.22, 0.04, 1.);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        // 烤漆底层的细橘皮：只扰动底漆法线，清漆层仍然是平的（清漆用未扰动法线），读出“漆下面有一层”
+        { vec3 q = vOP * 38.; normal = normalize(normal + uPeel * 0.09 * (vec3(whN(q), whN(q + 7.1), whN(q + 13.7)) - 0.5)); }`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        // 便宜的环境遮蔽：朝下的面、贴近底部的部分少接环境光，形体有重量，不再整块一样亮
+        { float up = normalize(vON).y, hy = clamp((vOP.y - uY0) / max(uY1 - uY0, 0.001), 0., 1.);
+          float ao = mix(0.5, 1., smoothstep(-0.95, 0.45, up)) * mix(0.72, 1., smoothstep(0., 0.35, hy));
+          reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= mix(1., ao, 0.5); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // 静止时：一块侵蚀区在模型上缓慢流过，那里化成粒子飘走
         float eD = edgeD(vOP, uTime), eF = uFront;
@@ -590,12 +657,13 @@ function solidMat(tone, U, prof) {
 const WIND = new THREE.Vector3(0.78, 0.5, -0.36), _v = new THREE.Vector3();
 const EXTENT = SHAPES.map(sh => { let m = 0; for (let i = 0; i < sh.pos.length; i += 3) { _v.fromArray(sh.pos, i); m = Math.max(m, _v.length() + _v.dot(WIND) * 0.3); } return m; });
 const SOLIDS = GEOS.map((geos, gi) => {
-  const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#e6ffd0') }, uTime: { value: 0 }, uIdle: { value: 0 }, uEx: { value: EXTENT[gi] }, uFront: { value: 99 } };
+  const bb = new THREE.Box3(); geos.forEach(g => { g.computeBoundingBox(); bb.union(g.boundingBox); });
+  const U = { uDis: { value: 1 }, uEdge: { value: new THREE.Color('#e6ffd0') }, uTime: { value: 0 }, uIdle: { value: 0 }, uEx: { value: EXTENT[gi] }, uFront: { value: 99 }, uY0: { value: bb.min.y }, uY1: { value: bb.max.y } };
   const g = new THREE.Group();
   // 同色零件合并成一个网格，零件再多也只有几次绘制
   const byTone = {};
-  geos.forEach(geo => { const t = geo.userData.tone || 'green'; const n = geo.index ? geo.toNonIndexed() : geo.clone(); Object.keys(n.attributes).forEach(k => { if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); }); (byTone[t] ||= []).push(n); });
-  Object.entries(byTone).forEach(([t, list]) => g.add(new THREE.Mesh(mergeGeometries(list), solidMat(t, U, PROF[SLIDES[gi].key]))));
+  geos.forEach(geo => { const t = (geo.userData.tone || 'green') + '|' + (geo.userData.fin || ''); const n = geo.index ? geo.toNonIndexed() : geo.clone(); Object.keys(n.attributes).forEach(k => { if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); }); (byTone[t] ||= []).push(n); });
+  Object.entries(byTone).forEach(([t, list]) => { const [tone, fin] = t.split('|'), mesh = new THREE.Mesh(mergeGeometries(list), solidMat(tone, U, PROF[SLIDES[gi].key], fin)); if (fin === 'glass') mesh.renderOrder = 2; g.add(mesh); });
   g.userData.U = U; g.visible = false;
   return g;
 });
