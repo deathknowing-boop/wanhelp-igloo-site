@@ -556,6 +556,12 @@ function geoAircon() {
   // 铭牌下两行细字线；显示屏左侧一颗遥控接收窗（亮黑 + 镀铬圈）
   [[0.13, -0.722], [0.09, -0.735]].forEach(([w, x], i) => out.push(fin(rbox(w, 0.008, 0.004, x, 0.1 - i * 0.022, 0.408, 'white', 0.4), 'codeW')));
   out.push(fin(cyl(0.026, 0.012, 0.48, 0.13, 0.406, 'dark', Math.PI / 2), 'gloss'), fin(new THREE.TorusGeometry(0.028, 0.004, 6, 24).translate(0.48, 0.13, 0.411), 'chrome'));
+  // 前面板左下贴一张能源标签（香港冷气机出厂都贴在正面）：白底贴纸、深绿抬头条、五级能效色阶条由短到长，一级用青柠，右侧黑色箭头指着一级
+  { const lx = -0.32, ly = 0.115, lz = 0.407;
+    out.push(fin(rbox(0.17, 0.21, 0.004, lx, ly, lz, 'white', 0.2), 'satin'), fin(rbox(0.15, 0.028, 0.003, lx, ly + 0.08, lz + 0.003, 'green', 0.3), 'satin'));
+    for (let i = 0; i < 5; i++) { const w = 0.05 + i * 0.016; out.push(fin(rbox(w, 0.017, 0.003, lx - 0.072 + w / 2, ly + 0.042 - i * 0.026, lz + 0.003, i ? 'green' : 'lime', 0.3), 'satin')); }
+    const ar = new THREE.ExtrudeGeometry(shapeFromPts([[0.03, 0.012], [0.03, -0.012], [0, 0]]), { depth: 0.003, bevelEnabled: false }); ar.translate(lx + 0.03, ly + 0.042, lz + 0.002); ar.userData.tone = 'dark'; out.push(fin(ar, 'satin'));
+    out.push(fin(rbox(0.11, 0.006, 0.003, lx - 0.01, ly - 0.088, lz + 0.003, 'dark', 0.4), 'satin')); }
   // 出风口：暗腔 + 一排竖向导风片 + 下压的横向导风板（青柠包边）
   out.push(fin(rbox(2.4, 0.2, 0.46, 0, -0.1, 0.14, 'dark', 0.3), 'rubber'));
   for (let i = 0; i < 13; i++) out.push(fin(rbox(0.016, 0.16, 0.2, -1.14 + i * 0.19, -0.1, 0.24, 'white', 0.4), 'satin'));
