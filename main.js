@@ -341,6 +341,9 @@ function geoSofa() {
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.011, 8, true); g.userData.tone = 'mint'; out.push(g); });
   // 座框正面一道同色明线（短针脚）
   for (let x = -1.2; x <= 1.21; x += 0.06) out.push(fin(rbox(0.035, 0.008, 0.006, x, -0.36, 0.627, 'mint', 0.4), 'cloth'));
+  // 靠背露出的上沿一道明线；两侧扶手顶面各两道顺长明线（双针车缝）
+  for (let x = -1.2; x <= 1.21; x += 0.06) out.push(fin(rbox(0.035, 0.008, 0.006, x, 0.585, -0.318, 'mint', 0.4), 'cloth'));
+  [-1.42, 1.42].forEach(ax => [-0.045, 0.045].forEach(dx => { for (let z = -0.46; z <= 0.57; z += 0.06) out.push(fin(rbox(0.006, 0.006, 0.035, ax + dx, 0.181, z, 'mint', 0.4), 'cloth')); }));
   // 锥形木脚
   [[-1.12, 0.5], [1.12, 0.5], [-1.12, -0.4], [1.12, -0.4]].forEach(([x, z]) =>   // 脚收进来，站在展台最上一级，不再悬在台阶外
    out.push(fin(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark'), 'satin'), fin(cyl(0.05, 0.05, x * 1.03, -0.88, z * 1.08, 'white'), 'chrome')));   // 木脚 + 镀铬脚套
