@@ -40,69 +40,112 @@ export function createPond(canvas) {
   sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
   scene.add(sun);
 
-  // 塘底：浅碗
-  const floorGeo = new THREE.CircleGeometry(R, 96, 0, Math.PI * 2);
+  // ───────── 池塘 ─────────
+  // 塘底：深一点的碗（鱼站着也整条泡在水里），沙地纹理 + 由深到浅的颜色
+  const FD = 2.1;
+  const floorY = (x, z) => { const r = Math.min(Math.hypot(x, z) / R, 1); return -FD * (1 - r * r) * (1 - 0.25 * r) + 0.07 * Math.sin(x * 1.3) * Math.cos(z * 1.1); };
+  const noiseTex = (size, fn) => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); fn(g, size);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const sandTex = noiseTex(512, (g, n) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, n, n);
+    for (let i = 0; i < 9000; i++) { const v = 200 + Math.random() * 55 | 0; g.fillStyle = `rgba(${v - 18},${v},${v - 10},${rand(0.15, 0.5)})`;
+      g.beginPath(); g.arc(Math.random() * n, Math.random() * n, rand(0.6, 2.2), 0, 7); g.fill(); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(150,175,160,${rand(0.05, 0.12)})`; g.beginPath();
+      g.ellipse(Math.random() * n, Math.random() * n, rand(10, 40), rand(4, 14), rand(0, 3), 0, 7); g.fill(); } });
+  sandTex.repeat.set(5, 5);
+  const floorGeo = new THREE.CircleGeometry(R, 128, 0, Math.PI * 2);
   floorGeo.rotateX(-Math.PI / 2);
   { const p = floorGeo.attributes.position, c = [];
-    const deep = new THREE.Color('#7fb3a1'), edge = new THREE.Color('#d6e2d8');
+    const deep = new THREE.Color('#79ad9c'), mid = new THREE.Color('#a9cdb8'), edge = new THREE.Color('#e1ebe1');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z) / R;
-      p.setY(i, -0.9 * (1 - r * r) + 0.06 * Math.sin(x * 1.3) * Math.cos(z * 1.1));
-      const col = deep.clone().lerp(edge, Math.pow(r, 1.6)); c.push(col.r, col.g, col.b);
+      p.setY(i, floorY(x, z));
+      const col = r < 0.6 ? deep.clone().lerp(mid, r / 0.6) : mid.clone().lerp(edge, Math.pow((r - 0.6) / 0.4, 1.3)); c.push(col.r, col.g, col.b);
     }
     floorGeo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
     floorGeo.computeVertexNormals(); }
-  const floor = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  const floor = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ vertexColors: true, map: sandTex, roughness: 0.95 }));
   floor.receiveShadow = true; scene.add(floor);
 
   // 外圈地面（白色，接到背景）
-  const ground = new THREE.Mesh(new THREE.RingGeometry(R + 0.5, 70, 96), new THREE.MeshStandardMaterial({ color: '#f1f5f0', roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.RingGeometry(R + 0.5, 70, 128), new THREE.MeshStandardMaterial({ color: '#f1f5f0', roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = SURF + 0.35; ground.receiveShadow = true; scene.add(ground);
 
-  // 塘边：玉石圆环
-  const rimMat = new THREE.MeshPhysicalMaterial({ color: '#e9efe6', roughness: 0.55, sheen: 0.4, sheenColor: '#ffffff' });
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.2, 0.62, 24, 160), rimMat);
-  rim.rotation.x = -Math.PI / 2; rim.scale.z = 0.55; rim.position.y = SURF + 0.2; rim.castShadow = rim.receiveShadow = true; scene.add(rim);
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.2, R - 0.2, SURF + 1.2, 128, 1, true),
-    new THREE.MeshStandardMaterial({ color: '#cfe0d6', roughness: 0.9, side: THREE.BackSide }));
-  wall.position.y = (SURF - 1.2) / 2 + 0.1; wall.receiveShadow = true; scene.add(wall);
+  // 塘边：圆角石板压边（车床截面）+ 内壁由浅到深
+  const rimMat = new THREE.MeshPhysicalMaterial({ color: '#eaf0e7', roughness: 0.62, sheen: 0.35, sheenColor: '#ffffff' });
+  { const pts = [], w = 1.15, h = 0.42;
+    for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); pts.push(new THREE.Vector2(R + 0.05 + w / 2 - Math.cos(a) * w / 2, SURF + 0.05 + Math.sin(a) * h)); }
+    const rim = new THREE.Mesh(new THREE.LatheGeometry(pts, 180), rimMat); rim.castShadow = rim.receiveShadow = true; scene.add(rim); }
+  { const g = new THREE.CylinderGeometry(R + 0.12, R + 0.02, SURF + 0.3, 160, 6, true), p = g.attributes.position, c = [];
+    const top = new THREE.Color('#dbe8df'), bot = new THREE.Color('#8fbba8');
+    for (let i = 0; i < p.count; i++) { const k = p.getY(i) / (SURF + 0.3) + 0.5; const col = bot.clone().lerp(top, k); c.push(col.r, col.g, col.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    const wall = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.BackSide }));
+    wall.position.y = (SURF + 0.3) / 2 - 0.15; wall.receiveShadow = true; scene.add(wall); }
 
-  // 卵石
-  const pebbleMat = new THREE.MeshStandardMaterial({ color: '#d7e0d6', roughness: 0.8 });
-  const pebbleGeo = new THREE.SphereGeometry(1, 16, 12);
-  for (let i = 0; i < 26; i++) {
-    const a = rand(0, Math.PI * 2), r = rand(R * 0.55, R * 0.95);
-    const m = new THREE.Mesh(pebbleGeo, pebbleMat);
-    const s = rand(0.25, 0.7); m.scale.set(s * rand(1, 1.6), s * 0.55, s);
-    const x = Math.cos(a) * r, z = Math.sin(a) * r, rr = r / R;
-    m.position.set(x, -0.9 * (1 - rr * rr) + 0.05, z); m.rotation.y = rand(0, 6);
-    m.castShadow = m.receiveShadow = true; scene.add(m);
-  }
+  // 石头：噪声扭过的二十面体，几种灰绿；塘边一圈半浸在水里的大石，塘底散一些卵石
+  const rockGeos = [0, 1, 2].map(seed => { const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i);
+      const n = 1 + 0.16 * Math.sin(v.x * 2.3 + seed * 1.7) * Math.cos(v.y * 2.9 + seed) + 0.09 * Math.sin(v.z * 4.1 + v.x * 1.3 + seed * 3) + 0.05 * Math.sin(v.y * 7 + seed);
+      v.multiplyScalar(n); v.y *= 0.62; p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g; });
+  const rockMats = ['#dfe6dc', '#cfdacd', '#bccbbd', '#e8ece4'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+  const addRock = (x, y, z, s, sq = 1) => { const m = new THREE.Mesh(rockGeos[Math.random() * 3 | 0], rockMats[Math.random() * 4 | 0]);
+    m.scale.set(s * rand(1, 1.5), s * sq * rand(0.8, 1.1), s * rand(0.9, 1.3)); m.position.set(x, y, z); m.rotation.set(rand(-0.15, 0.15), rand(0, 6), rand(-0.15, 0.15));
+    m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+  for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2 + rand(-0.06, 0.06); if (Math.random() < 0.3) continue;
+    const r = R + rand(-0.35, 0.25), s = rand(0.45, 0.95); addRock(Math.cos(a) * r, SURF + rand(-0.05, 0.25), Math.sin(a) * r, s, 0.8); }
+  for (let i = 0; i < 30; i++) { const a = rand(0, Math.PI * 2), r = rand(R * 0.45, R * 0.97), x = Math.cos(a) * r, z = Math.sin(a) * r, s = rand(0.18, 0.55);
+    addRock(x, floorY(x, z) + s * 0.15, z, s, 0.7); }
 
-  // 水草（品牌绿的软条）
-  const weeds = [];
-  const weedMat = new THREE.MeshStandardMaterial({ color: '#5fa77d', roughness: 0.7 });
-  for (let i = 0; i < 6; i++) {
-    const a = rand(0, Math.PI * 2), r = rand(R * 0.72, R * 0.92);
-    const g = new THREE.Group(); g.position.set(Math.cos(a) * r, -0.5 * (1 - (r / R) ** 2), Math.sin(a) * r);
-    const n = 3 + (Math.random() * 3 | 0);
+  // 水草：一丛丛细长叶片，根部深绿、叶尖嫩绿，顶点着色器里按高度弯着摆（根不动）
+  const weeds = [], weedSpots = [];
+  const weedU = { value: 0 };
+  const bladeGeo = (() => { const g = new THREE.PlaneGeometry(1, 1, 1, 10); g.translate(0, 0.5, 0); const p = g.attributes.position, c = [];
+    const a = new THREE.Color('#2f7a52'), b = new THREE.Color('#a6dc84');
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 - y * 0.85) * (0.6 + 0.4 * Math.sin(Math.min(y * 3.2, 1.57))));
+      const col = a.clone().lerp(b, Math.pow(y, 0.8)); c.push(col.r, col.g, col.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; })();
+  const weedMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide });
+  weedMat.onBeforeCompile = sh => { sh.uniforms.wT = weedU;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float wT;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec4 o = modelMatrix * vec4(0., 0., 0., 1.); float ph = o.x * .7 + o.z * .9; float y = position.y;
+          transformed.x += y * y * (.35 * sin(wT * .9 + ph) + .12); transformed.z += y * y * .25 * cos(wT * .7 + ph * 1.3); }`); };
+  for (let i = 0; i < 11; i++) {
+    const a = i / 11 * Math.PI * 2 + rand(-0.2, 0.2), r = rand(R * 0.74, R * 0.92), x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const g = new THREE.Group(); g.position.set(x, floorY(x, z) - 0.05, z); weedSpots.push({ x, z, r: 0.75 });
+    const n = 6 + (Math.random() * 6 | 0);
     for (let k = 0; k < n; k++) {
-      const h = rand(1.0, 2.0);
-      const geo = new THREE.CapsuleGeometry(0.09, h, 4, 8); geo.translate(0, h / 2, 0);
-      const m = new THREE.Mesh(geo, weedMat); m.position.set(rand(-0.3, 0.3), 0, rand(-0.3, 0.3));
-      m.userData.ph = rand(0, 6); m.castShadow = true; g.add(m); weeds.push(m);
+      const h = rand(1.4, SURF - floorY(x, z) - 0.25), m = new THREE.Mesh(bladeGeo, weedMat);
+      m.scale.set(rand(0.16, 0.26), h, 1); m.position.set(rand(-0.35, 0.35), 0, rand(-0.35, 0.35)); m.rotation.y = rand(0, Math.PI);
+      m.castShadow = true; g.add(m); weeds.push(m);
     }
     scene.add(g);
   }
 
-  // 荷叶
+  // 荷叶：带缺口、边缘微翘的叶子，叶脉纹理；两片上开着荷花
   const pads = [];
-  const padMat = new THREE.MeshStandardMaterial({ color: '#8cc96a', roughness: 0.6 });
-  for (let i = 0; i < 5; i++) {
-    const a = rand(0, Math.PI * 2), r = rand(R * 0.62, R * 0.9), s = rand(0.55, 0.95);
-    const geo = new THREE.CylinderGeometry(s, s, 0.06, 40, 1, false, 0.35, Math.PI * 2 - 0.35);
-    const m = new THREE.Mesh(geo, padMat); m.position.set(Math.cos(a) * r, SURF + 0.04, Math.sin(a) * r);
-    m.rotation.y = rand(0, 6); m.castShadow = true; m.userData.ph = rand(0, 6); scene.add(m); pads.push(m);
+  const padTex = noiseTex(256, (g, n) => { const c = n / 2;
+    const gr = g.createRadialGradient(c, c, 4, c, c, c); gr.addColorStop(0, '#b4dc8a'); gr.addColorStop(0.75, '#8cc96a'); gr.addColorStop(1, '#6aa957');
+    g.fillStyle = gr; g.fillRect(0, 0, n, n); g.strokeStyle = 'rgba(230,245,200,.55)'; g.lineWidth = 1.6;
+    for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; g.beginPath(); g.moveTo(c, c); g.quadraticCurveTo(c + Math.cos(a + 0.08) * c * 0.5, c + Math.sin(a + 0.08) * c * 0.5, c + Math.cos(a) * c * 0.97, c + Math.sin(a) * c * 0.97); g.stroke(); }
+    g.fillStyle = '#d8efb6'; g.beginPath(); g.arc(c, c, 5, 0, 7); g.fill(); });
+  const padGeo = (() => { const g = new THREE.CircleGeometry(1, 64, 0.3, Math.PI * 2 - 0.3); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, Math.pow(r, 6) * 0.08 + r * 0.02); }
+    g.computeVertexNormals(); return g; })();
+  const padMat = new THREE.MeshStandardMaterial({ map: padTex, roughness: 0.55, side: THREE.DoubleSide });
+  const petalMat = new THREE.MeshStandardMaterial({ color: '#f7c9d4', roughness: 0.5, emissive: '#f5b3c3', emissiveIntensity: 0.12 });
+  const petalGeo = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55); petalGeo.scale(0.11, 0.3, 0.05); petalGeo.translate(0, 0.17, 0);
+  const lotus = () => { const g = new THREE.Group();
+    for (const [n, tilt, sc] of [[8, 0.85, 1], [6, 0.45, 0.85]]) for (let k = 0; k < n; k++) { const m = new THREE.Mesh(petalGeo, petalMat);
+      const a = k / n * Math.PI * 2 + sc; const o = new THREE.Group(); o.rotation.y = a; m.rotation.x = tilt; m.scale.setScalar(sc); o.add(m); g.add(o); }
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.06, 16), new THREE.MeshStandardMaterial({ color: '#f2d36b', roughness: 0.6 }));
+    core.position.y = 0.06; g.add(core); g.traverse(o => o.castShadow = true); return g; };
+  for (let i = 0; i < 7; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(R * 0.6, R * 0.9), s = rand(0.6, 1.0);
+    const m = new THREE.Mesh(padGeo, padMat); m.scale.setScalar(s); m.position.set(Math.cos(a) * r, SURF + 0.03, Math.sin(a) * r);
+    m.rotation.y = rand(0, 6); m.castShadow = true; m.receiveShadow = true; m.userData.ph = rand(0, 6); scene.add(m); pads.push(m);
+    if (i < 2) { const l = lotus(); l.position.set(0.15, 0.05, -0.1); l.scale.setScalar(1.3 / s); m.add(l); }
   }
 
   // 焦散：塘底一层加法混合的光纹
@@ -214,7 +257,7 @@ export function createPond(canvas) {
   // ── 3D 大肥鱼：一个 GLB，每条鱼 SkeletonUtils.clone 一份 + 自己的 AnimationMixer ──
   const M3_H = 2.1;                         // 站立身高（和立绘一样高）
   const QS = new URLSearchParams(location.search);
-  const SWIM_PITCH = +(QS.get('sp') ?? 0.85), SWIM_Y = +(QS.get('sy') ?? 0.35);   // 游泳时身子抬起的角度、高度
+  const SWIM_PITCH = +(QS.get('sp') ?? 0.32), SWIM_Y = +(QS.get('sy') ?? 0.35);   // 游泳时身子抬起的角度、高度
   // 停下来时按工种表演的动作（参考「gpt+tripo 完整角色」视频：待机摇摆、唱跳、比心、挥手）
   const ACTS = { boss: ['standing_relax', 'look_around'], mic: ['sing_01', 'dance_03'], clap: ['cheer', 'dance_01'], aircon: ['look_around', 'idle'],
     sofa: ['standing_relax', 'dance_03'], spray: ['dance_01', 'idle'], drop: ['look_around', 'dance_03'], lamp: ['idle', 'look_around'],
@@ -261,9 +304,19 @@ export function createPond(canvas) {
         w[i] = Math.max(back, side) * ss(0.62, 0.3, y) * ss(0.08, 0.15, y); }
       o.geometry.setAttribute('sway', new THREE.BufferAttribute(w, 1)); });
   }
+  // 鱼在水下：越深越往水色里融，身上再落一层晃动的焦散光斑（和塘底同一种光），不像贴在水面上的一层
+  const fishT = { value: 0 };
   function addSway(mat, u) {
-    mat.onBeforeCompile = sh => { sh.uniforms.uSway = u;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sway;\nuniform vec4 uSway;')
+    mat.onBeforeCompile = sh => { sh.uniforms.uSway = u; sh.uniforms.uT = fishT;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform float uT;')
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        { float under = smoothstep(${SURF.toFixed(2)} + 0.05, ${SURF.toFixed(2)} - 0.15, vWP.y), dep = clamp((${SURF.toFixed(2)} - vWP.y) / 4.5, 0., 1.);
+          float c1 = 0.5 + 0.5 * sin(vWP.x * 2.1 + uT * 1.3 + sin(vWP.z * 1.7 + uT)), c2 = 0.5 + 0.5 * sin(vWP.z * 2.3 - uT * 1.1 + sin(vWP.x * 1.5 - uT * .7));
+          float cs = pow(c1 * c2, 3.) * under * (1. - dep * .6);
+          gl_FragColor.rgb += vec3(.9, 1., .86) * cs * .22;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.64, .82, .76), under * (.12 + .3 * dep)); }`);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sway;\nuniform vec4 uSway;\nvarying vec3 vWP;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
         { float w = sway * sway, t = uSway.x, ph = uSway.z + position.y * 7.0;
           transformed.x += w * uSway.y * sin(t * 1.9 + ph);
@@ -309,6 +362,26 @@ export function createPond(canvas) {
       b.parent.getWorldQuaternion(_q2); b.quaternion.copy(_q2.invert().multiply(_q));
     }
   }
+  // 头部碰撞球（模型坐标，绑定姿势）：中心在脸后面一点，半径盖住脸和刘海
+  const HEAD_C = new THREE.Vector3(-0.017, 0.665, 0.0), HEAD_R = 0.2;
+  const _hc = new THREE.Vector3(), _hp = new THREE.Vector3(), _sp = new THREE.Vector3(), _tg = new THREE.Vector3(), _q3 = new THREE.Quaternion();
+  function handsOff(f) {
+    const hb = f.headBone; if (!hb) return;
+    hb.updateWorldMatrix(true, false); _hc.copy(f.headC).applyMatrix4(hb.matrixWorld);
+    const r = HEAD_R * m3.k * f.scale * 1.08;
+    for (const [arm, fore, ...pts] of f.arms) for (const hand of pts) {
+      for (let it = 0; it < 2; it++) {
+        hand.updateWorldMatrix(true, false); hand.getWorldPosition(_hp);
+        const d = _hp.distanceTo(_hc); if (d >= r) break;
+        _tg.subVectors(_hp, _hc); if (_tg.lengthSq() < 1e-8) _tg.set(0, 0, 1); _tg.setLength(r).add(_hc);
+        arm.getWorldPosition(_sp);
+        _q3.setFromUnitVectors(_v.subVectors(_hp, _sp).normalize(), _v2.subVectors(_tg, _sp).normalize());
+        arm.getWorldQuaternion(_q); _q.premultiply(_q3);
+        arm.parent.getWorldQuaternion(_q2); arm.quaternion.copy(_q2.invert().multiply(_q));
+        arm.updateWorldMatrix(false, true);
+      }
+    }
+  }
   function attach3D(f) {
     const body = skClone(m3.scene); body.scale.setScalar(m3.k);
     const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; holder.add(body); f.g.add(holder);
@@ -319,12 +392,16 @@ export function createPond(canvas) {
     let faceMat = null;
     const swayU = { value: new THREE.Vector4(0, 0.02, rand(0, 6), 0) };
     body.traverse(o => { if (o.isMesh && o.material?.map) { o.material = o.material.clone(); faceMat = o.material; addSway(o.material, swayU); } });
+    const bone = n => body.getObjectByName('mixamorig' + n);
+    const headBone = bone('Head');
+    const headC = headBone ? headBone.worldToLocal(body.localToWorld(HEAD_C.clone())) : null;
+    const arms = ['Left', 'Right'].map(s => [bone(s + 'Arm'), bone(s + 'ForeArm'), bone(s + 'Hand'), bone(s + 'HandMiddle4') || bone(s + 'HandMiddle3') || bone(s + 'Hand')]).filter(a => a.every(Boolean));
     const mixer = new THREE.AnimationMixer(body), acts = {};
     for (const [n, c] of Object.entries(m3.clips)) acts[n] = mixer.clipAction(c);
     f.sp.visible = false;
     const proxy = new THREE.Mesh(pickGeo, pickMat); proxy.userData.fish = f; f.g.add(proxy);
     Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0,
-      faceMat, swayU, blinkT: rand(1, 4), blinkOn: 0 });
+      faceMat, swayU, headBone, headC, arms, blinkT: rand(1, 4), blinkOn: 0 });
     f.mixer.setTime(rand(0, 5));
     play(f, 'idle', 0);
   }
@@ -459,13 +536,13 @@ export function createPond(canvas) {
   function step() {
     const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05), t = clock.elapsedTime;
     water.material.uniforms.t.value = t; caustic.material.uniforms.t.value = t;
-    for (const w of weeds) { w.rotation.z = Math.sin(t * 0.8 + w.userData.ph) * 0.18; w.rotation.x = Math.cos(t * 0.6 + w.userData.ph) * 0.12; }
-    for (const p of pads) { p.position.y = SURF + 0.04 + Math.sin(t + p.userData.ph) * 0.03; p.rotation.y += dt * 0.02; }
+    weedU.value = t; fishT.value = t;
+    for (const p of pads) { p.position.y = SURF + 0.03 + Math.sin(t + p.userData.ph) * 0.025; p.rotation.y += dt * 0.02; }
 
     // 饲料下沉
     for (let i = pellets.length - 1; i >= 0; i--) {
       const p = pellets[i]; p.position.y -= p.userData.v * dt; p.position.x += Math.sin(t * 2 + i) * 0.003;
-      if (p.position.y < -0.4) { scene.remove(p); pellets.splice(i, 1); }
+      if (p.position.y < floorY(p.position.x, p.position.z) + 0.1) { scene.remove(p); pellets.splice(i, 1); }
     }
     // 气泡上浮
     for (let i = bubbles.length - 1; i >= 0; i--) {
@@ -495,11 +572,16 @@ export function createPond(canvas) {
       // 分离
       for (const o of fishes) if (o !== f) { tmp2.copy(pos).sub(o.root.position); const dd = tmp2.length(), rr = (f.scale + o.scale) * 1.3;
         if (dd < rr && dd > 0.001) tmp.addScaledVector(tmp2.normalize(), (rr - dd) * 2.2); }
+      // 绕开水草丛
+      for (const w of weedSpots) { const dx = pos.x - w.x, dz = pos.z - w.z, dd = Math.hypot(dx, dz), rr = w.r + 0.75 * f.scale;
+        if (dd < rr && dd > 0.001) { tmp.x += dx / dd * (rr - dd) * 3; tmp.z += dz / dd * (rr - dd) * 3; } }
       // 边界
       const rr = Math.hypot(pos.x, pos.z); if (rr > R - 2) { tmp.x -= pos.x / rr * (rr - R + 2) * 3; tmp.z -= pos.z / rr * (rr - R + 2) * 3; }
       f.vel.lerp(tmp, 1 - Math.exp(-dt * (chasing ? 3 : 1.4)));
       pos.addScaledVector(f.vel, dt);
-      pos.y = THREE.MathUtils.clamp(pos.y, 0.7, SURF - 0.7 * f.scale);
+      if (f.m3) { const lo = floorY(pos.x, pos.z) + 0.12, top = M3_H * f.scale * (1 - 0.5 * (f.swimK || 0)) + 0.3;
+        pos.y = THREE.MathUtils.clamp(pos.y, lo, Math.max(lo, SURF - top)); }
+      else pos.y = THREE.MathUtils.clamp(pos.y, 0.7, SURF - 0.7 * f.scale);
       if (best && best.position.distanceTo(pos) < 0.75 * f.scale + 0.3) {
         scene.remove(best); pellets.splice(pellets.indexOf(best), 1); f.happy = 1; f.ate++;
         if (f.m3 && f.mode !== 'shot' && !pellets.some(p => p.position.distanceTo(pos) < 4)) act(f, HAPPY[Math.random() * HAPPY.length | 0], 3);
@@ -526,7 +608,7 @@ export function createPond(canvas) {
         let dy = goalYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         f.yaw += dy * (1 - Math.exp(-dt * (f.mode === 'swim' ? 4 : 2.2)));
         f.holder.rotation.y = f.yaw;
-        // 游泳：身子从趴平抬成斜的，头露出来往前游（狗刨式）；站着时踩水上下浮
+        // 游泳：游泳动作本身是趴平的，只把身子前端微微抬起、头抬起来看镜头；站着时踩水上下浮
         const swimK = THREE.MathUtils.damp(f.swimK || 0, f.mode === 'swim' ? 1 : 0, 4, dt); f.swimK = swimK;
         f.ph += dt * (1.6 + v);
         f.g.position.y = Math.sin(f.ph) * 0.07 * (1 - swimK) + swimK * (SWIM_Y + Math.sin(f.ph * 2) * 0.04);
@@ -540,8 +622,9 @@ export function createPond(canvas) {
           sv.y = THREE.MathUtils.damp(sv.y, 0.032 + sp * 0.04 + (f.mode === 'shot' ? 0.015 : 0), 3, dt);
           sv.w = THREE.MathUtils.damp(sv.w, sp * 0.05, 3, dt); }
         f.holder.updateMatrixWorld(true);
-        lookCam(f, f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.3 : 1.0);
-        f.shadow.position.y = -pos.y / f.scale + 0.04;
+        lookCam(f, f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.7 : 1.0);
+        handsOff(f);
+        f.shadow.position.y = (floorY(pos.x, pos.z) - pos.y) / f.scale + 0.05;
         if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
         f.nextBubble -= dt; if (f.nextBubble < 0) { f.nextBubble = rand(5, 12); tmp2.set(0, 2.1 * f.scale, 0).add(pos); bubble(tmp2, 2); }
         continue;
