@@ -795,6 +795,15 @@ function geoMic() {
   [0.3, 0.4, 0.56].forEach(r => { const t = new THREE.TorusGeometry(r, 0.004, 4, 96); t.rotateX(Math.PI / 2); t.translate(0, -1.21, 0); t.userData.tone = 'white'; out.push(fin(t, 'chrome')); });
   const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white'; base.userData.fin = 'steel';
   const baseRim = new THREE.TorusGeometry(0.62, 0.012, 8, 96); baseRim.rotateX(Math.PI / 2); baseRim.translate(0, -1.21, 0); baseRim.userData.tone = 'dark'; baseRim.userData.fin = 'chrome';
+  // 底座顶面前方：静音键（橡胶座 + 镀铬键帽 + 青柠指示环）＋ 右侧增益旋钮（防滑纹 + 镀铬顶盖 + 青柠指针 + 一圈刻度点）
+  { const y0 = -1.1875, mz = 0.36;
+    out.push(fin(cyl(0.078, 0.026, 0, y0 + 0.013, mz, 'dark'), 'rubber'), fin(cyl(0.058, 0.022, 0, y0 + 0.032, mz, 'white'), 'chrome'));
+    { const t = new THREE.TorusGeometry(0.068, 0.006, 6, 40); t.rotateX(Math.PI / 2); t.translate(0, y0 + 0.027, mz); t.userData.tone = 'lime'; out.push(fin(t, 'led')); }
+    const kx = 0.27, kz = 0.25;
+    out.push(fin(cyl(0.052, 0.06, kx, y0 + 0.03, kz, 'dark'), 'rubber'), fin(cyl(0.04, 0.008, kx, y0 + 0.064, kz, 'white'), 'chrome'));
+    for (let j = 0; j < 16; j++) { const a = j / 16 * Math.PI * 2; out.push(fin(rbox(0.012, 0.05, 0.012, kx + Math.cos(a) * 0.053, y0 + 0.03, kz + Math.sin(a) * 0.053, 'dark', 0.3), 'rubber')); }
+    { const p = rbox(0.008, 0.004, 0.032, 0, 0, 0, 'lime', 0.002); p.rotateY(-0.6); p.translate(kx + 0.01, y0 + 0.069, kz + 0.016); out.push(fin(p, 'led')); }
+    for (let j = 0; j < 7; j++) { const a = Math.PI * (0.25 + j / 6 * 1.5) + Math.PI / 2; const d = new THREE.CircleGeometry(0.007, 10); d.rotateX(-Math.PI / 2); d.translate(kx + Math.cos(a) * 0.085, y0 + 0.002, kz + Math.sin(a) * 0.085); d.userData.tone = j === 6 ? 'lime' : 'white'; out.push(fin(d, j === 6 ? 'code' : 'codeW')); } }
   // 立杆做成伸缩两节：上节细镀铬管插进下节粗拉丝管，上节刻四道高度刻线，下节管口一圈镀铬收口
   out.push(fin(rod(0.075, 0.075, [0, -0.9, 0], [0, -1.22, 0], 'white'), 'steel'));
   [-0.55, -0.62, -0.69, -0.76].forEach((y, i) => { const t = new THREE.TorusGeometry(0.0505, 0.003, 4, 32); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = i === 1 ? 'lime' : 'dark'; out.push(fin(t, i === 1 ? 'anod' : 'rubber')); });
