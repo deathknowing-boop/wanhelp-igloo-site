@@ -602,6 +602,9 @@ function geoLaptop() {
   out.push(fin(keycap(0.9, 0.03, 0.12, 0, -0.62, -0.29 + 4 * 0.145, 'dark'), 'satin'));   // 空格
   // 键盘两侧扬声器孔
   [-1.24, 1.24].forEach(x => { for (let r = 0; r < 12; r++) for (let c = 0; c < 3; c++) { const h = new THREE.CircleGeometry(0.009, 8); h.rotateX(-Math.PI / 2); h.translate(x + (c - 1) * 0.035, -0.639, -0.33 + r * 0.06 + (c % 2) * 0.03); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); } });
+  // 触控板一圈钻切亮边；底座前沿上棱一道高光倒角
+  [[0.88, 0.006, 0, 0.47], [0.88, 0.006, 0, 0.93], [0.006, 0.46, -0.44, 0.7], [0.006, 0.46, 0.44, 0.7]].forEach(([w, d, x, z]) => out.push(fin(rbox(w, 0.01, d, x, -0.637, z, 'white', 0.003), 'chrome')));
+  out.push(fin(rbox(2.6, 0.008, 0.008, 0, -0.645, 1.073, 'white', 0.004), 'chrome'));
   out.push(fin(rbox(0.16, 0.012, 0.012, 0, -0.69, 1.077, 'dark', 0.4), 'rubber'));   // 前沿开盖凹口
   out.push(fin(ball(0.012, 1.05, -0.66, 1.07, 'lime'), 'led'));                    // 前沿电源指示灯
   [[-1.1, 0.95], [1.1, 0.95], [-1.1, -0.55], [1.1, -0.55]].forEach(([x, z]) => out.push(fin(cyl(0.06, 0.03, x, -0.77, z, 'dark'), 'rubber')));   // 脚垫
@@ -609,6 +612,7 @@ function geoLaptop() {
   // 屏幕：阳极氧化绿色顶盖、亮黑边框、自发光的屏，屏上一段带缩进的代码 + 光标
   const scr = [fin(rbox(2.7, 1.7, 0.08, 0, 0, 0, 'green', 0.3), 'anod'), fin(rbox(2.6, 1.6, 0.02, 0, 0, 0.042, 'dark', 0.25), 'gloss'),
     fin(rbox(2.42, 1.4, 0.01, 0, 0.03, 0.053, 'dark', 0.2), 'screen'), fin(ball(0.016, 0, 0.765, 0.05, 'dark'), 'gloss')];
+  scr.push(fin(rbox(0.2, 0.022, 0.004, 0, -0.735, 0.054, 'white', 0.4), 'chrome'));   // 下边框镀铬字标
   const code = [[0, [[0.3, 'l'], [0.5, 'w']]], [1, [[0.2, 'w'], [0.6, 'l'], [0.25, 'w']]], [2, [[0.45, 'w'], [0.3, 'l']]], [2, [[0.3, 'l'], [0.55, 'w']]], [1, [[0.15, 'w']]],
     [1, [[0.35, 'l'], [0.4, 'w'], [0.2, 'l']]], [2, [[0.6, 'w']]], [0, [[0.15, 'w']]]];
   code.forEach(([ind, segs], li) => { let x = -1.05 + ind * 0.14; const y = 0.58 - li * 0.13;
