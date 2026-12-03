@@ -482,6 +482,14 @@ function geoLamp() {
   out.push(fin(rod(0.045, 0.032, [-0.5, -1.3, -0.24], [-0.68, -1.33, -0.36], 'dark'), 'rubber'));
   // 关节旋钮：阳极青柠
   [[-0.25, -1.1, 0.13], [-0.05, 0.45, 0.16], [0.5, 0.92, 0.13]].forEach(([x, y, z]) => out.push(fin(cyl(0.07, 0.05, x, y, z, 'lime', Math.PI / 2), 'anod'), fin(cyl(0.025, 0.012, x, y, z + 0.03, 'white', Math.PI / 2), 'chrome')));
+  // 电线：中段一只串接开关（亮黑壳 + 青柠翘板），末端插头（白壳 + 两根镀铬插脚），不再是一截剪断的线头
+  { const cv = new THREE.CatmullRomCurve3([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]].map(p => new THREE.Vector3(...p)));
+    const at = (u, parts) => { const p = cv.getPoint(u), tg = cv.getTangent(u), ry = Math.atan2(tg.x, tg.z); parts.forEach(g => { g.rotateY(ry); g.translate(p.x, p.y, p.z); out.push(g); }); };
+    at(0.66, [fin(rbox(0.1, 0.06, 0.22, 0, 0.01, 0, 'dark', 0.4), 'gloss'), fin(rbox(0.05, 0.02, 0.09, 0, 0.045, 0.01, 'lime', 0.4), 'satin'), fin(rbox(0.104, 0.006, 0.224, 0, -0.005, 0, 'white', 0.3), 'chrome')]);
+    const e = cv.getPoint(1), tg = cv.getTangent(1), ry = Math.atan2(tg.x, tg.z);
+    [fin(rbox(0.17, 0.11, 0.17, 0, 0.02, 0.07, 'white', 0.35), 'satin'), fin(rod(0.04, 0.028, [0, 0, -0.04], [0, 0, 0.0], 'dark'), 'rubber'),
+      ...[-0.04, 0.04].map(x => fin(rbox(0.012, 0.035, 0.1, x, 0.02, 0.2, 'white', 0.3), 'chrome'))].forEach(g => { g.rotateY(ry); g.translate(e.x, e.y + 0.025, e.z); out.push(g); });
+    out.push(fin(rbox(0.12, 0.004, 0.004, 0, 0, 0, 'lime', 0.4), 'paint').rotateY(ry).translate(e.x, e.y + 0.1, e.z) ); }
   return out;
 }
 // 七段数码管文字：每段一块发光小条，s 为字高
