@@ -493,21 +493,25 @@ function geoSpray() {
   const bot = new THREE.QuadraticBezierCurve(new THREE.Vector2(0.56, -1.2), new THREE.Vector2(0.56, -1.32), new THREE.Vector2(0.48, -1.32));
   const prof = [new THREE.Vector2(0, 0.62), new THREE.Vector2(0.2, 0.62), ...sh.getPoints(10), ...bot.getPoints(5), new THREE.Vector2(0, -1.32)];
   const body = new THREE.LatheGeometry(prof, 80); body.userData.tone = 'mint'; body.userData.fin = 'bottle';
-  const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white';
-  const trig = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.43, 0.98, 0], [0.43, 0.74, 0], [0.465, 0.57, 0], [0.52, 0.45, 0]].map(p => new THREE.Vector3(...p))), 40, 0.065, 16); trig.scale(1, 1, 1.85); trig.userData.tone = 'lime';   // 扳机：一根扁椭圆截面的弯管，前侧自然内凹，没有拼接折痕
-  const trig2 = new THREE.SphereGeometry(0.065, 16, 12); trig2.scale(1, 1, 1.85); trig2.translate(0.52, 0.45, 0); trig2.userData.tone = 'lime';   // 圆钝末端
+  const label = new THREE.CylinderGeometry(0.575, 0.575, 0.62, 80, 1, true); label.translate(0, -0.55, 0); label.userData.tone = 'white'; label.userData.fin = 'cloth';
+  const trig = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.43, 0.98, 0], [0.43, 0.74, 0], [0.465, 0.57, 0], [0.52, 0.45, 0]].map(p => new THREE.Vector3(...p))), 40, 0.065, 16); trig.scale(1, 1, 1.85); trig.userData.tone = 'lime'; trig.userData.fin = 'satin';   // 扳机：一根扁椭圆截面的弯管，前侧自然内凹，没有拼接折痕
+  const trig2 = new THREE.SphereGeometry(0.065, 16, 12); trig2.scale(1, 1, 1.85); trig2.translate(0.52, 0.45, 0); trig2.userData.tone = 'lime'; trig2.userData.fin = 'satin';   // 圆钝末端
   [trig, trig2].forEach(g => { g.translate(-0.43, -0.95, 0); g.rotateZ(0.22); g.translate(0.45, 0.95, 0); });   // 扳机以根部为轴外摆约 13°，和瓶颈留出空隙
   const out = [body, label, rod(0.24, 0.22, [0, 0.58, 0], [0, 0.86, 0], 'white'),
-    (() => { const g = rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.18); const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const t = Math.max(0, (0.2 - P.getX(k)) / 0.475); P.setZ(k, P.getZ(k) * (1 - 0.1 * t)); if (P.getY(k) < 1.0) P.setY(k, P.getY(k) + 0.035 * t * (1.0 - P.getY(k)) / 0.17); } return g; })(), rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'lime', 0.3), trig, trig2,
+    fin((() => { const g = rbox(0.95, 0.34, 0.42, 0.2, 1.0, 0, 'green', 0.18); const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const t = Math.max(0, (0.2 - P.getX(k)) / 0.475); P.setZ(k, P.getZ(k) * (1 - 0.1 * t)); if (P.getY(k) < 1.0) P.setY(k, P.getY(k) + 0.035 * t * (1.0 - P.getY(k)) / 0.17); } return g; })(), 'satin'), fin(rbox(0.22, 0.18, 0.22, 0.74, 1.02, 0, 'lime', 0.3), 'satin'), trig, trig2,
     (() => { const g = new THREE.TorusGeometry(0.056, 0.008, 8, 32); g.rotateY(Math.PI / 2); g.translate(0.905, 1.02, 0); g.userData.tone = 'dark'; return g; })(),   // 喷嘴台肩一圈深色限位环
     tube([[0, 0.6, 0], [0.05, 0, 0.1], [0.12, -0.8, 0.05], [0.25, -1.25, 0]], 0.022, 'mint')];      // 吸管：淡绿，读成泡在瓶里而不是画在瓶外
-  { const nz = new THREE.LatheGeometry([[0, 0.0], [0.075, 0.0], [0.075, 0.05], [0.055, 0.06], [0.055, 0.11], [0.03, 0.115], [0.022, 0.1], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 24); nz.rotateZ(-Math.PI / 2); nz.translate(0.85, 1.02, 0); nz.userData.tone = 'lime'; out.push(nz);   // 两级台肩喷嘴，端面内凹出喷孔
+  { const nz = new THREE.LatheGeometry([[0, 0.0], [0.075, 0.0], [0.075, 0.05], [0.055, 0.06], [0.055, 0.11], [0.03, 0.115], [0.022, 0.1], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 24); nz.rotateZ(-Math.PI / 2); nz.translate(0.85, 1.02, 0); nz.userData.tone = 'lime'; nz.userData.fin = 'satin'; out.push(nz);   // 两级台肩喷嘴，端面内凹出喷孔
     const hole = cyl(0.02, 0.01, 0, 0, 0, 'dark'); hole.rotateZ(Math.PI / 2); hole.translate(0.952, 1.02, 0); out.push(hole); }
-  { const c = new THREE.LatheGeometry([[0.2, 0.59], [0.262, 0.592], [0.262, 0.61], [0.248, 0.62], [0.27, 0.632], [0.27, 0.86], [0.2, 0.865]].map(([x, y]) => new THREE.Vector2(x, y)), 48); c.userData.tone = 'white'; out.push(c); }   // 一体主套筒（约占颈圈 75%）+ 薄底缘，上沿嵌进喷头底面
+  { const c = new THREE.LatheGeometry([[0.2, 0.59], [0.262, 0.592], [0.262, 0.61], [0.248, 0.62], [0.27, 0.632], [0.27, 0.86], [0.2, 0.865]].map(([x, y]) => new THREE.Vector2(x, y)), 48); c.userData.tone = 'white'; c.userData.fin = 'satin'; out.push(c);
+    for (let i = 0; i < 36; i++) { const r = rbox(0.018, 0.2, 0.02, 0, 0.745, 0.272, 'white', 0.4); r.rotateY(i / 36 * Math.PI * 2); out.push(fin(r, 'satin')); } }   // 套筒竖向防滑齿   // 一体主套筒（约占颈圈 75%）+ 薄底缘，上沿嵌进喷头底面
   { const d = new THREE.CylinderGeometry(0.045, 0.045, 0.012, 20); d.rotateX(Math.PI / 2); d.translate(0, 0, 0.58); d.rotateY(0.3); d.translate(0, -0.53, 0); d.userData.tone = 'lime'; out.push(d); }   // 标签右侧一枚青柠小圆标
   { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.02, 80, 1, true); t.translate(0, -0.252, 0); t.userData.tone = 'lime'; out.push(t); }   // 标签上缘一道青柠窄边
   [[-0.4, 0.86, 0.034], [-0.5, 0.56, 0.014], [-0.56, 0.38, 0.014]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -0.46, w);   // 左对齐一粗两细，不再是居中倒梯形占位条
  t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
+  { const v = cyl(0.018, 0.01, 0, 0, 0, 'dark'); v.translate(0.2, 0.82, 0.21); v.rotateX(0); out.push(v); }
+  // 喷头侧面开关旋钮：ON/OFF 两档小凸点
+  [0.06, -0.06].forEach((dz, i) => { const k = cyl(0.012, 0.01, 0.955, 1.02 + (i ? -0.04 : 0.04), dz, i ? 'dark' : 'lime'); k.rotateZ(0); out.push(fin(k, 'satin')); });
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
