@@ -117,6 +117,26 @@ function buildJunk(j) {
   return g;
 }
 
+// ───── 缩略图：单独一个小渲染器，把模型拍成图（图鉴、收获卡片用）─────
+const thumbs = {}; let tR = null, tScene, tCam;
+export function fishThumb(key) {
+  if (thumbs[key]) return thumbs[key];
+  const sp = ALL.find(s => s.key === key); if (!sp) return '';
+  try {
+    if (!tR) { const cv = document.createElement('canvas'); tR = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      tR.setSize(240, 150, false); tR.setPixelRatio(1); tR.toneMapping = THREE.ACESFilmicToneMapping; tR.toneMappingExposure = 1.05; tR.setClearColor(0, 0);
+      tScene = new THREE.Scene(); tScene.add(new THREE.HemisphereLight('#ffffff', '#9fb3a6', 2.2)); const dl = new THREE.DirectionalLight('#ffffff', 2); dl.position.set(1.5, 3, 4); tScene.add(dl);
+      tCam = new THREE.PerspectiveCamera(28, 240 / 150, 0.1, 20); tCam.position.set(0.1, 0.42, 2.35); tCam.lookAt(0, 0, 0); }
+    const m = sp.junk ? buildJunk(sp) : buildFish(sp);
+    if (sp.crab) { m.rotation.set(0.5, -Math.PI / 2 + 0.5, 0); m.scale.setScalar(1.25); }
+    else if (sp.junk) { m.rotation.set(0.5, 0.5, 0.15); m.scale.setScalar(1.05); }
+    else { const L = sp.shape[0]; m.scale.setScalar(Math.min(1.25, 1.5 / L)); m.rotation.set(0.12, -0.25, 0.08); if (m.userData.tail) m.userData.tail.rotation.y = 0.35; }
+    tScene.add(m); tR.render(tScene, tCam); thumbs[key] = tR.domElement.toDataURL('image/png'); tScene.remove(m);
+    m.traverse(o => { if (o.isMesh) { o.geometry !== eyeGeo && o.geometry !== glintGeo && o.geometry.dispose(); } });
+  } catch (e) { thumbs[key] = ''; }
+  return thumbs[key];
+}
+
 // ───── 主体 ─────
 export function createFishing(pond, ui) {
   const { scene, camera, SURF, R } = pond;
@@ -151,7 +171,18 @@ export function createFishing(pond, ui) {
   }
   function drip(p, n = 1) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(dropGeo, dropMat); m.position.copy(p).add(new THREE.Vector3(rand(-0.15, 0.15), 0, rand(-0.15, 0.15)));
     m.userData.v = new THREE.Vector3(rand(-0.3, 0.3), rand(-0.5, 0.3), rand(-0.3, 0.3)); m.scale.setScalar(rand(0.4, 0.8)); scene.add(m); drops.push(m); } }
-  // 水下的鱼影（等鱼靠近浮漂时用）
+  // 白色泡沫尾迹（拉扯时鱼在水下游过的地方）
+  const foamGeo = new THREE.CircleGeometry(0.16, 10), foams = [];
+  function foam(x, z, s = 1) { const m = new THREE.Mesh(foamGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x + rand(-0.12, 0.12), SURF + 0.02, z + rand(-0.12, 0.12)); m.scale.setScalar(s * rand(0.7, 1.3)); m.renderOrder = 2; m.userData.k = 0; scene.add(m); foams.push(m); }
+  // 稀有鱼的金粉
+  const sparkGeo = new THREE.OctahedronGeometry(0.07, 0), sparks = [];
+  function sparkle(p, n = 24, color = '#ffd35a') { const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sparkGeo, mat.clone()); m.position.copy(p); m.userData.v = new THREE.Vector3().randomDirection().multiplyScalar(rand(1.5, 4.5)); m.userData.v.y += 2; m.userData.k = 0; m.userData.life = rand(0.8, 1.5); scene.add(m); sparks.push(m); } }
+  const flashEl = document.createElement('div'); flashEl.className = 'fishflash'; document.body.appendChild(flashEl);
+  function flash(color = '#fff') { flashEl.style.background = color; flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); }
+  let slowT = 0;
+  // 水下的鱼影（等鱼靠近浮漂、拉扯时用）
   const shadowMat = new THREE.MeshBasicMaterial({ color: '#1d3a30', transparent: true, opacity: 0, depthWrite: false });
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), shadowMat); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 1; scene.add(shadow);
 
@@ -230,6 +261,7 @@ export function createFishing(pond, ui) {
     tmp.copy(base).setY(0); const r = Math.hypot(tmp.x, tmp.z) || 1; shore.set(tmp.x / r * (R - 1.4), SURF - 0.3, tmp.z / r * (R - 1.4));
     $h('fhFight').classList.remove('hidden'); $h('fhIcon').textContent = c.npc ? '🐳' : c.sp.junk ? '❓' : c.sp.crab ? '🦀' : c.sp.rar >= 4 ? '🐉' : '🐟';
     $h('fhHelp').textContent = narrow() ? '按住屏幕收线 · 鱼冲的时候松手' : '按住鼠标 / 空格 收线 · 鱼冲的时候松手';
+    if (c.sp?.junk) p = 0.45;
     splash(bobPos, 18, 1); addR(bobPos, 2); bob.visible = false; sfx.splash(1); pond.shake(0.5); pond.setZoom(0.86);
     if (c.npc) { npc = c.npc; npc.hooked = true; npc.thrash = 0.5; pond.setFocus(npc); ui.say(npc, npcLine(npc, 'hooked'), 2500); }
     else { prey = buildCatchMesh(c.sp); scene.add(prey); prey.scale.setScalar(catchLen(c) * 0.9); pond.setFocus({ root: { position: fishPos } }); }
@@ -252,6 +284,13 @@ export function createFishing(pond, ui) {
     // 水花粒子
     for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i], v = d.userData.v; v.y -= 18 * dt; d.position.addScaledVector(v, dt);
       if (d.position.y < SURF && v.y < 0) { if (Math.random() < 0.25) pond.addRipple(d.position.x, d.position.z, 0.25); scene.remove(d); drops.splice(i, 1); } }
+    for (let i = foams.length - 1; i >= 0; i--) { const m = foams[i]; m.userData.k += dt; const k = m.userData.k / 1.1; m.scale.multiplyScalar(1 + dt * 0.9); m.material.opacity = 0.75 * (1 - k);
+      if (k >= 1) { scene.remove(m); m.material.dispose(); foams.splice(i, 1); } }
+    for (let i = sparks.length - 1; i >= 0; i--) { const m = sparks[i], u = m.userData; u.k += dt; u.v.multiplyScalar(Math.exp(-dt * 2.2)); u.v.y -= 1.5 * dt; m.position.addScaledVector(u.v, dt); m.rotation.y += dt * 8; m.rotation.x += dt * 5;
+      m.material.opacity = 1 - u.k / u.life; m.scale.setScalar((1 - u.k / u.life) * (0.8 + Math.sin(u.k * 25) * 0.3));
+      if (u.k > u.life) { scene.remove(m); m.material.dispose(); sparks.splice(i, 1); } }
+    // 慢动作：只靠真实时间恢复
+    if (slowT > 0) { slowT -= dt / (pond.hooks.slow || 1); pond.hooks.slow = slowT > 0 ? 0.3 + 0.7 * (1 - Math.min(1, slowT / 0.7)) ** 2 : 1; }
     if (!on) return; tSt += dt;
     // 鱼竿位置：跟着镜头，像手拿着
     const nr = narrow(); rodPoint(nr ? 0.55 : 0.62, nr ? -1.05 : -1.12, nr ? 9 : 10, base);
@@ -364,14 +403,18 @@ export function createFishing(pond, ui) {
     // 鱼在水里的位置：从咬钩点往岸边，冲刺时横着窜、往外拉
     tmp.lerpVectors(startPos, shore, clamp(p, 0, 1)); const side = tmp2.copy(shore).sub(startPos).setY(0).normalize(); const perp = new THREE.Vector3(-side.z, 0, side.x);
     tmp.addScaledVector(perp, Math.sin(fightT * (erratic ? 3.1 : 1.3)) * 1.4 * (1 - p) + run * runDir * 1.2);
-    tmp.y = SURF - 0.3 + Math.sin(fightT * 5) * 0.08;
+    tmp.y = SURF - 0.22 + Math.sin(fightT * 5) * 0.08;
     const r = Math.hypot(tmp.x, tmp.z); if (r > R - 1.2) { tmp.x *= (R - 1.2) / r; tmp.z *= (R - 1.2) / r; }
     const prevX = fishPos.x, prevZ = fishPos.z; fishPos.lerp(tmp, 1 - Math.exp(-dt * (run ? 4 : 2)));
     fishVel.set((fishPos.x - prevX) / dt, 0, (fishPos.z - prevZ) / dt);
     // 跃出水面
     leapT -= dt; if (leapT < 0 && !c.sp?.junk && !(c.npc && c.npc.boss && Math.random() < 0.5)) { leapT = rand(3, 6) / (0.6 + S * 0.4); leap = 1; splash(fishPos.clone().setY(SURF), 14, 0.9); sfx.splash(0.9); pond.shake(0.3); }
-    if (leap > 0) { leap -= dt * 1.4; fishPos.y = SURF - 0.3 + Math.sin((1 - Math.max(leap, 0)) * Math.PI) * 1.8; if (leap <= 0) { splash(fishPos.clone().setY(SURF), 12, 0.8); addR(fishPos, 1.6); sfx.splash(0.7); } }
+    if (leap > 0) { leap -= dt * 1.4; fishPos.y = SURF - 0.22 + Math.sin((1 - Math.max(leap, 0)) * Math.PI) * 1.8; if (leap <= 0) { splash(fishPos.clone().setY(SURF), 12, 0.8); addR(fishPos, 1.6); sfx.splash(0.7); } }
     if (Math.random() < dt * (3 + run * 10)) addR(fishPos, 0.4 + run * 0.6);
+    // 水下影子 + 泡沫尾迹：让人看得到鱼在哪、往哪冲
+    { const L = c.npc ? 1.6 : catchLen(c); shadow.position.set(fishPos.x, SURF + 0.01, fishPos.z); shadow.scale.set(L * 1.05, L * 0.42, 1);
+      if (fishVel.lengthSq() > 0.05) shadow.rotation.z = Math.atan2(fishVel.z, fishVel.x) * -1 + 0; shadowMat.opacity = damp(shadowMat.opacity, leap > 0 ? 0.12 : 0.3, 6, dt);
+      const sp2 = fishVel.length(); if (Math.random() < dt * (4 + sp2 * 5 + run * 10)) foam(fishPos.x - fishVel.x * 0.08, fishPos.z - fishVel.z * 0.08, 0.6 + run * 0.6 + Math.min(sp2, 3) * 0.15); }
     if (run && Math.random() < dt * 8) splash(fishPos.clone().setY(SURF), 2, 0.5);
     poseCatch(dt, t, run ? 1 : 0.5, 'water');
     // HUD
@@ -383,12 +426,14 @@ export function createFishing(pond, ui) {
     // 结局
     if (T >= 1) return lose('snap');
     if (p <= 0 || slackT > 2.6) return lose('escape');
-    if (p >= 1) { set('yank'); sfx.splash(1.2); splash(fishPos.clone().setY(SURF), 22, 1.2); addR(fishPos, 2.4); pond.shake(0.5);
-      $h('fhFight').classList.add('hidden'); hang.copy(fishPos); hangV.set(0, 9, 0); alertOn(false); }
+    if (p >= 1) { set('yank'); shadowMat.opacity = 0; sfx.splash(1.2); splash(fishPos.clone().setY(SURF), 22, 1.2); addR(fishPos, 2.4); pond.shake(0.5);
+      $h('fhFight').classList.add('hidden'); hang.copy(fishPos); hangV.set(0, 9, 0); alertOn(false);
+      const rr = c.npc ? (c.npc.boss ? 4 : 3) : c.sp.junk ? 0 : c.sp.rar;
+      if (rr >= 3) { slowT = rr >= 4 ? 1.1 : 0.7; pond.hooks.slow = 0.3; flash(rr >= 4 ? 'rgba(255,214,90,.55)' : 'rgba(255,255,255,.45)'); } else flash('rgba(255,255,255,.22)'); }
   }
   let leap = 0;
   function lose(why) {
-    $h('fhFight').classList.add('hidden'); alertOn(false);
+    $h('fhFight').classList.add('hidden'); alertOn(false); shadowMat.opacity = 0;
     if (why === 'snap') { sfx.snap(); pond.shake(0.6); ui.toast('线断了！张力太大，鱼冲的时候要松手'); }
     else { sfx.lose(); ui.toast(slackT > 2.6 ? '线太松，鱼脱钩了' : '鱼挣脱跑掉了…'); }
     splash(fishPos.clone().setY(SURF), 10, 0.7); addR(fishPos, 1.4);
@@ -409,7 +454,9 @@ export function createFishing(pond, ui) {
     const k = Math.min(tSt / 0.55, 1); hang.lerpVectors(fishPos, tmp, k * k * (3 - 2 * k)); hang.y += Math.sin(k * Math.PI) * 2.2;
     if (Math.random() < dt * 30) drip(hang, 1);
     poseCatch(dt, t, 1.2, 'air');
-    if (k >= 1) { set('landed'); dangle = { a: 0.6, v: 0, b: 0, bv: 0 }; flop = 1; flopT = 0; onLanded(); }
+    if (k >= 1) { set('landed'); dangle = { a: 0.6, v: 0, b: 0, bv: 0 }; flop = 1; flopT = 0; onLanded();
+      const c = catchObj, rr = c.npc ? (c.npc.boss ? 4 : 3) : c.sp.junk ? 0 : c.sp.rar;
+      if (rr >= 2) sparkle(hang, rr >= 4 ? 60 : rr >= 3 ? 34 : 14, rr >= 4 ? '#ffcf4a' : c.sp?.glow || '#fff3a8'); }
   }
   function landed(dt, t) {
     const anchor = tmp.copy(tip); const L = hangL();
@@ -421,6 +468,7 @@ export function createFishing(pond, ui) {
     dangle.bv += -9.8 / L * Math.sin(dangle.b) * dt; dangle.bv *= Math.exp(-dt * 0.8); dangle.b += dangle.bv * dt;
     hang.set(anchor.x + Math.sin(dangle.a) * L, anchor.y - Math.cos(dangle.a) * Math.cos(dangle.b) * L, anchor.z + Math.sin(dangle.b) * L);
     if (Math.random() < dt * 4) drip(hang, 1);
+    if ((catchObj?.sp?.rar >= 4 || catchObj?.npc?.boss) && Math.random() < dt * 6) sparkle(hang, 1, '#ffcf4a');
     poseCatch(dt, t, flop, 'air');
   }
 
@@ -428,14 +476,14 @@ export function createFishing(pond, ui) {
   function poseCatch(dt, t, energy, where) {
     if (npc) {
       const pos = npc.root.position;
-      if (where === 'water') { tmp.copy(fishPos); tmp.y = SURF - pond.M3_H * npc.scale * 0.75 + (fishPos.y - (SURF - 0.3)); pos.lerp(tmp, 1 - Math.exp(-dt * 6)); npc.vel.copy(fishVel).setY(0); if (npc.vel.lengthSq() < 0.01) npc.vel.set(0.01, 0, 0); npc.thrash = 0.35 + energy * 0.4; }
+      if (where === 'water') { tmp.copy(fishPos); tmp.y = SURF - pond.M3_H * npc.scale * 0.75 + (fishPos.y - (SURF - 0.22)); pos.lerp(tmp, 1 - Math.exp(-dt * 6)); npc.vel.copy(fishVel).setY(0); if (npc.vel.lengthSq() < 0.01) npc.vel.set(0.01, 0, 0); npc.thrash = 0.35 + energy * 0.4; }
       else { tmp.copy(hang); tmp.y -= pond.M3_H * npc.scale * 0.95; pos.lerp(tmp, 1 - Math.exp(-dt * 12)); npc.vel.set(0, 0, 0); npc.thrash = 0.4 + energy * 0.6; npc.dangle = clamp(-dangle.a, -0.7, 0.7); }
       return;
     }
     if (!prey) return; const m = prey, sp = m.userData.sp, tail = m.userData.tail;
     if (where === 'water') { m.position.copy(fishPos); const ang = Math.atan2(-fishVel.z, fishVel.x); if (fishVel.lengthSq() > 0.05) m.rotation.set(0, ang, 0);
       m.rotation.z = Math.sin(t * 12) * 0.12 * energy; m.rotation.x = Math.sin(t * 9) * 0.25 * energy; if (tail) tail.rotation.y = Math.sin(t * (14 + energy * 14)) * (0.4 + energy * 0.3); }
-    else { const big = catchLen(catchObj) * (1.35 + 0.25 * Math.min(1, tSt * 4)) * (st === 'landed' ? 1 : 0.9) * (sp.puff && st === 'landed' ? 1 + Math.min(1, tSt * 3) * 0.45 + Math.sin(t * 4) * 0.03 : 1); m.scale.setScalar(damp(m.scale.x, big, 8, dt));
+    else { const big = Math.min(catchLen(catchObj), 1.45) * (1.35 + 0.25 * Math.min(1, tSt * 4)) * (st === 'landed' ? 1 : 0.9) * (sp.puff && st === 'landed' ? 1 + Math.min(1, tSt * 3) * 0.45 + Math.sin(t * 4) * 0.03 : 1); m.scale.setScalar(damp(m.scale.x, big, 8, dt));
       m.position.copy(hang); if (!sp.junk) m.position.y -= m.scale.x * 0.5;
       // 头朝上被钩着嘴（junk 斜挂）
       const wig = Math.sin(t * (16 + energy * 10)) * 0.45 * energy + Math.sin(t * 7) * 0.15 * energy;
@@ -461,7 +509,7 @@ export function createFishing(pond, ui) {
     const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : `${c.npc.name}正在上班，被你钓上来了。它很想回去。`) : sp.desc;
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
     card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}<span class="stars">${stars}</span></div>
-      <h3>${name}${size}</h3><p>${desc}</p>
+      ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ''}<h3>${name}${size}</h3><p>${desc}</p>
       <div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button>`
         : sp.junk ? `<button class="cta" data-c="keep">收好<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
         : `<button class="cta" data-c="keep">收进鱼篓<span>✓</span></button><button class="ghost mono" data-c="free">放生</button>`}</div>`;

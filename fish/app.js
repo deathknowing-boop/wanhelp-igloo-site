@@ -1,5 +1,5 @@
-import { createPond } from './pond.js?v=31';
-import { createFishing, ALL as FISH_ALL } from './fishing.js?v=1';
+import { createPond } from './pond.js?v=32';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=2';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -546,7 +546,7 @@ $('fbExit').onclick = () => stopFishing();
 function openDex() {
   const F = S.fishing;
   const cell = x => { const e = F.dex[x.key]; const st = x.junk ? '' : '★'.repeat(x.rar);
-    return `<div class="dx ${e ? 'got' : ''}${x.rar >= 4 ? ' leg' : ''}"><div class="dxn">${e ? esc(x.name) : '？？？'}</div><div class="dxs mono">${st}</div>
+    return `<div class="dx ${e ? 'got' : ''}${x.rar >= 4 ? ' leg' : ''}"><img class="dxi" src="${fishThumb(x.key)}" alt=""><div class="dxn">${e ? esc(x.name) : '？？？'}</div><div class="dxs mono">${st}</div>
       <div class="dxm mono">${e ? (x.junk ? `×${e.n}` : `×${e.n} · 最大 ${e.max}cm`) : esc(x.hint)}</div></div>`; };
   const npcs = Object.keys(F.dex).filter(k => k.startsWith('npc:'));
   modal(`<div class="dt mono">鱼篓 · 一共钓上 ${F.total} 次</div><h2>钓鱼图鉴</h2>

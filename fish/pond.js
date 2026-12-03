@@ -729,7 +729,7 @@ export function createPond(canvas) {
   let shakeAmt = 0, zoom = 1, zoomGoal = 1; const shakeV = new THREE.Vector3();
 
   function step() {
-    const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05), t = clock.elapsedTime;
+    const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05) * (hooks.slow || 1), t = clock.elapsedTime;
     water.material.uniforms.t.value = t; caustic.material.uniforms.t.value = t;
     weedU.value = t; fishT.value = t;
     shafts[0] && (shafts[0].material.uniforms.t.value = t);
