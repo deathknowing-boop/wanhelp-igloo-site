@@ -207,8 +207,9 @@ export function createFishing(pond, ui) {
   let slowT = 0;
   // 鱼群冒泡点：水面冒泡的位置，抛到附近咬钩快、稀有鱼多；每 35–60 秒换个地方
   const bubGeo = new THREE.SphereGeometry(0.1, 10, 8), bubMat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#bfe9ff', emissiveIntensity: 0.35, roughness: 0.05, transparent: true, opacity: 0.9 }), bubs = [];
+  let rushT = 0, rushCd = rand(240, 420);
   const hot = { pos: new THREE.Vector3(), t: 0, life: 0, used: false };
-  function moveHot() { const a = rand(0, Math.PI * 2), r = rand(2.5, R - 3.5); hot.pos.set(Math.cos(a) * r - 1, SURF, Math.sin(a) * r * 0.65 - 0.5); hot.t = 0; hot.life = rand(35, 60); hot.used = false; }
+  function moveHot() { const a = rand(0, Math.PI * 2), r = rand(2.5, R - 3.5); hot.pos.set(Math.cos(a) * r - 1, SURF, Math.sin(a) * r * 0.65 - 0.5); hot.t = 0; hot.life = rushT > 0 ? rand(10, 16) : rand(35, 60); hot.used = false; }
   // 鱼群：几条小鱼影绕着冒泡点游
   const school = new THREE.Group(); scene.add(school); school.visible = false;
   const schMat = new THREE.MeshBasicMaterial({ color: '#21463a', transparent: true, opacity: 0, depthWrite: false });
@@ -227,13 +228,14 @@ export function createFishing(pond, ui) {
       <div class="fh-row"><span class="mono">距离</span><div class="fh-bar prog"><b id="fhProg"></b><em id="fhIcon">🐟</em><u>岸</u></div></div>
       <div class="fh-help mono" id="fhHelp">按住 收线 · 鱼冲的时候松手</div>
     </div>
-    <div class="fh-alert" id="fhAlert">!</div>`;
+    <div class="fh-alert" id="fhAlert">!</div><div class="fh-rush mono" id="fhRush"></div>`;
   document.body.appendChild(hud);
   const $h = id => hud.querySelector('#' + id);
   const card = document.createElement('div'); card.className = 'catchcard hidden'; document.body.appendChild(card);
 
   // 状态
   let on = false, st = 'off', tSt = 0, holding = false;
+  function startRush() { rushT = 60; rushCd = rand(240, 420); moveHot(); hot.life = 14; $h('fhRush').classList.add('on'); sfx.win(2); pond.shake(0.2); ui.onRush && ui.onRush(true); cheer(['鱼汛来了！', '快快快，鱼都出来了！'], 1); }
   const bobPos = new THREE.Vector3(), bobGoal = new THREE.Vector3(), castFrom = new THREE.Vector3();
   let biteWin = 0, nibbles = 0, nextNib = 0, catchObj = null, prey = null, npc = null;
   let p = 0, T = 0, run = 0, runT = 0, runDir = 1, calmT = 0, slackT = 0, leapT = 0, fightT = 0, tickT = 0, strainT = 0;
@@ -331,6 +333,9 @@ export function createFishing(pond, ui) {
     for (let i = bubs.length - 1; i >= 0; i--) { const b = bubs[i]; b.userData.k += dt; b.position.y = SURF - 0.1 + Math.min(b.userData.k * 0.5, 0.14); b.scale.setScalar(b.userData.s * (1 + b.userData.k * 0.4));
       if (b.userData.k > b.userData.life) { scene.remove(b); bubs.splice(i, 1); if (Math.random() < 0.5) pond.addRipple(b.position.x, b.position.z, 0.18); } }
     if (!on) return; tSt += dt;
+    // 鱼汛：钓着钓着每 4–7 分钟来一次，持续 60 秒
+    if (rushT > 0) { rushT -= dt; $h('fhRush').textContent = `🐟 鱼汛 ${Math.ceil(rushT)}s · 咬钩快、稀有鱼多`; if (rushT <= 0) { $h('fhRush').classList.remove('on'); ui.onRush && ui.onRush(false); } }
+    else { rushCd -= dt; if (rushCd <= 0 && (st === 'idle' || st === 'wait' || st === 'reel')) startRush(); }
     hot.t += dt; if (hot.t > hot.life) moveHot();
     { const vis = !hot.used && st !== 'fight' && st !== 'yank' && st !== 'landed'; const fade = Math.min(1, hot.t / 1.5, (hot.life - hot.t) / 1.5);
       schMat.opacity = damp(schMat.opacity, vis ? 0.34 * Math.max(0, fade) : 0, 4, dt); school.visible = schMat.opacity > 0.01; school.position.set(hot.pos.x, SURF + 0.015, hot.pos.z);
@@ -366,9 +371,10 @@ export function createFishing(pond, ui) {
     // 状态机
     if (st === 'cast') { const k = Math.min(tSt / 0.7, 1); bobPos.lerpVectors(castFrom, bobGoal, k); bobPos.y += Math.sin(k * Math.PI) * 3.2;
       if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z), bait = (!forced && ui.useBait && ui.useBait()) || {};
-        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot, bait); forced = null; prepCatch(catchObj);
+        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot, rushT > 0 ? { ...bait, twice: true } : bait); forced = null; prepCatch(catchObj);
         if (bait.wait) catchObj.wait *= bait.wait; if (pond.rain > 0.5) catchObj.wait *= 0.7;
-        if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + 4); } } }
+        if (rushT > 0) catchObj.wait *= 0.5;
+        if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + (rushT > 0 ? 1.2 : 4)); } } }
     if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0; } }
     if (st === 'approach') {
       if (npc) { // 大肥鱼游过来咬
@@ -607,7 +613,7 @@ export function createFishing(pond, ui) {
   return {
     enter, exit, down, up, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
     // 调试 / 测试用
-    _force(k) { forced = k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
+    _rush() { startRush(); }, _force(k) { forced = k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
     preview(key, size = 120) { // 给图鉴画缩略图
       const sp = ALL.find(s => s.key === key); return sp;
     },

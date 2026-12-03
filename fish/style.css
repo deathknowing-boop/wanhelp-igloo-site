@@ -311,3 +311,10 @@ body.night .rainfx{filter:brightness(1.9)}
 .ang-bar{width:120px;height:7px;border-radius:9px;background:rgba(29,42,35,.12);overflow:hidden}.ang-bar i{display:block;height:100%;background:linear-gradient(90deg,#2f8f5b,#C9F55A)}
 .ang-rod{opacity:.7}
 body.night .ang-bar{background:rgba(255,255,255,.14)}
+
+/* 鱼汛 */
+.fh-rush{position:absolute;left:50%;top:52px;transform:translate(-50%,-10px);padding:7px 16px;border-radius:999px;background:linear-gradient(90deg,#ff8a3d,#ffb347);color:#fff;font-size:13px;font-weight:700;
+  opacity:0;transition:.3s;box-shadow:0 6px 18px rgba(255,138,61,.35);white-space:nowrap}
+.fh-rush.on{opacity:1;transform:translate(-50%,0);animation:rushPulse 1.2s ease-in-out infinite}
+@keyframes rushPulse{50%{box-shadow:0 6px 26px rgba(255,138,61,.65)}}
+@media (max-width:640px){.fh-rush{top:160px;font-size:12px}}

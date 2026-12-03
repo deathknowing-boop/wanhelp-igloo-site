@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=37';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=12';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=14';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -568,6 +568,7 @@ const fishing = createFishing(pond, {
     if (!(F.inv[F.bait] > 0)) { F.bait = 'worm'; store.save(S); updateFishBar(); return null; }
     F.inv[F.bait]--; if (!F.inv[F.bait]) { F.bait = 'worm'; setTimeout(() => toast(`${b.name}用完了，换回蚯蚓`), 1600); } store.save(S); updateFishBar(); return { name: b.name, ...b.fx }; },
   gear: () => S.fishing.gear || {},
+  onRush(on) { const b = pond.fishes.find(f => f.boss); if (on) { toast('鱼汛来了！60 秒内咬钩快、稀有鱼多，冒泡的地方换得也快'); if (b) sayTag(b, '鱼汛！大家先别打工了，鱼都出来了！', 3500); } else if (b) sayTag(b, '鱼汛过去了，回去上班。', 2500); },
   onLose() { if (S.fishing.streak >= 3) toast(`连钓断了（${S.fishing.streak} 条）`); S.fishing.streak = 0; store.save(S); },
   onFree(c) { if (S.fish && !c.npc) { logEv('freed'); bump(mine, 2, 0.2); } },
 });
