@@ -403,6 +403,13 @@ function geoDrop() {
   { const p = new THREE.CylinderGeometry(0.62, 0.64, 0.02, 64); p.translate(0, -1.502, 0); p.userData.tone = 'mint'; out.push(p);
     const m = new THREE.TorusGeometry(0.625, 0.014, 10, 96); m.rotateX(Math.PI / 2); m.scale(1, 0.7, 1); m.translate(0, -1.494, 0); m.userData.tone = 'mint'; out.push(m); }   // 水面边缘一圈表面张力形成的圆润水边
   [[0.82, 0.012], [1.08, 0.008]].forEach(([r, t]) => { const q = new THREE.TorusGeometry(r, t, 8, 96); q.rotateX(Math.PI / 2); q.scale(1, 1, 1); q.translate(0, -1.49, 0); q.userData.tone = 'white'; out.push(fin(q, 'glass')); });
+  // 水冠：落点边缘一圈向外翻的细水柱，柱尖挂一颗水珠
+  for (let i = 0; i < 12; i++) {
+    const h = 0.12 + 0.07 * Math.abs(Math.sin(i * 2.3)), a = (i / 12) * Math.PI * 2 + 0.13;
+    const c = new THREE.CylinderGeometry(0.007, 0.028, h, 10); c.translate(0, h / 2, 0);
+    const b = new THREE.SphereGeometry(0.02 + 0.008 * Math.abs(Math.cos(i * 1.7)), 12, 10); b.translate(0, h + 0.012, 0);
+    [c, b].forEach(q => { q.rotateZ(-0.38); q.translate(0.6, -1.5, 0); q.rotateY(a); q.userData.tone = 'mint'; out.push(q); });
+  }
   // 溅起的小水珠
   [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
     const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
