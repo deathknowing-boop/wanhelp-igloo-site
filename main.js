@@ -676,6 +676,15 @@ function geoClap() {
   [[-0.7, -0.24, 0.42], [0.55, -0.24, 0.28], [-0.7, -0.59, 0.36], [0.55, -0.59, 0.28], [-0.62, -0.94, 0.6]].forEach(([x, y, w]) => out.push(fin(rbox(w, 0.045, 0.01, x, y, 0.09, 'lime', 0.4), 'code')));   // 标签
   { const t = []; segText(t, '12', -0.05, -0.33, 0.092, 0.17); segText(t, '3', 0.8, -0.33, 0.092, 0.17); segText(t, '24', -0.05, -0.68, 0.092, 0.17); segText(t, '1', 0.8, -0.68, 0.092, 0.17);
     t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }   // 粉笔数字：场次 / 镜次
+  // 顶栏：片名两行粉笔字线 + 青柠小标签 + 日期
+  out.push(fin(rbox(0.32, 0.045, 0.01, -0.72, 0.17, 0.09, 'lime', 0.4), 'code'));
+  [[-0.38, 0.06, 1.0], [-0.52, -0.04, 0.72]].forEach(([x, y, w]) => { const g = rbox(w, 0.032, 0.008, x, y, 0.088, 'white', 0.4); out.push(fin(g, 'codeW')); });
+  { const t = []; segText(t, '1203', 0.62, 0.02, 0.092, 0.12); t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }
+  // 右侧夹一支白板笔：亮黑笔杆 + 青柠笔帽 + 镀铬笔夹
+  out.push(fin(rod(0.042, 0.042, [1.2, -0.42, 0.04], [1.2, -1.05, 0.04], 'dark'), 'gloss'));
+  out.push(fin(rod(0.048, 0.048, [1.2, -0.2, 0.04], [1.2, -0.44, 0.04], 'lime'), 'anod'), fin(ball(0.048, 1.2, -0.2, 0.04, 'lime'), 'anod'));
+  out.push(fin(rod(0.026, 0.012, [1.2, -1.05, 0.04], [1.2, -1.1, 0.04], 'dark'), 'rubber'));
+  out.push(fin(rbox(0.03, 0.2, 0.018, 1.2, -0.33, 0.1, 'white', 0.4), 'chrome'));
   [[-1.05, 0.25], [1.05, 0.25], [-1.05, -1.07], [1.05, -1.07]].forEach(([x, y]) => out.push(fin(cyl(0.035, 0.02, x, y, 0.085, 'white', Math.PI / 2), 'chrome')));   // 角钉
   // 拍板：白底 + 斜纹（平行四边形挤出）
   const stripe = (x0) => { const sh = new THREE.Shape(), w = 0.22, k = 0.16;
