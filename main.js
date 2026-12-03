@@ -804,6 +804,11 @@ function geoLaptop() {
     [[0.03, 0.8], [-0.03, 0.5]].forEach(([dy, k]) => scr.push(fin(rbox(w * k - 0.06, 0.018, 0.004, cx - w * (1 - k) / 2, y + dy, 0.0665, 'dark', 0.4), 'gloss'))); });
   scr.push(fin(rbox(0.66, 0.06, 0.004, 0.67, -0.5, 0.062, 'dark', 0.4), 'screen'), fin(rbox(0.3, 0.014, 0.004, 0.52, -0.5, 0.065, 'white', 0.4), 'panel'));
   { const d = new THREE.CircleGeometry(0.024, 20); d.translate(0.96, -0.5, 0.065); d.userData.tone = 'lime'; scr.push(fin(d, 'code')); }
+  // 屏幕底部一条程序坞：半透明圆角底条 + 6 枚应用图标（当前运行的编辑器用青柠，下面一颗运行指示点）
+  scr.push(fin(rbox(0.86, 0.1, 0.004, -0.45, -0.6, 0.058, 'dark', 0.45), 'panel'));
+  for (let i = 0; i < 6; i++) { const x = -0.8 + i * 0.14, on = i === 1;
+    scr.push(fin(rbox(on ? 0.075 : 0.06, on ? 0.065 : 0.055, 0.005, x, -0.595, 0.062, on ? 'lime' : 'white', 0.35), on ? 'code' : 'codeW'));
+    if (on || i === 4) { const d = new THREE.CircleGeometry(0.007, 10); d.translate(x, -0.64, 0.0625); d.userData.tone = on ? 'lime' : 'white'; scr.push(fin(d, on ? 'code' : 'codeW')); } }
   scr.forEach(g => { g.translate(0, 0.86, 0); g.rotateX(-0.2); g.translate(0, -0.66, -0.62); out.push(g); });
   { const h = new THREE.CylinderGeometry(0.055, 0.055, 2.1, 32); h.rotateZ(Math.PI / 2); h.translate(0, -0.64, -0.63); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); }   // 转轴
   return out.map(g => { g.translate(0, 0.2, 0.1); return g; });
