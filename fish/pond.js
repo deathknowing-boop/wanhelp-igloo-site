@@ -221,6 +221,9 @@ export function createPond(canvas) {
     laptop: ['standing_relax', 'idle'], eat: ['dance_01', 'idle'] };
   const HAPPY = ['cheer', 'heart_pose', 'laugh_01'];
   let m3 = null;                            // { scene, clips: {name: clip}, k }
+  const faces = {};                         // open / blink / happy 三张贴图
+  const FACE = new URLSearchParams(location.search).get('face');   // 调试：?face=blink|happy 固定表情
+  const SMILEY = new Set(['cheer', 'heart_pose', 'laugh_01', 'dance_01', 'dance_03', 'sing_01', 'greet_01', 'wave_goodbye_01', 'bow']);
   const pickGeo = new THREE.CapsuleGeometry(0.42, 1.1, 4, 8).translate(0, 1.0, 0);
   const pickMat = new THREE.MeshBasicMaterial({ visible: false });
   if (!USE_WHALE && FISH_MODE !== 'sprite') {
@@ -229,6 +232,15 @@ export function createPond(canvas) {
       gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
         const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0; } } });
       chubby(gltf.scene);
+      // 表情：同一张贴图的两个改版（眼睛闭上 / ^ ^ 笑眼加腮红），每条鱼一份材质，换 map 就换表情
+      // 闭眼时法线贴图也换成眼睛处抹平的版本，不然原来眼珠的凹凸还透出一圈
+      let base = null, nb = null; gltf.scene.traverse(o => { if (o.isMesh && o.material?.map) { base = o.material.map; nb = o.material.normalMap; } });
+      const ld = (file, like, cb) => new THREE.TextureLoader().load(file, t => {
+        t.flipY = like.flipY; t.colorSpace = like.colorSpace; t.wrapS = like.wrapS; t.wrapT = like.wrapT; t.channel = like.channel;
+        t.anisotropy = like.anisotropy; cb(t); });
+      if (base) { faces.open = base; faces.nOpen = nb;
+        for (const k of ['blink', 'happy']) ld(`./assets/dafeiyu-${k}.jpg`, base, t => faces[k] = t);
+        if (nb) ld('./assets/dafeiyu-closed-n.jpg', nb, t => faces.nClosed = t); }
       m3 = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H / (box.max.y - box.min.y) };
       for (const f of fishes) if (f.q) attach3D(f);
     }, undefined, e => console.warn('dafeiyu.glb 载入失败，继续用立绘', e));
@@ -283,13 +295,31 @@ export function createPond(canvas) {
     // 记下脖子、头在绑定姿势下的「正前方」（模型朝 +Z）
     const lookBones = [['Spine2', 0.25], ['Neck', 0.45], ['Head', 1]].map(([n, share]) => { const b = body.getObjectByName('mixamorig' + n); if (!b) return null;
       const q0 = b.getWorldQuaternion(new THREE.Quaternion()).invert(); return [b, new THREE.Vector3(0, 0, 1).applyQuaternion(q0), share]; }).filter(Boolean);
+    let faceMat = null;
+    body.traverse(o => { if (o.isMesh && o.material?.map) { o.material = o.material.clone(); faceMat = o.material; } });
     const mixer = new THREE.AnimationMixer(body), acts = {};
     for (const [n, c] of Object.entries(m3.clips)) acts[n] = mixer.clipAction(c);
     f.sp.visible = false;
     const proxy = new THREE.Mesh(pickGeo, pickMat); proxy.userData.fish = f; f.g.add(proxy);
-    Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0 });
+    Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0,
+      faceMat, blinkT: rand(1, 4), blinkOn: 0 });
     f.mixer.setTime(rand(0, 5));
     play(f, 'idle', 0);
+  }
+  // 表情：表演开心动作 / 刚吃到东西时笑眼；其余时间每 2–5 秒眨一次眼（偶尔连眨两下）
+  function face(f, dt) {
+    if (!f.faceMat || !faces.open) return;
+    let k = 'open';
+    if (SMILEY.has(f.curName) || f.happy > 0) k = 'happy';
+    else {
+      f.blinkT -= dt;
+      if (f.blinkT < 0) { f.blinkOn = 0.12; f.blinkT = Math.random() < 0.2 ? 0.25 : rand(2, 5); }
+      if (f.blinkOn > 0) { f.blinkOn -= dt; k = 'blink'; }
+    }
+    if (FACE) k = FACE;
+    const t = faces[k] || faces.open, n = (t !== faces.open && faces.nClosed) || faces.nOpen;
+    if (f.faceMat.map !== t) f.faceMat.map = t;
+    if (n && f.faceMat.normalMap !== n) f.faceMat.normalMap = n;
   }
   function play(f, name, fade = 0.4, once = false) {
     const a = f.acts[name]; if (!a || (f.cur === a && !once)) return;
@@ -482,6 +512,7 @@ export function createPond(canvas) {
         f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK);
         if (f.happy > 0) f.happy -= dt * 0.8;
         f.mixer.update(dt);
+        face(f, dt);
         f.holder.updateMatrixWorld(true);
         lookCam(f, f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.3 : 1.0);
         f.shadow.position.y = -pos.y / f.scale + 0.04;
