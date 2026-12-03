@@ -1,5 +1,7 @@
-import { createPond } from './pond.js?v=30';
-import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=6';
+import { createPond } from './pond.js?v=31';
+import { createFishing, ALL as FISH_ALL } from './fishing.js?v=1';
+import { sfx } from './sfx.js?v=1';
+import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
 
 const $ = id => document.getElementById(id);
@@ -8,7 +10,7 @@ const KEY = 'wanhelp-fish-v1';
 const store = { load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
   save(s) { localStorage.setItem(KEY, JSON.stringify(s)); } };
 let S = store.load();             // { fish, feeds:{date:n}, lastFed, chat:[] }
-S.feeds ||= {}; S.chat ||= [];
+S.feeds ||= {}; S.chat ||= []; S.fishing ||= { dex: {}, total: 0 };
 
 $('gameLink').href = LINKS.game;
 
@@ -65,6 +67,7 @@ let downAt = null, downHit = null, held = null;
 const pick1 = a => a[Math.random() * a.length | 0];
 $('gl').addEventListener('pointermove', e => {
   pond.setMouse(e.clientX, e.clientY);
+  if (fishing.on) return;
   if (held) return pond.moveHold(held, e.clientX, e.clientY);
   if (downHit && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8 && pond.hold(downHit.fish, e.clientX, e.clientY)) {
     held = downHit.fish; downHit = null; $('gl').classList.add('grab'); grabbed(held); return;
@@ -72,15 +75,17 @@ $('gl').addEventListener('pointermove', e => {
   const z = pond.pickZone(e.clientX, e.clientY); hovered = z && z.fish;
   $('gl').style.cursor = z ? (z.zone === 'head' ? 'grab' : 'help') : 'pointer';
 });
-$('gl').addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; downHit = pond.pickZone(e.clientX, e.clientY); if (downHit) $('gl').setPointerCapture(e.pointerId); });
+$('gl').addEventListener('pointerdown', e => { if (fishing.on) { fishing.down(e.clientX, e.clientY); $('gl').setPointerCapture(e.pointerId); return; } downAt = [e.clientX, e.clientY]; downHit = pond.pickZone(e.clientX, e.clientY); if (downHit) $('gl').setPointerCapture(e.pointerId); });
 $('gl').addEventListener('pointerup', e => {
+  if (fishing.on) return fishing.up();
   if (held) { pond.release(held); held = null; $('gl').classList.remove('grab'); downAt = downHit = null; return; }
   const hit = downHit; downHit = null;
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   if (hit) return clickFish(hit.fish, hit.zone);
   const p = pond.surfaceAt(e.clientX, e.clientY); if (p) feedAt(p.x, p.z);
 });
-$('gl').addEventListener('dblclick', e => { const z = pond.pickZone(e.clientX, e.clientY); if (z && z.fish.mine && !z.fish.egg) openChat(); });
+$('gl').addEventListener('pointercancel', () => fishing.up());
+$('gl').addEventListener('dblclick', e => { if (fishing.on) return; const z = pond.pickZone(e.clientX, e.clientY); if (z && z.fish.mine && !z.fish.egg) openChat(); });
 
 const TOUCH = {
   head: { act: ['heart_pose', 'laugh_01'], say: ['摸头好舒服～', '再摸一下嘛', '头发不要弄乱啦（其实很开心）', '嘿嘿'], m: 4, a: 0.6, fx: '♥' },
@@ -259,7 +264,7 @@ $('doAdopt').onclick = () => {
   const own = $('fOwner').value.trim().replace(/[<>&"]/g, '').slice(0, 6);
   S = { fish: { name, persona: form.persona, job: form.job, color: form.color, born: Date.now() }, feeds: S.feeds || {}, chat: [], lastFed: S.lastFed,
     owner: own, st: { mood: 70, aff: 20, t: Date.now() }, visit: { last: today(), days: 1, streak: 1, best: 1 }, seen: Date.now(),
-    grow: { xp: 0, stage: 'egg', taps: 0, ms: { egg: today() } }, log: {}, book: {} };
+    grow: { xp: 0, stage: 'egg', taps: 0, ms: { egg: today() } }, log: {}, book: {}, fishing: S.fishing };
   store.save(S); spawnMine(false);
   setTimeout(() => sayTag(mine, '（一颗蛋沉到了塘底）', 4000), 900);
   toast(`${name}还是一颗蛋，点它 5 下孵出来。`);
@@ -267,7 +272,7 @@ $('doAdopt').onclick = () => {
 $('release').onclick = () => {
   if (!confirm(`真的放生 ${S.fish.name}？日记和聊天记录会一起清掉。`)) return;
   pond.removeFish(mine); tagEls.get(mine)?.remove(); mine = null; pond.setFocus(null);
-  S = { feeds: {}, chat: [] }; store.save(S); show('hero'); $('count').textContent = pond.fishes.length;
+  S = { feeds: {}, chat: [], fishing: S.fishing }; store.save(S); show('hero'); $('count').textContent = pond.fishes.length;
 };
 
 // 我的鱼动作
@@ -457,6 +462,8 @@ function checkVisit() {
 
 // ───── 直播间（筹备中）─────
 document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+  if (b.dataset.nav === 'fish') return fishing.on ? stopFishing() : startFishing();
+  if (b.dataset.nav === 'pond') return stopFishing();
   if (b.dataset.nav !== 'live') return;
   modal(`<div class="dt mono">筹备中 · 还没开播</div><h2>鱼塘直播间</h2>
     <div class="body">计划中的玩法：</div>
@@ -472,7 +479,7 @@ for (const f of pond.fishes) f.sleepSeed = Math.random();
 function schedule() {
   const h = hourNow(), now = Date.now(); pond.setHour(h); document.body.classList.toggle('night', pond.night > 0.5);
   for (const f of pond.fishes) {
-    if (f.visitor || f.held || f.egg) continue; f.sleepSeed ??= Math.random();
+    if (f.visitor || f.held || f.egg || f.hooked) continue; f.sleepSeed ??= Math.random();
     const want = (f.wokeUntil || 0) > now ? false : f.mine ? isLate(h) : f.boss ? (h >= 1 && h < 6) : isLate(h, f.persona) && f.sleepSeed < 0.75;
     if (want !== !!f.sleep) { f.sleep = want; renderTag(f); }
   }
@@ -484,7 +491,7 @@ schedule(); setInterval(schedule, 30000);
 const TALENT = [['dance_01', '给大家跳一段！'], ['sing_01', '🎵 啦啦啦～打工好快乐～'], ['cheer', '今日开工大吉！'], ['dance_03', '新学的舞，看好了'], ['heart_pose', '比心！']];
 setInterval(() => {
   if (document.hidden || held) return;
-  const awake = pond.fishes.filter(f => f.m3 && !f.egg && !f.sleep && !f.held && !f.falling && !(f.dizzy > 0) && !f.boss && f.mode !== 'shot');
+  const awake = pond.fishes.filter(f => f.m3 && !f.egg && !f.sleep && !f.held && !f.falling && !f.hooked && !(f.dizzy > 0) && !f.boss && f.mode !== 'shot');
   if (!awake.length) return;
   const w = f => TRAITS[f.persona]?.talent ?? 1; let r = Math.random() * awake.reduce((n, f) => n + w(f), 0), f = awake[0];
   for (const x of awake) { r -= w(x); if (r <= 0) { f = x; break; } }
@@ -497,6 +504,57 @@ setInterval(() => {
   if (f === mine) { logEv('talent'); gainXp('play', 2); }
 }, 18000);
 
+// ───── 钓鱼 ─────
+const fishing = createFishing(pond, {
+  toast, owner, say: (f, t, ms) => sayTag(f, t, ms), focusDefault: () => mine || visitor || null,
+  onCatch(c) {
+    const F = S.fishing, key = c.npc ? 'npc:' + (c.npc.boss ? 'boss' : c.npc.mine ? 'mine' : c.npc.name) : c.sp.key;
+    const e = F.dex[key] ||= { n: 0, max: 0, first: today() }; const isNew = e.n === 0; const isRecord = !isNew && c.cm > e.max;
+    e.n++; if (c.cm) e.max = Math.max(e.max, c.cm); F.total++; F.last = Date.now(); store.save(S); updateFishBar();
+    if (mine && !c.npc?.mine && !mine.sleep && !mine.egg) setTimeout(() => {
+      pond.act(mine, 'cheer', 3); sayTag(mine, c.npc ? `${c.npc.boss ? '塘主' : c.npc.name}被钓上来了哈哈哈` : c.sp.junk ? '这个……也算收获吧' : c.sp.rar >= 3 ? `哇！${c.sp.name}！${owner()}好厉害` : pick1(['钓到了！', `${owner()}好棒！`, '今晚加餐？（开玩笑的）']), 3000); }, 900);
+    if (S.fish) { logEv('catch'); gainXp('play', 2); if (c.npc?.mine) { logEv('caught'); bump(mine, -6, -0.5, '😳'); } }
+    return { isNew, isRecord };
+  },
+  onFree(c) { if (S.fish && !c.npc) { logEv('freed'); bump(mine, 2, 0.2); } },
+});
+function startFishing() {
+  if (held) return; fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
+  $('fishbar').classList.remove('hidden'); updateFishBar();
+  if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
+    modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
+      <ul><li><b>抛竿</b>：点水面，浮漂落到哪里就在哪里等鱼。</li>
+      <li><b>等咬钩</b>：浮漂轻轻点几下是鱼在试探，别急；猛地沉下去、出现「!」时<b>马上点</b>。</li>
+      <li><b>拉扯</b>：按住收线（电脑也可以按空格）。鱼冲刺、张力条变红时<b>松手</b>，不然线会断；也别一直松着，线太松鱼会脱钩。</li>
+      <li><b>钓上来</b>：它会吊在线上挣扎。可以收进鱼篓，也可以放生。</li></ul>
+      <div class="body" style="font-size:13px;opacity:.65">偶尔会钓到塘里的大肥鱼……它们只能放回去。</div>
+      <div class="row"><button class="cta" data-close="modal">开始钓鱼<span>🎣</span></button></div>`);
+    $('modalBody').querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden'); }
+}
+function stopFishing() {
+  if (!fishing.on) return; if (fishing.busy && !['wait', 'approach', 'nibble', 'cast', 'reel', 'gone'].includes(fishing.state)) return toast('先把手上这条处理完');
+  fishing.exit(); if (fishing.on) return;
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'pond')); $('fishbar').classList.add('hidden');
+}
+function updateFishBar() {
+  const F = S.fishing, sp = FISH_ALL.filter(x => !x.junk), got = sp.filter(x => F.dex[x.key]).length;
+  $('fbDex').innerHTML = `图鉴 <b>${got}/${sp.length}</b>`; $('fbTotal').textContent = F.total; $('fbMute').textContent = sfx.muted ? '🔇' : '🔊';
+}
+$('fbDex').onclick = () => openDex();
+$('fbMute').onclick = () => { sfx.setMuted(!sfx.muted); updateFishBar(); };
+$('fbExit').onclick = () => stopFishing();
+function openDex() {
+  const F = S.fishing;
+  const cell = x => { const e = F.dex[x.key]; const st = x.junk ? '' : '★'.repeat(x.rar);
+    return `<div class="dx ${e ? 'got' : ''}${x.rar >= 4 ? ' leg' : ''}"><div class="dxn">${e ? esc(x.name) : '？？？'}</div><div class="dxs mono">${st}</div>
+      <div class="dxm mono">${e ? (x.junk ? `×${e.n}` : `×${e.n} · 最大 ${e.max}cm`) : esc(x.hint)}</div></div>`; };
+  const npcs = Object.keys(F.dex).filter(k => k.startsWith('npc:'));
+  modal(`<div class="dt mono">鱼篓 · 一共钓上 ${F.total} 次</div><h2>钓鱼图鉴</h2>
+    <div class="dex">${FISH_ALL.filter(x => !x.junk).map(cell).join('')}</div>
+    <h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">杂物</h3><div class="dex small">${FISH_ALL.filter(x => x.junk).map(cell).join('')}</div>
+    ${npcs.length ? `<h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">钓到过的大肥鱼（都放回去了）</h3><div class="body" style="font-size:13px">${npcs.map(k => `${k === 'npc:boss' ? '塘主' : k === 'npc:mine' ? '我的鱼' : esc(k.slice(4))} ×${F.dex[k].n}`).join('　')}</div>` : ''}`);
+}
+
 // ───── 杂项 ─────
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 3200); }
 async function copy(text, ok) { try { await navigator.clipboard.writeText(text); toast(ok); } catch { prompt('复制这段：', text); } }
@@ -506,4 +564,4 @@ setInterval(() => { const b = pond.fishes.find(f => f.boss); if (b && Math.rando
 
 if (!checkVisit()) { if (S.fish) spawnMine(); else show('hero'); }
 else if (S.fish) spawnMine(), show('visit');
-window.__pond = pond;
+window.__pond = pond; window.__fishing = fishing;

@@ -100,6 +100,8 @@ export function diary(fish, feedsToday = 0, d = new Date(), log = {}, stage = 'a
   if (log.tail) ev.push(`尾巴被碰了 ${log.tail} 次${P === 'stingy' ? '，按规矩要罚饲料' : P === 'lazy' ? '，懒得记仇' : '，记仇中'}`);
   if (log.dizzy) ev.push(`被拎起来甩晕了 ${log.dizzy} 次${P === 'drama' ? '，差点看到太奶' : '，现在还有点晕'}`);
   else if (log.splash) ev.push(`被拎出水面又噗通掉回去 ${log.splash} 次`);
+  if (log.caught) ev.push(`被主人用鱼竿钓上来了${log.caught > 1 ? ` ${log.caught} 次` : ''}${P === 'drama' ? '，这是我鱼生最大的背叛' : P === 'stingy' ? '，饵还挺好吃，不亏' : '，吓得鳞都竖起来了'}`);
+  else if (log.catch) ev.push(`看主人钓鱼，钓上来 ${log.catch} 次${log.freed ? `，放生了 ${log.freed} 条，主人人真好` : ''}`);
   if (log.talent) ev.push(P === 'shy' ? '鼓起勇气给大家表演了一下' : `给全塘表演了 ${log.talent} 次才艺`);
   if (log.chat) ev.push(`跟${owner}聊了 ${log.chat} 句`);
   if (log.woke) ev.push(`半夜被吵醒 ${log.woke} 次${P === 'lazy' ? '，非常不满' : ''}`);

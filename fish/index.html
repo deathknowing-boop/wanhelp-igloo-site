@@ -8,7 +8,7 @@
 <meta property="og:title" content="Wanhelp 鱼塘 · 领一条会打工的大肥鱼">
 <meta property="og:description" content="它每天去 Wanhelp 打工，回来给你写日记。点水面就能喂它。">
 <link rel="icon" href="./assets/dafeiyu-icon.png">
-<link rel="stylesheet" href="./style.css?v=11">
+<link rel="stylesheet" href="./style.css?v=12">
 <script type="importmap">
 { "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
 </script>
@@ -112,12 +112,20 @@
 <!-- 底部导航 -->
 <nav class="bottom mono">
   <button class="on" data-nav="pond">鱼塘</button>
+  <button data-nav="fish">🎣 钓鱼</button>
   <button data-nav="live">直播间 <i>筹备中</i></button>
   <a href="#" id="gameLink" target="_blank" rel="noopener">黑心渔场小游戏 ↗</a>
   <a href="../">Wanhelp 主站 ↗</a>
 </nav>
 
+<div class="fishbar mono hidden" id="fishbar">
+  <button id="fbDex">图鉴 <b>0/9</b></button>
+  <span>鱼篓 <b id="fbTotal">0</b></span>
+  <button id="fbMute" title="音效">🔊</button>
+  <button id="fbExit">收竿 ×</button>
+</div>
+
 <div class="toast mono" id="toast"></div>
-<script type="module" src="./app.js?v=34"></script>
+<script type="module" src="./app.js?v=35"></script>
 </body>
 </html>

@@ -725,7 +725,8 @@ export function createPond(canvas) {
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
   const UP = new THREE.Vector3(0, 1, 0), camRight = new THREE.Vector3();
   let mx = 0, my = 0, focus = null;
-  const hooks = { onEat: null, frame: null };
+  const hooks = { onEat: null, frame: null, ticks: [] };
+  let shakeAmt = 0, zoom = 1, zoomGoal = 1; const shakeV = new THREE.Vector3();
 
   function step() {
     const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05), t = clock.elapsedTime;
@@ -770,7 +771,7 @@ export function createPond(canvas) {
         if (!f.splashed && pos.y < SURF - 0.4) { f.splashed = true; f.fallV *= 0.2; addRipple(pos.x, pos.z, 1.8); addRipple(pos.x + 0.5, pos.z - 0.3, 1);
           bubble(pos.clone().add(new THREE.Vector3(0, 0.5, 0)), 6); hooks.onSplash && hooks.onSplash(f); }
         if (f.splashed && pos.y <= Math.max(floorY(pos.x, pos.z) + 0.12, SURF - M3_H * f.scale - 0.3)) f.falling = false; }
-      const free = !f.held && !f.falling, dozy = f.sleep || f.dizzy > 0;
+      const free = !f.held && !f.falling && !f.hooked, dozy = f.sleep || f.dizzy > 0;
       if (free) {
       let goal = f.target, speed = f.scale > 1.4 ? 1.1 : 1.6, chasing = false;
       // 最近的饲料
@@ -836,7 +837,9 @@ export function createPond(canvas) {
         f.holder.rotation.x = -SWIM_PITCH * swimK - 0.28 * (1 - swimK);   // 站着时身子微微后仰，脸朝上对着镜头
         if (!f.held) f.dangle = THREE.MathUtils.damp(f.dangle || 0, 0, 4, dt);
         if (f.dizzy > 0) f.dizzy -= dt;
-        f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK) + (f.dangle || 0) + (f.dizzy > 0 ? Math.sin(t * 7) * 0.22 * Math.min(1, f.dizzy) : 0);
+        const thr = f.thrash || 0;   // 钓鱼：被钩住 / 吊出水面时拼命扭
+        f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK) + (f.dangle || 0) + (f.dizzy > 0 ? Math.sin(t * 7) * 0.22 * Math.min(1, f.dizzy) : 0) + thr * (Math.sin(t * 17) * 0.38 + Math.sin(t * 7.3) * 0.2);
+        if (thr) { f.holder.rotation.x += thr * Math.sin(t * 11.5) * 0.3; f.holder.rotation.y += thr * Math.sin(t * 9) * 0.5; }
         if (f.dizzy > 0 && !f.stars) { f.stars = makeStars(); f.root.add(f.stars); }
         if (f.stars) { f.stars.visible = f.dizzy > 0; f.stars.rotation.y += dt * 4; f.stars.position.y = M3_H + 0.1 + f.g.position.y; }
         if (f.happy > 0) f.happy -= dt * 0.8;
@@ -905,7 +908,11 @@ export function createPond(canvas) {
     else lookGoal.set(lookOffsetX, 0.8, 0);
     look.lerp(lookGoal, 1 - Math.exp(-dt * 1.2));
     camera.position.set(camBase.x + look.x + mx * 1.6, camBase.y - my * 1.0, camBase.z + look.z * 0.6);
+    zoom = THREE.MathUtils.damp(zoom, zoomGoal, 1.6, dt); if (zoom !== 1) camera.position.lerp(look, 1 - zoom);
+    shakeAmt = Math.max(0, shakeAmt - dt * 2.2);
+    if (shakeAmt > 0) { shakeV.set(Math.sin(t * 61), Math.sin(t * 47 + 1), Math.sin(t * 53 + 2)).multiplyScalar(shakeAmt * shakeAmt * 0.35); camera.position.add(shakeV); }
     camera.lookAt(look);
+    for (const fn of hooks.ticks) fn(dt, t);
 
     renderer.render(scene, camera);
     hooks.frame && hooks.frame(t);
@@ -928,7 +935,9 @@ export function createPond(canvas) {
     setMouse(x, y) { setPointer(x, y); hasPointer.v = true; mx = x / innerWidth - 0.5; my = y / innerHeight - 0.5; },
     pick(x, y) { setPointer(x, y); return pickFish(); },
     pickZone(x, y) { setPointer(x, y); return pickZone(); },
-    hold, moveHold, release, nudge, setHour, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
+    hold, moveHold, release, nudge, setHour,
+    addRipple, floorY, SURF, R, M3_H, renderer, play(f, name, fade, once) { play(f, name, fade, once); },
+    shake(a) { shakeAmt = Math.max(shakeAmt, a); }, setZoom(z) { zoomGoal = z; }, get dpr() { return renderer.getPixelRatio(); }, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
     act(f, name, dur) { act(f, name, dur); },
     snapshot(f, size = 640) {
