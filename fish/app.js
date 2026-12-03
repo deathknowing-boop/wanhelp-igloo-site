@@ -640,10 +640,44 @@ function openDex() {
     return `<div class="dx ${e ? 'got' : ''}${x.rar >= 4 ? ' leg' : ''}"><img class="dxi" src="${fishThumb(x.key)}" alt=""><div class="dxn">${e ? esc(x.name) : '？？？'}</div><div class="dxs mono">${st}</div>
       <div class="dxm mono">${e ? (x.junk ? `×${e.n}` : `×${e.n} · 最大 ${e.max}cm`) : esc(x.hint)}</div></div>`; };
   const npcs = Object.keys(F.dex).filter(k => k.startsWith('npc:'));
-  modal(`<div class="dt mono">鱼篓 · 一共钓上 ${F.total} 次</div><h2>钓鱼图鉴</h2>
+  modal(`<div class="dt mono">鱼篓 · 一共钓上 ${F.total} 次</div><h2>钓鱼图鉴 <button class="ghost mono tankbtn" id="openTank">🐠 看水缸</button></h2>
     <div class="dex">${FISH_ALL.filter(x => !x.junk).map(cell).join('')}</div>
     <h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">杂物</h3><div class="dex small">${FISH_ALL.filter(x => x.junk).map(cell).join('')}</div>
     ${npcs.length ? `<h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">钓到过的大肥鱼（都放回去了）</h3><div class="body" style="font-size:13px">${npcs.map(k => `${k === 'npc:boss' ? '塘主' : k === 'npc:mine' ? '我的鱼' : esc(k.slice(4))} ×${F.dex[k].n}`).join('　')}</div>` : ''}`);
+  $('openTank').onclick = () => openTank();
+}
+// 我的水缸：每种钓到过的鱼按最大纪录的大小养一条，点水面撒饲料
+let tankRAF = 0;
+function openTank() {
+  const F = S.fishing, got = FISH_ALL.filter(x => !x.junk && F.dex[x.key]);
+  modal(`<div class="dt mono">我的水缸 · ${got.length} 种</div><h2>水缸</h2>
+    <div class="tank" id="tank"><div class="tank-sand"></div><div class="tank-weed a"></div><div class="tank-weed b"></div><div class="tank-weed c"></div>
+    ${got.length ? '' : '<div class="tank-empty mono">还没钓到鱼，钓上来的鱼会按最大纪录住进来</div>'}<div class="tank-say mono" id="tankSay"></div></div>
+    <div class="body" style="font-size:12px;opacity:.6;margin-top:8px">点水面撒饲料，点鱼看它的纪录。<a href="#" id="backDex">← 回图鉴</a></div>`);
+  $('backDex').onclick = e => { e.preventDefault(); cancelAnimationFrame(tankRAF); openDex(); };
+  const tank = $('tank'), W = tank.clientWidth, H = tank.clientHeight, food = [];
+  const fish = got.map(x => { const e = F.dex[x.key], k = x.cm ? Math.min(1.5, Math.max(0.7, e.max / 32)) : 1;
+    const el = document.createElement('img'); el.src = fishThumb(x.key); el.className = 'tank-f'; el.style.width = (105 * k) + 'px'; tank.appendChild(el);
+    const f = { x: Math.random() * (W - 80), y: 20 + Math.random() * (H - 110), vx: (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 18), vy: 0, el, w: 105 * k, sp: x, e, ph: Math.random() * 6, turn: 0 };
+    el.onclick = ev => { ev.stopPropagation(); const s = $('tankSay'); s.textContent = `${x.name} · 最大 ${e.max}cm · 钓过 ${e.n} 次`; s.classList.add('on'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 2200); f.vy = -30; };
+    return f; });
+  tank.onclick = ev => { const r = tank.getBoundingClientRect(); for (let i = 0; i < 5; i++) { const d = document.createElement('i'); d.className = 'tank-food'; tank.appendChild(d);
+    food.push({ x: ev.clientX - r.left + (Math.random() - 0.5) * 24, y: Math.max(4, ev.clientY - r.top - 40) + Math.random() * 8, el: d }); } sfx.pop(); };
+  let last = performance.now();
+  const step = now => { if ($('modal').classList.contains('hidden') || !document.body.contains(tank)) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    for (const p of food) { p.y = Math.min(H - 34, p.y + 22 * dt); p.el.style.transform = `translate(${p.x}px,${p.y}px)`; }
+    for (const f of fish) { f.ph += dt;
+      const cx = f.x + f.w / 2, cy = f.y + f.w * 0.3; let tgt = null, bd = 1e9; for (const p of food) { const d = Math.hypot(p.x - cx, p.y - cy); if (d < bd) { bd = d; tgt = p; } }
+      if (tgt) { const sp = 70; f.vx += Math.sign(tgt.x - cx) * sp * 2 * dt; f.vy += Math.sign(tgt.y - cy) * sp * 1.5 * dt; f.vx = Math.max(-sp, Math.min(sp, f.vx)); f.vy = Math.max(-sp * 0.6, Math.min(sp * 0.6, f.vy));
+        if (bd < f.w * 0.35) { tgt.el.remove(); food.splice(food.indexOf(tgt), 1); f.vy -= 10; } }
+      else { f.vy *= 1 - dt * 1.5; if (Math.abs(f.vx) < 12) f.vx += Math.sign(f.vx || 1) * 10 * dt; if (Math.random() < dt * 0.15) f.vx = -f.vx; }
+      f.x += f.vx * dt; f.y += (f.vy + Math.sin(f.ph * 1.7) * 4) * dt;
+      if (f.x < 0) { f.x = 0; f.vx = Math.abs(f.vx); } if (f.x > W - f.w) { f.x = W - f.w; f.vx = -Math.abs(f.vx); }
+      f.y = Math.max(6, Math.min(H - 40 - f.w * 0.55, f.y));
+      const dir = f.vx < 0 ? -1 : 1; f.turn += (dir - f.turn) * Math.min(1, dt * 6);
+      f.el.style.transform = `translate(${f.x}px,${f.y}px) scaleX(${f.turn.toFixed(3)}) rotate(${(Math.sin(f.ph * 3) * 3 - f.vy * 0.08 * dir).toFixed(2)}deg)`; }
+    tankRAF = requestAnimationFrame(step); };
+  cancelAnimationFrame(tankRAF); tankRAF = requestAnimationFrame(step);
 }
 
 // ───── 杂项 ─────

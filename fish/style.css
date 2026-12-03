@@ -274,3 +274,20 @@ body.night .bt{background:rgba(255,255,255,.06)}
   .fishbar .fb-hide{display:none}
   body.fishing .fh-tip{top:196px;font-size:12px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* 水缸 */
+.tankbtn{font-size:12px;padding:5px 12px;border-radius:999px;vertical-align:middle;margin-left:8px}
+.tank{position:relative;height:340px;border-radius:18px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(180deg,#bfe8ee 0%,#6fb8c4 45%,#2f7f8c 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -30px 60px rgba(0,40,50,.25)}
+.tank::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.0) 0 40px,rgba(255,255,255,.08) 40px 70px);animation:tankLight 9s linear infinite;pointer-events:none}
+@keyframes tankLight{from{background-position:0 0}to{background-position:220px 0}}
+.tank-sand{position:absolute;left:0;right:0;bottom:0;height:42px;background:radial-gradient(circle at 20% 30%,#e9d9a8 0 2px,transparent 3px) 0 0/22px 14px,linear-gradient(180deg,#e2cf96,#c9b47a);border-radius:50% 50% 0 0/14px 14px 0 0}
+.tank-weed{position:absolute;bottom:30px;width:14px;border-radius:14px 14px 4px 4px;background:linear-gradient(180deg,#5fae6b,#2f7a45);transform-origin:bottom center;animation:weed 4s ease-in-out infinite alternate}
+.tank-weed.a{left:8%;height:120px}.tank-weed.b{left:13%;height:80px;animation-delay:-1.5s}.tank-weed.c{right:10%;height:150px;width:18px;animation-delay:-2.5s}
+@keyframes weed{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+.tank-f{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 6px 4px rgba(0,30,40,.25));cursor:pointer}
+.tank-food{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:#c9772f;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.tank-say{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(23,32,26,.82);color:#fff;font-size:12px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.tank-say.on{opacity:1}
+.tank-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;text-align:center;padding:20px}
+@media (max-width:640px){.tank{height:300px}}
