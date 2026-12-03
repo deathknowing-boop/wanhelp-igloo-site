@@ -681,6 +681,13 @@ function geoSpray() {
     for (let i = 0; i < 4; i++) { const t = new THREE.TorusGeometry(0.0465, 0.003, 4, 24); t.rotateX(Math.PI / 2); t.translate(0.25, -1.21 + i * 0.016 - 0.01, 0); t.userData.tone = 'dark'; out.push(fin(t, 'rubber')); } }
   { const pin = cyl(0.026, 0.27, 0, 0, 0, 'white'); pin.rotateX(Math.PI / 2); pin.translate(0.45, 0.93, 0); out.push(fin(pin, 'chrome'));
     [1, -1].forEach(sz => { const c = cyl(0.036, 0.012, 0, 0, 0, 'white'); c.rotateX(Math.PI / 2); c.translate(0.45, 0.93, sz * 0.135); out.push(fin(c, 'chrome')); }); }
+  // 扳机和瓶颈之间露出泵腔：白色泵筒从套筒伸出，镀铬活塞杆顶向扳机，杆外一圈拉丝钢回位弹簧
+  { const y = 0.82;
+    out.push(fin(rod(0.058, 0.058, [0.22, y, 0], [0.34, y, 0], 'white'), 'satin'), fin(cyl(0.064, 0.012, 0, 0, 0, 'white'), 'chrome'));
+    out[out.length - 1].rotateZ(Math.PI / 2); out[out.length - 1].translate(0.34, y, 0);
+    out.push(fin(rod(0.018, 0.018, [0.34, y, 0], [0.47, y, 0], 'white'), 'chrome'));
+    const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120, a = t * Math.PI * 2 * 6; pts.push([0.35 + t * 0.11, y + Math.cos(a) * 0.036, Math.sin(a) * 0.036]); }
+    out.push(fin(tube(pts, 0.006, 'white'), 'steel')); }
   // 瓶里装大半瓶清洁液：贴着内壁的一段液柱，液面在标签上沿往上一点，和瓶壁相接处一圈微微爬高的弯月面
   { const lp = [new THREE.Vector2(0, -0.16), new THREE.Vector2(0.52, -0.16), new THREE.Vector2(0.535, -0.145), new THREE.Vector2(0.54, -0.17), new THREE.Vector2(0.54, -1.2), new THREE.Vector2(0.52, -1.28), new THREE.Vector2(0.46, -1.3), new THREE.Vector2(0, -1.3)];
     const l = new THREE.LatheGeometry(lp, 64); l.userData.tone = 'green'; out.push(fin(l, 'glass')); }
