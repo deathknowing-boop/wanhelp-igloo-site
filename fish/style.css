@@ -304,3 +304,10 @@ body.night .rainfx{filter:brightness(1.9)}
 @media (prefers-reduced-motion:reduce){.rainfx::before,.rainfx::after{animation:none}}
 
 .catchcard .streak{background:#ff8a3d;color:#fff;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700}
+
+/* 钓手等级 */
+.ang{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;margin:-2px 0 12px;opacity:.9}
+.ang b{font-size:14px}
+.ang-bar{width:120px;height:7px;border-radius:9px;background:rgba(29,42,35,.12);overflow:hidden}.ang-bar i{display:block;height:100%;background:linear-gradient(90deg,#2f8f5b,#C9F55A)}
+.ang-rod{opacity:.7}
+body.night .ang-bar{background:rgba(255,255,255,.14)}

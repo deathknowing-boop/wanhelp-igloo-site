@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=37';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=11';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=12';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -557,6 +557,7 @@ const fishing = createFishing(pond, {
       pond.act(mine, 'cheer', 3); sayTag(mine, c.npc ? `${c.npc.boss ? '塘主' : c.npc.name}被钓上来了哈哈哈` : c.sp.junk ? '这个……也算收获吧' : c.sp.rar >= 3 ? `哇！${c.sp.name}！${owner()}好厉害` : pick1(['钓到了！', `${owner()}好棒！`, '今晚加餐？（开玩笑的）']), 3000); }, 900);
     if (S.fish) { logEv('catch'); gainXp('play', 2); if (c.npc?.mine) { logEv('caught'); bump(mine, -6, -0.5, '😳'); } }
     if (c.perfect) F.perfect = (F.perfect || 0) + 1;
+    gainAngler(c.npc ? 15 : priceOf(c) + (c.perfect ? 5 : 0));
     if (c.sp && !c.sp.junk) { F.streak = (F.streak || 0) + 1; F.best = Math.max(F.best || 0, F.streak); if (F.streak === 3 || F.streak === 5 || F.streak % 10 === 0) setTimeout(() => toast(`连钓 ${F.streak} 条！鱼票加成 +${Math.min(50, (F.streak - 1) * 10)}%`), 1400); }
     const quest = questProgress(c); store.save(S); updateFishBar();
     return { isNew, isRecord, quest, streak: c.sp && !c.sp.junk ? F.streak : 0 };
@@ -593,6 +594,21 @@ function renderQuest() {
   const Q = questToday(), done = Q.list.filter(q => q.got >= q.n).length;
   $('fquest').innerHTML = `<div class="fq-h">塘主委托 <b>${done}/3</b></div>` + Q.list.map(q => `<div class="fq ${q.got >= q.n ? 'ok' : ''}"><i>${q.got >= q.n ? '✓' : ''}</i><span>${esc(q.txt)}</span><em>${Math.min(q.got, q.n)}/${q.n}</em></div>`).join('');
 }
+// 钓手等级：每次钓上来按鱼的价值加经验，升级换鱼竿颜色
+const ANG = [0, 30, 80, 160, 280, 450, 700, 1000, 1400, 2000, 2800, 3800];
+const RODS = [[1, '经典绿竿', '#1F6E43', 0.2], [3, '竹竿', '#b58b4c', 0.05], [5, '碳素竿', '#2a2e33', 0.6], [7, '冷气蓝竿', '#3f9fd6', 0.4], [9, '金竿', '#e2b13c', 0.85]];
+function anglerLv(xp = S.fishing.xp || 0) { let l = 1; while (l < ANG.length && xp >= ANG[l]) l++; return l; }
+function rodOf(lv) { let r = RODS[0]; for (const x of RODS) if (lv >= x[0]) r = x; return r; }
+function applyRod() { const r = rodOf(anglerLv()); fishing.setRod(r[2], r[3]); }
+function gainAngler(n) {
+  const F = S.fishing, before = anglerLv(); F.xp = (F.xp || 0) + n; const lv = anglerLv(); if (lv <= before) return;
+  const r = rodOf(lv), newRod = rodOf(before) !== r;
+  setTimeout(() => { toast(`钓手升到 Lv.${lv}！${newRod ? `换上了${r[1]}` : ''}`); sfx.win(3); applyRod();
+    const b = pond.fishes.find(f => f.boss); if (b) sayTag(b, newRod ? `${r[1]}？可以啊，有点塘主的样子了。` : `Lv.${lv} 了，继续努力。`, 3000); }, 2200);
+}
+function anglerHTML() { const F = S.fishing, xp = F.xp || 0, lv = anglerLv(), a = ANG[lv - 1], b = ANG[lv] ?? a, k = b > a ? (xp - a) / (b - a) : 1, nx = RODS.find(x => x[0] > lv);
+  return `<div class="ang mono"><b>钓手 Lv.${lv}</b><span class="ang-bar"><i style="width:${(k * 100).toFixed(0)}%"></i></span><span>${b > a ? `${xp - a}/${b - a}` : '满级'}</span>
+    <span class="ang-rod">🎣 ${rodOf(lv)[1]}${nx ? ` · Lv.${nx[0]} 解锁${nx[1]}` : ''}</span>${F.best ? `<span>最长连钓 ${F.best}</span>` : ''}</div>`; }
 // 鱼饵铺：鱼票换鱼饵和鱼线
 const BAITS = {
   worm: { name: '蚯蚓', icon: '🪱', desc: '塘边随手挖的，用不完。', fx: {} },
@@ -619,7 +635,7 @@ function openBaitShop() {
 }
 $('fbBait').onclick = () => openBaitShop();
 function startFishing() {
-  if (held) return; fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
+  if (held) return; applyRod(); fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
   if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
     modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
@@ -652,7 +668,7 @@ function openDex() {
       <div class="dxm mono">${e ? (x.junk ? `×${e.n}` : `×${e.n} · 最大 ${e.max}cm`) : esc(x.hint)}</div></div>`; };
   const npcs = Object.keys(F.dex).filter(k => k.startsWith('npc:'));
   modal(`<div class="dt mono">鱼篓 · 一共钓上 ${F.total} 次</div><h2>钓鱼图鉴 <button class="ghost mono tankbtn" id="openTank">🐠 看水缸</button></h2>
-    <div class="dex">${FISH_ALL.filter(x => !x.junk).map(cell).join('')}</div>
+    ${anglerHTML()}<div class="dex">${FISH_ALL.filter(x => !x.junk).map(cell).join('')}</div>
     <h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">杂物</h3><div class="dex small">${FISH_ALL.filter(x => x.junk).map(cell).join('')}</div>
     ${npcs.length ? `<h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">钓到过的大肥鱼（都放回去了）</h3><div class="body" style="font-size:13px">${npcs.map(k => `${k === 'npc:boss' ? '塘主' : k === 'npc:mine' ? '我的鱼' : esc(k.slice(4))} ×${F.dex[k].n}`).join('　')}</div>` : ''}`);
   $('openTank').onclick = () => openTank();
