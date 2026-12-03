@@ -364,8 +364,9 @@ function geoWrench() {
   g.computeBoundingBox(); const C = g.boundingBox.getCenter(new THREE.Vector3()), zf = g.boundingBox.max.z - C.z;
   const out = [g];
   [1, -1].forEach(sd => {   // 正反两面
-    out.push(fin(rbox(0.2, 0.72, 0.03, 0, -0.3, C.z + sd * (zf + 0.002), 'dark', 0.5), 'rubber'));   // 手柄防滑胶条
-    const t = []; segText(t, '17', -0.055, -0.15, C.z + sd * (zf + 0.02), 0.13); t.forEach(q => { q.userData.tone = 'white'; out.push(fin(q, 'chrome')); });   // 钢印尺寸
+    out.push(fin(rbox(0.2, 0.62, 0.03, 0, -0.42, C.z + sd * (zf + 0.002), 'dark', 0.5), 'rubber'));   // 手柄防滑胶条
+    for (let i = 0; i < 9; i++) out.push(fin(rbox(0.17, 0.022, 0.02, 0, -0.68 + i * 0.065, C.z + sd * (zf + 0.018), 'dark', 0.5), 'rubber'));   // 胶条横向防滑棱
+    const t = []; segText(t, '17', 0, 0, 0, 0.1); t.forEach(q => { q.translate(-0.04, 0, 0); q.rotateZ(Math.PI / 2); q.translate(0, 0.08, C.z + sd * (zf + 0.004)); q.userData.tone = 'white'; out.push(fin(q, 'chrome')); });   // 钢印尺寸，顺着手柄方向
     const r = new THREE.TorusGeometry(0.1, 0.018, 10, 40); r.translate(0, -0.95, C.z + sd * (zf - 0.005)); r.userData.tone = 'lime'; out.push(fin(r, 'anod'));   // 挂孔护圈
   });
   [-1, 1].forEach(sx => out.push(fin(rbox(0.03, 0.38, 0.46, sx * 0.1, cy + 0.24, C.z, 'white', 0.3), 'chrome')));   // 开口两侧夹持面
