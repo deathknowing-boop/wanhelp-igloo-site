@@ -885,6 +885,11 @@ function geoClap() {
   out.push(fin(rbox(0.32, 0.045, 0.01, -0.72, 0.17, 0.09, 'lime', 0.4), 'code'));
   [[-0.38, 0.06, 1.0], [-0.52, -0.04, 0.72]].forEach(([x, y, w]) => { const g = rbox(w, 0.032, 0.008, x, y, 0.088, 'white', 0.4); out.push(fin(g, 'codeW')); });
   { const t = []; segText(t, '1203', 0.62, 0.02, 0.092, 0.12); t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }
+  // 顶栏日期下方：INT/EXT · DAY/NIGHT 四个粉笔勾选框（白色细框 + 左侧一道短字线），内景、日景两格涂成青柠表示已勾选
+  [[0.26, 1], [0.45, 0], [0.71, 1], [0.9, 0]].forEach(([x, on]) => { const y = -0.098, b = 0.05, t = 0.007;
+    [[b, t, 0, b / 2], [b, t, 0, -b / 2], [t, b, -b / 2, 0], [t, b, b / 2, 0]].forEach(([w, h, dx, dy]) => out.push(fin(rbox(w, h, 0.008, x + dx, y + dy, 0.089, 'white', 0.3), 'codeW')));
+    out.push(fin(rbox(0.04, 0.012, 0.006, x - 0.06, y, 0.088, 'white', 0.4), 'codeW'));
+    if (on) out.push(fin(rbox(0.032, 0.032, 0.008, x, y, 0.09, 'lime', 0.3), 'code')); });
   // 底栏右侧补齐：一行粉笔签名线 + 帧率 25（真场记板底栏写导演 / 摄影 / 帧率）
   out.push(fin(rbox(0.46, 0.028, 0.008, 0.2, -0.95, 0.088, 'white', 0.4), 'codeW'), fin(rbox(0.26, 0.028, 0.008, 0.1, -1.01, 0.088, 'white', 0.4), 'codeW'));
   { const t = []; segText(t, '25', 0.78, -0.98, 0.092, 0.12); t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }
