@@ -200,8 +200,8 @@ export function createPond(canvas) {
         float pf=0.; for(int i=0;i<8;i++){ if(pd[i].z>0.){ float d=distance(vW.xz,pd[i].xy)-pd[i].z*1.02; pf=max(pf,(1.-smoothstep(0.,.12,abs(d-.06)))*.8); } }
         // 水面亮纹（卡通水面常用的 Voronoi 细线）
         float g=1.-smoothstep(0.,.05,vor(vW.xz*.45+vec2(t*.03,-t*.02), t*.4));
-        float patch=smoothstep(.35,.9,.5+.5*sin(vW.x*.35+t*.15)*sin(vW.z*.3-t*.12+1.7));
-        float gl=g*.18*patch*(1.-rim)*(.4+.6*dep);
+        float pch=smoothstep(.35,.9,.5+.5*sin(vW.x*.35+t*.15)*sin(vW.z*.3-t*.12+1.7));
+        float gl=g*.18*pch*(1.-rim)*(.4+.6*dep);
         float foam=max(rim,pf)+clamp(vH*2.-.25,0.,1.)*.6;
         col=mix(col, vec3(1.), clamp(foam+gl,0.,1.));
         float a=.06+.08*smoothstep(.2,1.,dep)+f*.3+sp*.7+clamp(vH*1.2,0.,.18)+foam*.75+gl;
@@ -217,6 +217,56 @@ export function createPond(canvas) {
     for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(fg, fm[i % 3 === 0 ? 1 : 0]); const s = rand(0.7, 1.3); m.scale.setScalar(s);
       m.userData = { a: rand(0, 6.28), r: rand(2, R * 0.92), w: rand(0.015, 0.04) * (Math.random() < .5 ? -1 : 1), ph: rand(0, 6), spin: rand(-0.4, 0.4) };
       m.renderOrder = 3; scene.add(m); floaters.push(m); } }
+
+  // 光柱：从水面斜着照下去的几道淡光，慢慢明暗变化
+  const shafts = [];
+  { const sg = new THREE.PlaneGeometry(1, 1, 1, 8); sg.translate(0, -0.5, 0);
+    const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { t: { value: 0 } },
+      vertexShader: `varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `uniform float t; varying vec2 vU; uniform float ph;
+        void main(){ float x=abs(vU.x-.5)*2.; float a=(1.-smoothstep(.2,1.,x))*pow(vU.y,1.6)*(.55+.45*sin(t*.5+ph));
+          gl_FragColor=vec4(vec3(1.,.98,.86)*a*.2,1.); }` });
+    for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(sg, sm.clone()); m.material.uniforms = { t: sm.uniforms.t, ph: { value: rand(0, 6.28) } };
+      const a = rand(0, 6.28), r = rand(1.5, R * 0.7); const depth = SURF - floorY(Math.cos(a) * r, Math.sin(a) * r);
+      m.position.set(Math.cos(a) * r, SURF - 0.02, Math.sin(a) * r); m.scale.set(rand(1.2, 2.4), depth / Math.cos(0.35), 1);
+      m.userData.lean = 0.35; m.renderOrder = 1; scene.add(m); shafts.push(m); } }
+
+  // 蜻蜓：在水面上飞来飞去，偶尔停在荷叶上
+  const flies = [];
+  { const bodyM = new THREE.MeshStandardMaterial({ color: '#2f8f9a', roughness: 0.35, metalness: 0.2 });
+    const eyeM = new THREE.MeshStandardMaterial({ color: '#1b3d4a', roughness: 0.2 });
+    const wingM = new THREE.MeshStandardMaterial({ color: '#e8f6ff', roughness: 0.1, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+    const wingG = new THREE.CircleGeometry(1, 16); wingG.scale(0.36, 0.08, 1); wingG.rotateX(-Math.PI / 2); wingG.translate(0.36, 0, 0);
+    for (let i = 0; i < 3; i++) { const g = new THREE.Group();
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.7, 8), bodyM); tail.rotation.x = Math.PI / 2; tail.position.z = -0.38; g.add(tail);
+      const th = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), bodyM); th.scale.set(1, 0.9, 1.4); g.add(th);
+      for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), eyeM); e.position.set(sx * 0.05, 0.02, 0.11); g.add(e); }
+      const wings = [];
+      for (const [sx, z] of [[1, 0.03], [-1, 0.03], [1, -0.07], [-1, -0.07]]) { const w = new THREE.Mesh(wingG, wingM); w.position.set(0, 0.04, z);
+        w.rotation.y = sx > 0 ? -0.15 * Math.sign(z + .01) : Math.PI + 0.15 * Math.sign(z + .01); w.userData.sx = sx; g.add(w); wings.push(w); }
+      g.traverse(o => o.castShadow = true); g.scale.setScalar(1.7);
+      g.position.set(rand(-6, 6), SURF + 2, rand(-6, 6));
+      g.userData = { wings, state: 'fly', goal: new THREE.Vector3(), timer: 0, pad: null, ph: rand(0, 6), yaw: 0 };
+      scene.add(g); flies.push(g); } }
+  function flyStep(dt, t) {
+    for (const d of flies) { const u = d.userData; u.timer -= dt;
+      if (u.timer <= 0) {
+        if (u.state === 'fly' && Math.random() < 0.55) { u.pad = pads[Math.random() * pads.length | 0]; u.state = 'land'; u.timer = 12; }
+        else { u.state = 'fly'; u.pad = null; const a = rand(0, 6.28), r = rand(0, R * 0.85); u.goal.set(Math.cos(a) * r, SURF + rand(0.9, 2.6), Math.sin(a) * r); u.timer = rand(1.8, 4); }
+      }
+      if (u.state === 'land') { u.goal.copy(u.pad.position).add(tmpF.set(0.25, 0.12, 0.1).multiplyScalar(u.pad.scale.x)); }
+      if (u.state === 'rest') { d.position.copy(u.pad.position).add(tmpF.set(0.25, 0.12, 0.1).multiplyScalar(u.pad.scale.x)); }
+      else { tmpF.copy(u.goal).sub(d.position); const dist = tmpF.length();
+        if (u.state === 'land' && dist < 0.08) { u.state = 'rest'; u.timer = rand(3, 7); }
+        const sp = Math.min(dist * 2.2, 4.5); d.position.addScaledVector(tmpF.normalize(), sp * dt);
+        d.position.y += Math.sin(t * 9 + u.ph) * 0.004;
+        if (dist > 0.2) { const gy = Math.atan2(tmpF.x, tmpF.z); let dy = gy - u.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); u.yaw += dy * Math.min(1, dt * 8); } }
+      d.rotation.y = u.yaw;
+      const flap = u.state === 'rest' ? 0.12 + Math.sin(t * 0.8 + u.ph) * 0.05 : Math.sin(t * 60 + u.ph) * 0.6;
+      u.wings.forEach((w, k) => { w.rotation.z = w.userData.sx * (k < 2 ? flap : -flap); });
+    } }
+  const tmpF = new THREE.Vector3();
 
   // 气泡
   const bubbleGeo = new THREE.SphereGeometry(1, 12, 10);
@@ -235,7 +285,13 @@ export function createPond(canvas) {
   const pelletGeo = new THREE.SphereGeometry(0.11, 10, 8);
   const pelletMat = new THREE.MeshStandardMaterial({ color: '#e0a23c', roughness: 0.6 });
   function drop(x, z) {
-    addRipple(x, z);
+    addRipple(x, z); addRipple(x, z, 0.5);
+    // 惊鱼：落点附近的鱼先往外一窜，冒一串泡泡，再回头抢食
+    for (const f of fishes) { const dx = f.root.position.x - x, dz = f.root.position.z - z, d = Math.hypot(dx, dz);
+      if (d < 3.2) { f.scare = 0.75; f.scareDir = new THREE.Vector3(dx / (d || 1), 0, dz / (d || 1)); f.rest = 0; f.happy = 0;
+        bubble(f.root.position.clone().add(new THREE.Vector3(0, 1.4 * f.scale, 0)), 3); } }
+    // 停在附近荷叶上的蜻蜓被惊飞
+    for (const d of flies) if (d.userData.pad && Math.hypot(d.position.x - x, d.position.z - z) < 4) { d.userData.timer = 0; d.userData.state = 'fly'; d.userData.pad = null; }
     for (let i = 0; i < 5; i++) {
       const m = new THREE.Mesh(pelletGeo, pelletMat);
       m.position.set(x + rand(-.5, .5), SURF - 0.05, z + rand(-.5, .5)); m.userData.v = rand(.25, .45); m.castShadow = true;
@@ -537,6 +593,7 @@ export function createPond(canvas) {
   // 交互
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(-9, -9);
   const surfPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -SURF);
+  const tmpS = new THREE.Vector3();
   const pointer = new THREE.Vector3(), hasPointer = { v: false };
   let hovered = null;
   function setPointer(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); }
@@ -572,6 +629,9 @@ export function createPond(canvas) {
     const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05), t = clock.elapsedTime;
     water.material.uniforms.t.value = t; caustic.material.uniforms.t.value = t;
     weedU.value = t; fishT.value = t;
+    shafts[0] && (shafts[0].material.uniforms.t.value = t);
+    for (const m of shafts) { m.quaternion.copy(camera.quaternion); m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0); m.rotateZ(m.userData.lean); }
+    flyStep(dt, t);
     for (const p of pads) { p.position.y = SURF + 0.03 + Math.sin(t + p.userData.ph) * 0.025; p.rotation.y += dt * 0.02; }
     for (const m of floaters) { const u = m.userData; u.a += u.w * dt; const rr = u.r + Math.sin(t * 0.2 + u.ph) * 0.4;
       m.position.set(Math.cos(u.a) * rr, SURF + 0.035 + Math.sin(t * 1.3 + u.ph) * 0.02, Math.sin(u.a) * rr); m.rotation.y += u.spin * dt; }
@@ -595,6 +655,7 @@ export function createPond(canvas) {
       let best = null, bd = 7;
       for (const p of pellets) { const d = p.position.distanceTo(pos); if (d < bd) { bd = d; best = p; } }
       if (best) { goal = best.position; speed = 3.4; chasing = true; }
+      if (f.scare > 0) { f.scare -= dt; chasing = true; goal = tmpS.copy(pos).addScaledVector(f.scareDir, 6); speed = 6.5; }
       else if (ptr && f.curious && tmp2.set(ptr.x, pos.y, ptr.z).distanceTo(pos) < 5) { goal = tmp2.set(ptr.x, 2.2, ptr.z); speed = 2.2; }
       const resting = f.m3 && !chasing && f.rest > 0;
       if (f.m3 && !chasing) f.rest -= dt;
