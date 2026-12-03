@@ -228,6 +228,7 @@
 - 踩坑：鱼转向用 `angleTo/dt`，dt 为 0 时出 NaN，整条鱼消失但名牌还在。现在 dt 夹在 1/240–0.05、turn 非有限值归零。焦散加法层过亮会在塘中心糊一片白，强度降到 0.12。
 - 调试：`fish/?hide=water,caustic,wall` 隐藏图层；`window.__pond` 可读鱼和相机。
 - Q 版形象（2026-12-03 换）：用社区共创的 DeepSeek 萌娘「大肥鱼」Q 版女仆鲸鱼娘（用户确认可用，已有企业拿来做宣传）。素材取自本机 `~/Desktop/project/bili-dafeiyu/art/sprites/ds_A_2.png`（挥手，`fish/assets/dafeiyu-hi.webp`：鱼塘首屏＋主站鱼塘区）、`ds_A_4.png`（握拳开工，`dafeiyu-go.webp`：分享卡贴纸）、头像裁切 `dafeiyu-icon.png`（鱼塘页图标）。鱼塘页底部小字注明「社区共创二创，与 DeepSeek 官方无关」。旧的原创胖鱼 `dafeiyu-q.svg` 留着备用。更多表情在 `art/sprites/ds_*.png`（无字透明底）和 `art/stickers/ds_*.png`（带框带字贴纸）。
+- 塘里的鱼（2026-12-03 换）：`pond.js` 的 `makeFish` 改成面朝镜头的 Q 版大肥鱼立绘（THREE.Sprite），按工种用不同姿势（`QPOSE`，图在 `fish/assets/q/*.webp`，取自 `art/sprites/ds_*.png` 缩到 360 高）；吃到饲料切成 `A_1` 干饭姿势约 1 秒；游动时左右翻面、摆动、上下浮；脚下有软影子，自己的鱼和来访的鱼有光圈（颜色＝领养时选的颜色）。分享卡圆图用原图重画立绘，不放大屏幕像素。原来的 3D 胖鲸鱼保留为 `makeWhale`，网址加 `?fish=whale` 可看。
 - 待定：分享卡下半部分偏空，可加数据格；直播间要等 B 站账号和推流方案定了再做。
 
 ## v37 全部服务书架入口 + 展品手感（评审第 28 轮，main ?v=63，css ?v=66）

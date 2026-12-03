@@ -1,4 +1,4 @@
-// Wanhelp 鱼塘 · 3D 场景：浅塘、水面涟漪、会打工的胖鲸鱼（原创造型）
+// Wanhelp 鱼塘 · 3D 场景：浅塘、水面涟漪、会打工的 Q 版大肥鱼（立绘精灵；?fish=whale 为原创胖鲸鱼）
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -191,7 +191,43 @@ export function createPond(canvas) {
   const FLUKE = new THREE.ExtrudeGeometry(flukeShape, { depth: 0.07, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3, curveSegments: 16 });
   FLUKE.translate(0, 0, -0.035); FLUKE.rotateX(Math.PI / 2);
 
+  // Q 版大肥鱼：面朝镜头的立绘，按工种换姿势；?fish=whale 退回原来的 3D 胖鲸鱼
+  const QPOSE = { boss: 'B_3', aircon: 'A_4', sofa: 'B_4', drop: 'A_3', lamp: 'C_3', spray: 'C_1', mic: 'A_2', clap: 'C_4', laptop: 'C_2', eat: 'A_1' };
+  const qtex = {}, texLoader = new THREE.TextureLoader();
+  function qTexture(k) {
+    if (!qtex[k]) { const t = texLoader.load(`./assets/q/${k}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; qtex[k] = t; }
+    return qtex[k];
+  }
+  const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(20,45,35,.42)'); gr.addColorStop(1, 'rgba(20,45,35,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+  const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#C9F55A', transparent: true, opacity: 0.85, depthWrite: false });
+  const ringGeo = new THREE.RingGeometry(0.72, 0.86, 48).rotateX(-Math.PI / 2);
+  const USE_WHALE = new URLSearchParams(location.search).get('fish') === 'whale';
+
   function makeFish(o) {
+    if (USE_WHALE) return makeWhale(o);
+    const root = new THREE.Group();
+    const g = new THREE.Group(); root.add(g);
+    const pose = QPOSE[o.boss ? 'boss' : o.job] || 'A_2';
+    const mat = new THREE.SpriteMaterial({ map: qTexture(pose), alphaTest: 0.08, toneMapped: false, fog: false });
+    if (o.mine || o.visitor) mat.depthTest = false;
+    const sp = new THREE.Sprite(mat); sp.center.set(0.5, 0.06); sp.scale.set(1.62, 2.08, 1); sp.renderOrder = o.mine ? 3 : 2; g.add(sp);
+    const shadow = new THREE.Mesh(shadowGeo, shadowMat); shadow.scale.set(1.9, 1, 1.2); root.add(shadow);
+    let ring = null; if (o.mine || o.visitor) { ring = new THREE.Mesh(ringGeo, o.color ? ringMat.clone() : ringMat); if (o.color) ring.material.color.set(o.color).lerp(new THREE.Color('#C9F55A'), 0.25); root.add(ring); }
+    root.scale.setScalar(o.scale || 1);
+    const a = rand(0, Math.PI * 2), r = rand(2, R * 0.7);
+    root.position.set(Math.cos(a) * r, rand(0.9, 2.1), Math.sin(a) * r);
+    scene.add(root);
+    const f = { ...o, q: true, pose, root, g, sp, shadow, ring, flip: 1, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)), target: new THREE.Vector3(),
+      ph: rand(0, 6), happy: 0, turn: 0, wander: 0, ate: 0, nextBubble: rand(2, 8) };
+    newTarget(f); sp.userData.fish = f; fishes.push(f);
+    return f;
+  }
+
+  function makeWhale(o) {
     const root = new THREE.Group();
     const g = new THREE.Group(); root.add(g);
     const base = new THREE.Color(o.color), belly = base.clone().lerp(new THREE.Color('#f6faf3'), 0.75);
@@ -243,7 +279,7 @@ export function createPond(canvas) {
   function setPointer(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); }
   function pickFish() {
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(fishes.map(f => f.g.children[0]), false);
+    const hits = ray.intersectObjects(fishes.map(f => f.q ? f.sp : f.g.children[0]), false);
     return hits.length ? hits[0].object.userData.fish : null;
   }
   function surfaceHit() {
@@ -265,7 +301,7 @@ export function createPond(canvas) {
   // 动画
   const clock = new THREE.Clock();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
-  const UP = new THREE.Vector3(0, 1, 0);
+  const UP = new THREE.Vector3(0, 1, 0), camRight = new THREE.Vector3();
   let mx = 0, my = 0, focus = null;
   const hooks = { onEat: null, frame: null };
 
@@ -310,6 +346,28 @@ export function createPond(canvas) {
         scene.remove(best); pellets.splice(pellets.indexOf(best), 1); f.happy = 1; f.ate++;
         bubble(pos.clone().add(new THREE.Vector3(0, 0.6 * f.scale, 0)), 2); hooks.onEat && hooks.onEat(f);
       }
+      if (f.q) {
+        const sp = f.vel.length();
+        camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+        const side = f.vel.x * camRight.x + f.vel.z * camRight.z;
+        f.flipCd = (f.flipCd || 0) - dt;
+        if (Math.abs(side) > 0.6 && f.flipCd <= 0 && (side > 0 ? -1 : 1) !== f.flip) { f.flip = -f.flip; f.flipCd = 1.2; }
+        f.ph += dt * (2.2 + sp * 1.6);
+        const k = Math.max(f.happy, 0);
+        if (f.happy > 0) f.happy -= dt * 0.8;
+        const want = k > 0 ? 'A_1' : f.pose;
+        if (f.sp.material.map !== qTexture(want)) f.sp.material.map = qTexture(want);
+        f.sx = THREE.MathUtils.clamp((f.sx ?? f.flip) + Math.sign(f.flip - (f.sx ?? f.flip)) * dt * 7, -1, 1);
+        const sq = 1 + Math.sin(f.ph * 2) * 0.025 + k * 0.12;
+        f.sp.scale.set(1.62 * f.sx * (1 + k * 0.08), 2.08 * sq, 1);
+        f.sp.material.rotation = Math.sin(f.ph) * 0.07 * (0.4 + Math.min(sp, 2) * 0.3);
+        f.g.position.y = Math.sin(f.ph * 0.5) * 0.08 + k * Math.abs(Math.sin(k * 9)) * 0.35;
+        f.shadow.position.y = -pos.y / f.scale + 0.04; f.shadow.material.opacity = 1;
+        if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
+        f.nextBubble -= dt; if (f.nextBubble < 0) { f.nextBubble = rand(5, 12);
+          tmp2.set(0, 2.1 * f.scale, 0).add(pos); bubble(tmp2, 2); }
+        continue;
+      }
       // 朝向
       const sp = f.vel.length();
       if (sp > 0.05) {
@@ -348,7 +406,7 @@ export function createPond(canvas) {
   requestAnimationFrame(step);
 
   function screenOf(f, out = {}) {
-    tmp.copy(f.root.position); tmp.y += 1.75 * f.scale; tmp.project(camera);
+    tmp.copy(f.root.position); tmp.y += (f.q ? 2.45 : 1.75) * f.scale; tmp.project(camera);
     out.x = (tmp.x + 1) / 2 * innerWidth; out.y = (1 - tmp.y) / 2 * innerHeight; out.vis = tmp.z < 1; return out;
   }
 
@@ -361,7 +419,17 @@ export function createPond(canvas) {
     snapshot(f, size = 640) {
       const s = screenOf(f); const dpr = renderer.getPixelRatio();
       const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
-      const half = 190 * dpr; g.drawImage(canvas, s.x * dpr - half, (s.y + 50) * dpr - half, half * 2, half * 2, 0, 0, size, size); return c;
+      let cx = s.x, cy = s.y + 50, half = 190;
+      if (f.q) { const top = screenOf(f, {}); tmp.copy(f.root.position); tmp.y += f.g.position.y * f.scale; tmp.project(camera);
+        const footY = (1 - tmp.y) / 2 * innerHeight, footX = (tmp.x + 1) / 2 * innerWidth, h = Math.max(footY - top.y, 40);
+        cx = footX; cy = footY - h * 0.42; half = h * 0.62; }
+      g.drawImage(canvas, (cx - half) * dpr, (cy - half) * dpr, half * 2 * dpr, half * 2 * dpr, 0, 0, size, size);
+      const img = f.q && qTexture(f.pose).image;
+      if (img && img.width) { // 立绘用原图重画，避免屏幕像素放大发糊
+        g.fillStyle = 'rgba(238,243,238,.55)'; g.fillRect(0, 0, size, size);
+        const ih = size * 0.8, iw = ih * img.width / img.height;
+        g.save(); g.translate(size / 2, size * 0.9); if (f.flip < 0) g.scale(-1, 1); g.drawImage(img, -iw / 2, -ih, iw, ih); g.restore(); }
+      return c;
     },
   };
 }
