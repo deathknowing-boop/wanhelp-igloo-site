@@ -545,6 +545,10 @@ function geoLamp() {
   out.push(fin(rod(0.045, 0.032, [-0.5, -1.3, -0.24], [-0.68, -1.33, -0.36], 'dark'), 'rubber'));
   // 关节旋钮：阳极青柠
   [[-0.25, -1.1, 0.13], [-0.05, 0.45, 0.16], [0.5, 0.92, 0.13]].forEach(([x, y, z]) => out.push(fin(cyl(0.07, 0.05, x, y, z, 'lime', Math.PI / 2), 'anod'), fin(cyl(0.025, 0.012, x, y, z + 0.03, 'white', Math.PI / 2), 'chrome')));
+  // 关节旋钮外缘一圈滚花竖齿（手拧不打滑），旋钮和臂之间垫一片拉丝钢摩擦垫圈
+  [[-0.25, -1.1, 0.13], [-0.05, 0.45, 0.16], [0.5, 0.92, 0.13]].forEach(([x, y, z]) => {
+    for (let i = 0; i < 30; i++) { const r = rbox(0.009, 0.008, 0.042, 0.07, 0, 0, 'lime', 0.4); r.rotateZ(i / 30 * Math.PI * 2); r.translate(x, y, z); out.push(fin(r, 'anod')); }
+    out.push(fin(cyl(0.078, 0.008, x, y, z - 0.031, 'white', Math.PI / 2), 'steel')); });
   // 电线：中段一只串接开关（亮黑壳 + 青柠翘板），末端插头（白壳 + 两根镀铬插脚），不再是一截剪断的线头
   { const cv = new THREE.CatmullRomCurve3([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]].map(p => new THREE.Vector3(...p)));
     const at = (u, parts) => { const p = cv.getPoint(u), tg = cv.getTangent(u), ry = Math.atan2(tg.x, tg.z); parts.forEach(g => { g.rotateY(ry); g.translate(p.x, p.y, p.z); out.push(g); }); };
