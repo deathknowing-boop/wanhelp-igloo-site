@@ -714,6 +714,10 @@ function geoSpray() {
   [[-0.4, 0.86, 0.034], [-0.5, 0.56, 0.014], [-0.56, 0.38, 0.014]].forEach(([y, w, h]) => { const t = new THREE.CylinderGeometry(0.579, 0.579, h, 24, 1, true, -0.46, w);   // 左对齐一粗两细，不再是居中倒梯形占位条
  t.translate(0, y, 0); t.userData.tone = 'green'; out.push(t); });   // 字只印在正面一块，不再整圈缠胶带   // 字线改深绿细线，不再把瓶身切成几截  // 标签上的字线
   { const v = cyl(0.018, 0.01, 0, 0, 0, 'dark'); v.translate(0.2, 0.82, 0.21); v.rotateX(0); out.push(v); }
+  // 标签字线下方印一条条形码：粗细不一的深色竖条贴着瓶身弧面排开，下面一行细小的数字线
+  { let th = -0.46; const ws = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 1, 1, 2, 1, 3, 1, 1, 2], u = 0.0085;
+    ws.forEach((w, i) => { if (i % 2 === 0) { const b = new THREE.CylinderGeometry(0.5795, 0.5795, i === 0 || i === ws.length - 1 ? 0.13 : 0.115, 2, 1, true, th, w * u); b.translate(0, i === 0 || i === ws.length - 1 ? -0.7225 : -0.715, 0); b.userData.tone = 'dark'; out.push(fin(b, 'paint')); } th += w * u; });
+    [0, 1, 2].forEach(k => { const b = new THREE.CylinderGeometry(0.5795, 0.5795, 0.012, 6, 1, true, -0.45 + k * 0.105, 0.085); b.translate(0, -0.8, 0); b.userData.tone = 'dark'; out.push(fin(b, 'paint')); }); }
   // 喷头侧面一块亮黑铭牌，印一道青柠字线；顶面后段防滑横纹
   [1, -1].forEach(sz => { out.push(fin(rbox(0.34, 0.13, 0.008, 0.44, 1.0, sz * 0.211, 'dark', 0.4), 'gloss'), fin(rbox(0.2, 0.022, 0.004, 0.41, 1.0, sz * 0.216, 'lime', 0.4), 'code')); });
   for (let i = 0; i < 6; i++) out.push(fin(rbox(0.022, 0.014, 0.26, -0.18 + i * 0.06, 1.171, 0, 'green', 0.4), 'satin'));
