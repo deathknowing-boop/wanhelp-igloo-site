@@ -406,6 +406,14 @@ function geoWrench() {
   });
   [-1, 1].forEach(sx => out.push(fin(rbox(0.03, 0.38, 0.46, sx * 0.1, cy + 0.24, C.z, 'white', 0.3), 'chrome')));   // 开口两侧夹持面
   out.push(fin(rbox(0.2, 0.03, 0.46, 0, cy + 0.055, C.z, 'white', 0.3), 'chrome'));
+  // 开口里卡着一颗 17 号六角螺母：对边正好贴住两侧夹持面，中间穿一截带螺纹的螺栓，两头露出来
+  { const ny = cy + 0.19, hp = [], rr = 0.083 / Math.cos(Math.PI / 6);
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; hp.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+    const ns = shapeFromPts(hp), nh = new THREE.Path(); nh.absarc(0, 0, 0.042, 0, Math.PI * 2, true); ns.holes.push(nh);
+    const n = new THREE.ExtrudeGeometry(ns, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 2, curveSegments: 16 });
+    n.translate(0, ny, C.z - 0.11); n.userData.tone = 'white'; out.push(fin(n, 'steel'));
+    const b = cyl(0.04, 0.62, 0, 0, 0, 'white', Math.PI / 2); b.translate(0, ny, C.z); out.push(fin(b, 'chrome'));
+    for (let i = 0; i < 22; i++) { const z = -0.3 + i * 0.0286; if (Math.abs(z) < 0.13) continue; const t = new THREE.TorusGeometry(0.04, 0.006, 4, 20); t.translate(0, ny, C.z + z); t.userData.tone = 'white'; out.push(fin(t, 'chrome')); } }
   return out.map(q => { if (q !== g) q.translate(-C.x, -C.y, -C.z); else g.center(); q.rotateZ(-0.62); q.scale(1.25, 1.25, 1.25); return q; });
 }
 function geoDrop() {
