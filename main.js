@@ -724,13 +724,20 @@ function geoLaptop() {
   const out = [rbox(2.7, 0.12, 1.75, 0, -0.7, 0.2, 'white', 0.35), fin(rbox(2.3, 0.02, 0.8, 0, -0.643, 0.0, 'dark', 0.4), 'rubber'),
     fin(rbox(0.86, 0.008, 0.46, 0, -0.637, 0.7, 'white', 0.4), 'satin')];   // 触控板：磨砂玻璃
   for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) {
-    if (r === 4 && c > 3 && c < 10) continue;
+    if (r === 4 && c > 3 && c < 10 || r === 4 && c > 10) continue;   // 底排右侧三格让给倒 T 方向键
     const acc = (r === 2 && c === 13) || (r === 0 && c === 0);
     out.push(fin(keycap(0.13, 0.03, 0.12, -1.0 + c * 0.155, -0.62, -0.29 + r * 0.145, acc ? 'lime' : 'dark'), 'satin'));
     { const k = (r * 7 + c * 3) % 5, w = k === 0 ? 0.05 : 0.026;   // 键帽左上角背光字符：多数是一个字母方块，少数是一道功能键短横
       out.push(fin(rbox(w, 0.003, k === 0 ? 0.008 : 0.026, -1.0 + c * 0.155 - 0.032 + w / 2, -0.6035, -0.29 + r * 0.145 - 0.025, acc ? 'dark' : 'white', 0.002), acc ? 'gloss' : 'codeW')); }
   }
   out.push(fin(keycap(0.9, 0.03, 0.12, 0, -0.62, -0.29 + 4 * 0.145, 'dark'), 'satin'));   // 空格
+  // 倒 T 方向键：左右两颗下半高、中间上下两颗叠放，每颗印一枚背光小三角（真机键盘右下角的样子）
+  { const z0 = -0.29 + 4 * 0.145, y = -0.622;
+    [[11, 1, -Math.PI / 2], [12, 1, Math.PI], [12, -1, 0], [13, 1, Math.PI / 2]].forEach(([c, lo, rot]) => {
+      const x = -1.0 + c * 0.155, z = z0 + (lo > 0 ? 0.031 : -0.031);
+      out.push(fin(keycap(0.13, 0.03, 0.056, x, y, z, 'dark'), 'satin'));
+      const tr = new THREE.ShapeGeometry(shapeFromPts([[-0.011, -0.008], [0.011, -0.008], [0, 0.011]]));
+      tr.rotateZ(rot); tr.rotateX(-Math.PI / 2); tr.translate(x, -0.6035, z); tr.userData.tone = 'white'; out.push(fin(tr, 'codeW')); }); }
   // 顶排半高功能键：13 颗矮键 + 最右一颗电源键（深色 + 青柠指示环），每颗印一道背光短横
   for (let c = 0; c < 14; c++) { const x = -1.0 + c * 0.155, z = -0.378;
     out.push(fin(keycap(0.13, 0.025, 0.05, x, -0.622, z, 'dark'), 'satin'));
