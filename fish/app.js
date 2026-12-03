@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=30';
-import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, today } from './brain.js?v=4';
+import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=6';
 import { FISH_API, LINKS } from './config.js?v=1';
 
 const $ = id => document.getElementById(id);
@@ -11,7 +11,6 @@ let S = store.load();             // { fish, feeds:{date:n}, lastFed, chat:[] }
 S.feeds ||= {}; S.chat ||= [];
 
 $('gameLink').href = LINKS.game;
-$('chatMode').textContent = FISH_API ? 'DeepSeek 驱动 · AI 生成内容' : '离线脑子 · 不联网';
 
 // ───── 示例鱼（NPC）─────
 const NPC = [
@@ -225,6 +224,8 @@ function visitGreeting() {
     v.last = d;
   } else if (S.seen && Date.now() - S.seen > 30 * 60e3) line = `又见面啦，${owner()}`;
   S.seen = Date.now(); store.save(S);
+  const like = (S.mem || []).filter(x => x.k === 'like');
+  if (line && like.length && Math.random() < 0.4) line += `。上次你说喜欢${like[like.length - 1].v}，还喜欢吗？`;
   if (line && isLate()) line = '这么晚还来？我刚睡着……不过见到你还是开心';
   return line;
 }
@@ -283,7 +284,11 @@ function openChat() {
   if (!S.fish) return; if (stageOf() === 'egg') return toast('还在蛋里，孵出来才能聊天');
   $('chat').classList.remove('hidden'); $('chatName').textContent = S.fish.name;
   if (!S.chat.length) S.chat.push({ who: 'fish', text: `我是${S.fish.name}，在${jobOf(S.fish.job).label}组打工。想问什么？` });
-  drawChat(); $('chatIn').focus();
+  drawChat(); updateChatMode(); $('chatIn').focus();
+}
+function updateChatMode() {
+  const n = (S.mem || []).length;
+  $('chatMode').textContent = (FISH_API ? 'DeepSeek 驱动 · AI 生成内容' : '离线脑子 · 不联网') + (n ? ` · 记得你 ${n} 件事` : '');
 }
 function drawChat() {
   $('msgs').innerHTML = ''; for (const m of S.chat.slice(-40)) addMsg(m.who, m.text);
@@ -296,9 +301,21 @@ $('chatForm').onsubmit = async e => {
   e.preventDefault(); const msg = $('chatIn').value.trim(); if (!msg) return; $('chatIn').value = '';
   S.chat.push({ who: 'me', text: msg }); addMsg('me', msg);
   const typing = addMsg('fish typing', '……');
-  const [ans] = await Promise.all([reply(S.fish, S.chat.map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text })), msg), new Promise(r => setTimeout(r, 500))]);
+  const fact = learnFact(msg); if (fact) { S.mem = addFact(S.mem, fact); logEv('learn'); }
+  // 每台设备每天最多 30 句走 DeepSeek，超了换离线脑子（省钱）
+  const d0 = today(); if (S.aiDay?.d !== d0) S.aiDay = { d: d0, n: 0 };
+  const useAI = FISH_API && S.aiDay.n < 30, st = stats();
+  const ctx = { stage: stageOf(), mood: st.mood, aff: st.aff, energy: energy(), owner: S.owner || '', days: Math.floor((Date.now() - S.fish.born) / 864e5) + 1,
+    mem: S.mem || [], diary: todayDiary().text, time: new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Hong_Kong', hour: '2-digit', minute: '2-digit' }) };
+  const hist = S.chat.slice(0, -1).map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text }));
+  const [r] = await Promise.all([useAI ? reply(S.fish, hist, msg, ctx) : Promise.resolve({ text: localReply(S.fish, msg, ctx), ai: false }), new Promise(r => setTimeout(r, 500))]);
+  if (r.ai) S.aiDay.n++;
+  if (r.limited || (FISH_API && !useAI && S.aiDay.n >= 30 && !S.aiDay.told)) { S.aiDay.told = true; toast('今天聊太多啦，它换成离线脑子陪你'); }
+  const ans = r.text;
   typing.remove(); S.chat.push({ who: 'fish', text: ans }); S.chat = S.chat.slice(-60); store.save(S); addMsg('fish', ans);
-  mine && sayTag(mine, ans.length > 26 ? ans.slice(0, 26) + '…' : ans); bump(mine, 1, 0.5); logEv('chat'); gainXp('chat', 1);
+  const a = chatAct(msg); if (mine && a && !mine.sleep) pond.act(mine, a, 4);
+  mine && sayTag(mine, ans.length > 26 ? ans.slice(0, 26) + '…' : ans); bump(mine, fact ? 2 : 1, fact ? 1 : 0.5); logEv('chat'); gainXp('chat', 1);
+  updateChatMode();
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
 $('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); };
@@ -408,6 +425,7 @@ $('growCard').onclick = () => {
     `${owner()}的好感：${Math.round(st.aff)}　心情：${Math.round(st.mood)}`,
     `你来看了 ${v.days || 1} 天，最长连续 ${v.best || v.streak || 1} 天`,
     `近 30 天：摸头 ${sum('head')} 次 · 聊天 ${sum('chat')} 句 · 甩晕 ${sum('dizzy')} 次 · 表演 ${sum('talent')} 次`,
+    (S.mem || []).length ? `它记得关于${owner()}的 ${S.mem.length} 件事` : '',
     mile ? `里程碑：${mile}` : ''].filter(Boolean).join('\n');
   modal(`<div class="dt mono">${f.name} · 成长档案</div><h2>${esc(stg.label)}·${esc(f.name)}</h2><div class="body">${esc(text)}</div>
     <div class="row"><button class="cta" id="mkGrow">生成分享卡<span>↓</span></button></div>`);

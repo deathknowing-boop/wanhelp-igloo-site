@@ -104,6 +104,7 @@ export function diary(fish, feedsToday = 0, d = new Date(), log = {}, stage = 'a
   if (log.chat) ev.push(`跟${owner}聊了 ${log.chat} 句`);
   if (log.woke) ev.push(`半夜被吵醒 ${log.woke} 次${P === 'lazy' ? '，非常不满' : ''}`);
   if (log.friend) ev.push(`有 ${log.friend} 位路过的朋友喂了我`);
+  if (log.learn) ev.push(`${owner}跟我讲了 ${log.learn} 件自己的事，我记在小本本上了`);
   if (ev.length) lines.push('今天还发生了：' + ev.join('；') + '。');
   lines.push(pick(r, tone.tail));
   return { date: today(d), title: pick(r, ['打工日记', '收工记录', '今日报告']), text: lines.join('\n') };
@@ -119,7 +120,11 @@ export function weekly(fish, feeds) {
 
 // ───── 聊天 ─────
 const RULES = [
+  [/想死|不想活|自杀|轻生|结束生命/, () => '你这样说我好担心……先抱抱你。可以打撒玛利亚防止自杀会 2389 2222，有真人陪你聊，我也一直在塘里等你。'],
+  [/病了|生病|住院|不舒服|发烧|感冒|头痛|肚痛/, () => pick(Math.random, ['要好好休息、多喝水，不舒服就去看医生。我在塘里给你吐泡泡打气！', '快去休息！病好了再来喂我，我等你。'])],
+  [/不开心|难过|好累|心情不好|压力|烦/, () => pick(Math.random, ['摸摸你的头（用鳍）。要不要喂我几粒饲料，看我吃东西会开心一点？', '辛苦了。累的话先休息，鱼塘一直在这里。'])],
   [/你好|hi|hello|哈喽|在吗|喂/i, (f, t) => pick(Math.random, t.hi)],
+  [/再见|拜拜|bye/i, () => pick(Math.random, ['拜拜！明天记得来喂我。', '再见～我会在塘里等你。'])],
   [/饿|吃|喂|饲料/, () => pick(Math.random, ['饿！点一下水面就有饲料掉下来。', '我闻到饲料的味道了，在哪在哪？'])],
   [/今日|今天|做咗|做了|做乜|咩|收工|日记/, f => { return diary(f, 0).text.split('\n').slice(0, 2).join('\n'); }],
   [/工作|打工|接单|上班|做什么|干嘛/, f => { const j = jobOf(f.job); return `我在 Wanhelp ${j.label}${j.side ? '接单' : '组'}打工，专门${j.verb}。${j.side ? '你会这个的话，也可以在 Wanhelp App 接单。' : '家里要' + j.verb + '的话，在 Wanhelp App 发需求，师傅报价，你自己拣。'}`; }],
@@ -135,18 +140,75 @@ const RULES = [
   [/累|辛苦|休息/, f => f.persona === 'lazy' ? '累？我一直都在休息。' : '收工就睡，明天又是一条好鱼。'],
 ];
 
-export function localReply(fish, msg) {
-  const tone = TONE[fish.persona] || TONE.stingy;
+// ───── 记忆：从你的话里记下关于你的事（只存在这台设备）─────
+// 返回 { k, v, say }：k 是种类，v 是内容；同种类的新说法会覆盖旧的（喜欢/讨厌可以记多条）
+const FACT_RULES = [
+  [/我(?:叫|的名字是)([\u4e00-\u9fa5A-Za-z]{1,6})/, 'name', v => `记住了，你叫${v}！`],
+  [/我(?:最)?(?:喜欢|爱)(?:吃|喝|看|玩|听)?([^，。！？,.!?]{1,10})/, 'like', v => `原来你喜欢${v}，我记下了！`],
+  [/我(?:不喜欢|讨厌|怕)([^，。！？,.!?]{1,10})/, 'dislike', v => `知道了，你不喜欢${v}，我不提。`],
+  [/我(?:住在|住喺)([\u4e00-\u9fa5]{2,6})/, 'live', v => `${v}啊，我记住了。`],
+  [/我(?:是一?个?|做)([\u4e00-\u9fa5]{2,6}?)(?:的)?(?:$|[，。！,.!])/, 'job', v => `${v}好厉害！我记住了。`],
+  [/我(?:养了|有一?[只条个]?)(猫|狗|仓鼠|兔子|鹦鹉|乌龟|鱼)/, 'pet', v => `你也养了${v}！下次带它来塘边玩。`],
+  [/我(?:的)?生日(?:是|在)?([0-9一二三四五六七八九十]{1,2}月[0-9一二三四五六七八九十]{1,3}[日号]?)/, 'bday', v => `${v}！我会记得给你庆祝。`],
+];
+const MULTI = new Set(['like', 'dislike']);
+export function learnFact(msg) {
+  if (/\d{6,}|@|电话|手机号|身份证/.test(msg)) return null;   // 不记号码、邮箱、证件
+  for (const [re, k, say] of FACT_RULES) { const m = msg.match(re); if (m) { const v = m[1].trim(); if (v && !/你|它|什么|啥/.test(v)) return { k, v, say: say(v) }; } }
+  return null;
+}
+export function addFact(list = [], f) {
+  const out = list.filter(x => !(x.k === f.k && (!MULTI.has(f.k) || x.v === f.v)));
+  out.push({ k: f.k, v: f.v, t: Date.now() }); return out.slice(-12);
+}
+const FACT_TXT = { name: v => `你叫${v}`, like: v => `你喜欢${v}`, dislike: v => `你不喜欢${v}`, live: v => `你住在${v}`, job: v => `你是${v}`, pet: v => `你养了${v}`, bday: v => `你的生日是${v}` };
+export const factText = f => (FACT_TXT[f.k] || (v => v))(f.v);
+
+// ctx：{ stage, mood, aff, energy, owner, days, mem:[], diary, hour, asleep }
+export function localReply(fish, msg, ctx = {}) {
+  const tone = TONE[fish.persona] || TONE.stingy, o = ctx.owner || '你', mem = ctx.mem || [];
+  const fact = learnFact(msg); if (fact) return fact.say;
+  if (/记得|还记得|认得|记住.*什么/.test(msg)) {
+    if (!mem.length) return `我记得${o}每次都来喂我！不过你还没跟我讲过你的事，讲讲嘛。`;
+    return `当然记得！${mem.slice(-3).map(factText).join('，')}。`;
+  }
+  if (/几岁|多大|年纪|几天/.test(msg)) return `我被领养 ${ctx.days || 1} 天了，现在是${{ fry: '鱼苗', teen: '小肥鱼', adult: '大肥鱼' }[ctx.stage] || '大肥鱼'}。`;
+  if (/心情|开心吗|高兴吗|怎么样|还好吗/.test(msg)) return ctx.mood > 75 ? '超开心！今天想给全塘表演。' : ctx.mood > 50 ? '还不错，再摸摸头会更好。' : '有点闷闷的……你陪我一下就好了。';
+  if (/喜欢我吗|爱我吗|我们.*熟/.test(msg)) return ctx.aff >= 70 ? `最喜欢${o}了！` : ctx.aff >= 35 ? '嗯……挺喜欢的，多来看我就更喜欢。' : '我们才刚认识嘛，多来喂我几次再说。';
+  if (/晚安|睡觉|去睡/.test(msg)) return pick(Math.random, [`晚安${o}，明天见！`, '我也要去荷叶下面睡了，晚安～']);
+  if (/早安|早晨|早上好/.test(msg)) return ctx.energy > 60 ? '早晨！今天精神满满，准备开工！' : '早……（还没醒透）';
+  if (/跳舞|跳个舞/.test(msg)) return '看好了，给你跳一段！';
+  if (/唱歌|唱首|唱个/.test(msg)) return '🎵 啦啦啦～打工好快乐～';
+  if (/比心|爱心/.test(msg)) return '比心！♥';
   for (const [re, fn] of RULES) if (re.test(msg)) return fn(fish, tone);
+  // 偶尔提起记得的事
+  const like = mem.filter(x => x.k === 'like'); if (like.length && Math.random() < 0.3) return `说起来，${o}不是喜欢${pick(Math.random, like).v}吗？今天有没有去？`;
+  if (ctx.stage === 'fry') return pick(Math.random, ['我还小，听不太懂……可以再讲简单一点吗？', '咕噜？（歪头）']);
   return pick(Math.random, tone.idk);
 }
 
-export async function reply(fish, history, msg) {
-  if (!FISH_API) return localReply(fish, msg);
+// 聊天里点的动作：返回要播的动作名
+export function chatAct(msg) {
+  if (/跳舞|跳个舞/.test(msg)) return 'dance_01';
+  if (/唱歌|唱首|唱个/.test(msg)) return 'sing_01';
+  if (/比心|爱心/.test(msg)) return 'heart_pose';
+  if (/再见|拜拜|bye/i.test(msg)) return 'wave_goodbye_01';
+  if (/你好|哈喽|hello|hi\b/i.test(msg)) return 'greet_01';
+  if (/哈哈|好笑|笑死/.test(msg)) return 'laugh_01';
+  return null;
+}
+
+// 返回 { text, ai, limited }
+export async function reply(fish, history, msg, ctx = {}) {
+  const local = () => ({ text: localReply(fish, msg, ctx), ai: false });
+  if (!FISH_API || learnFact(msg)) return local();   // 记事的话本地就能答，不花钱
   try {
     const j = jobOf(fish.job), p = personaOf(fish.persona);
     const res = await fetch(FISH_API, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ fish: { name: fish.name, job: j.label, persona: p.label + '：' + p.desc }, history: history.slice(-8), msg: msg.slice(0, 200) }) });
-    if (!res.ok) throw 0; const d = await res.json(); return d.reply || localReply(fish, msg);
-  } catch { return localReply(fish, msg); }
+      body: JSON.stringify({ fish: { name: fish.name, job: j.label, persona: p.label + '：' + p.desc, stage: ctx.stage, mood: Math.round(ctx.mood), aff: Math.round(ctx.aff),
+        energy: ctx.energy > 60 ? '充足' : ctx.energy > 30 ? '一般' : '很困', owner: ctx.owner, days: ctx.days, time: ctx.time },
+        memory: (ctx.mem || []).map(factText), diary: ctx.diary, history: history.slice(-8), msg: msg.slice(0, 200) }) });
+    if (res.status === 429) return { ...local(), limited: true };
+    if (!res.ok) throw 0; const d = await res.json(); return d.reply ? { text: d.reply, ai: true } : local();
+  } catch { return local(); }
 }
