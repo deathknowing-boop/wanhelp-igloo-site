@@ -437,6 +437,10 @@ function geoDrop() {
     for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), top = P.getY(k) > 0, ph = Math.atan2(-z, x);
       const crest = Math.pow(0.5 + 0.5 * Math.cos(12 * (ph - 0.13)), 3); P.setY(k, top ? -1.5 + 0.035 + 0.07 * crest : -1.505); if (top) { const rr = 0.6 + 0.37 * (0.035 + 0.07 * crest); const q = Math.hypot(x, z); P.setX(k, x / q * rr); P.setZ(k, z / q * rr); } }
     w.computeVertexNormals(); w.userData.tone = 'mint'; out.push(w); }
+  // 回弹水柱：落点正中央往上弹起的一根细水柱（Worthington jet），根部一圈隆起，柱顶挂一颗即将断开的水珠
+  { const j = new THREE.LatheGeometry([[0, -1.5], [0.11, -1.5], [0.075, -1.47], [0.04, -1.42], [0.026, -1.34], [0.02, -1.29], [0, -1.285]].map(([x, y]) => new THREE.Vector2(x, y)), 32); j.userData.tone = 'mint'; out.push(j);
+    const t = new THREE.TorusGeometry(0.13, 0.016, 8, 48); t.rotateX(Math.PI / 2); t.scale(1, 0.6, 1); t.translate(0, -1.492, 0); t.userData.tone = 'mint'; out.push(t);
+    const b = new THREE.SphereGeometry(0.036, 16, 12); b.scale(1, 1.15, 1); b.translate(0, -1.245, 0); b.userData.tone = 'mint'; out.push(b); }
   // 溅起的小水珠
   [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
     const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
