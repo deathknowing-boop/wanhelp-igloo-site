@@ -471,6 +471,8 @@ function geoDrop() {
   // 溅起的小水珠
   [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
     const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
+  // 水滴底部内侧一道聚光亮弧：水滴像凸透镜，把上方来的光聚在背光一侧的下缘，形成一弯发亮的月牙
+  [[0.4, -0.84, 0.011, 1.6], [0.32, -0.88, 0.006, 1.2]].forEach(([r, y, t, arc]) => { const q = new THREE.TorusGeometry(r, t, 6, 48, arc); q.rotateZ(-arc / 2); q.rotateX(Math.PI / 2); q.rotateY(-Math.PI / 2 - 0.35); q.rotateX(0.45); q.translate(0, y, 0); q.userData.tone = 'white'; out.push(fin(q, 'led')); });
   // 水滴里的几颗气泡
   [[0.18, -0.55, 0.25, 0.06], [-0.22, -0.2, 0.1, 0.04], [0.05, -0.8, -0.2, 0.035], [0.3, -0.35, -0.05, 0.025]].forEach(([x, y, z, r]) => { const b = new THREE.SphereGeometry(r, 16, 12); b.translate(x, y, z); b.userData.tone = 'white'; out.push(fin(b, 'glass')); });
   return out;
