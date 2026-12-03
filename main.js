@@ -369,7 +369,16 @@ function geoDrop() {
   const prof = [];
   for (let i = 0; i <= 64; i++) { const t = (i / 64) * Math.PI; prof.push(new THREE.Vector2(Math.sin(t) * Math.pow(Math.sin(t / 2), 1.1) * 1.0, Math.cos(t) * 1.25)); }
   const g = new THREE.LatheGeometry(prof, 96); g.translate(0, 0.1, 0); g.userData.tone = 'mint';
-  return [g];
+  const out = [g];
+  // 落点：一汪薄水面 + 两圈涟漪
+  { const p = new THREE.CylinderGeometry(0.62, 0.66, 0.025, 64); p.translate(0, -1.5, 0); p.userData.tone = 'mint'; out.push(p); }
+  [[0.82, 0.012], [1.08, 0.008]].forEach(([r, t]) => { const q = new THREE.TorusGeometry(r, t, 8, 96); q.rotateX(Math.PI / 2); q.scale(1, 1, 1); q.translate(0, -1.49, 0); q.userData.tone = 'white'; out.push(fin(q, 'glass')); });
+  // 溅起的小水珠
+  [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
+    const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
+  // 水滴里的几颗气泡
+  [[0.18, -0.55, 0.25, 0.06], [-0.22, -0.2, 0.1, 0.04], [0.05, -0.8, -0.2, 0.035], [0.3, -0.35, -0.05, 0.025]].forEach(([x, y, z, r]) => { const b = new THREE.SphereGeometry(r, 16, 12); b.translate(x, y, z); b.userData.tone = 'white'; out.push(fin(b, 'glass')); });
+  return out;
 }
 function geoHouse() {
   const out = [];
