@@ -231,6 +231,7 @@ export function createPond(canvas) {
       const box = new THREE.Box3().setFromObject(gltf.scene);
       gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
         const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0; } } });
+      swayWeights(gltf.scene);
       chubby(gltf.scene);
       // 表情：同一张贴图的两个改版（眼睛闭上 / ^ ^ 笑眼加腮红），每条鱼一份材质，换 map 就换表情
       // 闭眼时法线贴图也换成眼睛处抹平的版本，不然原来眼珠的凹凸还透出一圈
@@ -249,6 +250,26 @@ export function createPond(canvas) {
   const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
     LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],
     LeftArm: ['LeftForeArm', 1.22], RightArm: ['RightForeArm', 1.22], LeftForeArm: ['LeftHand', 1.15], RightForeArm: ['RightHand', 1.15] };
+  // 头发和尾巴：自动绑骨没有这两样的骨头，就在顶点着色器里按「离发根多远」轻轻摆。
+  // 权重只看绑定姿势下的位置（身后 + 头以下 + 腿以上），同一位置的点权重相同，接缝不会裂开
+  function swayWeights(root) {
+    const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+    root.traverse(o => { if (!o.isSkinnedMesh) return;
+      const p = o.geometry.attributes.position, w = new Float32Array(p.count);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const back = ss(-0.02, -0.11, z), side = ss(0.2, 0.29, Math.abs(x)) * ss(0.02, -0.04, z);
+        w[i] = Math.max(back, side) * ss(0.62, 0.3, y) * ss(0.08, 0.15, y); }
+      o.geometry.setAttribute('sway', new THREE.BufferAttribute(w, 1)); });
+  }
+  function addSway(mat, u) {
+    mat.onBeforeCompile = sh => { sh.uniforms.uSway = u;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sway;\nuniform vec4 uSway;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float w = sway * sway, t = uSway.x, ph = uSway.z + position.y * 7.0;
+          transformed.x += w * uSway.y * sin(t * 1.9 + ph);
+          transformed.z += w * uSway.y * (0.7 * sin(t * 1.4 + ph * 1.3) - uSway.w); }`); };
+    mat.customProgramCacheKey = () => 'dafeiyu-sway';
+  }
   function chubby(root) {
     root.updateMatrixWorld(true);
     root.traverse(o => {
@@ -296,13 +317,14 @@ export function createPond(canvas) {
     const lookBones = [['Spine2', 0.25], ['Neck', 0.45], ['Head', 1]].map(([n, share]) => { const b = body.getObjectByName('mixamorig' + n); if (!b) return null;
       const q0 = b.getWorldQuaternion(new THREE.Quaternion()).invert(); return [b, new THREE.Vector3(0, 0, 1).applyQuaternion(q0), share]; }).filter(Boolean);
     let faceMat = null;
-    body.traverse(o => { if (o.isMesh && o.material?.map) { o.material = o.material.clone(); faceMat = o.material; } });
+    const swayU = { value: new THREE.Vector4(0, 0.02, rand(0, 6), 0) };
+    body.traverse(o => { if (o.isMesh && o.material?.map) { o.material = o.material.clone(); faceMat = o.material; addSway(o.material, swayU); } });
     const mixer = new THREE.AnimationMixer(body), acts = {};
     for (const [n, c] of Object.entries(m3.clips)) acts[n] = mixer.clipAction(c);
     f.sp.visible = false;
     const proxy = new THREE.Mesh(pickGeo, pickMat); proxy.userData.fish = f; f.g.add(proxy);
     Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0,
-      faceMat, blinkT: rand(1, 4), blinkOn: 0 });
+      faceMat, swayU, blinkT: rand(1, 4), blinkOn: 0 });
     f.mixer.setTime(rand(0, 5));
     play(f, 'idle', 0);
   }
@@ -513,6 +535,10 @@ export function createPond(canvas) {
         if (f.happy > 0) f.happy -= dt * 0.8;
         f.mixer.update(dt);
         face(f, dt);
+        // 游得越快头发、尾巴摆得越大，并往身后飘一点
+        { const sv = f.swayU.value, sp = Math.min(v / 3, 1); sv.x += dt * (1 + sp * 1.5);
+          sv.y = THREE.MathUtils.damp(sv.y, 0.032 + sp * 0.04 + (f.mode === 'shot' ? 0.015 : 0), 3, dt);
+          sv.w = THREE.MathUtils.damp(sv.w, sp * 0.05, 3, dt); }
         f.holder.updateMatrixWorld(true);
         lookCam(f, f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.3 : 1.0);
         f.shadow.position.y = -pos.y / f.scale + 0.04;
