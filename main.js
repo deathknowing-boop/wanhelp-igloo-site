@@ -389,14 +389,28 @@ function tube(pts, r, tone) { const g = new THREE.TubeGeometry(new THREE.Catmull
 function cyl(r, h, x, y, z, tone, rx = 0) { const g = new THREE.CylinderGeometry(r, r, h, 40); if (rx) g.rotateX(rx); g.translate(x, y, z); g.userData.tone = tone; return g; }
 
 function geoLamp() {
-  const base = new THREE.CylinderGeometry(0.62, 0.72, 0.16, 64); base.translate(-0.25, -1.3, 0); base.userData.tone = 'white';
-  const shade = new THREE.CylinderGeometry(0.2, 0.72, 0.78, 64, 1, true); shade.rotateZ(0.75); shade.translate(0.72, 0.55, 0); shade.userData.tone = 'lime';
-  const shadeIn = new THREE.CylinderGeometry(0.19, 0.7, 0.76, 64, 1, true); shadeIn.rotateZ(0.75); shadeIn.translate(0.72, 0.55, 0); shadeIn.userData.tone = 'white';
-  const rim = new THREE.TorusGeometry(0.72, 0.03, 10, 64); rim.rotateX(Math.PI / 2); rim.translate(0, -0.39, 0); rim.rotateZ(0.75); rim.translate(0.72, 0.55, 0); rim.userData.tone = 'dark'; rim.userData.fin = 'chrome';
-  return [base, fin(cyl(0.5, 0.03, -0.25, -1.21, 0, 'dark'), 'chrome'), cyl(0.07, 0.06, 0.1, -1.2, 0.35, 'lime'),        // 底座压圈、开关
-    rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), fin(ball(0.13, -0.05, 0.45, 0, 'dark'), 'chrome'), cyl(0.05, 0.3, -0.05, 0.45, 0, 'white', Math.PI / 2),
-    rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), fin(ball(0.11, 0.5, 0.92, 0, 'dark'), 'chrome'), shade, shadeIn, rim, fin(ball(0.2, 0.88, 0.38, 0, 'white'), 'led'),
+  const base = new THREE.CylinderGeometry(0.62, 0.72, 0.16, 64); base.translate(-0.25, -1.3, 0); base.userData.tone = 'white'; base.userData.fin = 'paint';
+  const shR = g => { g.rotateZ(0.75); g.translate(0.72, 0.55, 0); return g; };
+  const shade = shR(new THREE.CylinderGeometry(0.2, 0.72, 0.78, 64, 1, true)); shade.userData.tone = 'lime'; shade.userData.fin = 'paint';
+  const shadeIn = shR(new THREE.CylinderGeometry(0.19, 0.7, 0.76, 64, 1, true)); shadeIn.userData.tone = 'white'; shadeIn.userData.fin = 'satin';
+  const rim = new THREE.TorusGeometry(0.72, 0.03, 10, 64); rim.rotateX(Math.PI / 2); rim.translate(0, -0.39, 0); shR(rim); rim.userData.tone = 'dark'; rim.userData.fin = 'chrome';
+  const out = [base, fin(cyl(0.5, 0.03, -0.25, -1.21, 0, 'dark'), 'chrome'), fin(cyl(0.07, 0.06, 0.1, -1.2, 0.35, 'lime'), 'satin'), fin(cyl(0.085, 0.02, 0.1, -1.23, 0.35, 'white'), 'chrome'),   // 底座压圈、开关
+    fin(cyl(0.7, 0.03, -0.25, -1.395, 0, 'dark'), 'rubber'),   // 底座防滑胶圈
+    fin(rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), 'paint'), fin(ball(0.13, -0.05, 0.45, 0, 'dark'), 'chrome'), fin(cyl(0.05, 0.3, -0.05, 0.45, 0, 'white', Math.PI / 2), 'satin'),
+    fin(rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), 'paint'), fin(ball(0.11, 0.5, 0.92, 0, 'dark'), 'chrome'), shade, shadeIn, rim, fin(ball(0.2, 0.88, 0.38, 0, 'white'), 'led'),
     fin(tube([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]], 0.025, 'dark'), 'rubber')];   // 电线
+  // 灯罩尾部灯座壳 + 散热槽
+  { const h = new THREE.CylinderGeometry(0.17, 0.21, 0.16, 48); h.translate(0, 0.46, 0); shR(h); h.userData.tone = 'dark'; out.push(fin(h, 'satin'));
+    for (let i = 0; i < 8; i++) { const v = rbox(0.012, 0.1, 0.03, 0, 0.46, 0.19, 'dark', 0.4); v.rotateY(i / 8 * Math.PI * 2); shR(v); out.push(fin(v, 'gloss')); } }
+  // 两段臂旁的平衡弹簧（螺旋管，平行于臂、往前偏一点）
+  const spring = (a, b, dz) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), pts = [], n = 160, turns = 16;
+    for (let i = 0; i <= n; i++) { const t = i / n, p = A.clone().lerp(B, t), ang = t * turns * Math.PI * 2; p.x += Math.cos(ang) * 0.03; p.z += dz + Math.sin(ang) * 0.03; pts.push(p); }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.007, 6); g.userData.tone = 'white'; return fin(g, 'steel'); };
+  out.push(spring([-0.12, -0.75, 0], [-0.07, 0.15, 0], 0.13), spring([0.08, 0.6, 0], [0.38, 0.85, 0], 0.12));
+  out.push(fin(rod(0.012, 0.012, [-0.12, -0.75, 0.13], [-0.2, -0.95, 0.03], 'white'), 'chrome'), fin(rod(0.012, 0.012, [-0.07, 0.15, 0.13], [-0.05, 0.3, 0.05], 'white'), 'chrome'));   // 弹簧挂钩
+  // 关节旋钮：阳极青柠
+  [[-0.05, 0.45, 0.16], [0.5, 0.92, 0.13]].forEach(([x, y, z]) => out.push(fin(cyl(0.07, 0.05, x, y, z, 'lime', Math.PI / 2), 'anod'), fin(cyl(0.025, 0.012, x, y, z + 0.03, 'white', Math.PI / 2), 'chrome')));
+  return out;
 }
 // 七段数码管文字：每段一块发光小条，s 为字高
 function segText(out, str, x, y, z, s = 0.1) {
