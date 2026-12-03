@@ -397,6 +397,7 @@ function geoWrench() {
     { const len = Math.PI * 2 - (Math.PI / 3 + 0.5); const arc = new THREE.TorusGeometry(0.4, 0.008, 6, 80, len); arc.rotateZ(Math.PI * 2 / 3 + 0.25); arc.translate(0, cy, C.z + sd * (zf + 0.001)); arc.userData.tone = 'white'; out.push(fin(arc, 'chrome')); }   // 头部车削台阶线，避开开口
     { const b = new THREE.TorusGeometry(0.075, 0.012, 8, 32); b.translate(0, cy - 0.22, C.z + sd * (zf - 0.004)); b.userData.tone = 'lime'; out.push(fin(b, 'anod')); }   // 头部中心一枚青柠铆标
     const r = new THREE.TorusGeometry(0.1, 0.018, 10, 40); r.translate(0, -0.95, C.z + sd * (zf - 0.005)); r.userData.tone = 'lime'; out.push(fin(r, 'anod'));   // 挂孔护圈
+    { const cv = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, C.z + sd * (zf - 0.004))), true, 'centripetal'); const e = new THREE.TubeGeometry(cv, 140, 0.011, 4, true); e.userData.tone = 'white'; out.push(fin(e, 'chrome')); }   // 外轮廓抛光倒角：沿整圈边缘一道镀铬亮线，像锻打后抛出来的斜边
   });
   [-1, 1].forEach(sx => out.push(fin(rbox(0.03, 0.38, 0.46, sx * 0.1, cy + 0.24, C.z, 'white', 0.3), 'chrome')));   // 开口两侧夹持面
   out.push(fin(rbox(0.2, 0.03, 0.46, 0, cy + 0.055, C.z, 'white', 0.3), 'chrome'));
