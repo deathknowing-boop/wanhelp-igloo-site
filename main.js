@@ -423,6 +423,12 @@ function geoWrench() {
     const r = new THREE.TorusGeometry(0.1, 0.018, 10, 40); r.translate(0, -0.95, C.z + sd * (zf - 0.005)); r.userData.tone = 'lime'; out.push(fin(r, 'anod'));   // 挂孔护圈
     { const cv = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, C.z + sd * (zf - 0.004))), true, 'centripetal'); const e = new THREE.TubeGeometry(cv, 140, 0.011, 4, true); e.userData.tone = 'white'; out.push(fin(e, 'chrome')); }   // 外轮廓抛光倒角：沿整圈边缘一道镀铬亮线，像锻打后抛出来的斜边
   });
+  // 正面头部左侧沿圆弧钢印「CR-V」（铬钒钢材质标，真扳手头上都打这个），字头朝外、顺弧往上读
+  { const h = 0.07, w = 0.042, t = 0.008, L = { C: [[0, h / 2, w, t], [0, -h / 2, w, t], [-w / 2, 0, t, h]], R: [[-w / 2, 0, t, h], [0, h / 2, w, t], [0, 0, w, t], [w / 2, h / 4, t, h / 2], ['d', w / 2 * 0.1, -h / 4, t, h / 2 * 1.15, 0.45]], '-': [[0, 0, w * 0.7, t]], V: [['d', -w / 4, 0, t, h * 1.03, 0.29], ['d', w / 4, 0, t, h * 1.03, -0.29]] };
+    const str = 'CR-V', r0 = 0.31, step = 0.19, z = C.z + zf + 0.004;
+    [...str].forEach((ch, i) => { const th = Math.PI + (str.length - 1) / 2 * step - i * step;
+      L[ch].forEach(q => { const d = q[0] === 'd', [x, y, bw, bh, rot] = d ? q.slice(1) : q; const g = rbox(bw, bh, 0.006, 0, 0, 0, 'white', 0.3); if (d) g.rotateZ(rot); g.translate(x, y, 0);
+        g.rotateZ(th - Math.PI / 2); g.translate(r0 * Math.cos(th), cy + r0 * Math.sin(th), z); out.push(fin(g, 'chrome')); }); }); }
   // 手柄两侧窄面：锻造工字槽（深色拉丝钢凹槽 + 上下两道镀铬棱线），左侧槽底再压一道青柠阳极细线
   //   左侧窄面因头部弧线收尾点略外，是一条微斜线：按真实斜率把槽条转过去贴面
   { const tl = pts[pts.findIndex(q => q[1] === -1.05) - 1], k = (tl[0] + hw) / (tl[1] + 1.05);
