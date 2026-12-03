@@ -383,7 +383,9 @@ function geoWrench() {
   [1, -1].forEach(sd => {   // 正反两面
     out.push(fin(rbox(0.2, 0.62, 0.03, 0, -0.42, C.z + sd * (zf + 0.002), 'dark', 0.5), 'rubber'));   // 手柄防滑胶条
     for (let i = 0; i < 9; i++) out.push(fin(rbox(0.17, 0.022, 0.02, 0, -0.68 + i * 0.065, C.z + sd * (zf + 0.018), 'dark', 0.5), 'rubber'));   // 胶条横向防滑棱
-    const t = []; segText(t, '17', 0, 0, 0, 0.1); t.forEach(q => { q.translate(-0.04, 0, 0); q.rotateZ(Math.PI / 2); q.translate(0, 0.08, C.z + sd * (zf + 0.004)); q.userData.tone = 'white'; out.push(fin(q, 'chrome')); });   // 钢印尺寸，顺着手柄方向
+    const t = []; segText(t, '17', 0, 0, 0, 0.13); t.forEach(q => { q.translate(-0.05, 0, 0); q.rotateZ(Math.PI / 2); q.translate(0, 0.08, C.z + sd * (zf + 0.004)); q.userData.tone = 'white'; out.push(fin(q, 'chrome')); });   // 钢印尺寸，顺着手柄方向
+    [-1, 1].forEach(sx => out.push(fin(rbox(0.008, 1.0, 0.006, sx * 0.145, -0.3, C.z + sd * (zf + 0.002), 'white', 0.003), 'chrome')));   // 手柄锻造侧棱高光线
+    [-0.78, 0.2].forEach(y => out.push(fin(rbox(0.29, 0.006, 0.006, 0, y, C.z + sd * (zf + 0.002), 'white', 0.003), 'chrome')));   // 棱线两端收口
     { const len = Math.PI * 2 - (Math.PI / 3 + 0.5); const arc = new THREE.TorusGeometry(0.4, 0.008, 6, 80, len); arc.rotateZ(Math.PI * 2 / 3 + 0.25); arc.translate(0, cy, C.z + sd * (zf + 0.001)); arc.userData.tone = 'white'; out.push(fin(arc, 'chrome')); }   // 头部车削台阶线，避开开口
     { const b = new THREE.TorusGeometry(0.075, 0.012, 8, 32); b.translate(0, cy - 0.22, C.z + sd * (zf - 0.004)); b.userData.tone = 'lime'; out.push(fin(b, 'anod')); }   // 头部中心一枚青柠铆标
     const r = new THREE.TorusGeometry(0.1, 0.018, 10, 40); r.translate(0, -0.95, C.z + sd * (zf - 0.005)); r.userData.tone = 'lime'; out.push(fin(r, 'anod'));   // 挂孔护圈
