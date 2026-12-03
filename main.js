@@ -836,6 +836,10 @@ function geoMic() {
     out.push(fin(tube(pts, 0.011, 'white'), 'chrome'));
   }
   out.push(fin(ball(0.03, 0, 1.05 + R, 0, 'white'), 'chrome'));   // 顶部铆点
+  // 网罩里正对前方的大振膜咪头：贴着海绵的一片青柠振膜（球面薄片）+ 镀铬压圈 + 中心一颗镀铬背极螺丝，隔着两层网能看见
+  { const d = new THREE.SphereGeometry(0.426, 40, 8, 0, Math.PI * 2, 0, 0.36); d.rotateX(Math.PI / 2); d.translate(0, 1.0, 0); d.userData.tone = 'lime'; out.push(fin(d, 'anod'));
+    const r = new THREE.TorusGeometry(0.426 * Math.sin(0.36), 0.011, 8, 48); r.translate(0, 1.0, 0.426 * Math.cos(0.36)); r.userData.tone = 'white'; out.push(fin(r, 'chrome'));
+    out.push(fin(ball(0.018, 0, 1.0, 0.428, 'white'), 'chrome')); }
   // 内层细网：经纬更密更细的拉丝钢丝，夹在海绵和外罩之间
   const Ri = 0.438;
   for (let y = 0.775; y <= 1.05; y += 0.025) { const t = new THREE.TorusGeometry(Ri, 0.0035, 4, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; t.userData.fin = 'steel'; out.push(t); }
