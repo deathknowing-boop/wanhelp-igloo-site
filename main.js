@@ -587,7 +587,16 @@ function geoLaptop() {
   scr.push(fin(rbox(0.03, 0.08, 0.006, -1.05 + 0.14 + 0.2, 0.58 - 8 * 0.13, 0.06, 'lime', 0.3), 'code'));   // 光标
   // 右侧 AI 对话窗：几条一左一右的气泡
   scr.push(fin(rbox(0.78, 1.12, 0.006, 0.7, 0.03, 0.058, 'dark', 0.06), 'panel'));
-  [[0.42, 0.42, 'l', 1], [0.15, 0.5, 'w', -1], [-0.13, 0.36, 'l', 1], [-0.38, 0.55, 'w', -1]].forEach(([y, w, t, side]) => scr.push(fin(rbox(w, 0.15, 0.006, 0.7 + side * (0.33 - w / 2), y, 0.063, t === 'l' ? 'lime' : 'white', 0.35), t === 'l' ? 'code' : 'codeW')));
+  [[0.45, 0.42, 'l', 1], [0.2, 0.5, 'w', -1], [-0.05, 0.36, 'l', 1], [-0.3, 0.55, 'w', -1]].forEach(([y, w, t, side]) => scr.push(fin(rbox(w, 0.15, 0.006, 0.7 + side * (0.33 - w / 2), y, 0.063, t === 'l' ? 'lime' : 'white', 0.35), t === 'l' ? 'code' : 'codeW')));
+  // 窗口标题栏：三颗圆点 + 两个标签页（当前页亮）
+  scr.push(fin(rbox(2.4, 0.075, 0.006, 0, 0.685, 0.058, 'dark', 0.3), 'panel'));
+  [['lime', -1.13], ['white', -1.07], ['white', -1.01]].forEach(([t, x]) => { const d = new THREE.CircleGeometry(0.016, 16); d.translate(x, 0.685, 0.0625); d.userData.tone = t; scr.push(fin(d, t === 'lime' ? 'code' : 'codeW')); });
+  scr.push(fin(rbox(0.34, 0.05, 0.004, -0.72, 0.685, 0.063, 'dark', 0.3), 'screen'), fin(rbox(0.2, 0.016, 0.004, -0.74, 0.685, 0.066, 'white', 0.4), 'codeW'), fin(rbox(0.16, 0.016, 0.004, -0.33, 0.685, 0.064, 'white', 0.4), 'panel'));
+  // 气泡里印两行深色字，气泡不再是实心色块；底部输入框 + 青柠发送键
+  [[0.45, 0.42, 1], [0.2, 0.5, -1], [-0.05, 0.36, 1], [-0.3, 0.55, -1]].forEach(([y, w, side]) => { const cx = 0.7 + side * (0.33 - w / 2);
+    [[0.03, 0.8], [-0.03, 0.5]].forEach(([dy, k]) => scr.push(fin(rbox(w * k - 0.06, 0.018, 0.004, cx - w * (1 - k) / 2, y + dy, 0.0665, 'dark', 0.4), 'gloss'))); });
+  scr.push(fin(rbox(0.66, 0.06, 0.004, 0.67, -0.5, 0.062, 'dark', 0.4), 'screen'), fin(rbox(0.3, 0.014, 0.004, 0.52, -0.5, 0.065, 'white', 0.4), 'panel'));
+  { const d = new THREE.CircleGeometry(0.024, 20); d.translate(0.96, -0.5, 0.065); d.userData.tone = 'lime'; scr.push(fin(d, 'code')); }
   scr.forEach(g => { g.translate(0, 0.86, 0); g.rotateX(-0.2); g.translate(0, -0.66, -0.62); out.push(g); });
   { const h = new THREE.CylinderGeometry(0.055, 0.055, 2.1, 32); h.rotateZ(Math.PI / 2); h.translate(0, -0.64, -0.63); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); }   // 转轴
   return out.map(g => { g.translate(0, 0.2, 0.1); return g; });
