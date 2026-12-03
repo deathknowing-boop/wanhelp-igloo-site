@@ -472,6 +472,15 @@ function geoLamp() {
     fin(rod(0.08, 0.07, [-0.25, -1.22, 0], [-0.05, 0.45, 0]), 'paint'), fin(ball(0.13, -0.05, 0.45, 0, 'dark'), 'chrome'), fin(cyl(0.05, 0.3, -0.05, 0.45, 0, 'white', Math.PI / 2), 'satin'),
     fin(rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), 'paint'), fin(ball(0.11, 0.5, 0.92, 0, 'dark'), 'chrome'), shade, shadeIn, rim, fin(ball(0.2, 0.88, 0.38, 0, 'white'), 'led'),
     fin(tube([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]], 0.025, 'dark'), 'rubber')];   // 电线
+  // 灯头供电线：从底座顶面出线，贴着下臂、绕过肘关节背后、再贴上臂进灯座壳，三只青柠线夹把线卡在臂上（真摇臂台灯的走线方式）
+  { const c = new THREE.CatmullRomCurve3([[-0.33, -1.2, -0.12], [-0.3, -0.9, -0.1], [-0.2, -0.3, -0.095], [-0.11, 0.3, -0.09], [-0.1, 0.5, -0.16], [0.05, 0.6, -0.11], [0.4, 0.85, -0.095], [0.6, 0.95, -0.06]].map(p => new THREE.Vector3(...p)));
+    const t = new THREE.TubeGeometry(c, 90, 0.016, 6, false); t.userData.tone = 'dark'; out.push(fin(t, 'rubber'));
+    [[[-0.25, -1.22, 0], [-0.05, 0.45, 0], 0.3], [[-0.25, -1.22, 0], [-0.05, 0.45, 0], 0.7], [[-0.05, 0.45, 0], [0.5, 0.92, 0], 0.55]].forEach(([a, b, u]) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A).normalize(), p = A.clone().lerp(B, u);
+      const k = new THREE.TorusGeometry(0.082, 0.014, 6, 28); k.scale(1, 1.25, 1); k.translate(0, -0.02, 0);
+      k.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d));
+      const side = new THREE.Vector3(0, 0, -1).projectOnPlane(d).normalize();   // 夹子往后偏，把线一起包住
+      k.translate(p.x + side.x * 0.03, p.y + side.y * 0.03, p.z + side.z * 0.03); k.userData.tone = 'lime'; out.push(fin(k, 'satin')); }); }
   // 灯罩尾部灯座壳 + 散热槽
   { const h = new THREE.CylinderGeometry(0.17, 0.21, 0.16, 48); h.translate(0, 0.46, 0); shR(h); h.userData.tone = 'dark'; out.push(fin(h, 'satin'));
     for (let i = 0; i < 8; i++) { const v = rbox(0.012, 0.1, 0.03, 0, 0.46, 0.19, 'dark', 0.4); v.rotateY(i / 8 * Math.PI * 2); shR(v); out.push(fin(v, 'gloss')); } }
