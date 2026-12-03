@@ -90,6 +90,8 @@ const COL = {
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+canvas.addEventListener('webglcontextlost', e => e.preventDefault());   // 显卡上下文丢了：等它恢复后整页重载，不留黑屏
+canvas.addEventListener('webglcontextrestored', () => location.reload());
 const PR_U = { value: renderer.getPixelRatio() }, PR_UNIS = [PR_U];   // 所有点精灵共用，换屏时一起更新
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -783,6 +785,16 @@ const feet = new THREE.Group(); holder.add(feet);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
 const renderPass = new RenderPass(scene, camera);
 composer.addPass(renderPass);
+// 防闪屏：半浮点画面里偶有溢出/NaN 的像素（粒子叠加时），辉光会把它扩成大片黑块。进辉光前先把坏像素清掉、亮度夹住
+const safePass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      bool bad = any(isnan(c)) || any(isinf(c)) || c.r != c.r || c.g != c.g || c.b != c.b;
+      gl_FragColor = bad ? vec4(0.,0.,0.,1.) : vec4(clamp(c.rgb, 0., 32.), clamp(c.a, 0., 1.)); }`,
+});
+composer.addPass(safePass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.6, 0.9);
 composer.addPass(bloom);
 const finalPass = new ShaderPass({
@@ -897,8 +909,56 @@ const SHELF = [   // key, 标题, 英文副标, 版式, 字色, 封面底色（�
   ['mic', '配音', 'SIDE GIG · VOICE', 'v2', '#ffffff', '#0a140e', 1], ['clap', '视频剪辑', 'SIDE GIG · EDIT', 'v5', '#17201A', '#e6f1e0', 1],
 ];
 const shelfEl = $('shelf'), shWall = $('shWall');
-shWall.innerHTML = [0, 1].map(r => `<div class="sh-row">${SHELF.slice(r * 5, r * 5 + 5).map(([k, zh, en, v, c, bg, gig], j) =>
-  `<div class="card${['wrench', 'washer', 'clap'].includes(k) ? ' drop-art' : ''}" data-k="${k}" style="--c:${c};--bg:${bg};--d:${(r * 5 + j) * 70 + 250}ms"><img src="./assets/shelf/${k}.webp" alt="${zh}" loading="lazy" draggable="false"><i class="scrim"></i><i class="lip"></i><div class="t ${v}">${zh}<em>${en}</em></div>${gig ? '<div class="stk">在家<br>接单</div>' : ''}</div>`).join('')}</div>`).join('');
+// 封面动效：在原图上叠「裁切层」（同一张图按圆/矩形裁下一块，绕自身中心转、或在补底色块上移动）和少量 CSS 小元素，循环播放
+const FX = (() => {
+  let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const src = k => `./assets/shelf/${k}.webp`;
+  const C = (k, shape, o, anim, st = '') => `<img class="cr" src="${src(k)}" alt="" draggable="false" style="clip-path:${shape};transform-origin:${o};animation:${anim};${st}">`;
+  const P = (l, t, w, h, col, r = '50%') => `<i class="pt" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;background:${col};border-radius:${r};box-shadow:0 0 1.4cqw 1cqw ${col}"></i>`;
+  const ci = (r, x, y) => `circle(${r}% at ${x}% ${y}%)`;
+  const re = (x0, y0, x1, y1) => `inset(${y0}% ${100 - x1}% ${100 - y1}% ${x0}% round 2%)`;
+  const E = (cls, x, y, st = '') => `<i class="${cls}" style="left:${x}%;top:${y}%;${st}"></i>`;
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const BG = '#e3f4de';
+  return {
+    sofa: { html: k => P(3, 64, 16, 25, BG, '14%') + P(79, 64, 17, 25, BG, '14%') +
+        C(k, re(3, 64, 19, 89), '11% 76%', 'fx-arm 3.8s cubic-bezier(.6,0,.2,1) infinite', '--dx:-4%') +
+        C(k, re(79, 64, 96, 89), '88% 76%', 'fx-arm 3.8s cubic-bezier(.6,0,.2,1) infinite', '--dx:4%') +
+        C(k, re(21, 58, 79, 70), '50% 64%', 'fx-plop 3.8s infinite') +
+        [[19, 46, 4, -3], [14, 57, 4, 2], [82, 55, -4, 2], [88, 63, -4, 3]].map(([x, y, dx, dy], i) => P(x - 4.5, y - 4.5, 9, 9, BG) +
+          C(k, ci(5, x, y), `${x}% ${y}%`, `fx-screw 3.8s ${i * 0.12}s cubic-bezier(.6,0,.3,1) infinite`, `--dx:${dx}%;--dy:${dy}%`)).join('') +
+        C(k, ci(8, 86, 44), '86% 44%', 'fx-sw 1.9s ease-in-out infinite', '--a:-14deg;--b:10deg') },
+    wrench: { html: k => [[20, 40, 1], [80, 40, -1], [20, 82, -1], [80, 82, 1]].map(([x, y, s], i) =>
+          C(k, ci(16, x, y), `${x}% ${y}%`, `fx-sw 2.4s ${i * 0.3}s ease-in-out infinite`, `--a:${-12 * s}deg;--b:${12 * s}deg`)).join('') +
+        [[2, 33], [35, 65], [67, 98]].map(([a, b], i) => C(k, re(a, 57.5, b, 65.5), `${(a + b) / 2}% 61%`, `fx-drive .5s ${i * 0.17}s steps(2) infinite`)).join('') +
+        E('fx-glint', 0, 0) },
+    drop: { html: k => E('fx-glow', 50, 54, '--s:44%;animation:fx-flick 2.6s infinite') +
+        C(k, ci(15, 50, 54), '50% 54%', 'fx-sw 3s ease-in-out infinite', '--a:-5deg;--b:5deg') +
+        E('fx-drp', 50, 69) + many(3, i => E('fx-rip', 50, 83, `animation-delay:${0.77 + i * 0.25}s`)) },
+    lamp: { grp: 'fx-lamp 4.2s ease-in-out infinite', html: () => E('fx-glow', 50, 72, '--s:62%;animation:fx-hum 3.1s infinite') +
+        E('fx-glow', 50, 96, '--s:90%;opacity:.5;animation:fx-hum 3.1s .15s infinite') },
+    aircon: { html: k => C(k, ci(10, 12, 66), '12% 74%', 'fx-sw 3.2s ease-in-out infinite', '--a:-3deg;--b:3deg') +
+        C(k, ci(8, 85, 56), '85% 48%', 'fx-sw 2.7s .4s ease-in-out infinite', '--a:-4deg;--b:3deg') +
+        many(14, i => { const left = i % 2 === 0, a = (rnd() - 0.5) * 50 + (left ? -20 : 200); const d = 5 + rnd() * 9;
+          return E('fx-mist', left ? 42 : 66, left ? 48 : 52, `--dx:${(Math.cos(a / 57.3) * d).toFixed(1)}cqw;--dy:${(Math.sin(a / 57.3) * d - 2).toFixed(1)}cqw;animation-delay:${(rnd() * 1.6).toFixed(2)}s`); }) +
+        many(4, i => E('fx-cool', 36 + i * 9, 59, `animation-delay:${i * 0.45}s`)) },
+    washer: { grp: 'fx-shake 5s infinite', html: k => C(k, ci(13.4, 48, 66), '48% 66%', 'fx-wash 5s cubic-bezier(.5,0,.5,1) infinite') +
+        C(k, ci(4.6, 68, 40), '68% 40%', 'fx-knob 5s infinite') +
+        many(5, i => E('fx-bub', 40 + rnd() * 16, 70, `--s:${(1.6 + rnd() * 2).toFixed(1)}%;animation-delay:${(i * 0.6).toFixed(1)}s`)) },
+    spray: { grp: 'fx-breathe 6s ease-in-out infinite', html: () => E('fx-puff', 50, 50, '--dx:-1') + E('fx-puff', 50, 50, '--dx:1') +
+        many(9, i => E('fx-bub', 8 + rnd() * 84, 96, `--s:${(2 + rnd() * 3.5).toFixed(1)}%;--rise:-${(50 + rnd() * 40).toFixed(0)}cqw;animation-duration:${(4 + rnd() * 3).toFixed(1)}s;animation-delay:${(rnd() * 5).toFixed(1)}s`)) },
+    laptop: { html: () => E('fx-glow', 50, 76, '--s:60%;animation:fx-hum 2.4s infinite') + E('fx-glow', 16, 66, '--s:20%;animation:fx-hum 4s .7s infinite') +
+        [[37, 48], [42, 45], [50, 43], [62, 38], [70, 34], [76, 31]].map(([x, y], i) => E('fx-star', x, y, `animation-delay:${i * 0.37}s`)).join('') +
+        many(16, i => E('fx-spk', 38 + rnd() * 24, 78, `--dx:${((rnd() - 0.5) * 20).toFixed(1)}cqw;--rise:-${(22 + rnd() * 26).toFixed(0)}cqw;animation-delay:${(rnd() * 3).toFixed(2)}s;animation-duration:${(2.2 + rnd() * 1.6).toFixed(1)}s`)) },
+    mic: { html: () => E('fx-glow', 50, 42, '--s:40%;animation:fx-hum 1.3s infinite') +
+        `<div class="fx-wbox"><svg class="fx-wave" viewBox="0 0 400 100" preserveAspectRatio="none">${[[18, 0, 2.6, 1], [12, 40, 1.8, .75], [24, 90, 1.3, .55]].map(([amp, ph, w, o]) =>
+          `<path d="${many(41, i => `${i ? 'L' : 'M'}${i * 10} ${(50 + amp * Math.sin((i * 10 + ph) / 400 * Math.PI * 8)).toFixed(1)}`)}" stroke-width="${w}" opacity="${o}"/>`).join('')}</svg></div>` },
+    clap: { html: k => C(k, ci(12, 67, 78), '67% 78%', 'fx-sw .9s ease-in-out infinite', '--a:-7deg;--b:4deg') +
+        `<div class="fx-film"><div class="fx-reel">${many(2, () => ['sofa', 'drop', 'lamp', 'aircon', 'washer', 'spray'].map(x => `<b style="background-image:url(${src(x)})"></b>`).join(''))}</div><i class="fx-head"></i></div>` },
+  };
+})();
+shWall.innerHTML = [0, 1].map(r => `<div class="sh-row">${SHELF.slice(r * 5, r * 5 + 5).map(([k, zh, en, v, c, bg, gig], j) => { const fx = FX[k] || { html: () => '' };
+  return `<div class="card${['wrench', 'washer', 'clap'].includes(k) ? ' drop-art' : ''}" data-k="${k}" style="--c:${c};--bg:${bg};--d:${(r * 5 + j) * 70 + 250}ms"><div class="art"><div class="pic"><div class="grp"${fx.grp ? ` style="animation:${fx.grp}"` : ''}><img src="./assets/shelf/${k}.webp" alt="${zh}" draggable="false">${fx.html(k)}</div></div></div><i class="scrim"></i><i class="lip"></i><div class="t ${v}">${zh}<em>${en}</em></div>${gig ? '<div class="stk">在家<br>接单</div>' : ''}</div>`; }).join('')}</div>`).join('');
 let shelfPause = 0, shelfOpenAt = 0, shAcc = 0;
 function openShelf() {
   if (mode === 'shelf') return;
@@ -1185,7 +1245,9 @@ function tick() {
 // 展品连同展台整体上移一截，让台面前缘落在底部导航上方
 function liftView() { const xo = innerWidth < 800 ? 0 : THREE.MathUtils.clamp((1700 - innerWidth) * 0.28, 0, innerWidth / innerHeight < 1.5 ? 150 : 80); camera.setViewOffset(innerWidth, innerHeight, xo, innerHeight * 0.09, innerWidth, innerHeight); }   // 视口偏窄时展品整体左移，不贴进右侧正文
 liftView(); camera.updateProjectionMatrix();
+let lastSz = '';
 addEventListener('resize', () => {
+  const sz = innerWidth + 'x' + innerHeight + '@' + devicePixelRatio; if (sz === lastSz) return; lastSz = sz;   // 尺寸没变就不重建缓冲（重建那一帧画布会清空，看起来像闪屏）
   camera.aspect = innerWidth / innerHeight; liftView();
   camera.fov = innerWidth < 800 ? 48 : 34;
   camera.updateProjectionMatrix();
@@ -1213,4 +1275,4 @@ renderer.compile(scene, camera); renderer.compile(hero.scene, hero.camera);
 renderer.setRenderTarget(null);
 SOLIDS.forEach(g => (g.visible = false));
 tick();
-window.__wh = { go, setMode, openShelf, closeShelf, boxW: BOX.map(b => +(b.max.x - b.min.x).toFixed(2)), get fitK() { return fitK; }, get bA() { return bA; }, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };
+window.__wh = { scene, composer, bloom, renderer, get dbg() { return { progT: +progT.toFixed(3), idleT: +idleT.toFixed(2), cur, prev, az: +camAz.toFixed(3), el: +camEl.toFixed(3), r: +camR.toFixed(2), bA: +bA.toFixed(3) }; }, go, setMode, openShelf, closeShelf, boxW: BOX.map(b => +(b.max.x - b.min.x).toFixed(2)), get fitK() { return fitK; }, get bA() { return bA; }, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };
