@@ -316,6 +316,14 @@ function geoSofa() {
     ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.2, 6, 0.08); { const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const e = Math.max((P.getX(k) / 0.23) ** 2, (P.getY(k) / 0.21) ** 2); P.setZ(k, P.getZ(k) * (1 - 0.6 * e)); P.setX(k, P.getX(k) * (1 - 0.08 * (P.getY(k) / 0.21) ** 2)); } g.computeVertexNormals(); } g.rotateX(sx < 0 ? -0.28 : -0.2); g.rotateZ(sx < 0 ? -0.16 : 0.05); g.rotateY(sx < 0 ? 0.18 : -0.08); g.translate(sx * (sx < 0 ? 0.98 : 1.03), sx < 0 ? 0.2 : 0.24, sx < 0 ? -0.02 : -0.05); g.userData.tone = 'white'; return g; }),   // 抱枕：中间鼓、四边收薄，后仰微斜
     fin(box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4), 'satin'),   // 底框
   ];
+  // 抱枕一圈青柠滚边（沿前后片缝合的中缝走）+ 正中一颗压进去的包布扣，和抱枕同样的倾斜摆放
+  [-1, 1].forEach(sx => { const xf = g => { g.rotateX(sx < 0 ? -0.28 : -0.2); g.rotateZ(sx < 0 ? -0.16 : 0.05); g.rotateY(sx < 0 ? 0.18 : -0.08); g.translate(sx * (sx < 0 ? 0.98 : 1.03), sx < 0 ? 0.2 : 0.24, sx < 0 ? -0.02 : -0.05); return g; };
+    const w = 0.238, h = 0.218, r = 0.08, pts = [];
+    for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cy = (q < 2 ? 1 : -1) * (h - r);
+      for (let i = 0; i <= 5; i++) { const a = q * Math.PI / 2 + i / 5 * Math.PI / 2, y = cy + Math.sin(a) * r; pts.push(new THREE.Vector3((cx + Math.cos(a) * r) * (1 - 0.08 * (y / 0.21) ** 2), y, 0)); } }
+    const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.015, 6, true); t.userData.tone = 'lime'; out.push(fin(xf(t), 'cloth'));
+    const b = ball(0.026, 0, 0, 0, 'lime'); b.scale(1, 1, 0.45); b.translate(0, 0, 0.094); out.push(fin(xf(b), 'cloth'));
+    const d = new THREE.TorusGeometry(0.036, 0.007, 6, 24); d.scale(1, 1, 0.5); d.translate(0, 0, 0.09); d.userData.tone = 'white'; out.push(fin(xf(d), 'cloth')); });
   // 靠垫上的拉扣、坐垫边的滚边
   [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => { const b = ball(0.034, 0, 0, 0, 'lime'); b.scale(1, 1, 0.45); b.translate(x, i % 2 ? 0.3 : 0.12, -0.172); out.push(b); });   // 包布扣：同色软包、压进靠垫，不再像五金孔
   // 拉扣周围一圈压褶（暗环假凹陷）
