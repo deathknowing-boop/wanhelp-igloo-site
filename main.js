@@ -499,6 +499,12 @@ function geoLamp() {
       k.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d));
       const side = new THREE.Vector3(0, 0, -1).projectOnPlane(d).normalize();   // 夹子往后偏，把线一起包住
       k.translate(p.x + side.x * 0.03, p.y + side.y * 0.03, p.z + side.z * 0.03); k.userData.tone = 'lime'; out.push(fin(k, 'satin')); }); }
+  // 灯罩侧面调光手柄：镀铬底座片 + 镀铬短杆 + 青柠胶头（真建筑师台灯用它扳灯头角度）
+  { const y = -0.05, r = 0.2 + (0.39 - y) / 0.78 * 0.52;
+    const pl = new THREE.CylinderGeometry(0.05, 0.05, 0.016, 24); pl.rotateX(Math.PI / 2); pl.translate(0, y, r + 0.006); pl.userData.tone = 'white'; out.push(fin(shR(pl), 'chrome'));
+    const st = new THREE.CylinderGeometry(0.018, 0.022, 0.16, 16); st.rotateX(Math.PI / 2); st.translate(0, y, r + 0.09); st.userData.tone = 'white'; out.push(fin(shR(st), 'chrome'));
+    const kn = new THREE.SphereGeometry(0.048, 20, 14); kn.scale(1, 1, 1.35); kn.translate(0, y, r + 0.2); kn.userData.tone = 'lime'; out.push(fin(shR(kn), 'satin'));
+    const ring = new THREE.TorusGeometry(0.03, 0.006, 6, 24); ring.translate(0, y, r + 0.145); ring.userData.tone = 'white'; out.push(fin(shR(ring), 'chrome')); }
   // 灯罩尾部灯座壳 + 散热槽
   { const h = new THREE.CylinderGeometry(0.17, 0.21, 0.16, 48); h.translate(0, 0.46, 0); shR(h); h.userData.tone = 'dark'; out.push(fin(h, 'satin'));
     for (let i = 0; i < 8; i++) { const v = rbox(0.012, 0.1, 0.03, 0, 0.46, 0.19, 'dark', 0.4); v.rotateY(i / 8 * Math.PI * 2); shR(v); out.push(fin(v, 'gloss')); } }
