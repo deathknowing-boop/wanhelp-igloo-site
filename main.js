@@ -832,6 +832,14 @@ function geoMic() {
   { const th = -0.62, grp = [fin(rbox(0.05, 0.17, 0.02, 0, 0.38, 0.452, 'dark', 0.3), 'gloss'), fin(rbox(0.042, 0.045, 0.03, 0, 0.43, 0.46, 'white', 0.35), 'chrome')];
     [0.43, 0.38, 0.33].forEach((y, i) => { const t = new THREE.TorusGeometry(0.011, 0.003, 6, 20); t.translate(0.055, y, 0.452); t.userData.tone = i === 0 ? 'lime' : 'white'; grp.push(fin(t, i === 0 ? 'code' : 'codeW')); });
     grp.forEach(g => { g.rotateY(th); out.push(g); }); }
+  // 机身另一侧前方：3.5mm 耳机监听口（镀铬圈 + 亮黑孔 + 内里一圈拉丝钢触环）＋ 下方一枚白色耳机图标（弧形头梁 + 两只耳罩），整组贴弧面
+  { const th = 0.62, grp = [];
+    const ring = new THREE.TorusGeometry(0.03, 0.007, 10, 32); ring.translate(0, 0.42, 0.455); ring.userData.tone = 'white'; grp.push(fin(ring, 'chrome'));
+    const hole = cyl(0.024, 0.02, 0, 0.42, 0.448, 'dark', Math.PI / 2); grp.push(fin(hole, 'gloss'));
+    const tip = new THREE.TorusGeometry(0.012, 0.003, 6, 20); tip.translate(0, 0.42, 0.459); tip.userData.tone = 'white'; grp.push(fin(tip, 'steel'));
+    const arc = new THREE.TorusGeometry(0.022, 0.0035, 6, 24, Math.PI); arc.translate(0, 0.335, 0.452); arc.userData.tone = 'white'; grp.push(fin(arc, 'codeW'));
+    [-1, 1].forEach(sx => grp.push(fin(rbox(0.011, 0.02, 0.004, sx * 0.022, 0.33, 0.452, 'white', 0.4), 'codeW')));
+    grp.forEach(g => { g.rotateY(th); out.push(g); }); }
   // 立杆锁紧套：橡胶套上三道防滑槽 + 侧面一颗镀铬蝶形锁紧螺丝；底座顶面三圈车削纹
   [-0.86, -0.9, -0.94].forEach(y => { const t = new THREE.TorusGeometry(0.121, 0.006, 6, 40); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'dark'; out.push(fin(t, 'rubber')); });
   out.push(fin(rod(0.018, 0.018, [0.11, -0.9, 0.04], [0.2, -0.9, 0.07], 'white'), 'chrome'), fin(rbox(0.03, 0.1, 0.06, 0.215, -0.9, 0.075, 'white', 0.35), 'chrome'));
