@@ -502,22 +502,35 @@ function geoSpray() {
 }
 
 function geoLaptop() {
-  const out = [rbox(2.7, 0.12, 1.75, 0, -0.7, 0.2, 'white', 0.35), rbox(2.3, 0.02, 0.78, 0, -0.64, 0.0, 'dark', 0.4),
-    rbox(0.8, 0.02, 0.42, 0, -0.64, 0.7, 'mint', 0.4)];
-  // 一颗颗键帽
+  // 底座：银色铝壳 + 下沉的键盘区；键帽哑光深色，两颗青柠功能键
+  const out = [rbox(2.7, 0.12, 1.75, 0, -0.7, 0.2, 'white', 0.35), fin(rbox(2.3, 0.02, 0.8, 0, -0.643, 0.0, 'dark', 0.4), 'rubber'),
+    fin(rbox(0.86, 0.008, 0.46, 0, -0.637, 0.7, 'white', 0.4), 'satin')];   // 触控板：磨砂玻璃
   for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) {
     if (r === 4 && c > 3 && c < 10) continue;
-    out.push(keycap(0.13, 0.035, 0.12, -1.0 + c * 0.155, -0.615, -0.29 + r * 0.145, (r === 2 && c === 13) || (r === 0 && c === 0) ? 'lime' : 'white'));
+    const acc = (r === 2 && c === 13) || (r === 0 && c === 0);
+    out.push(fin(keycap(0.13, 0.03, 0.12, -1.0 + c * 0.155, -0.62, -0.29 + r * 0.145, acc ? 'lime' : 'dark'), 'satin'));
   }
-  out.push(keycap(0.9, 0.035, 0.12, -0.0 + 0.0, -0.615, -0.29 + 4 * 0.145, 'white'));   // 空格
-  [[-1.1, 0.95], [1.1, 0.95], [-1.1, -0.55], [1.1, -0.55]].forEach(([x, z]) => out.push(cyl(0.06, 0.03, x, -0.77, z, 'dark')));   // 脚垫
-  [-1.36, 1.36].forEach(x => out.push(rbox(0.04, 0.05, 0.14, x, -0.7, 0.3, 'dark', 0.3)));   // 侧面接口
-  const scr = [rbox(2.7, 1.7, 0.1, 0, 0, 0, 'green', 0.3), rbox(2.42, 1.42, 0.03, 0, 0.02, 0.055, 'mint', 0.3), ball(0.022, 0, 0.78, 0.055, 'dark')];
-  [[-0.6, 0.45, 0.9, 'lime'], [-0.45, 0.25, 1.0, 'white'], [-0.3, 0.05, 1.1, 'white'], [-0.55, -0.15, 0.6, 'lime'], [-0.4, -0.35, 0.95, 'white']]
-    .forEach(([x, y, w, tone]) => scr.push(rbox(w, 0.08, 0.04, x + w / 2 - 0.4, y, 0.08, tone, 0.45)));
-  scr.push(ball(0.16, 0.8, -0.3, 0.09, 'lime'));
+  out.push(fin(keycap(0.9, 0.03, 0.12, 0, -0.62, -0.29 + 4 * 0.145, 'dark'), 'satin'));   // 空格
+  // 键盘两侧扬声器孔
+  [-1.24, 1.24].forEach(x => { for (let r = 0; r < 12; r++) for (let c = 0; c < 3; c++) { const h = new THREE.CircleGeometry(0.009, 8); h.rotateX(-Math.PI / 2); h.translate(x + (c - 1) * 0.035, -0.639, -0.33 + r * 0.06 + (c % 2) * 0.03); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); } });
+  out.push(fin(rbox(0.16, 0.012, 0.012, 0, -0.69, 1.077, 'dark', 0.4), 'rubber'));   // 前沿开盖凹口
+  out.push(fin(ball(0.012, 1.05, -0.66, 1.07, 'lime'), 'led'));                    // 前沿电源指示灯
+  [[-1.1, 0.95], [1.1, 0.95], [-1.1, -0.55], [1.1, -0.55]].forEach(([x, z]) => out.push(fin(cyl(0.06, 0.03, x, -0.77, z, 'dark'), 'rubber')));   // 脚垫
+  [[-1.36, 0.1], [-1.36, 0.32], [1.36, 0.2]].forEach(([x, z], i) => out.push(fin(rbox(0.03, i === 2 ? 0.045 : 0.035, i === 2 ? 0.045 : 0.11, x, -0.7, z, 'dark', 0.3), 'gloss')));   // 侧面接口
+  // 屏幕：阳极氧化绿色顶盖、亮黑边框、自发光的屏，屏上一段带缩进的代码 + 光标
+  const scr = [fin(rbox(2.7, 1.7, 0.08, 0, 0, 0, 'green', 0.3), 'anod'), fin(rbox(2.6, 1.6, 0.02, 0, 0, 0.042, 'dark', 0.25), 'gloss'),
+    fin(rbox(2.42, 1.4, 0.01, 0, 0.03, 0.053, 'dark', 0.2), 'screen'), fin(ball(0.016, 0, 0.765, 0.05, 'dark'), 'gloss')];
+  const code = [[0, [[0.3, 'l'], [0.5, 'w']]], [1, [[0.2, 'w'], [0.6, 'l'], [0.25, 'w']]], [2, [[0.45, 'w'], [0.3, 'l']]], [2, [[0.3, 'l'], [0.55, 'w']]], [1, [[0.15, 'w']]],
+    [1, [[0.35, 'l'], [0.4, 'w'], [0.2, 'l']]], [2, [[0.6, 'w']]], [0, [[0.15, 'w']]]];
+  code.forEach(([ind, segs], li) => { let x = -1.05 + ind * 0.14; const y = 0.58 - li * 0.13;
+    out.push(); scr.push(fin(rbox(0.06, 0.035, 0.006, -1.13, y, 0.06, 'dark', 0.4), 'codeW'));   // 行号
+    segs.forEach(([w, t]) => { scr.push(fin(rbox(w * 0.82, 0.034, 0.006, (x + w / 2 + 1.05) * 0.82 - 1.05, y, 0.06, t === 'l' ? 'lime' : 'white', 0.45), t === 'l' ? 'code' : 'codeW')); x += w + 0.05; }); });
+  scr.push(fin(rbox(0.03, 0.08, 0.006, -1.05 + 0.14 + 0.2, 0.58 - 8 * 0.13, 0.06, 'lime', 0.3), 'code'));   // 光标
+  // 右侧 AI 对话窗：几条一左一右的气泡
+  scr.push(fin(rbox(0.78, 1.12, 0.006, 0.7, 0.03, 0.058, 'dark', 0.06), 'panel'));
+  [[0.42, 0.42, 'l', 1], [0.15, 0.5, 'w', -1], [-0.13, 0.36, 'l', 1], [-0.38, 0.55, 'w', -1]].forEach(([y, w, t, side]) => scr.push(fin(rbox(w, 0.15, 0.006, 0.7 + side * (0.33 - w / 2), y, 0.063, t === 'l' ? 'lime' : 'white', 0.35), t === 'l' ? 'code' : 'codeW')));
   scr.forEach(g => { g.translate(0, 0.86, 0); g.rotateX(-0.2); g.translate(0, -0.66, -0.62); out.push(g); });
-  out.push(rod(0.055, 0.055, [-1.0, -0.62, -0.62], [1.0, -0.62, -0.62], 'dark'));   // 转轴
+  { const h = new THREE.CylinderGeometry(0.055, 0.055, 2.1, 32); h.rotateZ(Math.PI / 2); h.translate(0, -0.64, -0.63); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); }   // 转轴
   return out.map(g => { g.translate(0, 0.2, 0.1); return g; });
 }
 function geoMic() {
@@ -626,6 +639,11 @@ const FIN = {
   led: { color: '#2a3a20', emissive: '#c8ff5a', emissiveIntensity: 2.2, roughness: 0.4, clearcoat: 0 },
   cloth: { metalness: 0, roughness: 0.92, clearcoat: 0, sheen: 0.6, sheenRoughness: 0.5 },
   bottle: { color: '#d4f0e2', metalness: 0, roughness: 0.12, transmission: 0.92, thickness: 0.35, ior: 1.46, attenuationColor: '#5fbf90', attenuationDistance: 0.9, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 1.2 },
+  anod: { metalness: 0.65, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 1.1 },
+  screen: { color: '#0c2219', emissive: '#123d2b', emissiveIntensity: 0.5, metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.2 },
+  panel: { color: '#17392b', emissive: '#22684a', emissiveIntensity: 0.35, metalness: 0, roughness: 0.2, clearcoat: 0 },
+  code: { color: '#2a3a20', emissive: '#c8ff5a', emissiveIntensity: 0.9, roughness: 0.4, clearcoat: 0 },
+  codeW: { color: '#30403a', emissive: '#dff5ea', emissiveIntensity: 0.75, roughness: 0.4, clearcoat: 0 },
   satin: { metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 },
 };
 function solidMat(tone, U, prof, fin) {
@@ -643,7 +661,7 @@ function solidMat(tone, U, prof, fin) {
   if (prof === 'water' && !fin) Object.assign(m, { transmission: 1, thickness: 1.4, ior: 1.33, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, attenuationColor: new THREE.Color('#4fb886'), attenuationDistance: 1.5, envMapIntensity: 1.3, specularIntensity: 1 }), m.color.set('#cdeedc'), m.thickness = 0.9;
   const F = FIN[fin];
   if (F) { const { color, emissive, attenuationColor, ...rest } = F; Object.assign(m, rest); if (attenuationColor) m.attenuationColor.set(attenuationColor); if (color) m.color.set(color); if (emissive) m.emissive.set(emissive); }
-  const peel = paint && !F ? 1 : prof === 'anod' && !F ? 0.5 : 0, brush = (fin === 'steel' || prof === 'anod') && !(F && fin !== 'steel') ? 1 : 0;
+  const peel = paint && !F ? 1 : prof === 'anod' && !F ? 0.5 : 0, brush = fin === 'steel' || fin === 'anod' || (prof === 'anod' && !F) ? 1 : 0;
   m.onBeforeCompile = sh => {
     sh.uniforms.uWeave = { value: fabric && (!F || fin === 'cloth') ? 1 : 0 }; sh.uniforms.uClean = { value: prof !== 'fabric' || F ? 1 : 0 }; sh.uniforms.uPeel = { value: peel }; sh.uniforms.uBrush = { value: brush }; sh.uniforms.uY0 = U.uY0; sh.uniforms.uY1 = U.uY1; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
