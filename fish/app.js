@@ -1,5 +1,5 @@
-import { createPond } from './pond.js?v=32';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=4';
+import { createPond } from './pond.js?v=33';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=5';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -507,6 +507,7 @@ setInterval(() => {
 // ───── 钓鱼 ─────
 const fishing = createFishing(pond, {
   toast, owner, say: (f, t, ms) => sayTag(f, t, ms), focusDefault: () => mine || visitor || null,
+  companion: () => (mine && !mine.egg && !mine.sleep ? mine : null),
   onCatch(c) {
     const F = S.fishing, key = c.npc ? 'npc:' + (c.npc.boss ? 'boss' : c.npc.mine ? 'mine' : c.npc.name) : c.sp.key;
     const e = F.dex[key] ||= { n: 0, max: 0, first: today() }; const isNew = e.n === 0; const isRecord = !isNew && c.cm > e.max;

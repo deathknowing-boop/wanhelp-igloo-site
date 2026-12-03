@@ -780,6 +780,7 @@ export function createPond(canvas) {
       if (best) { goal = best.position; speed = 3.4; chasing = true; }
       if (f.scare > 0) { f.scare -= dt; chasing = true; goal = tmpS.copy(pos).addScaledVector(f.scareDir, 6); speed = 6.5; }
       else if (ptr && f.curious && !dozy && tmp2.set(ptr.x, pos.y, ptr.z).distanceTo(pos) < 5) { goal = tmp2.set(ptr.x, 2.2, ptr.z); speed = 2.2; }
+      if (f.watch && !dozy && !chasing) { goal = tmpS.copy(f.watch).setY(pos.y); speed = 2.4; f.rest = 0; f.wander = 1; chasing = pos.distanceTo(goal) > 0.8; }
       const resting = f.m3 && !chasing && (f.rest > 0 || dozy);
       if (f.m3 && !chasing) f.rest -= dt;
       f.wander -= dt;

@@ -234,10 +234,11 @@ export function createFishing(pond, ui) {
   function exit() {
     if (!on) return; if (st === 'fight' || st === 'landed' || st === 'yank') return ui.toast('先把手上这条处理完');
     on = false; root.visible = false; bob.visible = false; hud.classList.add('hidden'); card.classList.add('hidden'); cleanupCatch(true);
-    if (lineMesh) lineMesh.visible = false; set('off'); document.body.classList.remove('fishing'); pond.setZoom(1); pond.setFocus(ui.focusDefault());
+    if (lineMesh) lineMesh.visible = false; set('off'); const cp = ui.companion && ui.companion(); if (cp) cp.watch = null; document.body.classList.remove('fishing'); pond.setZoom(1); pond.setFocus(ui.focusDefault());
   }
 
   // 选这一竿会钓到什么
+  function cheer(lines, chance = 1) { const c = ui.companion && ui.companion(); if (c && !c.hooked && !c.sleep && Math.random() < chance) ui.say(c, pick(lines), 1800); }
   function rollCatch(isHot) {
     if (isHot) { const a = rollCatch(false), b = rollCatch(false); const rr = x => x.npc ? 2.5 : x.sp.junk ? 0 : x.sp.rar; return rr(a) >= rr(b) ? a : b; }
     const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.sleep && !f.held && !f.falling && !f.hooked);
@@ -342,7 +343,7 @@ export function createFishing(pond, ui) {
     if (st === 'cast') { const k = Math.min(tSt / 0.7, 1); bobPos.lerpVectors(castFrom, bobGoal, k); bobPos.y += Math.sin(k * Math.PI) * 3.2;
       if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z);
         tipText(isHot ? '抛进鱼群了！鱼很快会来…' : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot); forced = null; prepCatch(catchObj);
-        if (isHot) { catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + 4); } } }
+        if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + 4); } } }
     if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0; } }
     if (st === 'approach') {
       if (npc) { // 大肥鱼游过来咬
@@ -358,8 +359,8 @@ export function createFishing(pond, ui) {
       if (nextNib < 0) { if (nibbles-- > 0) { bobDip = 0.13; addR(bobPos, 0.4); sfx.nibble(); nextNib = rand(0.5, 1.3); if (npc) npc.thrash = 0.15; }
         else { set('bite'); biteWin = catchObj.sp?.junk ? 1.1 : catchObj.npc?.boss ? 0.55 : rand(0.6, 0.9) * (catchObj.sp?.rar >= 3 ? 0.85 : 1); bobDip = 0.55; addR(bobPos, 1.5); splash(bobPos, 10, 0.7);
           sfx.bite(); alertOn(true); pond.shake(0.25); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(60); tipText('');
-          if (npc) { npc.thrash = 0.6; ui.say(npc, '啊呜！', 1200); } } } }
-    if (st === 'bite' && tSt > biteWin) { alertOn(false); shadowMat.opacity = 0; sfx.lose(); if (npc) { ui.say(npc, '饵我吃了，拜拜～', 2000); release(npc); npc = null; } reelIn(catchObj.sp?.junk ? '钩子松了' : '鱼把饵吃了跑掉了…'); }
+          if (npc) { npc.thrash = 0.6; ui.say(npc, '啊呜！', 1200); } else cheer(['咬了咬了！快点！', '就是现在！', '沉了沉了！']); } } }
+    if (st === 'bite' && tSt > biteWin) { alertOn(false); shadowMat.opacity = 0; sfx.lose(); if (npc) { ui.say(npc, '饵我吃了，拜拜～', 2000); release(npc); npc = null; } reelIn(catchObj.sp?.junk ? '钩子松了' : '鱼把饵吃了跑掉了…'); cheer(['慢了一点点！', '浮漂沉下去就要点呀'], 0.8); }
     // 浮漂：轻晃、轻啄下沉、咬钩时沉下去
     bobDip = damp(bobDip, 0, 7, dt);
     if (st === 'wait' || st === 'approach' || st === 'nibble' || st === 'bite') {
@@ -376,6 +377,11 @@ export function createFishing(pond, ui) {
     if (st === 'yank') yank(dt, t);
     if (st === 'landed') landed(dt, t);
     if (st === 'gone') { if (tSt > 0.1) { set('idle'); tipText(IDLE_TIP); } }
+    // 自己的鱼来围观：游到浮漂 / 正在拉的鱼旁边（靠岸那侧），不挡线
+    const comp = ui.companion && ui.companion();
+    if (comp && !comp.hooked) { const watching = ['wait', 'approach', 'nibble', 'bite', 'fight'].includes(st);
+      if (watching) { const at = st === 'fight' ? fishPos : bobPos; tmp2.copy(base).sub(at).setY(0).normalize(); comp.watch = (comp.watch || new THREE.Vector3()).copy(at).addScaledVector(tmp2, 2.6).add(tmp.set(-tmp2.z, 0, tmp2.x).multiplyScalar(1.6)); }
+      else comp.watch = null; }
 
     // 鱼线
     let end;
@@ -464,7 +470,7 @@ export function createFishing(pond, ui) {
     if (why !== 'snap') { bobPos.copy(fishPos).setY(SURF); bob.position.copy(bobPos); bob.visible = true; }
     if (npc) { ui.say(npc, why === 'snap' ? '嘿嘿，线断了！' : '溜了溜了～', 2200); release(npc); npc = null; }
     if (prey) { const m = prey; prey = null; escapeAnim(m); }
-    ui.onLose && ui.onLose(why); pond.setZoom(1); pond.setFocus(ui.focusDefault()); set(why === 'snap' ? 'gone' : 'reel'); if (why === 'snap') { tipText(IDLE_TIP); }
+    ui.onLose && ui.onLose(why); cheer(why === 'snap' ? ['线断了……下次轻点拉', '太用力啦'] : ['跑了……下次一定！', '差一点点！'], 1); pond.setZoom(1); pond.setFocus(ui.focusDefault()); set(why === 'snap' ? 'gone' : 'reel'); if (why === 'snap') { tipText(IDLE_TIP); }
     catchObj = null;
   }
   function escapeAnim(m) { let k = 0; const dir = new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize();
