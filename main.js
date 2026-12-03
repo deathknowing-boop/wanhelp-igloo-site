@@ -551,6 +551,12 @@ function geoLamp() {
   // 底座上沿一道青柠描线，压圈外一圈车削细纹
   { const t = new THREE.TorusGeometry(0.625, 0.006, 6, 96); t.rotateX(Math.PI / 2); t.translate(-0.25, -1.222, 0); t.userData.tone = 'lime'; out.push(fin(t, 'paint')); }
   { const t = new THREE.TorusGeometry(0.53, 0.004, 4, 96); t.rotateX(Math.PI / 2); t.translate(-0.25, -1.221, 0); t.userData.tone = 'white'; out.push(fin(t, 'chrome')); }
+  // 底座正面斜壁上贴一块亮黑铭牌（顺着锥面弯），印一道青柠字线 + 一道白色规格字线，两端各一颗镀铬铆钉
+  { const sec = (dr, h, y, t0, w, tone, f) => { const g = new THREE.CylinderGeometry(0.67 - (y + h / 2) * 0.625 + dr, 0.67 - (y - h / 2) * 0.625 + dr, h, 16, 1, true, t0, w); g.translate(-0.25, -1.3 + y, 0); g.userData.tone = tone; out.push(fin(g, f)); };
+    sec(0.004, 0.085, 0, -0.12, 0.42, 'dark', 'gloss');
+    sec(0.007, 0.016, 0.017, -0.04, 0.2, 'lime', 'code');
+    sec(0.007, 0.01, -0.018, -0.04, 0.27, 'white', 'codeW');
+    [-0.09, 0.27].forEach(t => { const r = 0.67 + 0.006, b = ball(0.011, 0, 0, 0, 'white'); b.translate(-0.25 + r * Math.sin(t), -1.3, r * Math.cos(t)); out.push(fin(b, 'chrome')); }); }
   // 电线出线处的胶质护套
   out.push(fin(rod(0.045, 0.032, [-0.5, -1.3, -0.24], [-0.68, -1.33, -0.36], 'dark'), 'rubber'));
   // 关节旋钮：阳极青柠
