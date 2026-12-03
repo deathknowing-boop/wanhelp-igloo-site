@@ -588,6 +588,9 @@ function geoSpray() {
   // 喷头侧面一块亮黑铭牌，印一道青柠字线；顶面后段防滑横纹
   [1, -1].forEach(sz => { out.push(fin(rbox(0.34, 0.13, 0.008, 0.44, 1.0, sz * 0.211, 'dark', 0.4), 'gloss'), fin(rbox(0.2, 0.022, 0.004, 0.41, 1.0, sz * 0.216, 'lime', 0.4), 'code')); });
   for (let i = 0; i < 6; i++) out.push(fin(rbox(0.022, 0.014, 0.26, -0.18 + i * 0.06, 1.171, 0, 'green', 0.4), 'satin'));
+  // 标签下缘也收一道青柠窄边；标签下方瓶身左前侧一排压印刻度（长短交替）
+  { const t = new THREE.CylinderGeometry(0.578, 0.578, 0.014, 80, 1, true); t.translate(0, -0.855, 0); t.userData.tone = 'lime'; out.push(t); }
+  for (let i = 0; i < 5; i++) { const g = rbox(i % 2 ? 0.05 : 0.09, 0.008, 0.006, (i % 2 ? 0.05 : 0.09) / 2 - 0.02, -0.93 - i * 0.06, 0.562, 'white', 0.4); g.rotateY(-0.45); out.push(fin(g, 'satin')); }
   // 喷头侧面开关旋钮：ON/OFF 两档小凸点
   [0.06, -0.06].forEach((dz, i) => { const k = cyl(0.012, 0.01, 0.955, 1.02 + (i ? -0.04 : 0.04), dz, i ? 'dark' : 'lime'); k.rotateZ(0); out.push(fin(k, 'satin')); });
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
