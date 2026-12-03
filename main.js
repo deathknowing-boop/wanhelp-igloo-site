@@ -567,6 +567,11 @@ function geoAircon() {
   out.push(fin(rbox(1.98, 0.36, 0.02, 0, 0.46, 0.392, 'dark', 0.3), 'rubber'), fin(rbox(1.92, 0.32, 0.01, 0, 0.46, 0.398, 'white', 0.3), 'steel'));
   for (let i = 0; i < 6; i++) { const g = new RoundedBoxGeometry(1.92, 0.02, 0.045, 4, 0.008); g.rotateX(0.27); g.translate(0, 0.6 - i * 0.056, 0.41); g.userData.tone = 'green'; out.push(g); }
   [-0.98, 0.98].forEach(x => out.push(rbox(0.06, 0.38, 0.06, x, 0.46, 0.405, 'green', 0.35)));
+  // 滤网拉手：两张滤网下沿各伸出一片白色拉片（三道防滑棱 + 一枚朝上的青柠箭头），真机清洗时就捏这里把滤网往上抽
+  [-0.5, 0.5].forEach(x => { out.push(fin(rbox(0.17, 0.06, 0.022, x, 0.292, 0.432, 'white', 0.3), 'satin'));
+    for (let i = 0; i < 3; i++) out.push(fin(rbox(0.012, 0.036, 0.006, x - 0.05 + i * 0.022, 0.292, 0.445, 'dark', 0.4), 'rubber'));
+    const a = new THREE.ExtrudeGeometry(shapeFromPts([[-0.022, -0.014], [0.022, -0.014], [0, 0.018]]), { depth: 0.004, bevelEnabled: false });
+    a.translate(x + 0.045, 0.292, 0.443); a.userData.tone = 'lime'; out.push(fin(a, 'anod')); });
   // 顶部进风口：一排细槽
   out.push(fin(rbox(1.9, 0.012, 0.44, 0, 0.723, -0.02, 'dark', 0.4), 'rubber'));
   for (let i = 0; i < 9; i++) out.push(rbox(1.9, 0.016, 0.022, 0, 0.73, -0.21 + i * 0.048, 'green', 0.4));
