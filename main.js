@@ -336,10 +336,17 @@ function geoSofa() {
       for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, -0.18 + cy + Math.sin(a) * r, 0.655)); } }
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.016, 8, true); g.userData.tone = 'green'; out.push(g); });
   // 左扶手上搭一条针织毯：顶面一块 + 外侧垂下一块 + 卷边，垂下部分两道青柠条纹
-  out.push(fin(rbox(0.42, 0.035, 0.72, -1.42, 0.2, 0.12, 'white', 0.45), 'cloth'), fin(rbox(0.035, 0.5, 0.72, -1.61, -0.04, 0.12, 'white', 0.45), 'cloth'));
-  { const g = new THREE.CylinderGeometry(0.035, 0.035, 0.72, 20); g.rotateX(Math.PI / 2); g.translate(-1.6, 0.185, 0.12); g.userData.tone = 'white'; out.push(fin(g, 'cloth')); }
-  [-0.16, -0.22].forEach(y => out.push(fin(rbox(0.04, 0.025, 0.722, -1.612, y, 0.12, 'lime', 0.4), 'cloth')));
-  [-0.27, -0.12, 0.03, 0.18, 0.33, 0.48].forEach(z => out.push(fin(rbox(0.012, 0.05, 0.012, -1.62, -0.31, z, 'white', 0.4), 'cloth')));   // 流苏
+  { // 一整片顺着扶手顶面绕过外角垂下的毯子（中线偏移出厚度后挤出），不再是两块板拼接
+    const c = [], t = 0.032, R = 0.09, cx = -1.58 + R, cy = 0.18 - R;
+    for (let i = 0; i <= 6; i++) c.push([-1.3 + (cx + 0.02 - -1.3) * i / 6, 0.18 + t / 2 - 0.006 * Math.sin(i / 6 * Math.PI)]);
+    for (let i = 1; i <= 10; i++) { const a = Math.PI / 2 + i / 10 * Math.PI / 2; c.push([cx + 0.02 + Math.cos(a) * (R + 0.02 + t / 2), cy + Math.sin(a) * (R + t / 2)]); }
+    for (let i = 1; i <= 8; i++) c.push([-1.58 - t / 2 - 0.02 - 0.012 * Math.sin(i / 8 * Math.PI), cy - (cy + 0.3) * i / 8]);
+    const N = c.map((p, i) => { const a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [-dy / l, dx / l]; });
+    const pts = [...c.map((p, i) => [p[0] + N[i][0] * t / 2, p[1] + N[i][1] * t / 2]), ...c.map((p, i) => [p[0] - N[i][0] * t / 2, p[1] - N[i][1] * t / 2]).reverse()];
+    const g = new THREE.ExtrudeGeometry(shapeFromPts(pts), { depth: 0.72, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 3, curveSegments: 8 });
+    g.translate(0, 0, 0.12 - 0.36); g.userData.tone = 'white'; out.push(fin(g, 'cloth')); }
+  [-0.12, -0.18].forEach(y => out.push(fin(rbox(0.02, 0.03, 0.75, -1.645, y, 0.12, 'lime', 0.4), 'cloth')));
+  [-0.27, -0.12, 0.03, 0.18, 0.33, 0.48].forEach(z => out.push(fin(rbox(0.012, 0.07, 0.012, -1.635, -0.34, z, 'white', 0.4), 'cloth')));   // 流苏
   return out.map(g => { g.translate(0, 0.25, 0); g.scale(1.05, 1.25, 1.05); return g; });
 }
 function geoWrench() {
