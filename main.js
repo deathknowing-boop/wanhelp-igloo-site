@@ -706,6 +706,10 @@ function geoMic() {
   });
   // 正面指示灯：深色胶圈包住
   const bez = new THREE.TorusGeometry(0.062, 0.013, 12, 48); bez.translate(0, 0.39, 0.445); bez.userData.tone = 'dark'; bez.userData.fin = 'rubber'; out.push(bez);
+  // 机身侧前方：指向性拨档开关（亮黑槽 + 镀铬拨块）＋ 旁边三颗档位标记（心形/8字/全向），整组贴着机身弧面
+  { const th = -0.62, grp = [fin(rbox(0.05, 0.17, 0.02, 0, 0.38, 0.452, 'dark', 0.3), 'gloss'), fin(rbox(0.042, 0.045, 0.03, 0, 0.43, 0.46, 'white', 0.35), 'chrome')];
+    [0.43, 0.38, 0.33].forEach((y, i) => { const t = new THREE.TorusGeometry(0.011, 0.003, 6, 20); t.translate(0.055, y, 0.452); t.userData.tone = i === 0 ? 'lime' : 'white'; grp.push(fin(t, i === 0 ? 'code' : 'codeW')); });
+    grp.forEach(g => { g.rotateY(th); out.push(g); }); }
   // 立杆锁紧套：橡胶套上三道防滑槽 + 侧面一颗镀铬蝶形锁紧螺丝；底座顶面三圈车削纹
   [-0.86, -0.9, -0.94].forEach(y => { const t = new THREE.TorusGeometry(0.121, 0.006, 6, 40); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'dark'; out.push(fin(t, 'rubber')); });
   out.push(fin(rod(0.018, 0.018, [0.11, -0.9, 0.04], [0.2, -0.9, 0.07], 'white'), 'chrome'), fin(rbox(0.03, 0.1, 0.06, 0.215, -0.9, 0.075, 'white', 0.35), 'chrome'));
