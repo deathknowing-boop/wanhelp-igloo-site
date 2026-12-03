@@ -791,6 +791,12 @@ function geoClap() {
   out.push(fin(rod(0.026, 0.012, [1.2, -1.05, 0.04], [1.2, -1.1, 0.04], 'dark'), 'rubber'));
   out.push(fin(rbox(0.03, 0.2, 0.018, 1.2, -0.33, 0.1, 'white', 0.4), 'chrome'));
   [[-1.05, 0.25], [1.05, 0.25], [-1.05, -1.07], [1.05, -1.07]].forEach(([x, y]) => out.push(fin(cyl(0.035, 0.02, x, y, 0.085, 'white', Math.PI / 2), 'chrome')));   // 角钉
+  // 笔绳：板右侧边打一个镀铬气眼，一根黑色弹力绳垂下来系到笔帽顶，绳头一颗小结（真场记板防丢笔的做法）
+  { const e = new THREE.TorusGeometry(0.03, 0.009, 8, 24); e.rotateY(Math.PI / 2); e.translate(1.152, 0.12, 0); e.userData.tone = 'white'; out.push(fin(e, 'chrome')); }
+  out.push(fin(cyl(0.021, 0.01, 1.147, 0.12, 0, 'dark'), 'rubber'));
+  { const c = new THREE.CatmullRomCurve3([[1.16, 0.12, 0.0], [1.26, 0.09, 0.03], [1.33, -0.02, 0.07], [1.3, -0.11, 0.06], [1.22, -0.142, 0.045], [1.2, -0.148, 0.04]].map(p => new THREE.Vector3(...p)));
+    const t = new THREE.TubeGeometry(c, 40, 0.008, 5, false); t.userData.tone = 'dark'; out.push(fin(t, 'rubber'));
+    out.push(fin(ball(0.016, 1.2, -0.148, 0.04, 'dark'), 'rubber')); }
   // 拍板：白底 + 斜纹（平行四边形挤出）
   const stripe = (x0) => { const sh = new THREE.Shape(), w = 0.22, k = 0.16;
     sh.moveTo(x0 - w / 2 - k, -0.15); sh.lineTo(x0 + w / 2 - k, -0.15); sh.lineTo(x0 + w / 2 + k, 0.15); sh.lineTo(x0 - w / 2 + k, 0.15); sh.closePath();
