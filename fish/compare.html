@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥鱼 v1 / v2 对比</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef3ee;font:14px/1.4 -apple-system,"PingFang SC",sans-serif;color:#1b2a22;overflow:hidden}
+  #wrap{display:grid;grid-template-columns:1fr 1fr;height:calc(100% - 64px)}
+  .pane{position:relative;border-right:1px solid #d5e0d8}
+  .pane:last-child{border-right:0}
+  .pane canvas{width:100%;height:100%;display:block}
+  .lab{position:absolute;left:16px;top:14px;background:#fff;border-radius:10px;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .lab b{font-size:16px}
+  .lab small{display:block;color:#5d6e64;margin-top:2px}
+  #bar{height:64px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff;border-top:1px solid #d5e0d8;padding:0 12px;box-sizing:border-box}
+  #bar button{border:1px solid #cfdcd3;background:#f6faf7;border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit}
+  #bar button.on{background:#17201A;color:#fff;border-color:#17201A}
+  #tip{color:#5d6e64;margin-left:8px}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="wrap">
+  <div class="pane"><canvas id="a"></canvas><div class="lab"><b>v1 · 打勾版原样</b><small>头发到膝盖，尾巴和耳鳍原大小</small></div></div>
+  <div class="pane"><canvas id="b"></canvas><div class="lab"><b>v2 · 现在鱼塘里用的</b><small>头发收到腰、后发收薄、尾巴和耳鳍放大 1.5 倍</small></div></div>
+</div>
+<div id="bar"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const NAMES = { idle: '待机', swim: '游泳', greet_01: '打招呼', heart_pose: '比心', cheer: '欢呼', dance_01: '跳舞', wave_goodbye_01: '挥手', bow: '鞠躬', laugh_01: '大笑', sing_01: '唱歌', look_around: '张望' };
+const views = [];
+let cur = 'idle', spin = true;
+
+function makeView(canvas, url) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef3ee');
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.4;
+  scene.add(new THREE.HemisphereLight('#ffffff', '#b9cbbf', 1.1));
+  const sun = new THREE.DirectionalLight('#fff6e8', 1.6); sun.position.set(2, 4, 3); scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(0.7, 48), new THREE.MeshStandardMaterial({ color: '#dfe9e2' }));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50); camera.position.set(0, 0.62, 2.3);
+  const ctl = new OrbitControls(camera, canvas); ctl.target.set(0, 0.47, 0); ctl.enableDamping = true; ctl.minDistance = 0.6; ctl.maxDistance = 5;
+  const v = { renderer, scene, camera, ctl, canvas, mixer: null, acts: {}, root: new THREE.Group() };
+  scene.add(v.root);
+  new GLTFLoader().load(url, g => {
+    v.root.add(g.scene); v.mixer = new THREE.AnimationMixer(g.scene);
+    for (const c of g.animations) v.acts[c.name] = v.mixer.clipAction(c);
+    play(v, cur); if (views.every(x => x.mixer)) buildBar();
+  });
+  views.push(v); return v;
+}
+function play(v, name) {
+  for (const k in v.acts) v.acts[k].stop();
+  const a = v.acts[name]; if (a) { a.reset().play(); }
+}
+function buildBar() {
+  const bar = document.getElementById('bar'); bar.innerHTML = '';
+  const names = Object.keys(views[0].acts).filter(n => NAMES[n]).sort((a, b) => Object.keys(NAMES).indexOf(a) - Object.keys(NAMES).indexOf(b));
+  for (const n of names) { const b = document.createElement('button'); b.textContent = NAMES[n]; if (n === cur) b.className = 'on';
+    b.onclick = () => { cur = n; views.forEach(v => play(v, n)); [...bar.querySelectorAll('button[data-a]')].forEach(x => x.classList.toggle('on', x === b)); };
+    b.dataset.a = n; bar.appendChild(b); }
+  const s = document.createElement('button'); s.textContent = '自动转圈：开'; s.className = 'on';
+  s.onclick = () => { spin = !spin; s.textContent = '自动转圈：' + (spin ? '开' : '关'); s.classList.toggle('on', spin); }; bar.appendChild(s);
+  const t = document.createElement('span'); t.id = 'tip'; t.textContent = '拖动任一边转视角，两边同步'; bar.appendChild(t);
+}
+
+const A = makeView(document.getElementById('a'), './assets/dafeiyu.glb');
+const B = makeView(document.getElementById('b'), './assets/dafeiyu-v2.glb');
+// 两边视角同步：谁在被拖就以谁为准
+let lead = A;
+for (const v of views) v.ctl.addEventListener('start', () => { lead = v; spin = false; const s = [...document.querySelectorAll('#bar button')].pop(); if (s) { s.textContent = '自动转圈：关'; s.classList.remove('on'); } });
+
+const clock = new THREE.Clock();
+function resize() { for (const v of views) { const w = v.canvas.clientWidth, h = v.canvas.clientHeight; v.renderer.setSize(w, h, false); v.camera.aspect = w / h; v.camera.updateProjectionMatrix(); } }
+addEventListener('resize', resize); resize();
+(function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (spin) { for (const v of views) v.root.rotation.y += dt * 0.5; }
+  lead.ctl.update();
+  for (const v of views) if (v !== lead) { v.camera.position.copy(lead.camera.position); v.camera.quaternion.copy(lead.camera.quaternion); v.ctl.target.copy(lead.ctl.target); }
+  for (const v of views) { v.mixer && v.mixer.update(dt); v.renderer.render(v.scene, v.camera); }
+})();
+</script>
+</body>
+</html>
