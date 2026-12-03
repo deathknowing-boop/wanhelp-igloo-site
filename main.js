@@ -410,6 +410,14 @@ function geoWrench() {
     const r = new THREE.TorusGeometry(0.1, 0.018, 10, 40); r.translate(0, -0.95, C.z + sd * (zf - 0.005)); r.userData.tone = 'lime'; out.push(fin(r, 'anod'));   // 挂孔护圈
     { const cv = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, C.z + sd * (zf - 0.004))), true, 'centripetal'); const e = new THREE.TubeGeometry(cv, 140, 0.011, 4, true); e.userData.tone = 'white'; out.push(fin(e, 'chrome')); }   // 外轮廓抛光倒角：沿整圈边缘一道镀铬亮线，像锻打后抛出来的斜边
   });
+  // 手柄两侧窄面：锻造工字槽（深色拉丝钢凹槽 + 上下两道镀铬棱线），左侧槽底再压一道青柠阳极细线
+  //   左侧窄面因头部弧线收尾点略外，是一条微斜线：按真实斜率把槽条转过去贴面
+  { const tl = pts[pts.findIndex(q => q[1] === -1.05) - 1], k = (tl[0] + hw) / (tl[1] + 1.05);
+    [-1, 1].forEach(sx => { const rz = sx < 0 ? -Math.atan(k) : 0, x = sx < 0 ? -hw + k * 0.63 - 0.072 : hw + 0.072;
+      const P = (g, dx) => g.rotateZ(rz).translate(x + dx, -0.42, 0);
+      out.push(fin(P(rbox(0.008, 1.0, 0.17, 0, 0, C.z, 'dark', 0.3), 0), 'steel'));
+      [-1, 1].forEach(sz => out.push(fin(P(rbox(0.01, 1.02, 0.012, 0, 0, C.z + sz * 0.092, 'white', 0.004), sx * 0.002), 'chrome')));
+      if (sx < 0) out.push(fin(P(rbox(0.006, 0.8, 0.018, 0, 0, C.z, 'lime', 0.004), -0.004), 'anod')); }); }
   [-1, 1].forEach(sx => out.push(fin(rbox(0.03, 0.38, 0.46, sx * 0.1, cy + 0.24, C.z, 'white', 0.3), 'chrome')));   // 开口两侧夹持面
   out.push(fin(rbox(0.2, 0.03, 0.46, 0, cy + 0.055, C.z, 'white', 0.3), 'chrome'));
   // 开口里卡着一颗 17 号六角螺母：对边正好贴住两侧夹持面，中间穿一截带螺纹的螺栓，两头露出来
