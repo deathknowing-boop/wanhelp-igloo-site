@@ -399,7 +399,7 @@ function catchShare(c) {
     g.textAlign = 'left'; g.fillStyle = '#17201A'; g.font = '34px -apple-system,"PingFang HK",sans-serif'; g.globalAlpha = .75;
     const desc = c.npc ? (c.npc.boss ? '塘主本鱼。传说钓到塘主会被扣一个月饲料。' : `${name}正在上班，被我钓上来了。放回去了，别告诉它老板。`) : sp.desc;
     let y = 1150; for (const line of wrap(g, desc, W - 240)) { g.fillText(line, 120, y); y += 52; } g.globalAlpha = 1;
-    g.font = '26px Menlo,monospace'; g.globalAlpha = .55; g.fillText(`鱼篓 ${F.total} 次 · 图鉴 ${FISH_ALL.filter(x => !x.junk && F.dex[x.key]).length}/${FISH_ALL.filter(x => !x.junk).length}`, 120, y + 6); g.globalAlpha = 1;
+    g.font = '26px Menlo,monospace'; g.globalAlpha = .55; g.fillText(`钓手 Lv.${anglerLv()} · 鱼篓 ${F.total} 次 · 图鉴 ${FISH_ALL.filter(x => !x.junk && F.dex[x.key]).length}/${FISH_ALL.filter(x => !x.junk).length}`, 120, y + 6); g.globalAlpha = 1;
     g.fillStyle = '#C9F55A'; round(g, 110, H - 200, W - 220, 90, 45); g.fill();
     g.fillStyle = '#17201A'; g.font = '700 32px -apple-system,"PingFang HK",sans-serif'; g.textAlign = 'center'; g.fillText('来 Wanhelp 鱼塘钓一竿 → 也能领一条会打工的大肥鱼', W / 2, H - 143);
     const url = cv.toDataURL('image/png');
