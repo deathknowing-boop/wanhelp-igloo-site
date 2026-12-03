@@ -435,7 +435,7 @@ export function createPond(canvas) {
       f.wander -= dt;
       if (!chasing && !resting && (f.wander < 0 || pos.distanceTo(f.target) < 1)) {
         newTarget(f);
-        if (f.m3 && Math.random() < 0.75) { f.rest = rand(5, 11); const l = ACTS[f.boss ? 'boss' : f.job] || ACTS.eat; f.restAct = l[Math.random() * l.length | 0]; }
+        if (f.m3 && Math.random() < 0.3) { f.rest = rand(4, 8); const l = ACTS[f.boss ? 'boss' : f.job] || ACTS.eat; f.restAct = l[Math.random() * l.length | 0]; }
       }
       if (resting) { tmp.set(0, 0, 0); }
       else { tmp.copy(goal).sub(pos); const d = tmp.length();
@@ -458,17 +458,19 @@ export function createPond(canvas) {
         // 状态：一次性表演 > 游泳 > 原地表演 / 待机
         if (f.mode === 'shot') { f.shot -= dt; if (f.shot <= 0) f.mode = ''; }
         if (f.mode !== 'shot') {
-          const want = v > (f.mode === 'swim' ? 0.45 : 0.8) ? 'swim' : f.rest > 0 && f.restAct ? f.restAct : (f.boss ? 'standing_relax' : 'idle');
+          // 平时都是游泳姿态（慢下来也在原地划水），只有停下表演时才站起来
+          const want = f.rest > 0 && f.restAct && v < 0.8 ? f.restAct : 'swim';
           if (want !== f.curName) play(f, want, want === 'swim' || f.mode === 'swim' ? 0.5 : 0.6);
           f.mode = want === 'swim' ? 'swim' : 'stand';
         }
-        if (f.acts.swim) f.acts.swim.timeScale = 0.8 + Math.min(v, 3) * 0.35;
+        if (f.acts.swim) f.acts.swim.timeScale = 0.55 + Math.min(v, 3) * 0.4;
         // 朝向：游的时候朝前进方向；停下来面向镜头
         // 游的时候身子也往镜头偏一点（卡通片的「侧身对观众」），配合转头，横着游也能看到正脸
         const camYaw = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
         let goalYaw = camYaw;
         if (f.mode === 'swim') { const vy = Math.atan2(f.vel.x, f.vel.z), df = Math.atan2(Math.sin(camYaw - vy), Math.cos(camYaw - vy));
-          goalYaw = vy + THREE.MathUtils.clamp(df * 0.5, -0.8, 0.8); }
+          goalYaw = vy + THREE.MathUtils.clamp(df * 0.5, -0.8, 0.8);
+          if (v < 0.6) goalYaw = camYaw; }   // 原地划水时正面对着镜头
         let dy = goalYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         f.yaw += dy * (1 - Math.exp(-dt * (f.mode === 'swim' ? 4 : 2.2)));
         f.holder.rotation.y = f.yaw;
@@ -476,12 +478,12 @@ export function createPond(canvas) {
         const swimK = THREE.MathUtils.damp(f.swimK || 0, f.mode === 'swim' ? 1 : 0, 4, dt); f.swimK = swimK;
         f.ph += dt * (1.6 + v);
         f.g.position.y = Math.sin(f.ph) * 0.07 * (1 - swimK) + swimK * (SWIM_Y + Math.sin(f.ph * 2) * 0.04);
-        f.holder.rotation.x = -SWIM_PITCH * swimK;
+        f.holder.rotation.x = -SWIM_PITCH * swimK - 0.28 * (1 - swimK);   // 站着时身子微微后仰，脸朝上对着镜头
         f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK);
         if (f.happy > 0) f.happy -= dt * 0.8;
         f.mixer.update(dt);
         f.holder.updateMatrixWorld(true);
-        lookCam(f, f.mode === 'swim' ? 1 : f.mode === 'shot' ? 0.45 : 0.65, f.mode === 'swim' ? 1.25 : 0.6);
+        lookCam(f, f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.3 : 1.0);
         f.shadow.position.y = -pos.y / f.scale + 0.04;
         if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
         f.nextBubble -= dt; if (f.nextBubble < 0) { f.nextBubble = rand(5, 12); tmp2.set(0, 2.1 * f.scale, 0).add(pos); bubble(tmp2, 2); }
