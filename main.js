@@ -931,6 +931,15 @@ function geoClap() {
   out.push(fin(rod(0.026, 0.012, [1.2, -1.05, 0.04], [1.2, -1.1, 0.04], 'dark'), 'rubber'));
   out.push(fin(rbox(0.03, 0.2, 0.018, 1.2, -0.33, 0.1, 'white', 0.4), 'chrome'));
   [[-1.05, 0.25], [1.05, 0.25], [-1.05, -1.07], [1.05, -1.07]].forEach(([x, y]) => out.push(fin(cyl(0.035, 0.02, x, y, 0.085, 'white', Math.PI / 2), 'chrome')));   // 角钉
+  // 左下角斜贴一截白色美纹纸胶带（两端手撕锯齿口），盖住角钉，上面用记号笔写了两道机位字线——片场常见的临时标记
+  { const L = 0.19, H = 0.05, sh = new THREE.Shape(); sh.moveTo(-L, -H);
+    [[-L + 0.012, -0.3], [-L - 0.01, 0.1], [-L + 0.008, 0.5], [-L - 0.006, 0.9]].forEach(([x, f]) => sh.lineTo(x, -H + 2 * H * f));
+    sh.lineTo(-L, H); sh.lineTo(L, H);
+    [[L - 0.01, 0.75], [L + 0.008, 0.45], [L - 0.012, 0.15]].forEach(([x, f]) => sh.lineTo(x, -H + 2 * H * f));
+    sh.lineTo(L, -H); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.004, bevelEnabled: false }); g.userData.tone = 'white';
+    const ink = [rbox(0.16, 0.012, 0.003, -0.04, 0.012, 0.005, 'dark', 0.4), rbox(0.09, 0.012, 0.003, -0.075, -0.018, 0.005, 'dark', 0.4), rbox(0.04, 0.04, 0.003, 0.11, 0, 0.005, 'lime', 0.3)];
+    [[g, 'cloth'], [ink[0], 'paint'], [ink[1], 'paint'], [ink[2], 'paint']].forEach(([m, f]) => { m.rotateZ(-0.785); m.translate(-0.98, -1.0, 0.098); out.push(fin(m, f)); }); }
   // 板子下沿窄边：一排校色色块（白→青柠→薄荷→绿→深，循环两遍，中间夹一格镀铬），上下各压一道细黑线，真场记板拿它给调色对色
   { const tones = ['white', 'lime', 'mint', 'green', 'dark'], y = -1.143, z = 0.082, w = 0.16, n = 11, x0 = -(n - 1) / 2 * (w + 0.012);
     for (let i = 0; i < n; i++) { const t = i === 5 ? 'white' : tones[(i < 5 ? i : i - 6) % 5]; out.push(fin(rbox(w, 0.042, 0.006, x0 + i * (w + 0.012), y, z, t, 0.15), i === 5 ? 'chrome' : 'satin')); }
