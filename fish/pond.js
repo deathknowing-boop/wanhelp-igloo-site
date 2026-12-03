@@ -728,7 +728,16 @@ export function createPond(canvas) {
   const hooks = { onEat: null, frame: null, ticks: [] };
   let shakeAmt = 0, zoom = 1, zoomGoal = 1; const shakeV = new THREE.Vector3();
 
+  // 自适应分辨率：连续 3 秒平均每帧超过 24ms 就降一档像素比（2 → 1.5 → 1.25 → 1）；页面在后台时不算
+  const DPR_STEPS = [2, 1.5, 1.25, 1].filter(x => x <= Math.min(devicePixelRatio, 2)); let dprI = 0, perfAcc = 0, perfN = 0, perfLast = performance.now();
+  function adaptDpr() {
+    const now = performance.now(), ft = now - perfLast; perfLast = now; if (document.hidden || ft > 250) { perfAcc = perfN = 0; return; }
+    perfAcc += ft; perfN++; if (perfAcc < 3000) return;
+    const avg = perfAcc / perfN; perfAcc = perfN = 0;
+    if (dprI < DPR_STEPS.length - 1 && (avg > 45 || (avg > 24 && DPR_STEPS[dprI + 1] >= 1.25))) { dprI++; renderer.setPixelRatio(DPR_STEPS[dprI]); resize(); }
+  }
   function step() {
+    adaptDpr();
     const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05) * (hooks.slow || 1), t = clock.elapsedTime;
     water.material.uniforms.t.value = t; caustic.material.uniforms.t.value = t;
     weedU.value = t; fishT.value = t;
