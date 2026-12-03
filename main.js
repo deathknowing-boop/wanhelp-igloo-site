@@ -487,6 +487,9 @@ function geoAircon() {
   out.push(fin(new THREE.TorusGeometry(0.009, 0.003, 6, 16).translate(0.74, 0.163, 0.414), 'led'));
   [0.81, 0.84].forEach((x, i) => out.push(fin(ball(0.008, x, 0.12 + i * 0.03, 0.41, 'lime'), 'led')));
   out.push(fin(rbox(0.16, 0.022, 0.006, -0.72, 0.13, 0.405, 'white', 0.4), 'chrome'));
+  // 铭牌下两行细字线；显示屏左侧一颗遥控接收窗（亮黑 + 镀铬圈）
+  [[0.13, -0.722], [0.09, -0.735]].forEach(([w, x], i) => out.push(fin(rbox(w, 0.008, 0.004, x, 0.1 - i * 0.022, 0.408, 'white', 0.4), 'codeW')));
+  out.push(fin(cyl(0.026, 0.012, 0.48, 0.13, 0.406, 'dark', Math.PI / 2), 'gloss'), fin(new THREE.TorusGeometry(0.028, 0.004, 6, 24).translate(0.48, 0.13, 0.411), 'chrome'));
   // 出风口：暗腔 + 一排竖向导风片 + 下压的横向导风板（青柠包边）
   out.push(fin(rbox(2.4, 0.2, 0.46, 0, -0.1, 0.14, 'dark', 0.3), 'rubber'));
   for (let i = 0; i < 13; i++) out.push(fin(rbox(0.016, 0.16, 0.2, -1.14 + i * 0.19, -0.1, 0.24, 'white', 0.4), 'satin'));
