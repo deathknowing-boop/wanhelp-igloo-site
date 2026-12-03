@@ -582,13 +582,13 @@ function questToday() {
   F.quest = { day: d, list: [{ t: 'sp', key: sp.key, n, txt: `钓 ${n} 条${sp.name}` }, a, b].map(q => ({ ...q, got: 0 })) }; store.save(S); return F.quest;
 }
 function questProgress(c) {
-  const Q = questToday(), fish = c.sp && !c.sp.junk; let msg = '';
+  const Q = questToday(), fish = c.sp && !c.sp.junk, msgs = [];
   for (const q of Q.list) { if (q.got >= q.n) continue;
     const hit = q.t === 'sp' ? c.sp?.key === q.key : q.t === 'junk' ? c.sp?.junk : q.t === 'perfect' ? c.perfect : q.t === 'size' ? fish && c.cm >= q.cm : q.t === 'rare' ? fish && c.sp.rar >= 3 : q.t === 'any' ? fish : false;
     if (!hit) continue; q.got++;
-    msg = q.got >= q.n ? `委托完成：${q.txt} ✓` : `委托进度：${q.txt}（${q.got}/${q.n}）`;
-    if (q.got >= q.n) { gainXp('play', 3); S.fishing.coins += 15; msg += '  +15 鱼票'; const b = pond.fishes.find(f => f.boss); if (b) setTimeout(() => sayTag(b, Q.list.every(x => x.got >= x.n) ? '今天的委托全做完了，不错不错！' : '嗯，这单算你完成。', 3000), 1500); } }
-  renderQuest(); return msg;
+    msgs.push(q.got >= q.n ? `委托完成：${q.txt} ✓` : `委托进度：${q.txt}（${q.got}/${q.n}）`);
+    if (q.got >= q.n) { gainXp('play', 3); S.fishing.coins += 15; msgs[msgs.length - 1] += '  +15 鱼票'; const b = pond.fishes.find(f => f.boss); if (b) setTimeout(() => sayTag(b, Q.list.every(x => x.got >= x.n) ? '今天的委托全做完了，不错不错！' : '嗯，这单算你完成。', 3000), 1500); } }
+  renderQuest(); return msgs.join('<br>');
 }
 function renderQuest() {
   const Q = questToday(), done = Q.list.filter(q => q.got >= q.n).length;
