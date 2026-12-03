@@ -754,7 +754,11 @@ function geoMic() {
   [0.3, 0.4, 0.56].forEach(r => { const t = new THREE.TorusGeometry(r, 0.004, 4, 96); t.rotateX(Math.PI / 2); t.translate(0, -1.21, 0); t.userData.tone = 'white'; out.push(fin(t, 'chrome')); });
   const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white'; base.userData.fin = 'steel';
   const baseRim = new THREE.TorusGeometry(0.62, 0.012, 8, 96); baseRim.rotateX(Math.PI / 2); baseRim.translate(0, -1.21, 0); baseRim.userData.tone = 'dark'; baseRim.userData.fin = 'chrome';
-  out.push(fin(rod(0.07, 0.07, [0, -0.12, 0], [0, -1.22, 0], 'white'), 'chrome'), base, baseRim, fin(cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), 'rubber'), fin(cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), 'gloss'), fin(ball(0.04, 0, 0.39, 0.432, 'lime'), 'led'),
+  // 立杆做成伸缩两节：上节细镀铬管插进下节粗拉丝管，上节刻四道高度刻线，下节管口一圈镀铬收口
+  out.push(fin(rod(0.075, 0.075, [0, -0.9, 0], [0, -1.22, 0], 'white'), 'steel'));
+  [-0.55, -0.62, -0.69, -0.76].forEach((y, i) => { const t = new THREE.TorusGeometry(0.0505, 0.003, 4, 32); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = i === 1 ? 'lime' : 'dark'; out.push(fin(t, i === 1 ? 'anod' : 'rubber')); });
+  { const t = new THREE.TorusGeometry(0.077, 0.008, 6, 32); t.rotateX(Math.PI / 2); t.translate(0, -1.0, 0); t.userData.tone = 'white'; out.push(fin(t, 'chrome')); }
+  out.push(fin(rod(0.05, 0.05, [0, -0.12, 0], [0, -0.9, 0], 'white'), 'chrome'), base, baseRim, fin(cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), 'rubber'), fin(cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), 'gloss'), fin(ball(0.04, 0, 0.39, 0.432, 'lime'), 'led'),
     fin(cyl(0.09, 0.14, 0, -0.19, 0, 'white'), 'steel'), fin(cyl(0.1, 0.02, 0, -0.255, 0, 'white'), 'chrome'),   // 底部 XLR 接口：拉丝钢 + 镀铬锁圈
     fin(cyl(0.72, 0.025, 0, -1.365, 0, 'dark'), 'rubber'),   // 底座防滑胶垫
     fin(rbox(0.24, 0.07, 0.02, 0, 0.12, 0.44, 'dark', 0.3), 'gloss'), fin(rbox(0.13, 0.014, 0.006, 0, 0.12, 0.452, 'lime', 0.4), 'code'),   // 机身铭牌：亮黑小牌 + 青柠字线
