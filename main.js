@@ -395,7 +395,8 @@ function geoDrop() {
   const g = new THREE.LatheGeometry(prof, 96); g.translate(0, 0.1, 0); g.userData.tone = 'mint';
   const out = [g];
   // 落点：一汪薄水面 + 两圈涟漪
-  { const p = new THREE.CylinderGeometry(0.62, 0.66, 0.025, 64); p.translate(0, -1.5, 0); p.userData.tone = 'mint'; out.push(p); }
+  { const p = new THREE.CylinderGeometry(0.62, 0.64, 0.02, 64); p.translate(0, -1.502, 0); p.userData.tone = 'mint'; out.push(p);
+    const m = new THREE.TorusGeometry(0.625, 0.014, 10, 96); m.rotateX(Math.PI / 2); m.scale(1, 0.7, 1); m.translate(0, -1.494, 0); m.userData.tone = 'mint'; out.push(m); }   // 水面边缘一圈表面张力形成的圆润水边
   [[0.82, 0.012], [1.08, 0.008]].forEach(([r, t]) => { const q = new THREE.TorusGeometry(r, t, 8, 96); q.rotateX(Math.PI / 2); q.scale(1, 1, 1); q.translate(0, -1.49, 0); q.userData.tone = 'white'; out.push(fin(q, 'glass')); });
   // 溅起的小水珠
   [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
