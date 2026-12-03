@@ -538,38 +538,42 @@ function geoMic() {
   // 机身：下半截绿色烤漆壳（车床轮廓），顶部收口接网罩
   const bodyP = []; for (let i = 0; i <= 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI / 2; bodyP.push(new THREE.Vector2(Math.cos(a) * 0.45, 0.15 + Math.sin(a) * 0.45)); }
   bodyP.push(new THREE.Vector2(0.45, 0.7), new THREE.Vector2(0.43, 0.72));
-  const body = new THREE.LatheGeometry(bodyP, 64); body.userData.tone = 'green'; out.push(body);
+  const body = new THREE.LatheGeometry(bodyP, 64); body.userData.tone = 'green'; body.userData.fin = 'paint'; out.push(body);
   // 分件缝：机身两道细金属环 + 颈部较粗的收口环
-  [0.28, 0.5].forEach(y => { const t = new THREE.TorusGeometry(0.455, 0.012, 10, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); });
-  const collar = new THREE.TorusGeometry(0.462, 0.03, 14, 96); collar.rotateX(Math.PI / 2); collar.translate(0, 0.74, 0); collar.userData.tone = 'white'; out.push(collar);
+  [0.28, 0.5].forEach(y => { const t = new THREE.TorusGeometry(0.455, 0.012, 10, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; t.userData.fin = 'chrome'; out.push(t); });
+  const collar = new THREE.TorusGeometry(0.462, 0.03, 14, 96); collar.rotateX(Math.PI / 2); collar.translate(0, 0.74, 0); collar.userData.tone = 'white'; collar.userData.fin = 'chrome'; out.push(collar);
   // 网罩内胆：深色吸音海绵
   const coreP = [new THREE.Vector2(0.42, 0.74), new THREE.Vector2(0.42, 1.05)];
   for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI / 2; coreP.push(new THREE.Vector2(Math.cos(a) * 0.42, 1.05 + Math.sin(a) * 0.42)); }
-  const core = new THREE.LatheGeometry(coreP, 48); core.userData.tone = 'dark'; out.push(core);
+  const core = new THREE.LatheGeometry(coreP, 48); core.userData.tone = 'dark'; core.userData.fin = 'rubber'; out.push(core);
   // 金属网罩：横向细环 + 8 条经线筋
   const R = 0.455;
-  for (let y = 0.8; y <= 1.05; y += 0.05) { const t = new THREE.TorusGeometry(R, 0.007, 6, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; out.push(t); }
-  for (let a = 0.11; a < Math.PI / 2 - 0.05; a += 0.11) { const t = new THREE.TorusGeometry(Math.cos(a) * R, 0.007, 6, 72); t.rotateX(Math.PI / 2); t.translate(0, 1.05 + Math.sin(a) * R, 0); t.userData.tone = 'white'; out.push(t); }
+  for (let y = 0.8; y <= 1.05; y += 0.05) { const t = new THREE.TorusGeometry(R, 0.007, 6, 96); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = 'white'; t.userData.fin = 'chrome'; out.push(t); }
+  for (let a = 0.11; a < Math.PI / 2 - 0.05; a += 0.11) { const t = new THREE.TorusGeometry(Math.cos(a) * R, 0.007, 6, 72); t.rotateX(Math.PI / 2); t.translate(0, 1.05 + Math.sin(a) * R, 0); t.userData.tone = 'white'; t.userData.fin = 'chrome'; out.push(t); }
   for (let k = 0; k < 8; k++) {
     const ph = k / 8 * Math.PI * 2, pts = [[Math.cos(ph) * R, 0.76, Math.sin(ph) * R], [Math.cos(ph) * R, 1.05, Math.sin(ph) * R]];
     for (let i = 1; i <= 6; i++) { const a = i / 6 * Math.PI / 2 * 0.97; pts.push([Math.cos(ph) * Math.cos(a) * R, 1.05 + Math.sin(a) * R, Math.sin(ph) * Math.cos(a) * R]); }
-    out.push(tube(pts, 0.011, 'white'));
+    out.push(fin(tube(pts, 0.011, 'white'), 'chrome'));
   }
-  out.push(ball(0.03, 0, 1.05 + R, 0, 'white'));   // 顶部铆点
+  out.push(fin(ball(0.03, 0, 1.05 + R, 0, 'white'), 'chrome'));   // 顶部铆点
   // 支架 + 带滚花圈的旋钮
-  const yoke = new THREE.TorusGeometry(0.62, 0.05, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.5, 0); yoke.userData.tone = 'white'; out.push(yoke);
+  const yoke = new THREE.TorusGeometry(0.62, 0.05, 16, 64, Math.PI); yoke.rotateZ(Math.PI); yoke.translate(0, 0.5, 0); yoke.userData.tone = 'white'; yoke.userData.fin = 'steel'; out.push(yoke);
   [-0.64, 0.64].forEach(x => {
-    const k = cyl(0.1, 0.1, 0, 0, 0, 'dark'); k.rotateZ(Math.PI / 2); k.translate(x, 0.5, 0); out.push(k);
-    for (let j = 0; j < 3; j++) { const t = new THREE.TorusGeometry(0.102, 0.006, 6, 40); t.rotateY(Math.PI / 2); t.translate(x + Math.sign(x) * (-0.03 + j * 0.03), 0.5, 0); t.userData.tone = 'white'; out.push(t); }
-    const w = cyl(0.13, 0.015, 0, 0, 0, 'white'); w.rotateZ(Math.PI / 2); w.translate(x - Math.sign(x) * 0.055, 0.5, 0); out.push(w);   // 垫片
+    const k = cyl(0.1, 0.1, 0, 0, 0, 'dark'); k.rotateZ(Math.PI / 2); k.translate(x, 0.5, 0); out.push(fin(k, 'rubber'));
+    for (let j = 0; j < 24; j++) { const g = rbox(0.09, 0.012, 0.02, 0, 0, 0, 'dark', 0.4); g.translate(0, 0.1, 0); g.rotateX(j / 24 * Math.PI * 2); g.translate(x + Math.sign(x) * 0.005, 0.5, 0); out.push(fin(g, 'rubber')); }   // 旋钮防滑纹
+    { const c = cyl(0.06, 0.012, 0, 0, 0, 'white'); c.rotateZ(Math.PI / 2); c.translate(x + Math.sign(x) * 0.056, 0.5, 0); out.push(fin(c, 'chrome')); }   // 旋钮端面镀铬盖
+    for (let j = 0; j < 3; j++) { const t = new THREE.TorusGeometry(0.102, 0.006, 6, 40); t.rotateY(Math.PI / 2); t.translate(x + Math.sign(x) * (-0.03 + j * 0.03), 0.5, 0); t.userData.tone = 'white'; t.userData.fin = 'chrome'; out.push(t); }
+    const w = cyl(0.13, 0.015, 0, 0, 0, 'white'); w.rotateZ(Math.PI / 2); w.translate(x - Math.sign(x) * 0.055, 0.5, 0); out.push(fin(w, 'chrome'));   // 垫片
   });
   // 正面指示灯：深色胶圈包住
-  const bez = new THREE.TorusGeometry(0.075, 0.016, 12, 48); bez.translate(0, 0.39, 0.445); bez.userData.tone = 'dark'; out.push(bez);
-  const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white';
-  const baseRim = new THREE.TorusGeometry(0.62, 0.012, 8, 96); baseRim.rotateX(Math.PI / 2); baseRim.translate(0, -1.21, 0); baseRim.userData.tone = 'dark';
-  out.push(rod(0.07, 0.07, [0, -0.12, 0], [0, -1.22, 0], 'green'), base, baseRim, cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), ball(0.06, 0, 0.39, 0.43, 'lime'),
-    cyl(0.09, 0.14, 0, -0.19, 0, 'dark'),   // 底部 XLR 接口
-    tube([[0, -1.25, -0.5], [0, -1.32, -0.9], [0.4, -1.35, -1.2], [1.0, -1.35, -1.2]], 0.03, 'dark'));
+  const bez = new THREE.TorusGeometry(0.075, 0.016, 12, 48); bez.translate(0, 0.39, 0.445); bez.userData.tone = 'dark'; bez.userData.fin = 'rubber'; out.push(bez);
+  const base = new THREE.CylinderGeometry(0.62, 0.7, 0.14, 64); base.translate(0, -1.28, 0); base.userData.tone = 'white'; base.userData.fin = 'steel';
+  const baseRim = new THREE.TorusGeometry(0.62, 0.012, 8, 96); baseRim.rotateX(Math.PI / 2); baseRim.translate(0, -1.21, 0); baseRim.userData.tone = 'dark'; baseRim.userData.fin = 'chrome';
+  out.push(fin(rod(0.07, 0.07, [0, -0.12, 0], [0, -1.22, 0], 'white'), 'chrome'), base, baseRim, fin(cyl(0.12, 0.12, 0, -0.9, 0, 'dark'), 'rubber'), fin(cyl(0.5, 0.025, 0, -1.2, 0, 'dark'), 'gloss'), fin(ball(0.06, 0, 0.39, 0.43, 'lime'), 'led'),
+    fin(cyl(0.09, 0.14, 0, -0.19, 0, 'white'), 'steel'), fin(cyl(0.1, 0.02, 0, -0.255, 0, 'white'), 'chrome'),   // 底部 XLR 接口：拉丝钢 + 镀铬锁圈
+    fin(cyl(0.72, 0.025, 0, -1.365, 0, 'dark'), 'rubber'),   // 底座防滑胶垫
+    fin(rbox(0.24, 0.07, 0.02, 0, 0.12, 0.44, 'dark', 0.3), 'gloss'), fin(rbox(0.13, 0.014, 0.006, 0, 0.12, 0.452, 'lime', 0.4), 'code'),   // 机身铭牌：亮黑小牌 + 青柠字线
+    fin(tube([[0, -1.25, -0.5], [0, -1.32, -0.9], [0.4, -1.35, -1.2], [1.0, -1.35, -1.2]], 0.03, 'dark'), 'rubber'));
   return out;
 }
 function geoClap() {
@@ -639,6 +643,7 @@ const FIN = {
   led: { color: '#2a3a20', emissive: '#c8ff5a', emissiveIntensity: 2.2, roughness: 0.4, clearcoat: 0 },
   cloth: { metalness: 0, roughness: 0.92, clearcoat: 0, sheen: 0.6, sheenRoughness: 0.5 },
   bottle: { color: '#d4f0e2', metalness: 0, roughness: 0.12, transmission: 0.92, thickness: 0.35, ior: 1.46, attenuationColor: '#5fbf90', attenuationDistance: 0.9, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 1.2 },
+  paint: { metalness: 0, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.95 },
   anod: { metalness: 0.65, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 1.1 },
   screen: { color: '#0c2219', emissive: '#123d2b', emissiveIntensity: 0.5, metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.2 },
   panel: { color: '#17392b', emissive: '#22684a', emissiveIntensity: 0.35, metalness: 0, roughness: 0.2, clearcoat: 0 },
@@ -661,7 +666,7 @@ function solidMat(tone, U, prof, fin) {
   if (prof === 'water' && !fin) Object.assign(m, { transmission: 1, thickness: 1.4, ior: 1.33, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, attenuationColor: new THREE.Color('#4fb886'), attenuationDistance: 1.5, envMapIntensity: 1.3, specularIntensity: 1 }), m.color.set('#cdeedc'), m.thickness = 0.9;
   const F = FIN[fin];
   if (F) { const { color, emissive, attenuationColor, ...rest } = F; Object.assign(m, rest); if (attenuationColor) m.attenuationColor.set(attenuationColor); if (color) m.color.set(color); if (emissive) m.emissive.set(emissive); }
-  const peel = paint && !F ? 1 : prof === 'anod' && !F ? 0.5 : 0, brush = fin === 'steel' || fin === 'anod' || (prof === 'anod' && !F) ? 1 : 0;
+  const peel = (paint && !F) || fin === 'paint' ? 1 : prof === 'anod' && !F ? 0.5 : 0, brush = fin === 'steel' || fin === 'anod' || (prof === 'anod' && !F) ? 1 : 0;
   m.onBeforeCompile = sh => {
     sh.uniforms.uWeave = { value: fabric && (!F || fin === 'cloth') ? 1 : 0 }; sh.uniforms.uClean = { value: prof !== 'fabric' || F ? 1 : 0 }; sh.uniforms.uPeel = { value: peel }; sh.uniforms.uBrush = { value: brush }; sh.uniforms.uY0 = U.uY0; sh.uniforms.uY1 = U.uY1; sh.uniforms.uDis = U.uDis; sh.uniforms.uEdge = U.uEdge; sh.uniforms.uTime = U.uTime; sh.uniforms.uIdle = U.uIdle; sh.uniforms.uEx = U.uEx; sh.uniforms.uFront = U.uFront;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
