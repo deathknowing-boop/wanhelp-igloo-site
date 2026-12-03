@@ -464,11 +464,17 @@ function geoAircon() {
   [0.81, 0.84].forEach((x, i) => out.push(fin(ball(0.008, x, 0.12 + i * 0.03, 0.41, 'lime'), 'led')));
   out.push(fin(rbox(0.16, 0.022, 0.006, -0.72, 0.13, 0.405, 'white', 0.4), 'chrome'));
   // 出风口：暗腔 + 一排竖向导风片 + 下压的横向导风板（青柠包边）
-  out.push(fin(rbox(2.62, 0.2, 0.46, 0, -0.1, 0.14, 'dark', 0.3), 'rubber'));
+  out.push(fin(rbox(2.4, 0.2, 0.46, 0, -0.1, 0.14, 'dark', 0.3), 'rubber'));
   for (let i = 0; i < 13; i++) out.push(fin(rbox(0.016, 0.16, 0.2, -1.14 + i * 0.19, -0.1, 0.24, 'white', 0.4), 'satin'));
-  (() => { const f = rbox(2.48, 0.15, 0.05, 0, 0, 0, 'white', 0.22); f.rotateX(0.2); f.translate(0, -0.11, 0.4); out.push(fin(f, 'satin')); })();
-  out.push(rbox(2.36, 0.045, 0.24, 0, -0.2, 0.335, 'lime', 0.3));
-  [-1.25, 1.25].forEach(x => out.push(fin(cyl(0.022, 0.06, x, -0.11, 0.4, 'white', 0), 'chrome')));   // 导风板转轴
+  // 横向导风板：顺着机身下前圆角弯的一片弧形板（不再是悬在前面的平板），前缘一道青柠细边
+  (() => { const zc = 0.16, yc = 0.02, R = 0.258, t = 0.026, pts = [];
+    for (let i = 0; i <= 24; i++) { const a = -1.72 + i / 24 * 1.56; pts.push([-(zc + (R + t / 2) * Math.cos(a)), yc + (R + t / 2) * Math.sin(a)]); }
+    for (let i = 24; i >= 0; i--) { const a = -1.72 + i / 24 * 1.56; pts.push([-(zc + (R - t / 2) * Math.cos(a)), yc + (R - t / 2) * Math.sin(a)]); }
+    const g = new THREE.ExtrudeGeometry(shapeFromPts(pts), { depth: 2.42, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 3 });
+    g.translate(0, 0, -1.21); g.rotateY(Math.PI / 2); g.userData.tone = 'white'; out.push(fin(g, 'satin'));
+    const a = -0.16, e = new THREE.CylinderGeometry(0.011, 0.011, 2.42, 12); e.rotateZ(Math.PI / 2); e.translate(0, yc + (R + 0.004) * Math.sin(a), zc + (R + 0.004) * Math.cos(a)); e.userData.tone = 'lime'; out.push(fin(e, 'satin'));
+    [-1.215, 1.215].forEach(x => { const c = new THREE.CylinderGeometry(0.03, 0.03, 0.02, 20); c.rotateZ(Math.PI / 2); c.translate(x, yc + R * Math.sin(-0.95), zc + R * Math.cos(-0.95)); c.userData.tone = 'white'; out.push(fin(c, 'chrome')); });   // 导风板两端转轴盖
+  })();
   // 背后：挂墙板、包着保温棉的铜管 + 一根排水管
   out.push(fin(rbox(2.5, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4), 'rubber'));
   out.push(fin(tube([[-1.15, -0.05, -0.32], [-1.3, -0.3, -0.34], [-1.36, -0.55, -0.3], [-1.38, -0.75, -0.28]], 0.055, 'white'), 'satin'));
