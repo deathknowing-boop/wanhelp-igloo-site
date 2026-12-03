@@ -842,6 +842,10 @@ function geoClap() {
   out.push(fin(rod(0.026, 0.012, [1.2, -1.05, 0.04], [1.2, -1.1, 0.04], 'dark'), 'rubber'));
   out.push(fin(rbox(0.03, 0.2, 0.018, 1.2, -0.33, 0.1, 'white', 0.4), 'chrome'));
   [[-1.05, 0.25], [1.05, 0.25], [-1.05, -1.07], [1.05, -1.07]].forEach(([x, y]) => out.push(fin(cyl(0.035, 0.02, x, y, 0.085, 'white', Math.PI / 2), 'chrome')));   // 角钉
+  // 板子下沿窄边：一排校色色块（白→青柠→薄荷→绿→深，循环两遍，中间夹一格镀铬），上下各压一道细黑线，真场记板拿它给调色对色
+  { const tones = ['white', 'lime', 'mint', 'green', 'dark'], y = -1.143, z = 0.082, w = 0.16, n = 11, x0 = -(n - 1) / 2 * (w + 0.012);
+    for (let i = 0; i < n; i++) { const t = i === 5 ? 'white' : tones[(i < 5 ? i : i - 6) % 5]; out.push(fin(rbox(w, 0.042, 0.006, x0 + i * (w + 0.012), y, z, t, 0.15), i === 5 ? 'chrome' : 'satin')); }
+    [y + 0.026, y - 0.026].forEach(yy => out.push(fin(rbox(n * (w + 0.012), 0.006, 0.005, 0, yy, z + 0.001, 'dark', 0.3), 'gloss'))); }
   // 笔绳：板右侧边打一个镀铬气眼，一根黑色弹力绳垂下来系到笔帽顶，绳头一颗小结（真场记板防丢笔的做法）
   { const e = new THREE.TorusGeometry(0.03, 0.009, 8, 24); e.rotateY(Math.PI / 2); e.translate(1.152, 0.12, 0); e.userData.tone = 'white'; out.push(fin(e, 'chrome')); }
   out.push(fin(cyl(0.021, 0.01, 1.147, 0.12, 0, 'dark'), 'rubber'));
