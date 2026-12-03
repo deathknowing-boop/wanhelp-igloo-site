@@ -560,16 +560,17 @@ export function createFishing(pond, ui) {
     if (c.npc) { pond.act(c.npc, 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
     else sfx.win(sp.junk ? 0 : sp.rar);
     if (c.perfect) setTimeout(() => sfx.win(1), 350);
-    const res = ui.onCatch(c); // { isNew, isRecord, quest }
+    const res = ui.onCatch(c); // { isNew, isRecord, quest, streak }
+    const mul = 1 + Math.min(0.5, Math.max(0, (res.streak || 1) - 1) * 0.1); c.price = Math.round(priceOf(c) * (sp && !sp.junk ? mul : 1));
     const stars = sp && !sp.junk ? '★'.repeat(sp.rar) + '☆'.repeat(4 - sp.rar) : '';
     const name = c.npc ? c.npc.name : sp.name;
     const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : `${c.npc.name}正在上班，被你钓上来了。它很想回去。`) : sp.desc;
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
-    card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}<span class="stars">${stars}</span></div>
+    card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ''}<h3>${name}${size}</h3><p>${desc}</p>
       ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button><button class="ghost mono" data-c="share">晒一晒</button>`
-        : sp.junk ? `<button class="cta" data-c="keep">收好 +${priceOf(c)}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
-        : `<button class="cta" data-c="keep">收进鱼篓 +${priceOf(c)}票<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
+        : sp.junk ? `<button class="cta" data-c="keep">收好 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
+        : `<button class="cta" data-c="keep">收进鱼篓 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
     card.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.c === 'share') return ui.onShare && ui.onShare(c); finish(b.dataset.c); });
   }
@@ -581,7 +582,7 @@ export function createFishing(pond, ui) {
       const fall = dt => { k += dt; v.y -= 18 * dt; m.position.addScaledVector(v, dt); m.rotation.z += dt * 6;
         if (m.position.y < SURF && !m.userData.sp2) { m.userData.sp2 = 1; splash(m.position.clone().setY(SURF), 14, 0.8); addR(m.position, 1.6); sfx.splash(0.8); pond.hooks.ticks.splice(pond.hooks.ticks.indexOf(fall), 1); escapeAnim(m); } };
       pond.hooks.ticks.push(fall); ui.onFree && ui.onFree(c); }
-    else { const m = prey; prey = null; sfx.pop(); ui.onKeep && ui.onKeep(c, priceOf(c)); let k = 0; const s0 = m.scale.x;
+    else { const m = prey; prey = null; sfx.pop(); ui.onKeep && ui.onKeep(c, c.price); let k = 0; const s0 = m.scale.x;
       const shrink = dt => { k += dt * 3; m.scale.setScalar(s0 * Math.max(0, 1 - k) * (1 + Math.sin(k * 9) * 0.2)); m.position.y += dt * 2; if (k >= 1) { scene.remove(m); pond.hooks.ticks.splice(pond.hooks.ticks.indexOf(shrink), 1); } };
       pond.hooks.ticks.push(shrink); }
     catchObj = null; pond.setZoom(1); pond.setFocus(ui.focusDefault()); set('idle'); tipText(IDLE_TIP);

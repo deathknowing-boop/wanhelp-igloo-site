@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=37';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=10';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=11';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -557,8 +557,9 @@ const fishing = createFishing(pond, {
       pond.act(mine, 'cheer', 3); sayTag(mine, c.npc ? `${c.npc.boss ? '塘主' : c.npc.name}被钓上来了哈哈哈` : c.sp.junk ? '这个……也算收获吧' : c.sp.rar >= 3 ? `哇！${c.sp.name}！${owner()}好厉害` : pick1(['钓到了！', `${owner()}好棒！`, '今晚加餐？（开玩笑的）']), 3000); }, 900);
     if (S.fish) { logEv('catch'); gainXp('play', 2); if (c.npc?.mine) { logEv('caught'); bump(mine, -6, -0.5, '😳'); } }
     if (c.perfect) F.perfect = (F.perfect || 0) + 1;
+    if (c.sp && !c.sp.junk) { F.streak = (F.streak || 0) + 1; F.best = Math.max(F.best || 0, F.streak); if (F.streak === 3 || F.streak === 5 || F.streak % 10 === 0) setTimeout(() => toast(`连钓 ${F.streak} 条！鱼票加成 +${Math.min(50, (F.streak - 1) * 10)}%`), 1400); }
     const quest = questProgress(c); store.save(S); updateFishBar();
-    return { isNew, isRecord, quest };
+    return { isNew, isRecord, quest, streak: c.sp && !c.sp.junk ? F.streak : 0 };
   },
   onShare(c) { catchShare(c); },
   onKeep(c, price) { if (!price) return; S.fishing.coins += price; store.save(S); updateFishBar(); toast(`+${price} 鱼票`); },
@@ -566,6 +567,7 @@ const fishing = createFishing(pond, {
     if (!(F.inv[F.bait] > 0)) { F.bait = 'worm'; store.save(S); updateFishBar(); return null; }
     F.inv[F.bait]--; if (!F.inv[F.bait]) { F.bait = 'worm'; setTimeout(() => toast(`${b.name}用完了，换回蚯蚓`), 1600); } store.save(S); updateFishBar(); return { name: b.name, ...b.fx }; },
   gear: () => S.fishing.gear || {},
+  onLose() { if (S.fishing.streak >= 3) toast(`连钓断了（${S.fishing.streak} 条）`); S.fishing.streak = 0; store.save(S); },
   onFree(c) { if (S.fish && !c.npc) { logEv('freed'); bump(mine, 2, 0.2); } },
 });
 // 塘主每日委托：每天 3 条，按日期固定生成
