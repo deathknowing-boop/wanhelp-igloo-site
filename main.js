@@ -587,17 +587,28 @@ function geoMic() {
   return out;
 }
 function geoClap() {
-  const out = [rbox(2.3, 1.55, 0.16, 0, -0.4, 0, 'green', 0.12)];
-  [-0.15, -0.5, -0.85].forEach(y => out.push(rbox(2.0, 0.035, 0.04, 0, y, 0.09, 'white', 0.4)));
-  out.push(rbox(0.03, 0.7, 0.04, 0.3, -0.5, 0.09, 'white', 0.4));
-  [[-0.55, -0.3, 0.6], [0.7, -0.3, 0.5], [-0.55, -0.66, 0.5], [0.75, -0.66, 0.3], [-0.6, -1.0, 0.7]].forEach(([x, y, w]) => out.push(rbox(w, 0.06, 0.02, x, y, 0.09, 'lime', 0.4)));   // 场记信息
+  const out = [fin(rbox(2.3, 1.55, 0.16, 0, -0.4, 0, 'green', 0.12), 'paint')];
+  out.push(fin(rbox(2.12, 1.38, 0.02, 0, -0.42, 0.075, 'dark', 0.2), 'gloss'));   // 亚克力书写面
+  [-0.15, -0.5, -0.85].forEach(y => out.push(fin(rbox(2.0, 0.03, 0.02, 0, y, 0.09, 'white', 0.4), 'satin')));
+  out.push(fin(rbox(0.03, 0.7, 0.02, 0.3, -0.5, 0.09, 'white', 0.4), 'satin'));
+  [[-0.7, -0.24, 0.42], [0.55, -0.24, 0.28], [-0.7, -0.59, 0.36], [0.55, -0.59, 0.28], [-0.62, -0.94, 0.6]].forEach(([x, y, w]) => out.push(fin(rbox(w, 0.045, 0.01, x, y, 0.09, 'lime', 0.4), 'code')));   // 标签
+  { const t = []; segText(t, '12', -0.05, -0.33, 0.092, 0.17); segText(t, '3', 0.8, -0.33, 0.092, 0.17); segText(t, '24', -0.05, -0.68, 0.092, 0.17); segText(t, '1', 0.8, -0.68, 0.092, 0.17);
+    t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }   // 粉笔数字：场次 / 镜次
+  [[-1.05, 0.25], [1.05, 0.25], [-1.05, -1.07], [1.05, -1.07]].forEach(([x, y]) => out.push(fin(cyl(0.035, 0.02, x, y, 0.085, 'white', Math.PI / 2), 'chrome')));   // 角钉
+  // 拍板：白底 + 斜纹（平行四边形挤出）
+  const stripe = (x0) => { const sh = new THREE.Shape(), w = 0.22, k = 0.16;
+    sh.moveTo(x0 - w / 2 - k, -0.15); sh.lineTo(x0 + w / 2 - k, -0.15); sh.lineTo(x0 + w / 2 + k, 0.15); sh.lineTo(x0 - w / 2 + k, 0.15); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.19, bevelEnabled: false }); g.translate(0, 0, -0.095); g.userData.tone = 'dark'; return fin(g, 'satin'); };
   const stick = (lift) => {
-    const parts = [rbox(2.3, 0.3, 0.18, 0, 0, 0, 'white', 0.25)];
-    for (let i = 0; i < 5; i++) { const b = rbox(0.2, 0.34, 0.2, -0.88 + i * 0.44, 0, 0, 'dark', 0.2); b.rotateZ(0.0); parts.push(b); }
+    const parts = [fin(rbox(2.3, 0.3, 0.18, 0, 0, 0, 'white', 0.25), 'satin')];
+    for (let i = 0; i < 5; i++) parts.push(stripe(-0.8 + i * 0.4));
     parts.forEach(g => { if (lift) { g.translate(1.15, 0.15, 0); g.rotateZ(0.3); g.translate(-1.15, 0.6, 0); } else g.translate(0, 0.53, 0); out.push(g); });
   };
   stick(false); stick(true);
-  out.push(rod(0.07, 0.07, [-1.15, 0.53, -0.12], [-1.15, 0.53, 0.12], 'lime'), cyl(0.05, 0.03, -1.15, 0.53, 0.135, 'dark', Math.PI / 2));
+  // 铰链：钢片 + 销轴 + 螺丝
+  out.push(fin(rbox(0.16, 0.5, 0.012, -1.06, 0.53, 0.1, 'white', 0.3), 'steel'));
+  out.push(fin(rod(0.05, 0.05, [-1.15, 0.53, -0.12], [-1.15, 0.53, 0.12], 'white'), 'chrome'), fin(cyl(0.045, 0.03, -1.15, 0.53, 0.135, 'lime', Math.PI / 2), 'anod'));
+  [0.38, 0.68].forEach(y => out.push(fin(cyl(0.022, 0.015, -1.04, y, 0.11, 'white', Math.PI / 2), 'chrome')));
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
 }
 
