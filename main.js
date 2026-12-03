@@ -759,6 +759,8 @@ function geoClap() {
   const stick = (lift) => {
     const parts = [fin(rbox(2.3, 0.3, 0.18, 0, 0, 0, 'white', 0.25), 'satin')];
     for (let i = 0; i < 5; i++) parts.push(stripe(-0.8 + i * 0.4));
+    parts.push(fin(rbox(2.24, 0.014, 0.186, -0.02, lift ? -0.146 : 0.146, 0, 'white', 0.4), 'chrome'));   // 两片拍板相碰的一面各包一条金属击打条
+    parts.push(fin(rbox(0.05, 0.31, 0.19, 1.14, 0, 0, 'dark', 0.35), 'rubber'));   // 拍板右端橡胶护头
     parts.forEach(g => { if (lift) { g.translate(1.15, 0.15, 0); g.rotateZ(0.3); g.translate(-1.15, 0.6, 0); } else g.translate(0, 0.53, 0); out.push(g); });
   };
   stick(false); stick(true);
