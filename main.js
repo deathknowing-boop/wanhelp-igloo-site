@@ -373,6 +373,12 @@ function geoSofa() {
     out.push(fin(rbox(0.17, 0.014, 0.17, x, -0.652, z, 'white', 0.3), 'steel'));
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c]) => out.push(fin(cyl(0.011, 0.008, x + a * 0.062, -0.661, z + c * 0.062, 'white'), 'chrome')));
     out.push(fin(cyl(0.042, 0.014, x * 1.03, -0.912, z * 1.08, 'dark'), 'rubber')); });
+  // 扶手正面滚边内侧一圈镀铬泡钉（复古沙发的钉饰）：沿内缩一圈的圆角矩形等距排开，半颗钉头压进布面
+  [-1.42, 1.42].forEach(x => { const w = 0.105, h = 0.305, r = 0.05, pts = [];
+    for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cy = (q < 2 ? 1 : -1) * (h - r);
+      for (let i = 0; i <= 6; i++) { const a = q * Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, -0.18 + cy + Math.sin(a) * r, 0.65)); } }
+    const c = new THREE.CatmullRomCurve3(pts, true), n = 34;
+    for (let i = 0; i < n; i++) { const p = c.getPointAt(i / n), b = ball(0.0115, 0, 0, 0, 'white'); b.scale(1, 1, 0.55); b.translate(p.x, p.y, p.z); out.push(fin(b, 'chrome')); } });
   // 扶手正面一圈滚边
   [-1.42, 1.42].forEach(x => { const w = 0.15, h = 0.35, r = 0.08, pts = [];
     for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cy = (q < 2 ? 1 : -1) * (h - r);
