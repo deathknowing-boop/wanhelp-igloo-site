@@ -327,6 +327,20 @@ function geoSofa() {
       for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)); } }
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.014, 8, true); g.userData.tone = 'green'; out.push(g);
   });
+  // 坐垫底边也包一圈滚条（上下两道滚条夹住侧面，才像真的拉链坐垫套）
+  [-0.63, 0.63].forEach(x => {
+    const w = 0.6, d = 0.47, r = 0.07, y = -0.222, pts = [];
+    for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cz = (q < 2 ? 1 : -1) * (d - r) + 0.1;
+      for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)); } }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.012, 8, true); g.userData.tone = 'green'; out.push(g);
+  });
+  // 靠垫正面一圈滚边
+  [-0.63, 0.63].forEach(x => { const w = 0.55, h = 0.27, r = 0.1, pts = [];
+    for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cy = (q < 2 ? 1 : -1) * (h - r);
+      for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, 0.2 + cy + Math.sin(a) * r, -0.168)); } }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.011, 8, true); g.userData.tone = 'mint'; out.push(g); });
+  // 座框正面一道同色明线（短针脚）
+  for (let x = -1.2; x <= 1.21; x += 0.06) out.push(fin(rbox(0.035, 0.008, 0.006, x, -0.36, 0.627, 'mint', 0.4), 'cloth'));
   // 锥形木脚
   [[-1.12, 0.5], [1.12, 0.5], [-1.12, -0.4], [1.12, -0.4]].forEach(([x, z]) =>   // 脚收进来，站在展台最上一级，不再悬在台阶外
    out.push(fin(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark'), 'satin'), fin(cyl(0.05, 0.05, x * 1.03, -0.88, z * 1.08, 'white'), 'chrome')));   // 木脚 + 镀铬脚套
