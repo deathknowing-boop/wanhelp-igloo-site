@@ -143,3 +143,71 @@ body.note-on .arrow{opacity:0;pointer-events:none}
 @keyframes fbBub{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
 @media (max-width:800px){.fishbadge{top:184px;right:5vw;gap:8px;padding:5px 12px 5px 5px}.fb-pond{width:40px;height:40px;margin:-10px 0 -4px -2px}.fb-pond img{width:46px}.fb-txt b{font-size:12px}.fb-txt small{display:none}.fb-go{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.fb-pond img,.fishbadge{animation:none}}
+
+/* ───────── 全部服务：书架入口（参考 Shopify Editions 的封面墙，原创实现） ───────── */
+.allbtn{pointer-events:auto;margin-top:6px;display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 16px;border-radius:999px;
+  background:rgba(255,255,255,.55);border:1px solid rgba(29,42,35,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font:600 13px var(--mono);letter-spacing:.04em;color:#1d2a23;text-shadow:none;position:relative;transition:background .3s,transform .3s}
+.allbtn:hover{background:var(--lime);transform:translateY(-1px)}
+.allbtn .g{display:grid;grid-template-columns:5px 5px;gap:2px}
+.allbtn .g i{width:5px;height:5px;background:#1d2a23;border-radius:1px}
+#shelf{position:fixed;inset:0;z-index:30;overflow-y:auto;overflow-x:hidden;color:#17201A;text-shadow:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 42%,#fdfefd 0%,#f1f4f1 55%,#e2e8e3 100%);
+  opacity:0;visibility:hidden;transform:translateY(60px);transition:opacity .7s,transform 1s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
+#shelf.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s,transform 1s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sh-bar{display:flex;justify-content:space-between;align-items:center;padding:30px 4vw 0}
+.sh-brand{display:flex;align-items:baseline;gap:14px}
+.sh-brand b{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.sh-brand span{font-size:13px;opacity:.6;letter-spacing:.08em}
+.sh-act{display:flex;align-items:center;gap:22px}
+.sh-back{font-size:14px;opacity:.75;transition:opacity .3s,transform .3s}
+.sh-back:hover{opacity:1;transform:translateX(-4px)}
+.sh-cta{padding:11px 20px;border-radius:999px;background:#17201A;color:var(--lime);font-size:15px;font-weight:700;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.sh-cta:hover{transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(23,32,26,.6)}
+.sh-sub{padding:16px 4vw 0;font-size:14px;line-height:1.7;opacity:.7}
+.sh-wall{max-width:1480px;margin:7vh auto 0;padding:0 5vw}
+.sh-row{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2.4vw;padding:0 2.6vw;margin-bottom:12vh;perspective:1600px}
+.sh-row::after{content:'';position:absolute;left:0;right:0;bottom:-13px;height:13px;border-radius:2px;
+  background:linear-gradient(#ffffff 0 30%,#eef2ef 60%,#d9e0db);
+  box-shadow:0 22px 30px -14px rgba(20,35,28,.3),0 6px 10px -6px rgba(20,35,28,.25),inset 0 1px 0 #fff}
+.sh-row::before{content:'';position:absolute;left:1%;right:1%;bottom:-2px;height:36px;pointer-events:none;
+  background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(20,35,28,.14),transparent 70%);filter:blur(6px)}
+.card{position:relative;aspect-ratio:1;container-type:inline-size;cursor:pointer;transform-origin:50% 100%;
+  --rx:5deg;--ry:0deg;--ty:0px;--d:0ms;
+  transform:translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow:14px -10px 26px -10px rgba(20,35,28,.28),2px -2px 6px -2px rgba(20,35,28,.18);
+  opacity:0;translate:0 -70px;
+  transition:transform .7s cubic-bezier(.2,1.5,.4,1),box-shadow .5s,filter .4s,translate .9s cubic-bezier(.3,1.45,.5,1) var(--d),opacity .45s var(--d)}
+#shelf.on .card{opacity:1;translate:0 0}
+.card.hot{transition:transform .18s ease-out,box-shadow .4s,filter .4s,translate .9s cubic-bezier(.3,1.45,.5,1) var(--d),opacity .45s var(--d);
+  box-shadow:22px -4px 40px -12px rgba(20,35,28,.38),3px 0 8px -2px rgba(20,35,28,.2)}
+.sh-wall.hovering .card:not(.hot){filter:saturate(.7) brightness(.84)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px;display:block}
+.card{background:var(--bg);border-radius:4px}
+.card img,.card .scrim,.card::after{border-radius:4px}
+.card .lip{position:absolute;left:6%;right:6%;bottom:-6px;height:8px;background:rgba(23,32,26,.32);filter:blur(4px);border-radius:50%;z-index:-1;transition:opacity .4s,transform .4s}
+.card.hot .lip{opacity:.25;transform:scaleX(.85)}
+.card img{box-shadow:inset 0 0 0 1px rgba(23,32,26,.08)}
+.card.drop-art img{top:15%;height:85%;border-radius:0 0 2px 2px}
+.card::before{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.18);border-radius:0 0 2px 2px;z-index:2}
+.card::after{content:'';position:absolute;inset:0;z-index:3;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.3),rgba(255,255,255,0) 40%),
+             linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.18) 50%,rgba(255,255,255,0) 60%)}
+.card.hot::after{opacity:1}
+.card.hot:active{--ty:-4px !important}
+.card .scrim{position:absolute;inset:0 0 auto;height:46%;z-index:1;border-radius:2px 2px 0 0;background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 45%,transparent);pointer-events:none}
+.card .t{position:absolute;z-index:2;line-height:1;color:var(--c,#17201A)}
+.card .t em{display:block;font:600 4.4cqw var(--mono);font-style:normal;letter-spacing:.16em;opacity:.75;margin-top:3cqw}
+.card .t{left:8cqw;top:8cqw;right:8cqw;font-size:13cqw;font-weight:800;letter-spacing:-.01em}
+.card .t em{font-size:4.2cqw;margin-top:3.2cqw}
+.card .stk{position:absolute;z-index:2;right:5cqw;bottom:6cqw;width:24cqw;height:24cqw;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:var(--lime);color:#17201A;font:800 5cqw/1.15 -apple-system,"PingFang HK",sans-serif;transform:rotate(12deg);
+  box-shadow:0 4px 10px rgba(0,0,0,.25),inset 0 -2px 0 rgba(0,0,0,.12);transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+.card.hot .stk{transform:rotate(-8deg) scale(1.08)}
+.sh-foot{display:flex;justify-content:space-between;padding:0 4vw 40px;font-size:13px;opacity:.55}
+@media (max-width:800px){
+  .sh-wall{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 5vw;margin-top:4vh;padding-bottom:6vh}
+  .sh-row{display:contents}
+  .card{box-shadow:0 14px 22px -12px rgba(20,35,28,.4)}
+  .sh-act .sh-cta{display:none}
+}

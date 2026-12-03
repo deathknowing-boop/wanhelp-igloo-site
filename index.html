@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wanhelp · 香港家居服务</title>
-<link rel="stylesheet" href="./style.css?v=61">
+<link rel="stylesheet" href="./style.css?v=66">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.js",
@@ -33,6 +33,7 @@
   <div class="meta mono">
     <span>HK · HOME SERVICES</span>
     <span id="clock">HKT --:--:--</span>
+    <button class="allbtn" id="allBtn">全部服务<span class="g"><i></i><i></i><i></i><i></i></span></button>
   </div>
 </header>
 
@@ -71,6 +72,17 @@
 <button class="sound mono" id="sound"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="w" d="M11.5 5.5c1 1.4 1 3.6 0 5"/></svg><span>Sound: Off</span></button>
 <div class="hint mono" id="hint">拖动旋转 · 停下看解析 · 滚轮切换</div>
 
-<script type="module" src="./main.js?v=57"></script>
+<!-- 全部服务：书架入口 -->
+<section id="shelf" aria-label="全部服务">
+  <div class="sh-bar">
+    <div class="sh-brand"><b>Wanhelp</b><span class="mono">全部服务</span></div>
+    <div class="sh-act"><button class="sh-back mono" id="shBack">← 回到展台</button><a class="sh-cta" href="#">在 App 发需求</a></div>
+  </div>
+  <p class="sh-sub mono">香港家居服务，加三种在家接的副业。<br>点一张封面，看它怎么做。</p>
+  <div class="sh-wall" id="shWall"></div>
+  <div class="sh-foot mono"><span>© 2026 Wanhelp · Hong Kong</span><span>向上滚动，回到展台 ↑</span></div>
+</section>
+
+<script type="module" src="./main.js?v=63"></script>
 </body>
 </html>

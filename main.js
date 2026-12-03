@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=57';
+import { createHero, fbm } from './hero.js?v=58';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -829,6 +829,13 @@ function whoosh() {
   og.gain.setValueAtTime(0, ctx.currentTime + 0.9); og.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.95);
   og.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.6); o.connect(og); og.connect(audio.master); o.start(); o.stop(ctx.currentTime + 2.7);
 }
+function pop() {   // 轻点展品的“啵”
+  if (!audio.on) return;
+  const ctx = audio.ctx, o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(420, t0); o.frequency.exponentialRampToValueAtTime(880, t0 + 0.09);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+  o.connect(g); g.connect(audio.master); o.start(t0); o.stop(t0 + 0.25);
+}
 const soundBtn = document.getElementById('sound');
 soundBtn.onclick = () => {
   if (!audio.ctx) audioInit();
@@ -875,12 +882,53 @@ function go(next) {
   A.array.set(SHAPES[cur].pos); NA.array.set(SHAPES[cur].nrm);
   B.array.set(SHAPES[next].pos); NB.array.set(SHAPES[next].nrm);
   [A, B, NA, NB].forEach(a => (a.needsUpdate = true));
-  progT = 0; idleT = 0; vEl = 0; wheelAcc = 0; abKick = 1; spinKick = 1; spinAng = 0;
+  progT = 0; idleT = 0; vEl = 0; wheelAcc = 0; abKick = 1; spinKick = 1; spinAng = 0; landed = false;
   prev = cur; cur = next; renderUI(cur); whoosh();
   setTimeout(() => (busy = false), 1500);
 }
 $('prev').onclick = () => go(cur - 1);
 $('next').onclick = () => go(cur + 1);
+
+// ───────── 全部服务：书架入口 ─────────
+const SHELF = [   // key, 标题, 英文副标, 版式, 字色, 封面底色（顶部压一层同色渐变保字清楚）, 副业贴纸
+  ['sofa', '家具安装', 'ASSEMBLY', 'v2', '#17201A', '#e9f3e2'], ['wrench', '家居维修', 'REPAIRS', 'v5', '#17201A', '#c6f25a'], ['drop', '水电急修', 'PLUMBING · POWER', 'v3', '#ffffff', '#07120c'],
+  ['lamp', '灯具安装', 'LIGHTING', 'v4', '#C9F55A', '#0b1f14'], ['aircon', '冷气清洗', 'AC CLEANING', 'v2', '#17201A', '#eaf4e4'],
+  ['washer', '家电维修', 'APPLIANCES', 'v5', '#17201A', '#c3ef55'], ['spray', '家居清洁', 'CLEANING', 'v3', '#ffffff', '#15532f'], ['laptop', 'AI 开发', 'SIDE GIG · CODE', 'v4', '#C9F55A', '#08170f', 1],
+  ['mic', '配音', 'SIDE GIG · VOICE', 'v2', '#ffffff', '#0a140e', 1], ['clap', '视频剪辑', 'SIDE GIG · EDIT', 'v5', '#17201A', '#e6f1e0', 1],
+];
+const shelfEl = $('shelf'), shWall = $('shWall');
+shWall.innerHTML = [0, 1].map(r => `<div class="sh-row">${SHELF.slice(r * 5, r * 5 + 5).map(([k, zh, en, v, c, bg, gig], j) =>
+  `<div class="card${['wrench', 'washer', 'clap'].includes(k) ? ' drop-art' : ''}" data-k="${k}" style="--c:${c};--bg:${bg};--d:${(r * 5 + j) * 70 + 250}ms"><img src="./assets/shelf/${k}.webp" alt="${zh}" loading="lazy" draggable="false"><i class="scrim"></i><i class="lip"></i><div class="t ${v}">${zh}<em>${en}</em></div>${gig ? '<div class="stk">在家<br>接单</div>' : ''}</div>`).join('')}</div>`).join('');
+let shelfPause = 0, shelfOpenAt = 0, shAcc = 0;
+function openShelf() {
+  if (mode === 'shelf') return;
+  if (mode === 'hero') setMode('show');
+  mode = 'shelf'; shelfOpenAt = performance.now(); shelfPause = shelfOpenAt + 1100; shAcc = 0;
+  shelfEl.scrollTop = 0; shelfEl.classList.add('on'); whoosh();
+}
+function closeShelf(i) {
+  if (mode !== 'shelf') return;
+  mode = 'show'; shelfEl.classList.remove('on'); clock.getDelta();
+  wheelLock = performance.now() + 900; abKick = 1;
+  if (i !== undefined && i !== cur) go(i); else renderUI(cur);
+}
+shWall.querySelectorAll('.card').forEach(el => {
+  el.onpointermove = e => {
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--ry', ((x - 0.5) * 11).toFixed(2) + 'deg'); el.style.setProperty('--rx', (5 + (y - 0.5) * 8).toFixed(2) + 'deg');
+    el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+  };
+  el.onpointerenter = () => { el.classList.add('hot'); el.style.setProperty('--ty', '-8px'); shWall.classList.add('hovering'); };
+  el.onpointerleave = () => { el.classList.remove('hot'); ['--rx', '--ry', '--ty'].forEach(p => el.style.removeProperty(p)); shWall.classList.remove('hovering'); };
+  el.onclick = () => closeShelf(SLIDES.findIndex(s => s.key === el.dataset.k));
+});
+$('shBack').onclick = () => closeShelf();
+$('allBtn').onclick = () => openShelf();
+shelfEl.addEventListener('wheel', e => {
+  if (performance.now() - shelfOpenAt < 900) return;
+  if (shelfEl.scrollTop > 0 || e.deltaY > 0) { shAcc = 0; return; }
+  shAcc += e.deltaY; if (shAcc < -140) closeShelf();
+}, { passive: true });
 
 // ───────── 开场 ↔ 展台 ─────────
 const hero = createHero(renderer, scene.environment, COL);
@@ -898,15 +946,19 @@ function setMode(m) {
 function step(dir, amt) {
   if (performance.now() < wheelLock) return;
   if (mode === 'hero') { hpT = THREE.MathUtils.clamp(hpT + dir * amt, 0, 1); return; }
+  if (mode === 'shelf') return;
   if (dir < 0 && cur === 0) { setMode('hero'); return; }
+  if (dir > 0 && cur === SLIDES.length - 1) { openShelf(); return; }
   go(cur + dir);
 }
 addEventListener('keydown', e => {
+  if (mode === 'shelf') { if (e.key === 'Escape') closeShelf(); return; }
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1, 0.2);
   if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1, 0.2);
 });
 addEventListener('wheel', e => {
   if (mode === 'hero') { step(Math.sign(e.deltaY), Math.min(Math.abs(e.deltaY), 120) / 1400); return; }
+  if (mode === 'shelf') return;
   const now = performance.now(), gap = now - lastWheel; lastWheel = now;
   if (busy) { wheelAcc = 0; return; }                       // 切换中吃掉触控板惯性
   if (gap > 220) wheelAcc = 0;
@@ -919,6 +971,7 @@ addEventListener('touchmove', e => {
   const y = e.touches[0].clientY; step(Math.sign(touchP[1] - y), Math.abs(touchP[1] - y) / 900); touchP[1] = y;
 });
 addEventListener('touchend', e => {
+  if (touchP && mode === 'shelf' && shelfEl.scrollTop <= 0 && e.changedTouches[0].clientY - touchP[1] > 90) { touchP = null; closeShelf(); return; }
   if (!touchP || mode !== 'show' || performance.now() - touchP[2] > 280) return (touchP = null);   // 只有快速轻扫才切换，慢拖是转镜头
   const dx = e.changedTouches[0].clientX - touchP[0], dy = e.changedTouches[0].clientY - touchP[1];
   const d = Math.abs(dx) > Math.abs(dy) ? -dx : dy;
@@ -960,9 +1013,20 @@ const mSm = new THREE.Vector2();
 let drag = null, rotY = 0, rotVel = 0, camAz = 0, camEl = 0.04, camR = 13.6;
 const mouse = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
 // 按住拖动：镜头 360° 绕物体转、上下可到俯视；松手带惯性，停下后吸附到最近的解析角度
-let tAz = 0, tEl = 0.08, vAz = 0, vEl = 0, noteIdx = -1;
-canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; vAz = vEl = 0; canvas.setPointerCapture?.(e.pointerId); });
-addEventListener('pointerup', () => (drag = null));
+let tAz = 0, tEl = 0.08, vAz = 0, vEl = 0, noteIdx = -1, bA = 0, bV = 0, landed = true;   // bA/bV：压扁回弹弹簧
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }; vAz = vEl = 0; canvas.setPointerCapture?.(e.pointerId); });
+addEventListener('pointerup', e => {
+  // 轻点展品（没拖动）：像捏玩具一样压扁再弹起
+  if (drag && mode === 'show' && progT >= 1 && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6 && performance.now() - drag.t0 < 350) {
+    ray.setFromCamera(mouse, camera);
+    if (ray.intersectObject(SOLIDS[cur], true).length) {
+      bV = -4.6; pop();
+      const c = (idleT - 4) % 8.5;   // 正在碎成粒子：从对应进度开始重新凝回，不跳帧
+      if (idleT > 4 && c >= 2.5) idleT += (c < 4.1 ? 5.3 + (1 - (c - 2.5) / 1.6) * 3.2 : c < 5.3 ? 5.3 : c) - c;
+    }
+  }
+  drag = null;
+});
 addEventListener('pointercancel', () => (drag = null));
 addEventListener('pointermove', e => {
   mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -1020,6 +1084,7 @@ const clock = new THREE.Clock();
 let intro = 0, started = false, fitK = 1;
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (mode === 'shelf' && performance.now() > shelfPause) { requestAnimationFrame(tick); return; }   // 书架完全盖住画布后不再渲染 3D
   if (mode === 'hero') {
     hp += (hpT - hp) * Math.min(1, dt * 2.6);
     hero.update(dt, t, hp, mouse);
@@ -1056,7 +1121,11 @@ function tick() {
   spinAng += (Math.PI * 2 - spinAng) * Math.min(1, dt * 1.6) * (spinKick > 0.02 ? 1 : 0);
   holder.rotation.y = Math.sin(t * 0.32) * 0.06 + spinAng;
   { const k = 1 - Math.exp(-dt * 4); baseY += (BASEY[cur] - baseY) * k; cenY += (CENY[cur] - cenY) * k; }
-  { const b = BOX[cur], wide = b.max.x - b.min.x > 2.7; const kT = wide ? THREE.MathUtils.clamp(0.2 + 0.45 * camera.aspect, 0.78, 1) : 1; fitK += (kT - fitK) * (1 - Math.exp(-dt * 4)); holder.scale.setScalar(HS * fitK); holder.position.y = baseY + b.min.y * HS * (1 - fitK); }   // 宽展品在偏方的视口里略缩，给两侧卡片和正文留白
+  { const b = BOX[cur], wide = b.max.x - b.min.x > 2.7; const kT = wide ? THREE.MathUtils.clamp(0.2 + 0.45 * camera.aspect, 0.78, 1) : 1; fitK += (kT - fitK) * (1 - Math.exp(-dt * 4)); if (!landed && progT > 0.9) { landed = true; bV = -2.2; }   // 凝成实体那一下轻轻落地
+    bV += (-190 * bA - 11 * bV) * dt; bA += bV * dt;
+    const sq = THREE.MathUtils.clamp(bA, -0.14, 0.14), s0 = HS * fitK;
+    holder.scale.set(s0 * (1 - sq * 0.55), s0 * (1 + sq), s0 * (1 - sq * 0.55));
+    holder.position.y = baseY + b.min.y * HS * (1 - fitK) - b.min.y * s0 * sq; }   // 以底面为支点压扁/拉长，底不离台   // 宽展品在偏方的视口里略缩，给两侧卡片和正文留白
   contact.material.opacity = 0.95 * (1 - SOLIDS[cur].userData.U.uDis.value) * THREE.MathUtils.clamp((SOLIDS[cur].userData.U.uFront.value + 0.4) / (EXTENT[cur] * 0.9), 0, 1);
   { const b = BOX[cur]; contact.scale.set((b.max.x - b.min.x) * HS * fitK * 0.62 + 0.4, (b.max.z - b.min.z) * HS * fitK * 0.62 + 0.4, 1); const sofa = SLIDES[cur].key === 'sofa'; contact.userData.core.material.opacity = contact.material.opacity * (sofa ? 0.5 : 0.72);
     feet.visible = sofa; feet.userData.mat.opacity = contact.material.opacity * 0.8; }
@@ -1101,6 +1170,10 @@ function tick() {
   camera.position.set(Math.sin(camAz) * Math.cos(camEl) * camR, cy + Math.sin(camEl) * camR, Math.cos(camAz) * Math.cos(camEl) * camR);
   camera.lookAt(0, cy - camEl * 0.6, 0);
 
+  // 影棚光：新展品落定时，软箱高光从侧面扫过；平时高光跟着鼠标轻轻滑
+  scene.environmentRotation.y = (1 - THREE.MathUtils.smoothstep(progT, 0.55, 1)) * 1.3 + mSm.x * 0.35;
+  scene.environmentRotation.x = -mSm.y * 0.12;
+  rimL.position.x = -4 + mSm.x * 2.5;
   drawNote();
   ray.setFromCamera(mouse, camera);
   if (ray.ray.intersectPlane(plane, hit)) cloudMat.uniforms.uMouse.value.lerp(hit, 0.2);
@@ -1140,4 +1213,4 @@ renderer.compile(scene, camera); renderer.compile(hero.scene, hero.camera);
 renderer.setRenderTarget(null);
 SOLIDS.forEach(g => (g.visible = false));
 tick();
-window.__wh = { go, setMode, boxW: BOX.map(b => +(b.max.x - b.min.x).toFixed(2)), get fitK() { return fitK; }, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };
+window.__wh = { go, setMode, openShelf, closeShelf, boxW: BOX.map(b => +(b.max.x - b.min.x).toFixed(2)), get fitK() { return fitK; }, get bA() { return bA; }, get cur() { return cur; }, get mode() { return mode; }, set hpT(v) { hpT = v; } };
