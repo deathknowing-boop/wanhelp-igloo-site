@@ -455,6 +455,10 @@ function geoDrop() {
   { const j = new THREE.LatheGeometry([[0, -1.5], [0.11, -1.5], [0.075, -1.47], [0.04, -1.42], [0.026, -1.34], [0.02, -1.29], [0, -1.285]].map(([x, y]) => new THREE.Vector2(x, y)), 32); j.userData.tone = 'mint'; out.push(j);
     const t = new THREE.TorusGeometry(0.13, 0.016, 8, 48); t.rotateX(Math.PI / 2); t.scale(1, 0.6, 1); t.translate(0, -1.492, 0); t.userData.tone = 'mint'; out.push(t);
     const b = new THREE.SphereGeometry(0.036, 16, 12); b.scale(1, 1.15, 1); b.translate(0, -1.245, 0); b.userData.tone = 'mint'; out.push(b); }
+  // 焦散光斑：水滴像透镜把光聚到水面上，落点一侧留一圈发亮的弯月形亮边 + 内里一层淡淡的亮斑
+  { const cx = 0.3, cz = 0.26, ang = Math.atan2(cz, cx);
+    [[0.11, 0.007, 1], [0.065, 0.005, 0.75]].forEach(([r, t, k]) => { const q = new THREE.TorusGeometry(r, t, 6, 64, Math.PI * 1.3 * k); q.rotateZ(-Math.PI * 0.65 * k); q.rotateX(Math.PI / 2); q.scale(1.35, 1, 0.85); q.rotateY(-ang); q.translate(cx, -1.489, cz); out.push(fin(q, 'led')); q.userData.tone = 'white'; });
+    const d = new THREE.CircleGeometry(0.1, 40); d.rotateX(-Math.PI / 2); d.scale(1.3, 1, 0.8); d.rotateY(-ang); d.translate(cx, -1.4905, cz); d.userData.tone = 'white'; out.push(fin(d, 'glass')); }
   // 溅起的小水珠
   [[0.78, -1.28, 0.2, 0.07], [-0.7, -1.2, -0.25, 0.055], [0.25, -1.08, -0.72, 0.045], [-0.35, -1.33, 0.62, 0.04]].forEach(([x, y, z, r]) => {
     const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
