@@ -721,6 +721,12 @@ function geoSpray() {
   // 瓶里装大半瓶清洁液：贴着内壁的一段液柱，液面在标签上沿往上一点，和瓶壁相接处一圈微微爬高的弯月面
   { const lp = [new THREE.Vector2(0, -0.16), new THREE.Vector2(0.52, -0.16), new THREE.Vector2(0.535, -0.145), new THREE.Vector2(0.54, -0.17), new THREE.Vector2(0.54, -1.2), new THREE.Vector2(0.52, -1.28), new THREE.Vector2(0.46, -1.3), new THREE.Vector2(0, -1.3)];
     const l = new THREE.LatheGeometry(lp, 64); l.userData.tone = 'green'; out.push(fin(l, 'glass')); }
+  // 扳机正面四道防滑指棱：顺着扁椭圆截面弯成半圈，沿扳机外侧等距排开，跟扳机一起外摆；瓶颈露出一圈 PET 支撑环
+  { const cv = new THREE.CatmullRomCurve3([[0.43, 0.98, 0], [0.43, 0.74, 0], [0.465, 0.57, 0], [0.52, 0.45, 0]].map(p => new THREE.Vector3(...p)));
+    [0.4, 0.5, 0.6, 0.7].forEach(u => { const p = cv.getPointAt(u), t = cv.getTangentAt(u);
+      const r = new THREE.TorusGeometry(0.064, 0.011, 6, 20, 2.1); r.rotateZ(-0.5); r.rotateX(Math.PI / 2); r.scale(1, 1, 1.85); r.rotateZ(Math.atan2(t.x, -t.y)); r.translate(p.x, p.y, 0); r.userData.tone = 'green';
+      r.translate(-0.43, -0.95, 0); r.rotateZ(0.22); r.translate(0.45, 0.95, 0); out.push(fin(r, 'satin')); }); }
+  { const t = new THREE.TorusGeometry(0.228, 0.014, 10, 48); t.rotateX(Math.PI / 2); t.translate(0, 0.565, 0); t.userData.tone = 'mint'; out.push(fin(t, 'bottle')); }
   // 瓶底一圈注塑加强环
   { const t = new THREE.TorusGeometry(0.5, 0.018, 10, 80); t.rotateX(Math.PI / 2); t.translate(0, -1.29, 0); t.userData.tone = 'mint'; out.push(fin(t, 'bottle')); }
   return out.map(g => { g.translate(0, 0.1, 0); return g; });
