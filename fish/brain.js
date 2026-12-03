@@ -16,6 +16,32 @@ export const PERSONAS = [
   { key: 'stubborn', label: '嘴硬', desc: '输了也说是战术' },
   { key: 'hard', label: '卷王', desc: '一天想接三单' },
   { key: 'lazy', label: '摸鱼', desc: '本鱼就是来摸的' },
+  { key: 'shy', label: '社恐', desc: '被看久了会脸红' },
+  { key: 'drama', label: '戏精', desc: '一点小事演三集' },
+];
+// 性格的作息和脾气：几点睡、几点起；才艺多不多；碰尾巴有多气
+export const TRAITS = {
+  stingy: { sleep: [23, 6.5], talent: 1, temper: 1 },
+  stubborn: { sleep: [23.5, 7], talent: 1, temper: 1.5 },
+  hard: { sleep: [0.5, 6], talent: 1.2, temper: 1 },
+  lazy: { sleep: [22, 8.5], talent: 0.6, temper: 0.5 },
+  shy: { sleep: [22.5, 7], talent: 0.4, temper: 0.8 },
+  drama: { sleep: [23.5, 7.5], talent: 2, temper: 1.3 },
+};
+// 性格专属反应（一半概率替换通用台词）
+export const PTOUCH = {
+  stingy: { head: ['摸头免费，喂食收费', '摸一下抵一粒饲料哦'], body: ['戳肚子要收钱的', '肚子里只有省下来的饲料'], tail: ['碰尾巴罚三粒饲料！', '这条尾巴很贵的'], grab: '放下来！飞行要收费的！', dizzy: '晕……晕了也要记账……' },
+  stubborn: { head: ['我才没有很喜欢被摸头', '哼……再摸一下也不是不行'], body: ['我一点都不怕痒（抖）', '不痒，完全不痒'], tail: ['我是故意让你碰到的', '尾巴是战术性摆在那里的'], grab: '我本来就想飞，不是你拎的', dizzy: '我没晕，是世界在转' },
+  hard: { head: ['摸完头我要去接下一单了', '充电完成！'], body: ['别戳了，我在想报价', '戳完记得给好评'], tail: ['尾巴是用来加速的！', '别挡我开工'], grab: '放我下来，单还没接完！', dizzy: '晕着也能干活……吧' },
+  lazy: { head: ['摸着摸着就困了', '再摸我就睡着了'], body: ['肚子是用来躺的', '戳我也不起来'], tail: ['尾巴懒得动', '碰吧，我懒得生气'], grab: '好啊，反正我也懒得游', dizzy: '晕了正好睡一觉' },
+  shy: { head: ['（脸红到冒泡）', '唔……谢、谢谢'], body: ['不、不要戳……', '（缩成一团）'], tail: ['呀！', '（躲到水草后面）'], grab: '好多人在看……放我下来……', dizzy: '（晕得说不出话）' },
+  drama: { head: ['这是我鱼生最幸福的一刻！', '我要把这一下写进回忆录'], body: ['啊——我受伤了——（倒）', '你戳中了我的心！'], tail: ['尾巴！我的尾巴！！我不行了', '这份仇我记三集'], grab: '我飞起来了！我是天空的鱼！', dizzy: '我看到了……太奶……' },
+};
+export const STAGES = [
+  { key: 'egg', label: '鱼蛋', xp: 0, scale: 1.4 },
+  { key: 'fry', label: '鱼苗', xp: 0, scale: 0.6 },
+  { key: 'teen', label: '小肥鱼', xp: 30, scale: 0.85 },
+  { key: 'adult', label: '大肥鱼', xp: 100, scale: 1.15 },
 ];
 export const COLORS = ['#1F6E43', '#3f8f68', '#7fc49a', '#2d4b5c', '#5b8db8', '#d9c27a'];
 
@@ -37,6 +63,10 @@ const TONE = {
     hi: ['在！今天有什么活？', '我刚收工，随时可以再开一单！'], idk: ['这个我不熟，但我可以学！', '记下了，收工后去查。'] },
   lazy: { tail: ['今日摸了四次鱼，被老板发现一次。', '其实我大部分时间在荷叶下面睡觉。', '明天的事，明天的鱼会处理。'],
     hi: ['……嗯？你叫我？我刚醒。', '来了来了，先让我游完这个圈。'], idk: ['好难，听不懂，我继续睡了。', '这个问题留给明天的我。'] },
+  shy: { tail: ['今日跟客户讲了一句话，紧张到冒了一串泡泡。', '收工后躲在水草里，终于可以放松了。', '其实我很想跟大家玩，只是不知道怎么开口。'],
+    hi: ['……你、你好。', '（从水草后面探出头）你来了啊。'], idk: ['这个……我不太会……对不起。', '可以问简单一点的吗……'] },
+  drama: { tail: ['今日是我鱼生中最跌宕起伏的一天，没有之一。', '如果把今天拍成剧，至少要拍三集。', '我决定原谅今天所有的委屈，因为我是一条大度的鱼。'],
+    hi: ['你终于来了！我等你等到水都凉了！', '命运让我们再次相遇！'], idk: ['这个问题……太深奥了，我需要一个人静静。', '你这样问，我的心好乱。'] },
 };
 
 const EVENTS = {
@@ -50,15 +80,32 @@ const EVENTS = {
   laptop: ['修了一个 bug，又生出两个', '小程序终于跑起来，按钮会动了', '客户说「改个颜色就好」，改了一晚'],
 };
 
-export function diary(fish, feedsToday = 0, d = new Date()) {
+// 日记：打工的事＋今天真的发生过的互动（log）＋成长里程碑
+// log: { head, body, tail, dizzy, splash, chat, talent, woke, friend, grow: ['fry'|'teen'|'adult'] }
+export function diary(fish, feedsToday = 0, d = new Date(), log = {}, stage = 'adult', owner = '你') {
   const r = seeded(fish.name + today(d)); const j = jobOf(fish.job), tone = TONE[fish.persona] || TONE.stingy;
   const hours = 2 + Math.floor(r() * 4), mood = feedsToday > 2 ? '吃得很饱' : feedsToday > 0 ? '吃了几粒' : '肚子空空';
-  const lines = [
-    `今日接了一单：去${j.place}${j.verb}，做了 ${hours} 个钟。`,
-    `${pick(r, EVENTS[j.key])}。`,
-    feedsToday ? `收工回塘，你喂了我 ${feedsToday} 次，${mood}。` : `收工回塘，${mood}，你今日还没喂我。`,
-    pick(r, tone.tail),
-  ];
+  const P = fish.persona, lines = [];
+  const g = log.grow || [];
+  if (g.includes('fry')) lines.push(pick(r, ['今天我从蛋里出来了！第一眼看到的是' + owner + '。', '咔嚓一声，我孵出来了。水好凉，世界好大。']));
+  if (g.includes('teen')) lines.push('今天照水面，发现自己长大了一圈，变成小肥鱼了！');
+  if (g.includes('adult')) lines.push(pick(r, ['今天正式长成大肥鱼！可以独立接单了。', '我长成大肥鱼了，帽子终于戴得稳了。']));
+  if (stage === 'egg') lines.push('我还在蛋里，听得到外面有人敲蛋壳。');
+  else if (stage === 'fry') lines.push(`今日跟着${j.label}组的师傅见习，帮忙递${j.thing}。`);
+  else { lines.push(`今日接了一单：去${j.place}${j.verb}，做了 ${hours} 个钟。`); lines.push(`${pick(r, EVENTS[j.key])}。`); }
+  lines.push(feedsToday ? `收工回塘，${owner}喂了我 ${feedsToday} 次，${mood}。` : `收工回塘，${mood}，${owner}今日还没喂我。`);
+  const ev = [];
+  if (log.head) ev.push(log.head >= 5 ? `${owner}摸了我 ${log.head} 次头，${P === 'stubborn' ? '我勉强接受了' : P === 'shy' ? '脸红了一整天' : '头发都乱了，但很开心'}` : `${owner}摸了我 ${log.head} 次头`);
+  if (log.body) ev.push(`肚子被戳了 ${log.body} 次${P === 'drama' ? '，伤势严重' : ''}`);
+  if (log.tail) ev.push(`尾巴被碰了 ${log.tail} 次${P === 'stingy' ? '，按规矩要罚饲料' : P === 'lazy' ? '，懒得记仇' : '，记仇中'}`);
+  if (log.dizzy) ev.push(`被拎起来甩晕了 ${log.dizzy} 次${P === 'drama' ? '，差点看到太奶' : '，现在还有点晕'}`);
+  else if (log.splash) ev.push(`被拎出水面又噗通掉回去 ${log.splash} 次`);
+  if (log.talent) ev.push(P === 'shy' ? '鼓起勇气给大家表演了一下' : `给全塘表演了 ${log.talent} 次才艺`);
+  if (log.chat) ev.push(`跟${owner}聊了 ${log.chat} 句`);
+  if (log.woke) ev.push(`半夜被吵醒 ${log.woke} 次${P === 'lazy' ? '，非常不满' : ''}`);
+  if (log.friend) ev.push(`有 ${log.friend} 位路过的朋友喂了我`);
+  if (ev.length) lines.push('今天还发生了：' + ev.join('；') + '。');
+  lines.push(pick(r, tone.tail));
   return { date: today(d), title: pick(r, ['打工日记', '收工记录', '今日报告']), text: lines.join('\n') };
 }
 
@@ -66,7 +113,7 @@ export function weekly(fish, feeds) {
   const days = Object.keys(feeds).filter(k => k >= today(new Date(Date.now() - 6 * 864e5))).length;
   const total = Object.entries(feeds).filter(([k]) => k >= today(new Date(Date.now() - 6 * 864e5))).reduce((s, [, v]) => s + v, 0);
   const r = seeded(fish.name + 'w' + today());
-  const tag = { stingy: '省钱鱼', stubborn: '嘴硬鱼', hard: '卷王鱼', lazy: '摸鱼大师' }[fish.persona];
+  const tag = { stingy: '省钱鱼', stubborn: '嘴硬鱼', hard: '卷王鱼', lazy: '摸鱼大师', shy: '害羞鱼', drama: '戏精鱼' }[fish.persona] || '打工鱼';
   return { days, total, shifts: 5 + Math.floor(r() * 3), tag };
 }
 

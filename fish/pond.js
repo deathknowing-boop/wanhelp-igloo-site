@@ -536,6 +536,7 @@ export function createPond(canvas) {
       faceMat, swayU, headBone, headC, arms, blinkT: rand(1, 4), blinkOn: 0 });
     f.mixer.setTime(rand(0, 5));
     play(f, 'idle', 0);
+    if (f.egg) holder.visible = false;
   }
   // 表情：表演开心动作 / 刚吃到东西时笑眼；其余时间每 2–5 秒眨一次眼（偶尔连眨两下）
   function face(f, dt) {
@@ -632,6 +633,27 @@ export function createPond(canvas) {
   }
   function removeFish(f) { scene.remove(f.root); fishes.splice(fishes.indexOf(f), 1); }
 
+  // 蛋：领养后先是一颗蛋，躺在塘底，点几下孵出来
+  const eggGeo = (() => { const g = new THREE.SphereGeometry(1, 36, 28); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 - 0.16 * y; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+    g.scale(0.42, 0.55, 0.42); g.translate(0, 0.55, 0); g.computeVertexNormals(); return g; })();
+  const spotGeo = new THREE.SphereGeometry(1, 12, 8);
+  function setEgg(f, on) {
+    f.egg = on; if (f.holder) f.holder.visible = !on; if (f.sp) f.sp.visible = !on && !f.m3; if (f.stars) f.stars.visible = false;
+    if (on && !f.eggM) {
+      const base = new THREE.Color(f.color || '#7fc49a'), shell = base.clone().lerp(new THREE.Color('#fbfff6'), 0.62);
+      const m = new THREE.Mesh(eggGeo, new THREE.MeshPhysicalMaterial({ color: shell, roughness: 0.38, clearcoat: 0.5, sheen: 0.4, sheenColor: '#ffffff' }));
+      m.castShadow = true; m.userData.fish = f;
+      const sm = new THREE.MeshStandardMaterial({ color: base, roughness: 0.5 });
+      for (let i = 0; i < 7; i++) { const a = i * 2.4, y = 0.25 + (i % 3) * 0.25, r = 0.42 * (1 - 0.16 * (y / 0.55 - 1)) * Math.sqrt(1 - ((y - 0.55) / 0.55) ** 2);
+        const d = new THREE.Mesh(spotGeo, sm); d.scale.set(0.07 + (i % 2) * 0.03, 0.07, 0.025); d.position.set(Math.sin(a) * r, y, Math.cos(a) * r); d.lookAt(0, y, 0); m.add(d); }
+      f.eggM = m; f.g.add(m);
+    }
+    if (f.eggM) f.eggM.visible = on;
+    if (!on) { const p = f.root.position; addRipple(p.x, p.z, 1.4); bubble(p.clone().add(new THREE.Vector3(0, 0.6, 0)), 10); f.happy = 1; }
+  }
+  function shakeEgg(f) { f.eggShake = 1; bubble(f.root.position.clone().add(new THREE.Vector3(0, 0.9, 0)), 2); }
+
   // 摇晕时头上转的小星星
   const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.09 : 0.2;
     i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(sh); })();
@@ -649,15 +671,15 @@ export function createPond(canvas) {
   function setPointer(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); }
   function pickFish() {
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(fishes.map(f => f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
+    const hits = ray.intersectObjects(fishes.map(f => f.egg ? f.eggM : f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
     return hits.length ? hits[0].object.userData.fish : null;
   }
   // 点到鱼的哪儿：上 1/3 算头，下 1/3 算尾巴，中间算身子
   function pickZone() {
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(fishes.map(f => f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
+    const hits = ray.intersectObjects(fishes.map(f => f.egg ? f.eggM : f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
     if (!hits.length) return null; const h = hits[0], f = h.object.userData.fish; let zone = 'body';
-    if (f.m3) { const k = (h.point.y - f.root.position.y - f.g.position.y * f.scale) / (M3_H * f.scale); zone = k > 0.64 ? 'head' : k < 0.34 ? 'tail' : 'body'; }
+    if (f.m3 && !f.egg) { const k = (h.point.y - f.root.position.y - f.g.position.y * f.scale) / (M3_H * f.scale); zone = k > 0.64 ? 'head' : k < 0.34 ? 'tail' : 'body'; }
     return { fish: f, zone };
   }
   const holdPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SURF + 0.35));
@@ -672,7 +694,7 @@ export function createPond(canvas) {
       s.sign = sg; }
   }
   function hold(f, x, y) {
-    if (!f.m3) return false;
+    if (!f.m3 || f.egg) return false;
     f.held = true; f.falling = false; f.sleep = false; f.holdAt = f.root.position.clone(); f.shk = { flips: [] };
     addRipple(f.root.position.x, f.root.position.z, 1.1); act(f, 'cheer', 99); f.shot = 99; moveHold(f, x, y); return true;
   }
@@ -730,6 +752,17 @@ export function createPond(canvas) {
     const ptr = hasPointer.v ? surfaceHit() : null;
     for (const f of fishes) {
       const pos = f.root.position;
+      if (f.scaleGoal && Math.abs(f.scale - f.scaleGoal) > 1e-3) { f.scale = THREE.MathUtils.damp(f.scale, f.scaleGoal, 1.2, dt); f.root.scale.setScalar(f.scale); }
+      if (f.egg && f.eggM) {
+        const lo = floorY(pos.x, pos.z) + 0.02; pos.y = THREE.MathUtils.damp(pos.y, lo, 2, dt); f.vel.set(0, 0, 0); f.g.position.y = 0;
+        f.eggShake = Math.max(0, (f.eggShake || 0) - dt * 1.6);
+        f.eggM.rotation.z = Math.sin(t * 20) * 0.22 * f.eggShake + Math.sin(t * 1.3 + f.ph) * 0.035;
+        f.eggM.rotation.x = Math.sin(t * 0.9 + f.ph) * 0.025;
+        f.shadow.position.y = (floorY(pos.x, pos.z) - pos.y) / f.scale + 0.05;
+        if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
+        f.nextBubble -= dt; if (f.nextBubble < 0) { f.nextBubble = rand(3, 7); bubble(pos.clone().add(tmp2.set(0, 1.1 * f.scale, 0)), 1); }
+        continue;
+      }
       // 被拎起来：跟着手走，左右晃就荡；松手后掉回水里，溅一圈水花
       if (f.held) { const px = pos.x; pos.lerp(f.holdAt, 1 - Math.exp(-dt * 14)); f.vel.set(0, 0, 0);
         f.dangle = THREE.MathUtils.damp(f.dangle || 0, THREE.MathUtils.clamp(-(pos.x - px) / dt * 0.07, -0.7, 0.7), 6, dt); }
@@ -885,7 +918,7 @@ export function createPond(canvas) {
   requestAnimationFrame(step);
 
   function screenOf(f, out = {}) {
-    tmp.copy(f.root.position); tmp.y += (f.q ? 2.45 : 1.75) * f.scale; tmp.project(camera);
+    tmp.copy(f.root.position); tmp.y += (f.q ? 2.45 : f.egg ? 1.2 : 1.75) * f.scale; tmp.project(camera);
     out.x = (tmp.x + 1) / 2 * innerWidth; out.y = (1 - tmp.y) / 2 * innerHeight; out.vis = tmp.z < 1; return out;
   }
 
@@ -895,7 +928,7 @@ export function createPond(canvas) {
     setMouse(x, y) { setPointer(x, y); hasPointer.v = true; mx = x / innerWidth - 0.5; my = y / innerHeight - 0.5; },
     pick(x, y) { setPointer(x, y); return pickFish(); },
     pickZone(x, y) { setPointer(x, y); return pickZone(); },
-    hold, moveHold, release, nudge, setHour, get hour() { return hour; }, get night() { return nightU.value; },
+    hold, moveHold, release, nudge, setHour, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
     act(f, name, dur) { act(f, name, dur); },
     snapshot(f, size = 640) {
