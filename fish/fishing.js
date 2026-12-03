@@ -120,22 +120,23 @@ function buildJunk(j) {
 
 // ───── 缩略图：单独一个小渲染器，把模型拍成图（图鉴、收获卡片用）─────
 const thumbs = {}; let tR = null, tScene, tCam;
-export function fishThumb(key) {
-  if (thumbs[key]) return thumbs[key];
+export function fishThumb(key, w = 240, h = 150) {
+  const ck = key + ':' + w; if (thumbs[ck]) return thumbs[ck];
   const sp = ALL.find(s => s.key === key); if (!sp) return '';
   try {
     if (!tR) { const cv = document.createElement('canvas'); tR = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
-      tR.setSize(240, 150, false); tR.setPixelRatio(1); tR.toneMapping = THREE.ACESFilmicToneMapping; tR.toneMappingExposure = 1.05; tR.setClearColor(0, 0);
+      tR.setPixelRatio(1); tR.toneMapping = THREE.ACESFilmicToneMapping; tR.toneMappingExposure = 1.05; tR.setClearColor(0, 0);
       tScene = new THREE.Scene(); tScene.add(new THREE.HemisphereLight('#ffffff', '#9fb3a6', 2.2)); const dl = new THREE.DirectionalLight('#ffffff', 2); dl.position.set(1.5, 3, 4); tScene.add(dl);
-      tCam = new THREE.PerspectiveCamera(28, 240 / 150, 0.1, 20); tCam.position.set(0.1, 0.42, 2.35); tCam.lookAt(0, 0, 0); }
+      tCam = new THREE.PerspectiveCamera(28, 1.6, 0.1, 20); tCam.position.set(0.1, 0.42, 2.35); tCam.lookAt(0, 0, 0); }
+    tR.setSize(w, h, false); tCam.aspect = w / h; tCam.updateProjectionMatrix();
     const m = sp.junk ? buildJunk(sp) : buildFish(sp);
     if (sp.crab) { m.rotation.set(0.5, -Math.PI / 2 + 0.5, 0); m.scale.setScalar(1.25); }
     else if (sp.junk) { m.rotation.set(0.5, 0.5, 0.15); m.scale.setScalar(1.05); }
     else { const L = sp.shape[0]; m.scale.setScalar(Math.min(1.25, 1.5 / L)); m.rotation.set(0.12, -0.25, 0.08); if (m.userData.tail) m.userData.tail.rotation.y = 0.35; }
-    tScene.add(m); tR.render(tScene, tCam); thumbs[key] = tR.domElement.toDataURL('image/png'); tScene.remove(m);
+    tScene.add(m); tR.render(tScene, tCam); thumbs[ck] = tR.domElement.toDataURL('image/png'); tScene.remove(m);
     m.traverse(o => { if (o.isMesh) { o.geometry !== eyeGeo && o.geometry !== glintGeo && o.geometry.dispose(); } });
-  } catch (e) { thumbs[key] = ''; }
-  return thumbs[key];
+  } catch (e) { thumbs[ck] = ''; }
+  return thumbs[ck];
 }
 
 // ───── 主体 ─────
@@ -541,11 +542,11 @@ export function createFishing(pond, ui) {
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
     card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ''}<h3>${name}${size}</h3><p>${desc}</p>
-      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button>`
+      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button><button class="ghost mono" data-c="share">晒一晒</button>`
         : sp.junk ? `<button class="cta" data-c="keep">收好<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
-        : `<button class="cta" data-c="keep">收进鱼篓<span>✓</span></button><button class="ghost mono" data-c="free">放生</button>`}</div>`;
+        : `<button class="cta" data-c="keep">收进鱼篓<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
-    card.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.stopPropagation(); finish(b.dataset.c); });
+    card.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.c === 'share') return ui.onShare && ui.onShare(c); finish(b.dataset.c); });
   }
   function finish(kind) {
     if (st !== 'landed') return; card.classList.add('hidden'); const c = catchObj;

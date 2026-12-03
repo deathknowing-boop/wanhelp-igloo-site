@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=33';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=5';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=6';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -378,6 +378,38 @@ function shareCard(title, date, text) {
     <div class="row"><a class="cta" href="${url}" download="${esc(S.fish.name)}-${date}.png">下载图片<span>↓</span></a><button class="ghost mono" id="cpLink">复制鱼塘链接</button></div>`);
   $('cpLink').onclick = () => copy(location.origin + location.pathname, '链接已复制');
 }
+// 晒鱼卡：钓到的东西做成一张竖图
+function catchShare(c) {
+  const W = 1080, H = 1440, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const sp = c.npc ? null : c.sp, date = today(), F = S.fishing;
+  const name = c.npc ? (c.npc.boss ? '塘主' : c.npc.name) : sp.name;
+  g.fillStyle = '#eef3ee'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; round(g, 60, 60, W - 120, H - 120, 18); g.fill();
+  g.fillStyle = sp?.rar >= 4 || c.npc?.boss ? '#f2c14e' : '#C9F55A'; g.fillRect(60, 60, W - 120, 12);
+  g.fillStyle = '#17201A'; g.font = '800 54px -apple-system,"PingFang HK",sans-serif'; g.fillText('Wanhelp 鱼塘 · 钓鱼', 110, 170);
+  g.font = '28px Menlo,monospace'; g.globalAlpha = .6; g.fillText(`${date} · ${owner() ? owner() + ' 钓到了' : '今日渔获'}`, 110, 220); g.globalAlpha = 1;
+  const grd = g.createRadialGradient(W / 2, 560, 40, W / 2, 560, 420); grd.addColorStop(0, sp?.rar >= 4 ? 'rgba(242,193,78,.45)' : 'rgba(201,245,90,.4)'); grd.addColorStop(1, 'rgba(201,245,90,0)');
+  g.fillStyle = grd; g.fillRect(100, 260, W - 200, 600);
+  const finishCard = () => {
+    g.textAlign = 'center'; g.fillStyle = '#17201A'; g.font = '800 76px -apple-system,"PingFang HK",sans-serif'; g.fillText(name, W / 2, 940);
+    g.font = '700 40px Menlo,monospace'; g.fillStyle = '#1F6E43';
+    const sub = c.npc ? '（已放回塘里）' : sp.junk ? '杂物' : `${c.cm} cm  ${'★'.repeat(sp.rar)}${'☆'.repeat(4 - sp.rar)}`; g.fillText(sub, W / 2, 1000);
+    const badges = []; if (c.perfect) badges.push('完美收线'); if (!c.npc && !sp.junk && F.dex[sp.key]?.n === 1) badges.push('图鉴新收录'); if (c.npc?.boss) badges.push('钓到塘主');
+    if (badges.length) { g.font = '700 28px -apple-system,"PingFang HK",sans-serif'; const bw = badges.map(b => g.measureText(b).width + 44); let x = W / 2 - (bw.reduce((a, b) => a + b, 0) + (bw.length - 1) * 16) / 2;
+      badges.forEach((b, i) => { g.fillStyle = '#1F6E43'; round(g, x, 1030, bw[i], 50, 8); g.fill(); g.fillStyle = '#C9F55A'; g.fillText(b, x + bw[i] / 2, 1065); x += bw[i] + 16; }); }
+    g.textAlign = 'left'; g.fillStyle = '#17201A'; g.font = '34px -apple-system,"PingFang HK",sans-serif'; g.globalAlpha = .75;
+    const desc = c.npc ? (c.npc.boss ? '塘主本鱼。传说钓到塘主会被扣一个月饲料。' : `${name}正在上班，被我钓上来了。放回去了，别告诉它老板。`) : sp.desc;
+    let y = 1150; for (const line of wrap(g, desc, W - 240)) { g.fillText(line, 120, y); y += 52; } g.globalAlpha = 1;
+    g.font = '26px Menlo,monospace'; g.globalAlpha = .55; g.fillText(`鱼篓 ${F.total} 次 · 图鉴 ${FISH_ALL.filter(x => !x.junk && F.dex[x.key]).length}/${FISH_ALL.filter(x => !x.junk).length}`, 120, y + 6); g.globalAlpha = 1;
+    g.fillStyle = '#C9F55A'; round(g, 110, H - 200, W - 220, 90, 45); g.fill();
+    g.fillStyle = '#17201A'; g.font = '700 32px -apple-system,"PingFang HK",sans-serif'; g.textAlign = 'center'; g.fillText('来 Wanhelp 鱼塘钓一竿 → 也能领一条会打工的大肥鱼', W / 2, H - 143);
+    const url = cv.toDataURL('image/png');
+    modal(`<div class="dt mono">长按或点下载保存，发小红书 / IG / 朋友圈</div><h2>晒鱼卡</h2><img src="${url}" alt="晒鱼卡">
+      <div class="row"><a class="cta" href="${url}" download="wanhelp-钓鱼-${esc(name)}-${date}.png">下载图片<span>↓</span></a><button class="ghost mono" id="cpLink">复制鱼塘链接</button></div>`);
+    $('cpLink').onclick = () => copy(location.origin + location.pathname, '链接已复制');
+  };
+  if (c.npc) { const snap = pond.snapshot(c.npc, 560); g.save(); round(g, 260, 280, 560, 560, 280); g.clip(); g.drawImage(snap, 260, 280); g.restore(); finishCard(); }
+  else { const img = new Image(); img.onload = () => { g.drawImage(img, 120, 280, W - 240, (W - 240) / 1.6); finishCard(); }; img.onerror = finishCard; img.src = fishThumb(sp.key, 840, 525); }
+}
 function round(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function wrap(g, s, max) { const out = []; let line = ''; for (const ch of s) { if (g.measureText(line + ch).width > max) { out.push(line); line = ch; } else line += ch; } out.push(line); return out; }
 
@@ -519,6 +551,7 @@ const fishing = createFishing(pond, {
     const quest = questProgress(c); store.save(S); updateFishBar();
     return { isNew, isRecord, quest };
   },
+  onShare(c) { catchShare(c); },
   onFree(c) { if (S.fish && !c.npc) { logEv('freed'); bump(mine, 2, 0.2); } },
 });
 // 塘主每日委托：每天 3 条，按日期固定生成
