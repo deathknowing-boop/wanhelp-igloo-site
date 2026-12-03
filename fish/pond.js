@@ -31,7 +31,7 @@ export function createPond(canvas) {
   let lookOffsetX = 0;
 
   // 光
-  scene.add(new THREE.HemisphereLight('#ffffff', '#9fb5a8', 0.55));
+  const hemi = new THREE.HemisphereLight('#ffffff', '#9fb5a8', 0.55); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fffaf0', 1.7);
   sun.position.set(-8, 20, 10);
   sun.castShadow = true;
@@ -39,6 +39,28 @@ export function createPond(canvas) {
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
   sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
   scene.add(sun);
+
+  // ── 昼夜：按香港时间换天色、光、水色；夜里萤火虫出来、蜻蜓回去睡 ──
+  const nightU = { value: 0 };
+  const SKY = [ // [时, 背景, 天光强度, 太阳色, 太阳强度, 曝光, 夜]
+    [0, '#1c2b38', 0.32, '#a9bcff', 0.45, 0.9, 1], [5, '#1c2b38', 0.32, '#a9bcff', 0.45, 0.9, 1],
+    [6.5, '#f1e2d6', 0.45, '#ffcfa3', 1.1, 0.9, 0.25], [8.5, '#eef3ee', 0.55, '#fffaf0', 1.7, 0.92, 0],
+    [16.5, '#eef3ee', 0.55, '#fffaf0', 1.7, 0.92, 0], [18, '#f3d9c3', 0.47, '#ffb685', 1.15, 0.92, 0.25],
+    [19.5, '#4f5b78', 0.45, '#c3b8ff', 0.7, 0.9, 0.75], [21, '#1c2b38', 0.32, '#a9bcff', 0.45, 0.9, 1], [24, '#1c2b38', 0.32, '#a9bcff', 0.45, 0.9, 1]];
+  const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+  let hour = 12;
+  function setHour(h) {
+    hour = ((h % 24) + 24) % 24; let i = 0; while (SKY[i + 1][0] <= hour && i < SKY.length - 2) i++;
+    const a = SKY[i], b = SKY[i + 1], k = (hour - a[0]) / (b[0] - a[0] || 1), L = (x, y) => x + (y - x) * k;
+    BG.copy(_c1.set(a[1])).lerp(_c2.set(b[1]), k);
+    hemi.intensity = L(a[2], b[2]); hemi.groundColor.set('#9fb5a8').lerp(_c1.set('#2b3a44'), L(a[6], b[6]));
+    sun.color.copy(_c1.set(a[3])).lerp(_c2.set(b[3]), k); sun.intensity = L(a[4], b[4]);
+    renderer.toneMappingExposure = L(a[5], b[5]); nightU.value = L(a[6], b[6]);
+    scene.environmentIntensity = 0.32 * (1 - 0.5 * nightU.value);
+    const nk = nightU.value;   // 地面、塘边石板夜里一起暗下来，不然一圈白边很亮
+    ground.material.color.set('#f1f5f0').lerp(_c1.set('#33434d'), nk); floor.material.color.set('#ffffff').lerp(_c1.set('#5d7480'), nk); rimMat.color.set('#eaf0e7').lerp(_c1.set('#56656b'), nk);
+    for (const m of rockMats) { m.userData.c0 ??= m.color.clone(); m.color.copy(m.userData.c0).lerp(_c1.set('#4a5a5e'), nk * 0.8); }
+  }
 
   // ───────── 池塘 ─────────
   // 塘底：深一点的碗（鱼站着也整条泡在水里），沙地纹理 + 由深到浅的颜色
@@ -151,9 +173,9 @@ export function createPond(canvas) {
   // 焦散：塘底一层加法混合的光网（参考《风之杖》式 Voronoi 焦散，两层错开叠加）
   const caustic = new THREE.Mesh(floorGeo.clone(), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { t: { value: 0 } },
+    uniforms: { t: { value: 0 }, nk: nightU },
     vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position+vec3(0.,.02,0.),1.); }`,
-    fragmentShader: `uniform float t; varying vec3 vP;
+    fragmentShader: `uniform float t; uniform float nk; varying vec3 vP;
       vec2 h2(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }
       float vor(vec2 p, float tt){ vec2 g=floor(p), f=fract(p); float d1=8., d2=8.;
         for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y), h=h2(g+o); h=.5+.45*sin(tt+6.2831*h);
@@ -162,7 +184,7 @@ export function createPond(canvas) {
       void main(){ float r=length(vP.xz)/${R.toFixed(1)}; vec2 q=vP.xz*.75;
         float a=vor(q+vec2(t*.05,0.), t*.6), b=vor(q*1.3+vec2(0.,t*.04)+3.1, t*.5+1.);
         float v=(1.-smoothstep(.0,.12,a))*.6+(1.-smoothstep(.0,.09,b))*.4;
-        gl_FragColor=vec4(vec3(.95,1.,.88)*v*.16*(1.-r*r),1.); }`,
+        gl_FragColor=vec4(vec3(.95,1.,.88)*v*.16*(1.-r*r)*(1.-.8*nk),1.); }`,
   }));
   scene.add(caustic);
 
@@ -174,13 +196,13 @@ export function createPond(canvas) {
   pads.forEach((m, i) => padU[i].set(m.position.x, m.position.z, m.scale.x));
   const water = new THREE.Mesh(new THREE.CircleGeometry(R + 0.1, 160, 0, Math.PI * 2), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { t: { value: 0 }, rp: { value: ripples }, pd: { value: padU } },
+    uniforms: { t: { value: 0 }, rp: { value: ripples }, pd: { value: padU }, nk: nightU },
     vertexShader: `uniform float t; uniform vec4 rp[${MAXR}]; varying vec3 vW; varying float vH;
       void main(){ vec3 p=position; float h=.03*sin(p.x*.9+t*1.2)+.03*cos(p.y*1.1-t)+.02*sin((p.x+p.y)*2.+t*2.);
         for(int i=0;i<${MAXR};i++){ float age=t-rp[i].z; if(age>0.&&age<3.){ float d=distance(p.xy,rp[i].xy); float w=d-age*3.2;
           h += .22*rp[i].w*exp(-w*w*3.)*(1.-age/3.)*sin(w*6.); } }
         vH=h; vec4 wp=modelMatrix*vec4(p.x,p.y,h,1.); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
-    fragmentShader: `varying vec3 vW; varying float vH; uniform float t; uniform vec3 pd[8];
+    fragmentShader: `varying vec3 vW; varying float vH; uniform float t; uniform float nk; uniform vec3 pd[8];
       vec2 h2(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }
       float vor(vec2 p, float tt){ vec2 g=floor(p), f=fract(p); float d1=8., d2=8.;
         for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y), h=h2(g+o); h=.5+.45*sin(tt+6.2831*h);
@@ -204,6 +226,7 @@ export function createPond(canvas) {
         float gl=g*.18*pch*(1.-rim)*(.4+.6*dep);
         float foam=max(rim,pf)+clamp(vH*2.-.25,0.,1.)*.6;
         col=mix(col, vec3(1.), clamp(foam+gl,0.,1.));
+        col*=mix(1.,.38,nk); col+=vec3(.25,.3,.45)*f*nk*.5;
         float a=.06+.08*smoothstep(.2,1.,dep)+f*.3+sp*.7+clamp(vH*1.2,0.,.18)+foam*.75+gl;
         gl_FragColor=vec4(col+sp, clamp(a,0.,1.)); }`,
   }));
@@ -222,12 +245,12 @@ export function createPond(canvas) {
   const shafts = [];
   { const sg = new THREE.PlaneGeometry(1, 1, 1, 8); sg.translate(0, -0.5, 0);
     const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { t: { value: 0 } },
+      uniforms: { t: { value: 0 }, nk: nightU },
       vertexShader: `varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `uniform float t; varying vec2 vU; uniform float ph;
+      fragmentShader: `uniform float t; uniform float nk; varying vec2 vU; uniform float ph;
         void main(){ float x=abs(vU.x-.5)*2.; float a=(1.-smoothstep(.2,1.,x))*pow(vU.y,1.6)*(.55+.45*sin(t*.5+ph));
-          gl_FragColor=vec4(vec3(1.,.98,.86)*a*.2,1.); }` });
-    for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(sg, sm.clone()); m.material.uniforms = { t: sm.uniforms.t, ph: { value: rand(0, 6.28) } };
+          gl_FragColor=vec4(vec3(1.,.98,.86)*a*.2*(1.-nk),1.); }` });
+    for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(sg, sm.clone()); m.material.uniforms = { t: sm.uniforms.t, nk: nightU, ph: { value: rand(0, 6.28) } };
       const a = rand(0, 6.28), r = rand(1.5, R * 0.7); const depth = SURF - floorY(Math.cos(a) * r, Math.sin(a) * r);
       m.position.set(Math.cos(a) * r, SURF - 0.02, Math.sin(a) * r); m.scale.set(rand(1.2, 2.4), depth / Math.cos(0.35), 1);
       m.userData.lean = 0.35; m.renderOrder = 1; scene.add(m); shafts.push(m); } }
@@ -250,7 +273,7 @@ export function createPond(canvas) {
       g.userData = { wings, state: 'fly', goal: new THREE.Vector3(), timer: 0, pad: null, ph: rand(0, 6), yaw: 0 };
       scene.add(g); flies.push(g); } }
   function flyStep(dt, t) {
-    for (const d of flies) { const u = d.userData; u.timer -= dt;
+    for (const d of flies) { const u = d.userData; u.timer -= dt; d.visible = nightU.value < 0.6;
       if (u.timer <= 0) {
         if (u.state === 'fly' && Math.random() < 0.55) { u.pad = pads[Math.random() * pads.length | 0]; u.state = 'land'; u.timer = 12; }
         else { u.state = 'fly'; u.pad = null; const a = rand(0, 6.28), r = rand(0, R * 0.85); u.goal.set(Math.cos(a) * r, SURF + rand(0.9, 2.6), Math.sin(a) * r); u.timer = rand(1.8, 4); }
@@ -267,6 +290,21 @@ export function createPond(canvas) {
       u.wings.forEach((w, k) => { w.rotation.z = w.userData.sx * (k < 2 ? flap : -flap); });
     } }
   const tmpF = new THREE.Vector3();
+  // 萤火虫：夜里在水面上慢慢飘、一闪一闪
+  const ffN = 28, ffPos = new Float32Array(ffN * 3), ffSeed = Array.from({ length: ffN }, () => [rand(0, 6.28), rand(1, R * 0.95), rand(0, 6.28), rand(0.3, 1.8)]);
+  const ffGeo = new THREE.BufferGeometry(); ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+  const ffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(240,255,170,1)'); gr.addColorStop(0.3, 'rgba(210,255,120,.6)'); gr.addColorStop(1, 'rgba(200,255,100,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const ffMat = new THREE.PointsMaterial({ map: ffTex, size: 0.55, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  const fireflies = new THREE.Points(ffGeo, ffMat); fireflies.renderOrder = 4; scene.add(fireflies);
+  function ffStep(t) {
+    const nk = nightU.value; ffMat.opacity = Math.max(0, nk - 0.3) / 0.7 * (0.75 + 0.25 * Math.sin(t * 3)); fireflies.visible = nk > 0.3;
+    if (!fireflies.visible) return;
+    for (let i = 0; i < ffN; i++) { const [a, r, ph, hh] = ffSeed[i], aa = a + t * 0.05 * (i % 2 ? 1 : -1);
+      ffPos[i * 3] = Math.cos(aa) * r + Math.sin(t * 0.7 + ph) * 0.6; ffPos[i * 3 + 1] = SURF + hh + Math.sin(t * 1.1 + ph) * 0.3; ffPos[i * 3 + 2] = Math.sin(aa) * r + Math.cos(t * 0.6 + ph) * 0.6; }
+    ffGeo.attributes.position.needsUpdate = true;
+  }
 
   // 气泡
   const bubbleGeo = new THREE.SphereGeometry(1, 12, 10);
@@ -289,7 +327,7 @@ export function createPond(canvas) {
     // 惊鱼：落点附近的鱼先往外一窜，冒一串泡泡，再回头抢食
     for (const f of fishes) { const dx = f.root.position.x - x, dz = f.root.position.z - z, d = Math.hypot(dx, dz);
       if (d < 3.2) { f.scare = 0.75; f.scareDir = new THREE.Vector3(dx / (d || 1), 0, dz / (d || 1)); f.rest = 0; f.happy = 0;
-        bubble(f.root.position.clone().add(new THREE.Vector3(0, 1.4 * f.scale, 0)), 3); } }
+        bubble(f.root.position.clone().add(new THREE.Vector3(0, 1.4 * f.scale, 0)), 3); hooks.onScare && hooks.onScare(f); } }
     // 停在附近荷叶上的蜻蜓被惊飞
     for (const d of flies) if (d.userData.pad && Math.hypot(d.position.x - x, d.position.z - z) < 4) { d.userData.timer = 0; d.userData.state = 'fly'; d.userData.pad = null; }
     for (let i = 0; i < 5; i++) {
@@ -398,17 +436,17 @@ export function createPond(canvas) {
   // 鱼在水下：越深越往水色里融，身上再落一层晃动的焦散光斑（和塘底同一种光），不像贴在水面上的一层
   const fishT = { value: 0 };
   function addSway(mat, u) {
-    mat.onBeforeCompile = sh => { sh.uniforms.uSway = u; sh.uniforms.uT = fishT;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform float uT;')
+    mat.onBeforeCompile = sh => { sh.uniforms.uSway = u; sh.uniforms.uT = fishT; sh.uniforms.uNk = nightU;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform float uT;\nuniform float uNk;')
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         { float under = smoothstep(${SURF.toFixed(2)} + 0.05, ${SURF.toFixed(2)} - 0.15, vWP.y), dep = clamp((${SURF.toFixed(2)} - vWP.y) / 4.5, 0., 1.);
           float c1 = 0.5 + 0.5 * sin(vWP.x * 2.1 + uT * 1.3 + sin(vWP.z * 1.7 + uT)), c2 = 0.5 + 0.5 * sin(vWP.z * 2.3 - uT * 1.1 + sin(vWP.x * 1.5 - uT * .7));
           float cs = pow(c1 * c2, 3.) * under * (1. - dep * .6);
           gl_FragColor.rgb += vec3(.9, 1., .86) * cs * .22;
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.64, .82, .76), under * (.07 + .18 * dep));
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(.64, .82, .76), vec3(.1, .17, .24), uNk), under * (.07 + .18 * dep));
           // 轮廓光：边缘一圈淡青白，把鱼从水里「勾」出来
           float rim = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
-          gl_FragColor.rgb += vec3(.85, .97, 1.) * rim * .32; }`);
+          gl_FragColor.rgb += mix(vec3(.85, .97, 1.), vec3(.55, .7, 1.), uNk) * rim * .32; }`);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sway;\nuniform vec4 uSway;\nvarying vec3 vWP;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -503,7 +541,8 @@ export function createPond(canvas) {
   function face(f, dt) {
     if (!f.faceMat || !faces.open) return;
     let k = 'open';
-    if (SMILEY.has(f.curName) || f.happy > 0) k = 'happy';
+    if (f.sleep || f.dizzy > 0) k = 'blink';
+    else if (SMILEY.has(f.curName) || f.happy > 0) k = 'happy';
     else {
       f.blinkT -= dt;
       if (f.blinkT < 0) { f.blinkOn = 0.12; f.blinkT = Math.random() < 0.2 ? 0.25 : rand(2, 5); }
@@ -593,6 +632,14 @@ export function createPond(canvas) {
   }
   function removeFish(f) { scene.remove(f.root); fishes.splice(fishes.indexOf(f), 1); }
 
+  // 摇晕时头上转的小星星
+  const starGeo = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.09 : 0.2;
+    i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(sh); })();
+  const starMat = new THREE.MeshBasicMaterial({ color: '#ffd84a', side: THREE.DoubleSide, toneMapped: false });
+  function makeStars() { const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(starGeo, starMat); const a = i / 3 * Math.PI * 2; m.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5); m.rotation.x = -0.5; g.add(m); }
+    return g; }
+
   // 交互
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(-9, -9);
   const surfPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -SURF);
@@ -604,6 +651,36 @@ export function createPond(canvas) {
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(fishes.map(f => f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
     return hits.length ? hits[0].object.userData.fish : null;
+  }
+  // 点到鱼的哪儿：上 1/3 算头，下 1/3 算尾巴，中间算身子
+  function pickZone() {
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(fishes.map(f => f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
+    if (!hits.length) return null; const h = hits[0], f = h.object.userData.fish; let zone = 'body';
+    if (f.m3) { const k = (h.point.y - f.root.position.y - f.g.position.y * f.scale) / (M3_H * f.scale); zone = k > 0.64 ? 'head' : k < 0.34 ? 'tail' : 'body'; }
+    return { fish: f, zone };
+  }
+  const holdPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SURF + 0.35));
+  function moveHold(f, x, y) {
+    setPointer(x, y); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(holdPlane, p)) return;
+    const r = Math.hypot(p.x, p.z); if (r > R - 1) { p.x *= (R - 1) / r; p.z *= (R - 1) / r; } f.holdAt.copy(p);
+    // 左右来回甩 5 次（1.4 秒内）就晕
+    const s = f.shk, dx = x - (s.x ?? x); s.x = x;
+    if (Math.abs(dx) > 5) { const sg = Math.sign(dx);
+      if (s.sign && sg !== s.sign) { const now = performance.now(); s.flips = s.flips.filter(t => now - t < 1400); s.flips.push(now);
+        if (s.flips.length >= 5 && !(f.dizzy > 0)) { f.dizzy = 4.5; s.flips = []; hooks.onDizzy && hooks.onDizzy(f); } }
+      s.sign = sg; }
+  }
+  function hold(f, x, y) {
+    if (!f.m3) return false;
+    f.held = true; f.falling = false; f.sleep = false; f.holdAt = f.root.position.clone(); f.shk = { flips: [] };
+    addRipple(f.root.position.x, f.root.position.z, 1.1); act(f, 'cheer', 99); f.shot = 99; moveHold(f, x, y); return true;
+  }
+  function release(f) { if (!f.held) return; f.held = false; f.falling = true; f.splashed = false; f.fallV = 0; f.shot = 0.2; f.rest = 0; }
+  function nudge(f, kind) {
+    const p = f.root.position;
+    if (kind === 'poke') { tmp2.set(p.x - camera.position.x, 0, p.z - camera.position.z).normalize(); f.vel.addScaledVector(tmp2, 4.5); f.rest = 0; f.mode = ''; }
+    if (kind === 'tail') { addRipple(p.x, p.z, 1.3); bubble(p.clone().add(new THREE.Vector3(0, 0.4, 0)), 4); }
   }
   function surfaceHit() {
     ray.setFromCamera(ndc, camera); const p = new THREE.Vector3();
@@ -634,7 +711,7 @@ export function createPond(canvas) {
     weedU.value = t; fishT.value = t;
     shafts[0] && (shafts[0].material.uniforms.t.value = t);
     for (const m of shafts) { m.quaternion.copy(camera.quaternion); m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0); m.rotateZ(m.userData.lean); }
-    flyStep(dt, t);
+    flyStep(dt, t); ffStep(t);
     for (const p of pads) { p.position.y = SURF + 0.03 + Math.sin(t + p.userData.ph) * 0.025; p.rotation.y += dt * 0.02; }
     for (const m of floaters) { const u = m.userData; u.a += u.w * dt; const rr = u.r + Math.sin(t * 0.2 + u.ph) * 0.4;
       m.position.set(Math.cos(u.a) * rr, SURF + 0.035 + Math.sin(t * 1.3 + u.ph) * 0.02, Math.sin(u.a) * rr); m.rotation.y += u.spin * dt; }
@@ -653,14 +730,23 @@ export function createPond(canvas) {
     const ptr = hasPointer.v ? surfaceHit() : null;
     for (const f of fishes) {
       const pos = f.root.position;
+      // 被拎起来：跟着手走，左右晃就荡；松手后掉回水里，溅一圈水花
+      if (f.held) { const px = pos.x; pos.lerp(f.holdAt, 1 - Math.exp(-dt * 14)); f.vel.set(0, 0, 0);
+        f.dangle = THREE.MathUtils.damp(f.dangle || 0, THREE.MathUtils.clamp(-(pos.x - px) / dt * 0.07, -0.7, 0.7), 6, dt); }
+      else if (f.falling) { f.fallV += 20 * dt; pos.y -= f.fallV * dt;
+        if (!f.splashed && pos.y < SURF - 0.4) { f.splashed = true; f.fallV *= 0.2; addRipple(pos.x, pos.z, 1.8); addRipple(pos.x + 0.5, pos.z - 0.3, 1);
+          bubble(pos.clone().add(new THREE.Vector3(0, 0.5, 0)), 6); hooks.onSplash && hooks.onSplash(f); }
+        if (f.splashed && pos.y <= Math.max(floorY(pos.x, pos.z) + 0.12, SURF - M3_H * f.scale - 0.3)) f.falling = false; }
+      const free = !f.held && !f.falling, dozy = f.sleep || f.dizzy > 0;
+      if (free) {
       let goal = f.target, speed = f.scale > 1.4 ? 1.1 : 1.6, chasing = false;
       // 最近的饲料
       let best = null, bd = 7;
-      for (const p of pellets) { const d = p.position.distanceTo(pos); if (d < bd) { bd = d; best = p; } }
+      if (!dozy) for (const p of pellets) { const d = p.position.distanceTo(pos); if (d < bd) { bd = d; best = p; } }
       if (best) { goal = best.position; speed = 3.4; chasing = true; }
       if (f.scare > 0) { f.scare -= dt; chasing = true; goal = tmpS.copy(pos).addScaledVector(f.scareDir, 6); speed = 6.5; }
-      else if (ptr && f.curious && tmp2.set(ptr.x, pos.y, ptr.z).distanceTo(pos) < 5) { goal = tmp2.set(ptr.x, 2.2, ptr.z); speed = 2.2; }
-      const resting = f.m3 && !chasing && f.rest > 0;
+      else if (ptr && f.curious && !dozy && tmp2.set(ptr.x, pos.y, ptr.z).distanceTo(pos) < 5) { goal = tmp2.set(ptr.x, 2.2, ptr.z); speed = 2.2; }
+      const resting = f.m3 && !chasing && (f.rest > 0 || dozy);
       if (f.m3 && !chasing) f.rest -= dt;
       f.wander -= dt;
       if (!chasing && !resting && (f.wander < 0 || pos.distanceTo(f.target) < 1)) {
@@ -681,12 +767,13 @@ export function createPond(canvas) {
       f.vel.lerp(tmp, 1 - Math.exp(-dt * (chasing ? 3 : 1.4)));
       pos.addScaledVector(f.vel, dt);
       if (f.m3) { const lo = floorY(pos.x, pos.z) + 0.12, top = M3_H * f.scale * (1 - 0.5 * (f.swimK || 0)) + 0.3;
-        pos.y = THREE.MathUtils.clamp(pos.y, lo, Math.max(lo, SURF - top)); }
+        pos.y = THREE.MathUtils.clamp(pos.y, lo, Math.max(lo, SURF - top)); if (f.sleep) pos.y = THREE.MathUtils.damp(pos.y, lo, 0.8, dt); }
       else pos.y = THREE.MathUtils.clamp(pos.y, 0.7, SURF - 0.7 * f.scale);
       if (best && best.position.distanceTo(pos) < 0.75 * f.scale + 0.3) {
         scene.remove(best); pellets.splice(pellets.indexOf(best), 1); f.happy = 1; f.ate++;
         if (f.m3 && f.mode !== 'shot' && !pellets.some(p => p.position.distanceTo(pos) < 4)) act(f, HAPPY[Math.random() * HAPPY.length | 0], 3);
         bubble(pos.clone().add(new THREE.Vector3(0, 0.6 * f.scale, 0)), 2); hooks.onEat && hooks.onEat(f);
+      }
       }
       if (f.m3) {
         const v = Math.hypot(f.vel.x, f.vel.z);
@@ -694,7 +781,7 @@ export function createPond(canvas) {
         if (f.mode === 'shot') { f.shot -= dt; if (f.shot <= 0) f.mode = ''; }
         if (f.mode !== 'shot') {
           // 平时都是游泳姿态（慢下来也在原地划水），只有停下表演时才站起来
-          const want = f.rest > 0 && f.restAct && v < 0.8 ? f.restAct : 'swim';
+          const want = dozy && v < 0.8 ? 'idle' : f.rest > 0 && f.restAct && v < 0.8 ? f.restAct : 'swim';
           if (want !== f.curName) play(f, want, want === 'swim' || f.mode === 'swim' ? 0.5 : 0.6);
           f.mode = want === 'swim' ? 'swim' : 'stand';
         }
@@ -714,7 +801,11 @@ export function createPond(canvas) {
         f.ph += dt * (1.6 + v);
         f.g.position.y = Math.sin(f.ph) * 0.07 * (1 - swimK) + swimK * (SWIM_Y + Math.sin(f.ph * 2) * 0.04);
         f.holder.rotation.x = -SWIM_PITCH * swimK - 0.28 * (1 - swimK);   // 站着时身子微微后仰，脸朝上对着镜头
-        f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK);
+        if (!f.held) f.dangle = THREE.MathUtils.damp(f.dangle || 0, 0, 4, dt);
+        if (f.dizzy > 0) f.dizzy -= dt;
+        f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK) + (f.dangle || 0) + (f.dizzy > 0 ? Math.sin(t * 7) * 0.22 * Math.min(1, f.dizzy) : 0);
+        if (f.dizzy > 0 && !f.stars) { f.stars = makeStars(); f.root.add(f.stars); }
+        if (f.stars) { f.stars.visible = f.dizzy > 0; f.stars.rotation.y += dt * 4; f.stars.position.y = M3_H + 0.1 + f.g.position.y; }
         if (f.happy > 0) f.happy -= dt * 0.8;
         f.mixer.update(dt);
         face(f, dt);
@@ -727,7 +818,7 @@ export function createPond(canvas) {
           sv.y = THREE.MathUtils.damp(sv.y, 0.032 + sp * 0.04 + (f.mode === 'shot' ? 0.015 : 0), 3, dt);
           sv.w = THREE.MathUtils.damp(sv.w, sp * 0.05, 3, dt); }
         f.holder.updateMatrixWorld(true);
-        lookCam(f, f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.7 : 1.0);
+        lookCam(f, f.sleep ? 0.12 : f.mode === 'shot' ? 0.75 : 1, f.mode === 'swim' ? 1.7 : 1.0);
         handsOff(f);
         f.shadow.position.y = (floorY(pos.x, pos.z) - pos.y) / f.scale + 0.05;
         if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
@@ -803,6 +894,8 @@ export function createPond(canvas) {
     setFocus(f) { focus = f; },
     setMouse(x, y) { setPointer(x, y); hasPointer.v = true; mx = x / innerWidth - 0.5; my = y / innerHeight - 0.5; },
     pick(x, y) { setPointer(x, y); return pickFish(); },
+    pickZone(x, y) { setPointer(x, y); return pickZone(); },
+    hold, moveHold, release, nudge, setHour, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
     act(f, name, dur) { act(f, name, dur); },
     snapshot(f, size = 640) {

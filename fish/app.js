@@ -1,4 +1,4 @@
-import { createPond } from './pond.js?v=24';
+import { createPond } from './pond.js?v=28';
 import { JOBS, PERSONAS, COLORS, jobOf, personaOf, diary, weekly, reply, today } from './brain.js?v=2';
 import { FISH_API, LINKS } from './config.js?v=1';
 
@@ -35,7 +35,7 @@ function tagFor(f) {
 }
 function renderTag(f, say) {
   const el = tagEls.get(f); if (!el) return;
-  const sub = f.boss ? '塘主 · 每日派单' : f.visitor ? '朋友的鱼 · 等你喂' : `${jobOf(f.job).label}组${f.mine ? ' · 我的鱼' : ''}`;
+  const sub = (f.boss ? '塘主 · 每日派单' : f.visitor ? '朋友的鱼 · 等你喂' : `${jobOf(f.job).label}组${f.mine ? ' · 我的鱼' : ''}`) + (f.sleep ? ' · 💤' : '');
   el.innerHTML = `${f.name} <i>${sub}</i>${say ? `<span class="say">${say}</span>` : ''}`;
 }
 function sayTag(f, text, ms = 3500) { renderTag(f, text); clearTimeout(f._say); f._say = setTimeout(() => renderTag(f), ms); }
@@ -46,12 +46,12 @@ pond.hooks.frame = () => {
     const el = tagFor(f); pond.screenOf(f, o);
     el.style.transform = `translate(${o.x}px,${o.y - 10}px) translate(-50%,-100%)`;
     el.style.display = o.vis ? '' : 'none';
-    el.classList.toggle('dim', !(f.mine || f.boss || f.visitor || f === hovered || f._say));
+    el.classList.toggle('dim', !(f.mine || f.boss || f.visitor || f === hovered || f._say || f === held));
   }
 };
 const LINES = ['收工啦～', '饲料！', '今日又是打工的一天', '有人叫我？', '谢谢老板', '吃饱继续开工', '这粒最大'];
 pond.hooks.onEat = f => {
-  if (f.mine) { sayTag(f, ['好食！', '饱了一点', '再来一粒？', '谢谢主人'][Math.random() * 4 | 0]); updateDock(); }
+  if (f.mine) { sayTag(f, ['好食！', '饱了一点', '再来一粒？', `谢谢${owner()}`][Math.random() * 4 | 0]); bump(f, 3, 0.3); }
   else if (f.visitor) { sayTag(f, '谢谢你！我会转告主人'); visitFed++; if (visitFed === 3) toast(`${f.name} 吃饱了。要不要也领一条？`); }
   else if (f.boss) sayTag(f, '吃我的饲料，明天多接一单。');
   else if (Math.random() < 0.5) sayTag(f, LINES[Math.random() * LINES.length | 0], 2200);
@@ -59,21 +59,63 @@ pond.hooks.onEat = f => {
 $('count').textContent = pond.fishes.length;
 
 // ───── 点击：喂食 / 点鱼 ─────
-let downAt = null;
-$('gl').addEventListener('pointermove', e => { pond.setMouse(e.clientX, e.clientY); hovered = pond.pick(e.clientX, e.clientY); $('gl').style.cursor = hovered ? 'help' : 'pointer'; });
-$('gl').addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+// 点水面喂食；点鱼：摸头 / 戳肚子 / 碰尾巴反应不同；按住鱼拖动 = 拎出水面，左右甩会晕；双击我的鱼 = 聊天
+let downAt = null, downHit = null, held = null;
+const pick1 = a => a[Math.random() * a.length | 0];
+$('gl').addEventListener('pointermove', e => {
+  pond.setMouse(e.clientX, e.clientY);
+  if (held) return pond.moveHold(held, e.clientX, e.clientY);
+  if (downHit && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8 && pond.hold(downHit.fish, e.clientX, e.clientY)) {
+    held = downHit.fish; downHit = null; $('gl').classList.add('grab'); grabbed(held); return;
+  }
+  const z = pond.pickZone(e.clientX, e.clientY); hovered = z && z.fish;
+  $('gl').style.cursor = z ? (z.zone === 'head' ? 'grab' : 'help') : 'pointer';
+});
+$('gl').addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; downHit = pond.pickZone(e.clientX, e.clientY); if (downHit) $('gl').setPointerCapture(e.pointerId); });
 $('gl').addEventListener('pointerup', e => {
+  if (held) { pond.release(held); held = null; $('gl').classList.remove('grab'); downAt = downHit = null; return; }
+  const hit = downHit; downHit = null;
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  const f = pond.pick(e.clientX, e.clientY);
-  if (f) return clickFish(f);
+  if (hit) return clickFish(hit.fish, hit.zone);
   const p = pond.surfaceAt(e.clientX, e.clientY); if (p) feedAt(p.x, p.z);
 });
-function clickFish(f) {
-  pond.act(f, f.boss ? 'look_around' : ['greet_01', 'wave_goodbye_01', 'bow', 'heart_pose'][Math.random() * 4 | 0], 3);
-  if (f.mine) return openChat();
-  if (f.boss) return sayTag(f, ['点我干嘛？去领一条鱼来打工。', '我是塘主，负责派单和扣饲料。', '想看我被打？去玩黑心渔场。'][Math.random() * 3 | 0]);
-  const j = jobOf(f.job);
-  sayTag(f, `我在${j.label}组，${personaOf(f.persona).label}，${['今日刚收工', '准备去开工', '在等派单'][Math.random() * 3 | 0]}。`);
+$('gl').addEventListener('dblclick', e => { const z = pond.pickZone(e.clientX, e.clientY); if (z && z.fish.mine) openChat(); });
+
+const TOUCH = {
+  head: { act: ['heart_pose', 'laugh_01'], say: ['摸头好舒服～', '再摸一下嘛', '头发不要弄乱啦（其实很开心）', '嘿嘿'], m: 4, a: 0.6, fx: '♥' },
+  body: { act: [], say: ['别戳肚子！', '痒痒痒——', '我会害羞的', '肚子是用来装饲料的'], m: 1, a: 0.1, fx: '♪', nudge: 'poke' },
+  tail: { act: ['look_around'], say: ['尾巴不可以碰！', '哼，甩你一脸水', '尾巴是鱼的尊严', '谁？谁碰我尾巴？'], m: -2, a: 0, fx: '💢', nudge: 'tail' },
+};
+const BOSS_TOUCH = { head: '摸塘主的头？扣你三粒饲料。', body: '戳我？我记账了。', tail: '再碰尾巴就让你去通渠。' };
+function clickFish(f, zone = 'body') {
+  // 连点太多会烦
+  const now = Date.now(); f._taps = (f._taps || []).filter(t => now - t < 6000); f._taps.push(now);
+  if (f.sleep) return wake(f);
+  if (f._taps.length > 6) { f._taps = []; pond.nudge(f, 'poke'); sayTag(f, pick1(['你够了！', '我要报警了', '让我静静']), 2500); if (f.mine) bump(f, -3, -0.3); return; }
+  const T = TOUCH[zone];
+  if (T.act.length) pond.act(f, pick1(T.act), 3);
+  if (T.nudge) pond.nudge(f, T.nudge);
+  if (f.boss) return sayTag(f, BOSS_TOUCH[zone]);
+  if (f.mine) {
+    const S2 = stats(); let line = pick1(T.say), dm = T.m;
+    if (zone === 'tail' && S2.aff >= 60) { line = `只有${owner()}可以碰哦`; dm = 2; }
+    if (zone === 'head' && S2.aff >= 70 && Math.random() < 0.5) line = `最喜欢${owner()}摸头了`;
+    sayTag(f, line, 2600); bump(f, dm, T.a, T.fx); return;
+  }
+  sayTag(f, zone === 'head' && !f.visitor ? `我在${jobOf(f.job).label}组，${personaOf(f.persona).label}。${pick1(T.say)}` : pick1(T.say), 2600);
+  fx(f, T.fx, T.m < 0);
+}
+function grabbed(f) {
+  sayTag(f, f.boss ? '放我下来！我是塘主！' : pick1(['哇——飞起来了', '放我下来！', '好高好高', '你要带我去哪？']), 2500);
+}
+pond.hooks.onDizzy = f => { sayTag(f, f.boss ? '……扣、扣你工钱……' : pick1(['世界在转……', '晕晕晕', '星星……好多星星']), 3500); if (f.mine) bump(f, -8, -1.2, '@_@'); else fx(f, '@_@', true); };
+pond.hooks.onSplash = f => { if (f.dizzy > 0) return; sayTag(f, f.boss ? '水溅到我的账本了！' : pick1(['噗通！', '好凉！', '再来一次！', '水花满分']), 2200); if (f.mine) bump(f, 2, 0.1, '💦'); };
+pond.hooks.onScare = f => { if (f.sleep) wake(f, '谁扔东西吵醒我……'); else if (f.mine) bump(f, -1, 0); };
+function wake(f, line) {
+  f.sleep = false; f.wokeUntil = Date.now() + 45000; renderTag(f); pond.act(f, 'look_around', 3);
+  const late = isLate();
+  sayTag(f, line || (f.mine ? (stats().aff >= 50 ? `是${owner()}啊……那陪你一下` : '揉眼……几点了？') : f.boss ? '半夜吵塘主，明天加你班。' : pick1(['揉眼……几点了？', '唔……还没天亮', '我在做梦吃饲料……'])), 3200);
+  if (f.mine) bump(f, late ? -3 : 0, 0);
 }
 function feedAt(x, z) {
   pond.drop(x, z);
@@ -84,11 +126,12 @@ $('fedToday').textContent = S.feeds[today()] || 0;
 
 // ───── 我的鱼 ─────
 let mine = null;
-function spawnMine() {
+function spawnMine(greet = true) {
   if (!S.fish) return;
   mine = pond.makeFish({ ...S.fish, mine: true, hat: true, scale: 1.15, curious: true });
   pond.setFocus(mine); $('count').textContent = pond.fishes.length;
-  show('dock'); updateDock();
+  show('dock'); schedule(); updateDock();
+  const g = greet && visitGreeting(); if (g) setTimeout(() => { if (mine.sleep) wake(mine, g); else { sayTag(mine, g, 5000); pond.act(mine, 'greet_01', 3); } }, 1500);
 }
 function hungerOf() {
   if (!S.lastFed) return 0.35;
@@ -98,11 +141,73 @@ function updateDock() {
   if (!S.fish) return;
   const f = S.fish, days = Math.floor((Date.now() - f.born) / 864e5) + 1;
   $('myName').textContent = f.name;
-  $('myMeta').textContent = `${personaOf(f.persona).label} · ${jobOf(f.job).label}组 · 领养第 ${days} 天`;
+  $('myMeta').textContent = `${personaOf(f.persona).label} · ${jobOf(f.job).label}组 · 领养第 ${days} 天 · 你来看了 ${S.visit?.days || 1} 天`;
   const h = hungerOf(); $('hunger').style.width = Math.round(h * 100) + '%';
   $('hunger').style.background = h < 0.25 ? '#d9534f' : h < 0.5 ? '#e0a23c' : '#1F6E43';
   $('hungerTxt').textContent = h < 0.05 ? '饿瘪了' : h < 0.25 ? '好饿' : h < 0.6 ? '还行' : '饱饱';
+  const st = stats(), en = energy();
+  const setBar = (id, v, txt, col) => { $(id).style.width = Math.round(v) + '%'; $(id).style.background = col; $(id + 'Txt').textContent = txt; };
+  setBar('sMood', st.mood, st.mood > 75 ? '超开心' : st.mood > 55 ? '不错' : st.mood > 35 ? '一般' : '低落', st.mood > 35 ? '#e2557a' : '#8a7f95');
+  setBar('sEnergy', en, mine?.sleep ? '睡觉中' : en > 60 ? '精神' : en > 30 ? '有点累' : '好困', '#e0a23c');
+  setBar('sAff', st.aff, st.aff >= 80 ? '最亲' : st.aff >= 60 ? '亲近' : st.aff >= 35 ? '熟络' : '陌生', '#5b8db8');
+  $('thought').textContent = '💭 ' + thought(st, en, h);
+  $('owner').textContent = `它叫你：${owner()} ✎`;
 }
+
+// ───── 心情 / 精力 / 好感（参考 DSH dsh_soul：数值跟着互动和时间走）─────
+const QH = new URLSearchParams(location.search).get('hour');
+function hourNow() { if (QH !== null) return +QH; const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Hong_Kong', hour12: false }).split(':').map(Number); return h + m / 60; }
+const isLate = (h = hourNow()) => h >= 23 || h < 6.5;
+function energy(h = hourNow()) {   // 早上 8 点最精神，越晚越累，深夜见底
+  if (isLate(h)) return 6; if (h < 8) return 30 + (h - 6.5) / 1.5 * 70; return Math.max(10, 100 - (h - 8) / 15 * 88);
+}
+const owner = () => S.owner || '主人';
+function stats() {
+  const st = S.st ||= { mood: 60, aff: 20, t: Date.now() };
+  const hrs = (Date.now() - st.t) / 36e5; st.mood = 55 + (st.mood - 55) * Math.exp(-hrs / 6); st.t = Date.now();   // 心情慢慢回到平常
+  if (hungerOf() < 0.25) st.mood = Math.min(st.mood, 40);
+  return st;
+}
+function bump(f, dm, da, mark) {
+  if (!S.fish) return; const st = stats();
+  st.mood = Math.max(0, Math.min(100, st.mood + dm)); st.aff = Math.max(0, Math.min(100, st.aff + da)); store.save(S); updateDock();
+  if (f && mark !== undefined) fx(f, mark, dm < 0);
+}
+function fx(f, text, down) {
+  if (!text) return; const o = pond.screenOf(f, {}); if (!o.vis) return;
+  const el = document.createElement('div'); el.className = 'fx' + (down ? ' down' : ''); el.textContent = text;
+  el.style.left = o.x + 'px'; el.style.top = (o.y - 30) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+}
+function thought(st, en, h) {
+  if (mine?.sleep) return pick1(['Zzz……梦到饲料下雨了', 'Zzz……明天要接三单……', `Zzz……${owner()}……`]);
+  if (mine?.dizzy > 0) return '世界还在转……谁把我甩成这样的';
+  if (h < 0.25) return `肚子咕咕叫，${owner()}在哪？`;
+  if (en < 25) return '好困，想去荷叶下面躺一下';
+  if (st.mood < 35) return '今日有点不开心，要摸摸头才会好';
+  if (st.aff >= 70 && st.mood > 65) return `今日${owner()}有来看我，开心到想跳舞`;
+  if (st.mood > 75) return '心情超好，等下给大家表演一个';
+  const d = diary(S.fish, S.feeds[today()] || 0).text.split('\n'); return d[d.length - 1];
+}
+$('owner').onclick = () => { const v = prompt('它怎么叫你？（最多 6 个字）', owner()); if (v === null) return; S.owner = v.trim().replace(/[<>&"]/g, '').slice(0, 6) || ''; store.save(S); updateDock(); };
+
+// ───── 回头客：记得你来过几天、隔了多久 ─────
+function visitGreeting() {
+  const v = S.visit ||= { last: null, days: 0, streak: 0 }, d = today(), y = today(new Date(Date.now() - 864e5));
+  let line = null;
+  if (v.last !== d) {
+    const gap = v.last ? Math.round((new Date(d) - new Date(v.last)) / 864e5) : 0;
+    v.days++; v.streak = v.last === y ? v.streak + 1 : 1;
+    if (gap >= 2) { const st = stats(); st.aff = Math.max(0, st.aff - 2 * (gap - 1)); line = `${owner()}，你 ${gap} 天没来了……我以为你不要我了`; }
+    else if (v.streak >= 2) line = `连续 ${v.streak} 天来看我，${owner()}最好了！`;
+    else if (v.last) line = `${owner()}来啦！今日第一个见到你`;
+    if (v.last) bump(null, 6, 0.8);
+    v.last = d;
+  } else if (S.seen && Date.now() - S.seen > 30 * 60e3) line = `又见面啦，${owner()}`;
+  S.seen = Date.now(); store.save(S);
+  if (line && isLate()) line = '这么晚还来？我刚睡着……不过见到你还是开心';
+  return line;
+}
+setInterval(() => { if (S.fish && !document.hidden) { S.seen = Date.now(); store.save(S); } }, 60000);
 setInterval(updateDock, 60000);
 
 function show(which) {
@@ -129,10 +234,12 @@ $('goAdopt').onclick = $('visitAdopt').onclick = () => { show('adopt'); setTimeo
 $('cancelAdopt').onclick = () => show(visitor ? 'visit' : 'hero');
 $('doAdopt').onclick = () => {
   const name = $('fName').value.trim().replace(/[<>&"]/g, '') || ['阿肥', '肥仔', '鼓鼓', '团团'][Math.random() * 4 | 0];
-  S = { fish: { name, persona: form.persona, job: form.job, color: form.color, born: Date.now() }, feeds: S.feeds || {}, chat: [], lastFed: S.lastFed };
-  store.save(S); spawnMine();
+  const own = $('fOwner').value.trim().replace(/[<>&"]/g, '').slice(0, 6);
+  S = { fish: { name, persona: form.persona, job: form.job, color: form.color, born: Date.now() }, feeds: S.feeds || {}, chat: [], lastFed: S.lastFed,
+    owner: own, st: { mood: 70, aff: 20, t: Date.now() }, visit: { last: today(), days: 1, streak: 1 }, seen: Date.now() };
+  store.save(S); spawnMine(false);
   setTimeout(() => sayTag(mine, `我是${name}！明天开始去${jobOf(form.job).label}组打工。`, 5000), 900);
-  toast('它游进鱼塘了。点它可以聊天，点水面可以喂。');
+  toast('它游进鱼塘了。摸头、戳肚子、碰尾巴反应都不一样；按住能拎起来；双击它聊天。');
 };
 $('release').onclick = () => {
   if (!confirm(`真的放生 ${S.fish.name}？日记和聊天记录会一起清掉。`)) return;
@@ -169,7 +276,7 @@ $('chatForm').onsubmit = async e => {
   const typing = addMsg('fish typing', '……');
   const [ans] = await Promise.all([reply(S.fish, S.chat.map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text })), msg), new Promise(r => setTimeout(r, 500))]);
   typing.remove(); S.chat.push({ who: 'fish', text: ans }); S.chat = S.chat.slice(-60); store.save(S); addMsg('fish', ans);
-  mine && sayTag(mine, ans.length > 26 ? ans.slice(0, 26) + '…' : ans);
+  mine && sayTag(mine, ans.length > 26 ? ans.slice(0, 26) + '…' : ans); bump(mine, 1, 0.5);
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
 $('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); };
@@ -253,6 +360,29 @@ document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
     <div class="body" style="font-size:13px;opacity:.6">直播内容由 AI 生成，开播时间定了会在这里公布。</div>
     <div class="row"><a class="cta" href="${LINKS.game}" target="_blank" rel="noopener">先去玩黑心渔场<span>↗</span></a></div>`);
 });
+
+// ───── 作息：按香港时间昼夜换天色；深夜大部分鱼去睡（参考 dsh_soul 的精力曲线）─────
+for (const f of pond.fishes) f.sleepSeed = Math.random();
+function schedule() {
+  const h = hourNow(), now = Date.now(); pond.setHour(h); document.body.classList.toggle('night', pond.night > 0.5);
+  for (const f of pond.fishes) {
+    if (f.visitor || f.held) continue; f.sleepSeed ??= Math.random();
+    const want = (f.wokeUntil || 0) > now ? false : f.mine ? isLate(h) : f.boss ? (h >= 1 && h < 6) : (h >= 22 || h < 6.5) && f.sleepSeed < 0.75;
+    if (want !== !!f.sleep) { f.sleep = want; renderTag(f); }
+  }
+  updateDock();
+}
+schedule(); setInterval(schedule, 30000);
+
+// ───── 随机才艺：闲着的鱼偶尔表演一段（参考直播间项目的「随机才艺」）─────
+const TALENT = [['dance_01', '给大家跳一段！'], ['sing_01', '🎵 啦啦啦～打工好快乐～'], ['cheer', '今日开工大吉！'], ['dance_03', '新学的舞，看好了'], ['heart_pose', '比心！']];
+setInterval(() => {
+  if (document.hidden || held) return;
+  const awake = pond.fishes.filter(f => f.m3 && !f.sleep && !f.held && !f.falling && !(f.dizzy > 0) && !f.boss && f.mode !== 'shot');
+  if (!awake.length) return;
+  let f = pick1(awake); if (mine && awake.includes(mine) && stats().mood > 70 && Math.random() < 0.5) f = mine;
+  const [a, line] = pick1(TALENT); pond.act(f, a, 5); sayTag(f, line, 4000);
+}, 18000);
 
 // ───── 杂项 ─────
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 3200); }

@@ -137,3 +137,23 @@ body::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;
   .chat{left:4vw;right:4vw;width:auto;top:90px;bottom:80px}
   .bottom{bottom:16px;font-size:11px;max-width:94vw;overflow-x:auto}.bottom>*{padding:8px 11px}
 }
+
+/* 第一批玩法：四项数值、内心独白、飘字、夜间 */
+.stats4{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:12px 0 6px}
+.stats4 .bar{margin:0;gap:6px}.stats4 .bar em{min-width:3em}
+.thought{font-size:12px !important;opacity:.78;margin:6px 0 12px;line-height:1.5}
+.adopt input.owner{font-size:15px;font-weight:500;margin-top:10px}
+.fx{position:fixed;left:0;top:0;pointer-events:none;font:700 15px var(--mono);color:#e2557a;text-shadow:0 1px 0 #fff;z-index:6;animation:fxup 1.3s ease-out forwards}
+.fx.down{color:#5b7f95}
+@keyframes fxup{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-48px) scale(1)}}
+#gl.grab{cursor:grabbing}
+body.night .top,body.night .top a,body.night .top b{color:#e6efe9}
+body.night .ft{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+body.night{color:#e6efe9;background:#1c2b38}
+body.night::before{background:linear-gradient(90deg,rgba(28,43,56,.9) 0,rgba(28,43,56,.65) 26%,rgba(28,43,56,0) 44%)}
+body.night .dock{background:rgba(28,43,56,.72)}
+body.night .bar i{background:rgba(255,255,255,.14)}
+body.night .ghost{color:#e6efe9}
+body.night .adopt input{color:#e6efe9;border-bottom-color:#e6efe9}
+@media (max-width:820px){body.night::before{background:linear-gradient(0deg,rgba(28,43,56,.92) 0,rgba(28,43,56,.6) 38%,rgba(28,43,56,0) 56%)}}
+@media (max-width:820px){.dock .act span{display:none}.dock .act{padding:10px 12px}.dock h2{font-size:26px}}
