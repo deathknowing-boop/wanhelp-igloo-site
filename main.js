@@ -349,6 +349,12 @@ function geoSofa() {
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.011, 8, true); g.userData.tone = 'mint'; out.push(g); });
   // 座框正面一道同色明线（短针脚）
   for (let x = -1.2; x <= 1.21; x += 0.06) out.push(fin(rbox(0.035, 0.008, 0.006, x, -0.36, 0.627, 'mint', 0.4), 'cloth'));
+  // 座框正面中缝：竖向双针明线把正面分成左右两片，对上两块坐垫；右侧坐垫下缝口夹一枚织唛（白底、青柠条、深色字线）
+  [-0.022, 0.022].forEach(dx => { for (let y = -0.565; y <= -0.255; y += 0.05) out.push(fin(rbox(0.006, 0.03, 0.006, dx, y, 0.627, 'mint', 0.4), 'cloth')); });
+  { const lx = 0.95, ly = -0.27, lz = 0.632;
+    out.push(fin(rbox(0.11, 0.075, 0.006, lx, ly, lz, 'white', 0.15), 'cloth'), fin(rbox(0.11, 0.016, 0.007, lx, ly + 0.022, lz + 0.001, 'lime', 0.2), 'cloth'));
+    [[0.07, -0.006], [0.045, -0.024]].forEach(([w, dy]) => out.push(fin(rbox(w, 0.007, 0.007, lx, ly + dy, lz + 0.001, 'dark', 0.3), 'cloth')));
+    [-0.048, 0.048].forEach(dx => out.push(fin(rbox(0.006, 0.065, 0.008, lx + dx, ly, lz + 0.002, 'mint', 0.3), 'cloth'))); }
   // 靠背露出的上沿一道明线；两侧扶手顶面各两道顺长明线（双针车缝）
   for (let x = -1.2; x <= 1.21; x += 0.06) out.push(fin(rbox(0.035, 0.008, 0.006, x, 0.585, -0.318, 'mint', 0.4), 'cloth'));
   [-1.42, 1.42].forEach(ax => [-0.045, 0.045].forEach(dx => { for (let z = -0.46; z <= 0.57; z += 0.06) out.push(fin(rbox(0.006, 0.006, 0.035, ax + dx, 0.181, z, 'mint', 0.4), 'cloth')); }));
