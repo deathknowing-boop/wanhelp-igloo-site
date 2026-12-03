@@ -255,7 +255,7 @@ export function createFishing(pond, ui) {
   function reelIn(msg) { set('reel'); alertOn(false); if (msg) ui.toast(msg); }
 
   function startFight() {
-    set('fight'); alertOn(false); const c = catchObj; fightT = 0; p = 0.25; T = 0.35; run = 0; calmT = rand(0.8, 1.6); slackT = 0; leapT = rand(2.5, 5);
+    set('fight'); alertOn(false); const c = catchObj; fightT = 0; clean = true; p = 0.25; T = 0.35; run = 0; calmT = rand(0.8, 1.6); slackT = 0; leapT = rand(2.5, 5);
     fishPos.copy(bobPos).setY(SURF - 0.5); startPos.copy(fishPos); fishVel.set(0, 0, 0);
     // 岸边：浮漂和鱼竿之间、靠近镜头那侧的塘边
     tmp.copy(base).setY(0); const r = Math.hypot(tmp.x, tmp.z) || 1; shore.set(tmp.x / r * (R - 1.4), SURF - 0.3, tmp.z / r * (R - 1.4));
@@ -395,6 +395,7 @@ export function createFishing(pond, ui) {
     else { T -= (0.7 - run * 0.2) * dt; p -= (0.012 + run * 0.045 * S) * dt; }
     T += run * 0.12 * S * dt; T = clamp(T, 0, 1.05);
     if (erratic && Math.random() < dt * 2) T += rand(-0.06, 0.1);
+    if (T > 0.9 || slackT > 1.2) clean = false;
     // 线太松：鱼会脱钩
     if (T < 0.08) slackT += dt; else slackT = Math.max(0, slackT - dt * 2);
     // 音效
@@ -426,12 +427,12 @@ export function createFishing(pond, ui) {
     // 结局
     if (T >= 1) return lose('snap');
     if (p <= 0 || slackT > 2.6) return lose('escape');
-    if (p >= 1) { set('yank'); shadowMat.opacity = 0; sfx.splash(1.2); splash(fishPos.clone().setY(SURF), 22, 1.2); addR(fishPos, 2.4); pond.shake(0.5);
+    if (p >= 1) { set('yank'); shadowMat.opacity = 0; c.perfect = clean && !c.sp?.junk && fightT > 2; sfx.splash(1.2); splash(fishPos.clone().setY(SURF), 22, 1.2); addR(fishPos, 2.4); pond.shake(0.5);
       $h('fhFight').classList.add('hidden'); hang.copy(fishPos); hangV.set(0, 9, 0); alertOn(false);
       const rr = c.npc ? (c.npc.boss ? 4 : 3) : c.sp.junk ? 0 : c.sp.rar;
       if (rr >= 3) { slowT = rr >= 4 ? 1.1 : 0.7; pond.hooks.slow = 0.3; flash(rr >= 4 ? 'rgba(255,214,90,.55)' : 'rgba(255,255,255,.45)'); } else flash('rgba(255,255,255,.22)'); }
   }
-  let leap = 0;
+  let leap = 0, clean = true;
   function lose(why) {
     $h('fhFight').classList.add('hidden'); alertOn(false); shadowMat.opacity = 0;
     if (why === 'snap') { sfx.snap(); pond.shake(0.6); ui.toast('线断了！张力太大，鱼冲的时候要松手'); }
@@ -503,14 +504,15 @@ export function createFishing(pond, ui) {
     const c = catchObj; const sp = c.npc ? null : c.sp; pond.setZoom(1); pond.shake(0.3);
     if (c.npc) { pond.act(c.npc, 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
     else sfx.win(sp.junk ? 0 : sp.rar);
-    const res = ui.onCatch(c); // { isNew, isRecord, count }
+    if (c.perfect) setTimeout(() => sfx.win(1), 350);
+    const res = ui.onCatch(c); // { isNew, isRecord, quest }
     const stars = sp && !sp.junk ? '★'.repeat(sp.rar) + '☆'.repeat(4 - sp.rar) : '';
     const name = c.npc ? c.npc.name : sp.name;
     const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : `${c.npc.name}正在上班，被你钓上来了。它很想回去。`) : sp.desc;
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
-    card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}<span class="stars">${stars}</span></div>
+    card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ''}<h3>${name}${size}</h3><p>${desc}</p>
-      <div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button>`
+      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button>`
         : sp.junk ? `<button class="cta" data-c="keep">收好<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
         : `<button class="cta" data-c="keep">收进鱼篓<span>✓</span></button><button class="ghost mono" data-c="free">放生</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);

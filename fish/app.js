@@ -1,5 +1,5 @@
 import { createPond } from './pond.js?v=32';
-import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=2';
+import { createFishing, ALL as FISH_ALL, fishThumb } from './fishing.js?v=3';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -514,13 +514,38 @@ const fishing = createFishing(pond, {
     if (mine && !c.npc?.mine && !mine.sleep && !mine.egg) setTimeout(() => {
       pond.act(mine, 'cheer', 3); sayTag(mine, c.npc ? `${c.npc.boss ? '塘主' : c.npc.name}被钓上来了哈哈哈` : c.sp.junk ? '这个……也算收获吧' : c.sp.rar >= 3 ? `哇！${c.sp.name}！${owner()}好厉害` : pick1(['钓到了！', `${owner()}好棒！`, '今晚加餐？（开玩笑的）']), 3000); }, 900);
     if (S.fish) { logEv('catch'); gainXp('play', 2); if (c.npc?.mine) { logEv('caught'); bump(mine, -6, -0.5, '😳'); } }
-    return { isNew, isRecord };
+    if (c.perfect) F.perfect = (F.perfect || 0) + 1;
+    const quest = questProgress(c); store.save(S); updateFishBar();
+    return { isNew, isRecord, quest };
   },
   onFree(c) { if (S.fish && !c.npc) { logEv('freed'); bump(mine, 2, 0.2); } },
 });
+// 塘主每日委托：每天 3 条，按日期固定生成
+function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+function questToday() {
+  const F = S.fishing, d = today(); if (F.quest?.day === d) return F.quest;
+  const r = seeded('wanhelp-fish-' + d), pool = FISH_ALL.filter(x => !x.junk && !x.night && x.rar <= 3);
+  const sp = pool[Math.floor(r() * pool.length)], n = sp.rar >= 3 ? 1 : sp.rar === 2 ? 2 : 3;
+  const extra = [{ t: 'junk', n: 1, txt: '帮塘主清理杂物 1 件' }, { t: 'perfect', n: 2, txt: '完美收线 2 次' }, { t: 'size', n: 1, cm: 30, txt: '钓到一条 30cm 以上的鱼' }, { t: 'rare', n: 1, txt: '钓到一条 ★★★ 以上的鱼' }, { t: 'any', n: 5, txt: '今天钓上 5 条鱼' }];
+  const a = extra.splice(Math.floor(r() * extra.length), 1)[0], b = extra[Math.floor(r() * extra.length)];
+  F.quest = { day: d, list: [{ t: 'sp', key: sp.key, n, txt: `钓 ${n} 条${sp.name}` }, a, b].map(q => ({ ...q, got: 0 })) }; store.save(S); return F.quest;
+}
+function questProgress(c) {
+  const Q = questToday(), fish = c.sp && !c.sp.junk; let msg = '';
+  for (const q of Q.list) { if (q.got >= q.n) continue;
+    const hit = q.t === 'sp' ? c.sp?.key === q.key : q.t === 'junk' ? c.sp?.junk : q.t === 'perfect' ? c.perfect : q.t === 'size' ? fish && c.cm >= q.cm : q.t === 'rare' ? fish && c.sp.rar >= 3 : q.t === 'any' ? fish : false;
+    if (!hit) continue; q.got++;
+    msg = q.got >= q.n ? `委托完成：${q.txt} ✓` : `委托进度：${q.txt}（${q.got}/${q.n}）`;
+    if (q.got >= q.n) { gainXp('play', 3); const b = pond.fishes.find(f => f.boss); if (b) setTimeout(() => sayTag(b, Q.list.every(x => x.got >= x.n) ? '今天的委托全做完了，不错不错！' : '嗯，这单算你完成。', 3000), 1500); } }
+  renderQuest(); return msg;
+}
+function renderQuest() {
+  const Q = questToday(), done = Q.list.filter(q => q.got >= q.n).length;
+  $('fquest').innerHTML = `<div class="fq-h">塘主委托 <b>${done}/3</b></div>` + Q.list.map(q => `<div class="fq ${q.got >= q.n ? 'ok' : ''}"><i>${q.got >= q.n ? '✓' : ''}</i><span>${esc(q.txt)}</span><em>${Math.min(q.got, q.n)}/${q.n}</em></div>`).join('');
+}
 function startFishing() {
   if (held) return; fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
-  $('fishbar').classList.remove('hidden'); updateFishBar();
+  $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
   if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
     modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
       <ul><li><b>抛竿</b>：点水面，浮漂落到哪里就在哪里等鱼。</li>
@@ -534,7 +559,7 @@ function startFishing() {
 function stopFishing() {
   if (!fishing.on) return; if (fishing.busy && !['wait', 'approach', 'nibble', 'cast', 'reel', 'gone'].includes(fishing.state)) return toast('先把手上这条处理完');
   fishing.exit(); if (fishing.on) return;
-  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'pond')); $('fishbar').classList.add('hidden');
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'pond')); $('fishbar').classList.add('hidden'); $('fquest').classList.add('hidden');
 }
 function updateFishBar() {
   const F = S.fishing, sp = FISH_ALL.filter(x => !x.junk), got = sp.filter(x => F.dex[x.key]).length;
@@ -543,6 +568,7 @@ function updateFishBar() {
 $('fbDex').onclick = () => openDex();
 $('fbMute').onclick = () => { sfx.setMuted(!sfx.muted); updateFishBar(); };
 $('fbExit').onclick = () => stopFishing();
+$('fquest').onclick = () => $('fquest').classList.toggle('open');
 function openDex() {
   const F = S.fishing;
   const cell = x => { const e = F.dex[x.key]; const st = x.junk ? '' : '★'.repeat(x.rar);
