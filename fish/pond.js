@@ -213,6 +213,8 @@ export function createPond(canvas) {
 
   // ── 3D 大肥鱼：一个 GLB，每条鱼 SkeletonUtils.clone 一份 + 自己的 AnimationMixer ──
   const M3_H = 2.1;                         // 站立身高（和立绘一样高）
+  const QS = new URLSearchParams(location.search);
+  const SWIM_PITCH = +(QS.get('sp') ?? 0.85), SWIM_Y = +(QS.get('sy') ?? 0.35);   // 游泳时身子抬起的角度、高度
   // 停下来时按工种表演的动作（参考「gpt+tripo 完整角色」视频：待机摇摆、唱跳、比心、挥手）
   const ACTS = { boss: ['standing_relax', 'look_around'], mic: ['sing_01', 'dance_03'], clap: ['cheer', 'dance_01'], aircon: ['look_around', 'idle'],
     sofa: ['standing_relax', 'dance_03'], spray: ['dance_01', 'idle'], drop: ['look_around', 'dance_03'], lamp: ['idle', 'look_around'],
@@ -226,18 +228,66 @@ export function createPond(canvas) {
       const box = new THREE.Box3().setFromObject(gltf.scene);
       gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
         const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0; } } });
+      chubby(gltf.scene);
       m3 = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H / (box.max.y - box.min.y) };
       for (const f of fishes) if (f.q) attach3D(f);
     }, undefined, e => console.warn('dafeiyu.glb 载入失败，继续用立绘', e));
   }
+  // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
+  const CHUB = { Hips: ['Spine', 1.16], Spine: ['Spine1', 1.3], Spine1: ['Spine2', 1.26], Spine2: ['Neck', 1.1],
+    LeftUpLeg: ['LeftLeg', 1.1], RightUpLeg: ['RightLeg', 1.1], LeftLeg: ['LeftFoot', 1.06], RightLeg: ['RightFoot', 1.06],
+    LeftArm: ['LeftForeArm', 1.14], RightArm: ['RightForeArm', 1.14], LeftForeArm: ['LeftHand', 1.1], RightForeArm: ['RightHand', 1.1] };
+  function chubby(root) {
+    root.updateMatrixWorld(true);
+    root.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      const sk = o.skeleton, pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+      const head = sk.bones.map((b, i) => new THREE.Vector3().applyMatrix4(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()).applyMatrix4(o.bindMatrixInverse));
+      const idx = n => sk.bones.findIndex(b => b.name === 'mixamorig' + n);
+      const seg = sk.bones.map(b => { const c = CHUB[b.name.replace('mixamorig', '')]; if (!c) return null;
+        const j = idx(c[0]); return j < 0 ? null : { k: c[1] - 1, a: null, b: head[j] }; });
+      seg.forEach((sg, i) => { if (sg) sg.a = head[i]; });
+      const v = new THREE.Vector3(), d = new THREE.Vector3(), ab = new THREE.Vector3(), cp = new THREE.Vector3();
+      for (let n = 0; n < pos.count; n++) {
+        v.fromBufferAttribute(pos, n); d.set(0, 0, 0);
+        for (let c = 0; c < 4; c++) {
+          const w = sw.getComponent(n, c), sg = seg[si.getComponent(n, c)]; if (!w || !sg) continue;
+          ab.subVectors(sg.b, sg.a); const tt = THREE.MathUtils.clamp(cp.subVectors(v, sg.a).dot(ab) / ab.lengthSq(), 0, 1);
+          cp.copy(sg.a).addScaledVector(ab, tt); d.addScaledVector(cp.subVectors(v, cp), w * sg.k);
+        }
+        pos.setXYZ(n, v.x + d.x, v.y + d.y, v.z + d.z);
+      }
+      pos.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
+    });
+  }
+  // 抬头看镜头：动作播完后再转头骨（限制角度，不扭断脖子）
+  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _id = new THREE.Quaternion();
+  function lookCam(f, weight, maxAng) {
+    for (const [b, fw, share] of f.lookBones) {
+      b.updateWorldMatrix(true, false);
+      b.getWorldQuaternion(_q); b.getWorldPosition(_v);
+      const cur = _v2.copy(fw).applyQuaternion(_q);
+      const tgt = _v.subVectors(camera.position, _v).normalize();
+      _q2.setFromUnitVectors(cur, tgt);
+      const ang = 2 * Math.acos(Math.min(1, Math.abs(_q2.w)));
+      const k = weight * share * (ang > 1e-4 ? Math.min(1, maxAng / ang) : 0);
+      _q2.slerpQuaternions(_id, _q2, k);
+      _q.premultiply(_q2);                                  // 新的世界朝向
+      b.parent.getWorldQuaternion(_q2); b.quaternion.copy(_q2.invert().multiply(_q));
+    }
+  }
   function attach3D(f) {
     const body = skClone(m3.scene); body.scale.setScalar(m3.k);
-    const holder = new THREE.Group(); holder.add(body); f.g.add(holder);
+    const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; holder.add(body); f.g.add(holder);
+    f.root.updateMatrixWorld(true);
+    // 记下脖子、头在绑定姿势下的「正前方」（模型朝 +Z）
+    const lookBones = [['Spine2', 0.25], ['Neck', 0.45], ['Head', 1]].map(([n, share]) => { const b = body.getObjectByName('mixamorig' + n); if (!b) return null;
+      const q0 = b.getWorldQuaternion(new THREE.Quaternion()).invert(); return [b, new THREE.Vector3(0, 0, 1).applyQuaternion(q0), share]; }).filter(Boolean);
     const mixer = new THREE.AnimationMixer(body), acts = {};
     for (const [n, c] of Object.entries(m3.clips)) acts[n] = mixer.clipAction(c);
     f.sp.visible = false;
     const proxy = new THREE.Mesh(pickGeo, pickMat); proxy.userData.fish = f; f.g.add(proxy);
-    Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0 });
+    Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0 });
     f.mixer.setTime(rand(0, 5));
     play(f, 'idle', 0);
   }
@@ -414,17 +464,24 @@ export function createPond(canvas) {
         }
         if (f.acts.swim) f.acts.swim.timeScale = 0.8 + Math.min(v, 3) * 0.35;
         // 朝向：游的时候朝前进方向；停下来面向镜头
-        const goalYaw = f.mode === 'swim' ? Math.atan2(f.vel.x, f.vel.z) : Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
+        // 游的时候身子也往镜头偏一点（卡通片的「侧身对观众」），配合转头，横着游也能看到正脸
+        const camYaw = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
+        let goalYaw = camYaw;
+        if (f.mode === 'swim') { const vy = Math.atan2(f.vel.x, f.vel.z), df = Math.atan2(Math.sin(camYaw - vy), Math.cos(camYaw - vy));
+          goalYaw = vy + THREE.MathUtils.clamp(df * 0.5, -0.8, 0.8); }
         let dy = goalYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         f.yaw += dy * (1 - Math.exp(-dt * (f.mode === 'swim' ? 4 : 2.2)));
         f.holder.rotation.y = f.yaw;
-        // 游泳时整个人趴平在水面附近，站着时踩水上下浮
+        // 游泳：身子从趴平抬成斜的，头露出来往前游（狗刨式）；站着时踩水上下浮
         const swimK = THREE.MathUtils.damp(f.swimK || 0, f.mode === 'swim' ? 1 : 0, 4, dt); f.swimK = swimK;
         f.ph += dt * (1.6 + v);
-        f.g.position.y = Math.sin(f.ph) * 0.07 * (1 - swimK) + swimK * 0.35;
+        f.g.position.y = Math.sin(f.ph) * 0.07 * (1 - swimK) + swimK * (SWIM_Y + Math.sin(f.ph * 2) * 0.04);
+        f.holder.rotation.x = -SWIM_PITCH * swimK;
         f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK);
         if (f.happy > 0) f.happy -= dt * 0.8;
         f.mixer.update(dt);
+        f.holder.updateMatrixWorld(true);
+        lookCam(f, f.mode === 'swim' ? 1 : f.mode === 'shot' ? 0.45 : 0.65, f.mode === 'swim' ? 1.25 : 0.6);
         f.shadow.position.y = -pos.y / f.scale + 0.04;
         if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
         f.nextBubble -= dt; if (f.nextBubble < 0) { f.nextBubble = rand(5, 12); tmp2.set(0, 2.1 * f.scale, 0).add(pos); bubble(tmp2, 2); }
