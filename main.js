@@ -660,6 +660,11 @@ function geoLaptop() {
       out.push(fin(rbox(w, 0.003, k === 0 ? 0.008 : 0.026, -1.0 + c * 0.155 - 0.032 + w / 2, -0.6035, -0.29 + r * 0.145 - 0.025, acc ? 'dark' : 'white', 0.002), acc ? 'gloss' : 'codeW')); }
   }
   out.push(fin(keycap(0.9, 0.03, 0.12, 0, -0.62, -0.29 + 4 * 0.145, 'dark'), 'satin'));   // 空格
+  // 顶排半高功能键：13 颗矮键 + 最右一颗电源键（深色 + 青柠指示环），每颗印一道背光短横
+  for (let c = 0; c < 14; c++) { const x = -1.0 + c * 0.155, z = -0.378;
+    out.push(fin(keycap(0.13, 0.025, 0.05, x, -0.622, z, 'dark'), 'satin'));
+    if (c < 13) out.push(fin(rbox(0.03, 0.003, 0.006, x, -0.6075, z, 'white', 0.002), 'codeW'));
+    else { const t = new THREE.TorusGeometry(0.014, 0.0035, 6, 20); t.rotateX(-Math.PI / 2); t.translate(x, -0.607, z); t.userData.tone = 'lime'; out.push(fin(t, 'led')); } }
   // 键盘两侧扬声器孔
   [-1.24, 1.24].forEach(x => { for (let r = 0; r < 12; r++) for (let c = 0; c < 3; c++) { const h = new THREE.CircleGeometry(0.009, 8); h.rotateX(-Math.PI / 2); h.translate(x + (c - 1) * 0.035, -0.639, -0.33 + r * 0.06 + (c % 2) * 0.03); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); } });
   // 触控板一圈钻切亮边；底座前沿上棱一道高光倒角
