@@ -623,6 +623,8 @@ function geoLaptop() {
     if (r === 4 && c > 3 && c < 10) continue;
     const acc = (r === 2 && c === 13) || (r === 0 && c === 0);
     out.push(fin(keycap(0.13, 0.03, 0.12, -1.0 + c * 0.155, -0.62, -0.29 + r * 0.145, acc ? 'lime' : 'dark'), 'satin'));
+    { const k = (r * 7 + c * 3) % 5, w = k === 0 ? 0.05 : 0.026;   // 键帽左上角背光字符：多数是一个字母方块，少数是一道功能键短横
+      out.push(fin(rbox(w, 0.003, k === 0 ? 0.008 : 0.026, -1.0 + c * 0.155 - 0.032 + w / 2, -0.6035, -0.29 + r * 0.145 - 0.025, acc ? 'dark' : 'white', 0.002), acc ? 'gloss' : 'codeW')); }
   }
   out.push(fin(keycap(0.9, 0.03, 0.12, 0, -0.62, -0.29 + 4 * 0.145, 'dark'), 'satin'));   // 空格
   // 键盘两侧扬声器孔
