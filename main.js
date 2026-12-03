@@ -447,8 +447,15 @@ function geoLamp() {
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.007, 6); g.userData.tone = 'white'; return fin(g, 'steel'); };
   out.push(spring([-0.12, -0.75, 0], [-0.07, 0.15, 0], 0.13), spring([0.08, 0.6, 0], [0.38, 0.85, 0], 0.12));
   out.push(fin(rod(0.012, 0.012, [-0.12, -0.75, 0.13], [-0.2, -0.95, 0.03], 'white'), 'chrome'), fin(rod(0.012, 0.012, [-0.07, 0.15, 0.13], [-0.05, 0.3, 0.05], 'white'), 'chrome'));   // 弹簧挂钩
+  // 灯罩上两道冲压加强筋
+  [-0.1, 0.15].forEach(y => { const r = 0.2 + 0.52 * (0.39 - y) / 0.78 + 0.004; const t = new THREE.TorusGeometry(r, 0.011, 8, 80); t.rotateX(Math.PI / 2); t.translate(0, y, 0); shR(t); t.userData.tone = 'lime'; out.push(fin(t, 'paint')); });
+  // 底座上的 U 形铰链夹片：臂根像是被夹住转动，而不是直接插进底座
+  [0.1, -0.1].forEach(z => out.push(fin(rbox(0.22, 0.26, 0.03, -0.25, -1.1, z, 'dark', 0.3), 'satin')));
+  out.push(fin(rbox(0.26, 0.04, 0.24, -0.25, -1.2, 0, 'dark', 0.3), 'satin'));
+  // 电线出线处的胶质护套
+  out.push(fin(rod(0.045, 0.032, [-0.5, -1.3, -0.24], [-0.68, -1.33, -0.36], 'dark'), 'rubber'));
   // 关节旋钮：阳极青柠
-  [[-0.05, 0.45, 0.16], [0.5, 0.92, 0.13]].forEach(([x, y, z]) => out.push(fin(cyl(0.07, 0.05, x, y, z, 'lime', Math.PI / 2), 'anod'), fin(cyl(0.025, 0.012, x, y, z + 0.03, 'white', Math.PI / 2), 'chrome')));
+  [[-0.25, -1.1, 0.13], [-0.05, 0.45, 0.16], [0.5, 0.92, 0.13]].forEach(([x, y, z]) => out.push(fin(cyl(0.07, 0.05, x, y, z, 'lime', Math.PI / 2), 'anod'), fin(cyl(0.025, 0.012, x, y, z + 0.03, 'white', Math.PI / 2), 'chrome')));
   return out;
 }
 // 七段数码管文字：每段一块发光小条，s 为字高
