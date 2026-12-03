@@ -388,19 +388,43 @@ function geoLamp() {
     rod(0.065, 0.06, [-0.05, 0.45, 0], [0.5, 0.92, 0]), fin(ball(0.11, 0.5, 0.92, 0, 'dark'), 'chrome'), shade, shadeIn, rim, fin(ball(0.2, 0.88, 0.38, 0, 'white'), 'led'),
     fin(tube([[-0.6, -1.3, -0.3], [-0.95, -1.36, -0.5], [-1.3, -1.38, -0.2], [-1.6, -1.38, 0.3]], 0.025, 'dark'), 'rubber')];   // 电线
 }
+// 七段数码管文字：每段一块发光小条，s 为字高
+function segText(out, str, x, y, z, s = 0.1) {
+  const SEG = { a: [0, 1, 1], b: [1, 0.5, 0], c: [1, -0.5, 0], d: [0, -1, 1], e: [-1, -0.5, 0], f: [-1, 0.5, 0], g: [0, 0, 1] };
+  const DIG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  const w = s * 0.5, t = s * 0.1;
+  [...str].forEach((ch, i) => { const cx = x + i * w * 1.5; if (!DIG[ch]) return;
+    [...DIG[ch]].forEach(k => { const [sx, sy, hz] = SEG[k]; out.push(fin(rbox(hz ? w * 0.9 : t, hz ? t : s * 0.45, 0.004, cx + sx * w / 2, y + sy * s / 2, z, 'lime', 0.5), 'led')); }); });
+}
 function geoAircon() {
-  const out = [rbox(2.9, 0.95, 0.8, 0, 0.25, 0, 'green', 0.28),
-    rbox(2.75, 0.22, 0.5, 0, -0.1, 0.12, 'dark', 0.3),              // 出风口凹槽
-    (() => { const f = rbox(2.48, 0.15, 0.05, 0, 0, 0, 'white', 0.22); f.rotateX(0.2); f.translate(0, -0.11, 0.4); return f; })(),   // 导风板下压约 11°，上方露出暗口
-    rbox(2.36, 0.05, 0.24, 0, -0.2, 0.335, 'lime', 0.3),   // 青柠饰条退后一级，和导风板拉开台阶
-    rbox(2.5, 0.045, 0.012, 0, -0.005, 0.403, 'dark', 0.3),        // 导风板上沿一道连续暗缝，读出出风口
-    rbox(0.42, 0.14, 0.04, 1.0, 0.48, 0.41, 'dark', 0.3),           // 显示窗
-    rbox(2.5, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4)];              // 挂墙板收进机身轮廓内，正面不露黑头
-  [-1.3, 1.3].forEach(x => out.push(rbox(0.07, 0.44, 0.075, x, 0.445, 0.41, 'green', 0.35)));   // 进风口两端壳口边框，收住栅条端头
-  for (let i = 0; i < 5; i++) { const g = new RoundedBoxGeometry(2.52, 0.022, 0.05, 5, 0.022 * 0.4); g.rotateX(0.27); g.translate(0, 0.6 - i * 0.075, 0.4); g.userData.tone = 'green'; out.push(g); }   // 叶片同机身色，靠暗槽读成风口   // 进风格栅
-  out.push(rbox(2.56, 0.4, 0.02, 0, 0.445, 0.395, 'dark', 0.3));   // 格栅背后的暗槽，让横栅读成通风口而不是刻线
-  [0.88, 0.98, 1.08].forEach((x, i) => out.push(ball(0.018, x, 0.48, 0.43, i ? 'white' : 'lime')));    // 指示灯
-  for (let i = 0; i < 7; i++) out.push(rbox(0.02, 0.18, 0.2, -1.2 + i * 0.4, -0.12, 0.22, 'white', 0.4));   // 导风片
+  const out = [rbox(2.6, 0.95, 0.8, 0, 0.25, 0, 'green', 0.275)];
+  // 两端白色端盖：和机身同样的圆角，绿白分色，像双色注塑外壳
+  [-1, 1].forEach(sx => out.push(fin(rbox(0.5, 0.95, 0.8, sx * 1.2, 0.25, 0, 'white', 0.44), 'satin')));
+  // 上半：进风格栅——暗槽里一张拉丝钢滤网，前面一排同色栅条
+  out.push(fin(rbox(1.98, 0.36, 0.02, 0, 0.46, 0.392, 'dark', 0.3), 'rubber'), fin(rbox(1.92, 0.32, 0.01, 0, 0.46, 0.398, 'white', 0.3), 'steel'));
+  for (let i = 0; i < 6; i++) { const g = new RoundedBoxGeometry(1.92, 0.02, 0.045, 4, 0.008); g.rotateX(0.27); g.translate(0, 0.6 - i * 0.056, 0.41); g.userData.tone = 'green'; out.push(g); }
+  [-0.98, 0.98].forEach(x => out.push(rbox(0.06, 0.38, 0.06, x, 0.46, 0.405, 'green', 0.35)));
+  // 顶部进风口：一排细槽
+  out.push(fin(rbox(1.9, 0.012, 0.44, 0, 0.723, -0.02, 'dark', 0.4), 'rubber'));
+  for (let i = 0; i < 9; i++) out.push(rbox(1.9, 0.016, 0.022, 0, 0.73, -0.21 + i * 0.048, 'green', 0.4));
+  // 下半：光面面板 + 分缝，显示屏（亮黑玻璃 + 24° 数码管 + 指示灯），镀铬铭牌
+  out.push(fin(rbox(1.94, 0.012, 0.012, 0, 0.26, 0.405, 'dark', 0.4), 'rubber'));
+  out.push(fin(rbox(0.36, 0.13, 0.014, 0.72, 0.13, 0.405, 'dark', 0.3), 'gloss'));
+  segText(out, '24', 0.64, 0.135, 0.414, 0.07);
+  out.push(fin(new THREE.TorusGeometry(0.009, 0.003, 6, 16).translate(0.74, 0.163, 0.414), 'led'));
+  [0.81, 0.84].forEach((x, i) => out.push(fin(ball(0.008, x, 0.12 + i * 0.03, 0.41, 'lime'), 'led')));
+  out.push(fin(rbox(0.16, 0.022, 0.006, -0.72, 0.13, 0.405, 'white', 0.4), 'chrome'));
+  // 出风口：暗腔 + 一排竖向导风片 + 下压的横向导风板（青柠包边）
+  out.push(fin(rbox(2.62, 0.2, 0.46, 0, -0.1, 0.14, 'dark', 0.3), 'rubber'));
+  for (let i = 0; i < 13; i++) out.push(fin(rbox(0.016, 0.16, 0.2, -1.14 + i * 0.19, -0.1, 0.24, 'white', 0.4), 'satin'));
+  (() => { const f = rbox(2.48, 0.15, 0.05, 0, 0, 0, 'white', 0.22); f.rotateX(0.2); f.translate(0, -0.11, 0.4); out.push(fin(f, 'satin')); })();
+  out.push(rbox(2.36, 0.045, 0.24, 0, -0.2, 0.335, 'lime', 0.3));
+  [-1.25, 1.25].forEach(x => out.push(fin(cyl(0.022, 0.06, x, -0.11, 0.4, 'white', 0), 'chrome')));   // 导风板转轴
+  // 背后：挂墙板、包着保温棉的铜管 + 一根排水管
+  out.push(fin(rbox(2.5, 0.08, 0.1, 0, 0.66, -0.38, 'dark', 0.4), 'rubber'));
+  out.push(fin(tube([[-1.15, -0.05, -0.32], [-1.3, -0.3, -0.34], [-1.36, -0.55, -0.3], [-1.38, -0.75, -0.28]], 0.055, 'white'), 'satin'));
+  out.push(fin(tube([[-1.05, -0.12, -0.3], [-1.12, -0.4, -0.3], [-1.18, -0.6, -0.26], [-1.15, -0.78, -0.22]], 0.022, 'dark'), 'rubber'));
+  for (let i = 0; i < 4; i++) { const t = new THREE.TorusGeometry(0.058, 0.006, 6, 24); t.rotateX(Math.PI / 2); t.rotateZ(0.12); t.translate(-1.3 - i * 0.015, -0.22 - i * 0.1, -0.33); t.userData.tone = 'lime'; out.push(t); }   // 管上的扎带
   return out.map(g => { g.translate(0, 0.15, 0); return g; });
 }
 function fin(g, f) { g.userData.fin = f; return g; }
