@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 240" role="img" aria-label="Wanhelp 大肥鱼（Q 版）">
+  <!-- Wanhelp 原创 Q 版大肥鱼。替换形象时直接换掉这个文件即可。 -->
+  <defs>
+    <radialGradient id="body" cx="42%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#4fae78"/>
+      <stop offset=".65" stop-color="#2a8051"/>
+      <stop offset="1" stop-color="#1F6E43"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fbfdf7"/>
+      <stop offset="1" stop-color="#dcebd9"/>
+    </radialGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2ff8f"/>
+      <stop offset="1" stop-color="#b6e23f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 影子 -->
+  <ellipse cx="128" cy="224" rx="70" ry="9" fill="#17201A" opacity=".12"/>
+
+  <!-- 尾巴 -->
+  <g class="q-tail">
+    <path d="M44 132 C22 112 8 96 6 80 C24 84 38 96 46 108 C44 92 48 74 58 62 C66 82 66 104 62 122 Z" fill="#1F6E43"/>
+  </g>
+
+  <!-- 身体 -->
+  <ellipse cx="136" cy="138" rx="94" ry="80" fill="url(#body)"/>
+  <!-- 肚子 -->
+  <path d="M70 168 C92 206 182 214 212 166 C190 186 100 190 70 168 Z" fill="url(#belly)"/>
+  <ellipse cx="146" cy="180" rx="62" ry="30" fill="url(#belly)"/>
+  <!-- 背部高光 -->
+  <ellipse cx="108" cy="92" rx="34" ry="12" fill="#fff" opacity=".22" transform="rotate(-18 108 92)"/>
+
+  <!-- 侧鳍：挥手 -->
+  <g class="q-fin">
+    <path d="M196 150 C222 138 238 146 240 160 C228 168 210 168 196 162 Z" fill="#1F6E43"/>
+  </g>
+  <path d="M92 156 C78 166 74 180 80 188 C92 182 100 172 102 160 Z" fill="#1F6E43" opacity=".9"/>
+
+  <!-- 眼睛 -->
+  <g class="q-eyes">
+    <ellipse cx="118" cy="128" rx="17" ry="20" fill="#17201A"/>
+    <ellipse cx="176" cy="128" rx="17" ry="20" fill="#17201A"/>
+    <circle cx="124" cy="120" r="7" fill="#fff"/>
+    <circle cx="182" cy="120" r="7" fill="#fff"/>
+    <circle cx="113" cy="136" r="3" fill="#fff" opacity=".8"/>
+    <circle cx="171" cy="136" r="3" fill="#fff" opacity=".8"/>
+  </g>
+  <!-- 腮红 -->
+  <ellipse cx="96" cy="156" rx="13" ry="7" fill="#ff9fa6" opacity=".7"/>
+  <ellipse cx="200" cy="156" rx="13" ry="7" fill="#ff9fa6" opacity=".7"/>
+  <!-- 嘴 -->
+  <path d="M138 152 Q147 162 156 152" fill="none" stroke="#17201A" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- 安全帽 -->
+  <g transform="rotate(-8 140 66)">
+    <path d="M88 76 C88 36 192 36 192 76 Z" fill="url(#hat)" stroke="#17201A" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="132" y="38" width="16" height="38" rx="6" fill="#d4f56a" stroke="#17201A" stroke-width="3"/>
+    <path d="M76 78 Q140 66 206 78 L204 88 Q140 78 78 88 Z" fill="#C9F55A" stroke="#17201A" stroke-width="3" stroke-linejoin="round"/>
+    <text x="112" y="68" font-family="Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="800" fill="#17201A">W</text>
+  </g>
+
+  <!-- 气泡 -->
+  <circle class="q-b1" cx="226" cy="74" r="7" fill="none" stroke="#1F6E43" stroke-width="2.5" opacity=".6"/>
+  <circle class="q-b2" cx="242" cy="48" r="4.5" fill="none" stroke="#1F6E43" stroke-width="2" opacity=".5"/>
+</svg>
