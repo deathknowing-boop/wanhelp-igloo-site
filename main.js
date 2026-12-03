@@ -510,6 +510,9 @@ function geoAircon() {
   const out = [rbox(2.6, 0.95, 0.8, 0, 0.25, 0, 'green', 0.275)];
   // 两端白色端盖：和机身同样的圆角，绿白分色，像双色注塑外壳
   [-1, 1].forEach(sx => out.push(fin(rbox(0.5, 0.95, 0.8, sx * 1.2, 0.25, 0, 'white', 0.44), 'satin')));
+  // 端盖外侧面一组竖向侧进风槽
+  [-1, 1].forEach(sx => {
+    for (let i = 0; i < 5; i++) out.push(fin(rbox(0.01, 0.28, 0.026, sx * 1.449, 0.25, -0.12 + i * 0.06, 'dark', 0.45), 'rubber')); });
   // 上半：进风格栅——暗槽里一张拉丝钢滤网，前面一排同色栅条
   out.push(fin(rbox(1.98, 0.36, 0.02, 0, 0.46, 0.392, 'dark', 0.3), 'rubber'), fin(rbox(1.92, 0.32, 0.01, 0, 0.46, 0.398, 'white', 0.3), 'steel'));
   for (let i = 0; i < 6; i++) { const g = new RoundedBoxGeometry(1.92, 0.02, 0.045, 4, 0.008); g.rotateX(0.27); g.translate(0, 0.6 - i * 0.056, 0.41); g.userData.tone = 'green'; out.push(g); }
