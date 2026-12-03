@@ -597,6 +597,9 @@ function geoAircon() {
   out.push(fin(new THREE.TorusGeometry(0.009, 0.003, 6, 16).translate(0.74, 0.163, 0.414), 'led'));
   [0.81, 0.84].forEach((x, i) => out.push(fin(ball(0.008, x, 0.12 + i * 0.03, 0.41, 'lime'), 'led')));
   out.push(fin(rbox(0.16, 0.022, 0.006, -0.72, 0.13, 0.405, 'white', 0.4), 'chrome'));
+  // 右端盖正面一个应急手动开关（遥控器丢了也能开机）：亮黑凹槽里一颗白色胶钮，钮面一枚青柠小点，下方一道细字线
+  out.push(fin(rbox(0.13, 0.05, 0.012, 1.1, 0.13, 0.402, 'dark', 0.45), 'gloss'), fin(rbox(0.09, 0.026, 0.016, 1.1, 0.13, 0.406, 'white', 0.45), 'rubber'),
+    fin(ball(0.006, 1.1, 0.13, 0.415, 'lime'), 'anod'), fin(rbox(0.08, 0.007, 0.004, 1.1, 0.085, 0.402, 'white', 0.4), 'codeW'));
   // 铭牌下两行细字线；显示屏左侧一颗遥控接收窗（亮黑 + 镀铬圈）
   [[0.13, -0.722], [0.09, -0.735]].forEach(([w, x], i) => out.push(fin(rbox(w, 0.008, 0.004, x, 0.1 - i * 0.022, 0.408, 'white', 0.4), 'codeW')));
   out.push(fin(cyl(0.026, 0.012, 0.48, 0.13, 0.406, 'dark', Math.PI / 2), 'gloss'), fin(new THREE.TorusGeometry(0.028, 0.004, 6, 24).translate(0.48, 0.13, 0.411), 'chrome'));
