@@ -435,6 +435,8 @@ function geoWrench() {
     n.translate(0, ny, C.z - 0.11); n.userData.tone = 'white'; out.push(fin(n, 'steel'));
     const b = cyl(0.04, 0.62, 0, 0, 0, 'white', Math.PI / 2); b.translate(0, ny, C.z); out.push(fin(b, 'chrome'));
     for (let i = 0; i < 22; i++) { const z = -0.3 + i * 0.0286; if (Math.abs(z) < 0.13) continue; const t = new THREE.TorusGeometry(0.04, 0.006, 4, 20); t.translate(0, ny, C.z + z); t.userData.tone = 'white'; out.push(fin(t, 'chrome')); } }
+  // 挂孔里穿一只双圈镀铬钥匙环（真扳手挂墙板、串成一挂的那种），绕过手柄尾端、往一侧斜垂
+  [-0.013, 0.013].forEach(dx => { const k = new THREE.TorusGeometry(0.21, 0.012, 8, 72); k.rotateY(Math.PI / 2); k.scale(1, 1, 1.5); k.translate(dx, -0.21, 0); k.rotateZ(0.45); k.translate(0, -0.95, C.z); k.userData.tone = 'white'; out.push(fin(k, 'chrome')); });
   return out.map(q => { if (q !== g) q.translate(-C.x, -C.y, -C.z); else g.center(); q.rotateZ(-0.62); q.scale(1.25, 1.25, 1.25); return q; });
 }
 function geoDrop() {
