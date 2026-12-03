@@ -1,4 +1,4 @@
-import { createPond } from './pond.js?v=18';
+import { createPond } from './pond.js?v=20';
 import { JOBS, PERSONAS, COLORS, jobOf, personaOf, diary, weekly, reply, today } from './brain.js?v=2';
 import { FISH_API, LINKS } from './config.js?v=1';
 

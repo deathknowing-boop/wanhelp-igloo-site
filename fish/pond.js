@@ -148,40 +148,75 @@ export function createPond(canvas) {
     if (i < 2) { const l = lotus(); l.position.set(0.15, 0.05, -0.1); l.scale.setScalar(1.3 / s); m.add(l); }
   }
 
-  // 焦散：塘底一层加法混合的光纹
+  // 焦散：塘底一层加法混合的光网（参考《风之杖》式 Voronoi 焦散，两层错开叠加）
   const caustic = new THREE.Mesh(floorGeo.clone(), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { t: { value: 0 } },
     vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position+vec3(0.,.02,0.),1.); }`,
     fragmentShader: `uniform float t; varying vec3 vP;
-      float c(vec2 p){ vec2 i=p; float s=0.; for(int k=0;k<3;k++){ float tt=t*.35*(1.-.3*float(k));
-        i = p + vec2(cos(tt-i.x)+sin(tt+i.y), sin(tt-i.y)+cos(tt+i.x)); s += 1./length(vec2(p.x/(sin(i.x+tt)), p.y/(cos(i.y+tt))));}
-        s/=3.; return pow(clamp(1.17-pow(s,1.4),0.,1.),6.); }
-      void main(){ float r=length(vP.xz)/${R.toFixed(1)}; float v=c(vP.xz*.55); gl_FragColor=vec4(vec3(.92,1.,.86)*v*.12*(1.-r*r),1.); }`,
+      vec2 h2(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }
+      float vor(vec2 p, float tt){ vec2 g=floor(p), f=fract(p); float d1=8., d2=8.;
+        for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y), h=h2(g+o); h=.5+.45*sin(tt+6.2831*h);
+          float d=length(o+h-f); if(d<d1){ d2=d1; d1=d; } else if(d<d2) d2=d; }
+        return d2-d1; }
+      void main(){ float r=length(vP.xz)/${R.toFixed(1)}; vec2 q=vP.xz*.75;
+        float a=vor(q+vec2(t*.05,0.), t*.6), b=vor(q*1.3+vec2(0.,t*.04)+3.1, t*.5+1.);
+        float v=(1.-smoothstep(.0,.12,a))*.6+(1.-smoothstep(.0,.09,b))*.4;
+        gl_FragColor=vec4(vec3(.95,1.,.88)*v*.16*(1.-r*r),1.); }`,
   }));
   scene.add(caustic);
 
-  // 水面：透明，带涟漪
-  const MAXR = 8;
-  const ripples = Array.from({ length: MAXR }, () => new THREE.Vector3(0, 0, -99));
+  // 水面：按水深上色（岸边浅、塘心深）、岸边和荷叶边一圈泡沫、水面亮纹、涟漪（含鱼游过的尾迹）
+  const MAXR = 20;
+  const ripples = Array.from({ length: MAXR }, () => new THREE.Vector4(0, 0, -99, 0));
   let ri = 0;
+  const padU = Array.from({ length: 8 }, () => new THREE.Vector3(0, 0, 0));
+  pads.forEach((m, i) => padU[i].set(m.position.x, m.position.z, m.scale.x));
   const water = new THREE.Mesh(new THREE.CircleGeometry(R + 0.1, 160, 0, Math.PI * 2), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { t: { value: 0 }, rp: { value: ripples } },
-    vertexShader: `uniform float t; uniform vec3 rp[${MAXR}]; varying vec3 vW; varying float vH;
+    uniforms: { t: { value: 0 }, rp: { value: ripples }, pd: { value: padU } },
+    vertexShader: `uniform float t; uniform vec4 rp[${MAXR}]; varying vec3 vW; varying float vH;
       void main(){ vec3 p=position; float h=.03*sin(p.x*.9+t*1.2)+.03*cos(p.y*1.1-t)+.02*sin((p.x+p.y)*2.+t*2.);
         for(int i=0;i<${MAXR};i++){ float age=t-rp[i].z; if(age>0.&&age<3.){ float d=distance(p.xy,rp[i].xy); float w=d-age*3.2;
-          h += .22*exp(-w*w*3.)*(1.-age/3.)*sin(w*6.); } }
+          h += .22*rp[i].w*exp(-w*w*3.)*(1.-age/3.)*sin(w*6.); } }
         vH=h; vec4 wp=modelMatrix*vec4(p.x,p.y,h,1.); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
-    fragmentShader: `varying vec3 vW; varying float vH; uniform float t;
+    fragmentShader: `varying vec3 vW; varying float vH; uniform float t; uniform vec3 pd[8];
+      vec2 h2(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }
+      float vor(vec2 p, float tt){ vec2 g=floor(p), f=fract(p); float d1=8., d2=8.;
+        for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y), h=h2(g+o); h=.5+.45*sin(tt+6.2831*h);
+          float d=length(o+h-f); if(d<d1){ d2=d1; d1=d; } else if(d<d2) d2=d; }
+        return d2-d1; }
       void main(){ vec3 dx=dFdx(vW), dy=dFdy(vW); vec3 n=normalize(cross(dx,dy)); if(n.y<0.) n=-n;
         vec3 v=normalize(cameraPosition-vW); float f=pow(1.-max(dot(n,v),0.),3.);
         vec3 l=normalize(vec3(-.4,1.,.5)); float sp=pow(max(dot(reflect(-l,n),v),0.),80.);
-        vec3 col=mix(vec3(.70,.90,.86), vec3(1.), f*.7);
-        float a=.05+f*.35+sp*.7+clamp(vH*1.2,0.,.18);
-        gl_FragColor=vec4(col+sp, a); }`,
+        float rr=length(vW.xz)/${R.toFixed(1)}, r1=min(rr,1.);
+        float dep=clamp(${FD.toFixed(2)}*(1.-r1*r1)*(1.-.25*r1)/${FD.toFixed(2)},0.,1.);
+        vec3 col=mix(vec3(.80,.95,.88), vec3(.42,.72,.68), smoothstep(.1,.9,dep));
+        col=mix(col, vec3(1.), f*.6);
+        // 岸边泡沫：一圈断续的白边，随水晃
+        float wob=.5+.5*sin(atan(vW.z,vW.x)*23.+t*1.4)*sin(atan(vW.z,vW.x)*9.-t*.9);
+        float rim=smoothstep(.955-.02*wob,.975,rr);
+        // 荷叶边一圈细泡沫
+        float pf=0.; for(int i=0;i<8;i++){ if(pd[i].z>0.){ float d=distance(vW.xz,pd[i].xy)-pd[i].z*1.02; pf=max(pf,(1.-smoothstep(0.,.12,abs(d-.06)))*.8); } }
+        // 水面亮纹（卡通水面常用的 Voronoi 细线）
+        float g=1.-smoothstep(0.,.05,vor(vW.xz*.45+vec2(t*.03,-t*.02), t*.4));
+        float patch=smoothstep(.35,.9,.5+.5*sin(vW.x*.35+t*.15)*sin(vW.z*.3-t*.12+1.7));
+        float gl=g*.18*patch*(1.-rim)*(.4+.6*dep);
+        float foam=max(rim,pf)+clamp(vH*2.-.25,0.,1.)*.6;
+        col=mix(col, vec3(1.), clamp(foam+gl,0.,1.));
+        float a=.06+.08*smoothstep(.2,1.,dep)+f*.3+sp*.7+clamp(vH*1.2,0.,.18)+foam*.75+gl;
+        gl_FragColor=vec4(col+sp, clamp(a,0.,1.)); }`,
   }));
   water.rotation.x = -Math.PI / 2; water.position.y = SURF; water.renderOrder = 2; scene.add(water);
+
+  // 水面漂着的花瓣，跟着水流慢慢转圈
+  const floaters = [];
+  { const fg = new THREE.CircleGeometry(1, 12); fg.scale(0.16, 0.09, 1); fg.rotateX(-Math.PI / 2);
+    const fm = [new THREE.MeshStandardMaterial({ color: '#f7c9d4', roughness: 0.6, side: THREE.DoubleSide }),
+                new THREE.MeshStandardMaterial({ color: '#cfe8a8', roughness: 0.6, side: THREE.DoubleSide })];
+    for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(fg, fm[i % 3 === 0 ? 1 : 0]); const s = rand(0.7, 1.3); m.scale.setScalar(s);
+      m.userData = { a: rand(0, 6.28), r: rand(2, R * 0.92), w: rand(0.015, 0.04) * (Math.random() < .5 ? -1 : 1), ph: rand(0, 6), spin: rand(-0.4, 0.4) };
+      m.renderOrder = 3; scene.add(m); floaters.push(m); } }
 
   // 气泡
   const bubbleGeo = new THREE.SphereGeometry(1, 12, 10);
@@ -207,7 +242,7 @@ export function createPond(canvas) {
       scene.add(m); pellets.push(m);
     }
   }
-  function addRipple(x, z) { ripples[ri].set(x, -z, clock.elapsedTime); ri = (ri + 1) % MAXR; }
+  function addRipple(x, z, amp = 1) { ripples[ri].set(x, -z, clock.elapsedTime, amp); ri = (ri + 1) % MAXR; }
 
   // ───────── 鱼 ─────────
   const fishes = [];
@@ -538,6 +573,8 @@ export function createPond(canvas) {
     water.material.uniforms.t.value = t; caustic.material.uniforms.t.value = t;
     weedU.value = t; fishT.value = t;
     for (const p of pads) { p.position.y = SURF + 0.03 + Math.sin(t + p.userData.ph) * 0.025; p.rotation.y += dt * 0.02; }
+    for (const m of floaters) { const u = m.userData; u.a += u.w * dt; const rr = u.r + Math.sin(t * 0.2 + u.ph) * 0.4;
+      m.position.set(Math.cos(u.a) * rr, SURF + 0.035 + Math.sin(t * 1.3 + u.ph) * 0.02, Math.sin(u.a) * rr); m.rotation.y += u.spin * dt; }
 
     // 饲料下沉
     for (let i = pellets.length - 1; i >= 0; i--) {
@@ -617,6 +654,10 @@ export function createPond(canvas) {
         if (f.happy > 0) f.happy -= dt * 0.8;
         f.mixer.update(dt);
         face(f, dt);
+        // 尾迹：游得快、离水面近时，身后留下一串小涟漪
+        f.wake = (f.wake || 0) - dt;
+        if (f.mode === 'swim' && v > 0.9 && f.wake < 0 && pos.y + M3_H * f.scale * 0.6 > SURF - 1.6) {
+          f.wake = 0.45; addRipple(pos.x - f.vel.x / v * 0.5, pos.z - f.vel.z / v * 0.5, 0.3); }
         // 游得越快头发、尾巴摆得越大，并往身后飘一点
         { const sv = f.swayU.value, sp = Math.min(v / 3, 1); sv.x += dt * (1 + sp * 1.5);
           sv.y = THREE.MathUtils.damp(sv.y, 0.032 + sp * 0.04 + (f.mode === 'shot' ? 0.015 : 0), 3, dt);
