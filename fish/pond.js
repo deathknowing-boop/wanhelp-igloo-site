@@ -1,6 +1,9 @@
-// Wanhelp 鱼塘 · 3D 场景：浅塘、水面涟漪、会打工的 Q 版大肥鱼（立绘精灵；?fish=whale 为原创胖鲸鱼）
+// Wanhelp 鱼塘 · 3D 场景：浅塘、水面涟漪、会打工的大肥鱼
+// 默认：Tripo 3D 模型（assets/dafeiyu.glb，Mixamo 骨架 + 13 段动作）；?fish=sprite 退回立绘精灵；?fish=whale 为原创胖鲸鱼
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 
 const R = 11;          // 鱼塘半径
 const SURF = 3.0;      // 水面高度
@@ -205,7 +208,52 @@ export function createPond(canvas) {
   const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const ringMat = new THREE.MeshBasicMaterial({ color: '#C9F55A', transparent: true, opacity: 0.85, depthWrite: false });
   const ringGeo = new THREE.RingGeometry(0.72, 0.86, 48).rotateX(-Math.PI / 2);
-  const USE_WHALE = new URLSearchParams(location.search).get('fish') === 'whale';
+  const FISH_MODE = new URLSearchParams(location.search).get('fish');
+  const USE_WHALE = FISH_MODE === 'whale';
+
+  // ── 3D 大肥鱼：一个 GLB，每条鱼 SkeletonUtils.clone 一份 + 自己的 AnimationMixer ──
+  const M3_H = 2.1;                         // 站立身高（和立绘一样高）
+  // 停下来时按工种表演的动作（参考「gpt+tripo 完整角色」视频：待机摇摆、唱跳、比心、挥手）
+  const ACTS = { boss: ['standing_relax', 'look_around'], mic: ['sing_01', 'dance_03'], clap: ['cheer', 'dance_01'], aircon: ['look_around', 'idle'],
+    sofa: ['standing_relax', 'dance_03'], spray: ['dance_01', 'idle'], drop: ['look_around', 'dance_03'], lamp: ['idle', 'look_around'],
+    laptop: ['standing_relax', 'idle'], eat: ['dance_01', 'idle'] };
+  const HAPPY = ['cheer', 'heart_pose', 'laugh_01'];
+  let m3 = null;                            // { scene, clips: {name: clip}, k }
+  const pickGeo = new THREE.CapsuleGeometry(0.42, 1.1, 4, 8).translate(0, 1.0, 0);
+  const pickMat = new THREE.MeshBasicMaterial({ visible: false });
+  if (!USE_WHALE && FISH_MODE !== 'sprite') {
+    new GLTFLoader().load('./assets/dafeiyu.glb', gltf => {
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
+        const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0; } } });
+      m3 = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H / (box.max.y - box.min.y) };
+      for (const f of fishes) if (f.q) attach3D(f);
+    }, undefined, e => console.warn('dafeiyu.glb 载入失败，继续用立绘', e));
+  }
+  function attach3D(f) {
+    const body = skClone(m3.scene); body.scale.setScalar(m3.k);
+    const holder = new THREE.Group(); holder.add(body); f.g.add(holder);
+    const mixer = new THREE.AnimationMixer(body), acts = {};
+    for (const [n, c] of Object.entries(m3.clips)) acts[n] = mixer.clipAction(c);
+    f.sp.visible = false;
+    const proxy = new THREE.Mesh(pickGeo, pickMat); proxy.userData.fish = f; f.g.add(proxy);
+    Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0 });
+    f.mixer.setTime(rand(0, 5));
+    play(f, 'idle', 0);
+  }
+  function play(f, name, fade = 0.4, once = false) {
+    const a = f.acts[name]; if (!a || (f.cur === a && !once)) return;
+    a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
+    if (once) a.time = 0; else a.time = rand(0, a.getClip().duration);
+    if (f.cur && f.cur !== a) a.crossFadeFrom(f.cur, fade, false);
+    a.play(); f.cur = a; f.curName = name;
+  }
+  // 一次性表演：play 指定时长（长动作只取前几秒），结束后回到状态机
+  function act(f, name, dur) {
+    if (!f.m3 || !f.acts[name]) return;
+    play(f, name, 0.3, true); f.shot = Math.min(dur || 3.2, f.acts[name].getClip().duration - 0.2); f.mode = 'shot';
+    f.rest = Math.max(f.rest, f.shot + 0.5);
+  }
 
   function makeFish(o) {
     if (USE_WHALE) return makeWhale(o);
@@ -224,6 +272,7 @@ export function createPond(canvas) {
     const f = { ...o, q: true, pose, root, g, sp, shadow, ring, flip: 1, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)), target: new THREE.Vector3(),
       ph: rand(0, 6), happy: 0, turn: 0, wander: 0, ate: 0, nextBubble: rand(2, 8) };
     newTarget(f); sp.userData.fish = f; fishes.push(f);
+    if (m3) attach3D(f);
     return f;
   }
 
@@ -279,7 +328,7 @@ export function createPond(canvas) {
   function setPointer(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); }
   function pickFish() {
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(fishes.map(f => f.q ? f.sp : f.g.children[0]), false);
+    const hits = ray.intersectObjects(fishes.map(f => f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
     return hits.length ? hits[0].object.userData.fish : null;
   }
   function surfaceHit() {
@@ -331,9 +380,16 @@ export function createPond(canvas) {
       for (const p of pellets) { const d = p.position.distanceTo(pos); if (d < bd) { bd = d; best = p; } }
       if (best) { goal = best.position; speed = 3.4; chasing = true; }
       else if (ptr && f.curious && tmp2.set(ptr.x, pos.y, ptr.z).distanceTo(pos) < 5) { goal = tmp2.set(ptr.x, 2.2, ptr.z); speed = 2.2; }
-      f.wander -= dt; if (!chasing && (f.wander < 0 || pos.distanceTo(f.target) < 1)) newTarget(f);
-      tmp.copy(goal).sub(pos); const d = tmp.length();
-      tmp.normalize().multiplyScalar(speed * Math.min(1, d / 1.2 + 0.3));
+      const resting = f.m3 && !chasing && f.rest > 0;
+      if (f.m3 && !chasing) f.rest -= dt;
+      f.wander -= dt;
+      if (!chasing && !resting && (f.wander < 0 || pos.distanceTo(f.target) < 1)) {
+        newTarget(f);
+        if (f.m3 && Math.random() < 0.75) { f.rest = rand(5, 11); const l = ACTS[f.boss ? 'boss' : f.job] || ACTS.eat; f.restAct = l[Math.random() * l.length | 0]; }
+      }
+      if (resting) { tmp.set(0, 0, 0); }
+      else { tmp.copy(goal).sub(pos); const d = tmp.length();
+        tmp.normalize().multiplyScalar(speed * Math.min(1, d / 1.2 + 0.3)); }
       // 分离
       for (const o of fishes) if (o !== f) { tmp2.copy(pos).sub(o.root.position); const dd = tmp2.length(), rr = (f.scale + o.scale) * 1.3;
         if (dd < rr && dd > 0.001) tmp.addScaledVector(tmp2.normalize(), (rr - dd) * 2.2); }
@@ -344,7 +400,35 @@ export function createPond(canvas) {
       pos.y = THREE.MathUtils.clamp(pos.y, 0.7, SURF - 0.7 * f.scale);
       if (best && best.position.distanceTo(pos) < 0.75 * f.scale + 0.3) {
         scene.remove(best); pellets.splice(pellets.indexOf(best), 1); f.happy = 1; f.ate++;
+        if (f.m3 && f.mode !== 'shot' && !pellets.some(p => p.position.distanceTo(pos) < 4)) act(f, HAPPY[Math.random() * HAPPY.length | 0], 3);
         bubble(pos.clone().add(new THREE.Vector3(0, 0.6 * f.scale, 0)), 2); hooks.onEat && hooks.onEat(f);
+      }
+      if (f.m3) {
+        const v = Math.hypot(f.vel.x, f.vel.z);
+        // 状态：一次性表演 > 游泳 > 原地表演 / 待机
+        if (f.mode === 'shot') { f.shot -= dt; if (f.shot <= 0) f.mode = ''; }
+        if (f.mode !== 'shot') {
+          const want = v > (f.mode === 'swim' ? 0.45 : 0.8) ? 'swim' : f.rest > 0 && f.restAct ? f.restAct : (f.boss ? 'standing_relax' : 'idle');
+          if (want !== f.curName) play(f, want, want === 'swim' || f.mode === 'swim' ? 0.5 : 0.6);
+          f.mode = want === 'swim' ? 'swim' : 'stand';
+        }
+        if (f.acts.swim) f.acts.swim.timeScale = 0.8 + Math.min(v, 3) * 0.35;
+        // 朝向：游的时候朝前进方向；停下来面向镜头
+        const goalYaw = f.mode === 'swim' ? Math.atan2(f.vel.x, f.vel.z) : Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
+        let dy = goalYaw - f.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        f.yaw += dy * (1 - Math.exp(-dt * (f.mode === 'swim' ? 4 : 2.2)));
+        f.holder.rotation.y = f.yaw;
+        // 游泳时整个人趴平在水面附近，站着时踩水上下浮
+        const swimK = THREE.MathUtils.damp(f.swimK || 0, f.mode === 'swim' ? 1 : 0, 4, dt); f.swimK = swimK;
+        f.ph += dt * (1.6 + v);
+        f.g.position.y = Math.sin(f.ph) * 0.07 * (1 - swimK) + swimK * 0.35;
+        f.holder.rotation.z = Math.sin(f.ph * 0.5) * 0.04 * (1 - swimK);
+        if (f.happy > 0) f.happy -= dt * 0.8;
+        f.mixer.update(dt);
+        f.shadow.position.y = -pos.y / f.scale + 0.04;
+        if (f.ring) { f.ring.position.y = f.shadow.position.y + 0.01; f.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06); }
+        f.nextBubble -= dt; if (f.nextBubble < 0) { f.nextBubble = rand(5, 12); tmp2.set(0, 2.1 * f.scale, 0).add(pos); bubble(tmp2, 2); }
+        continue;
       }
       if (f.q) {
         const sp = f.vel.length();
@@ -416,7 +500,18 @@ export function createPond(canvas) {
     setMouse(x, y) { setPointer(x, y); hasPointer.v = true; mx = x / innerWidth - 0.5; my = y / innerHeight - 0.5; },
     pick(x, y) { setPointer(x, y); return pickFish(); },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
+    act(f, name, dur) { act(f, name, dur); },
     snapshot(f, size = 640) {
+      if (f.m3) { // 给我的鱼单独拍一张近景：临时机位渲染到画布，裁中间方块
+        const W = canvas.width, H = canvas.height, cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+        const p = f.root.position, h = M3_H * f.scale, fy = f.yaw;
+        const c0 = new THREE.Vector3(p.x, p.y + f.g.position.y * f.scale + h * 0.52, p.z);
+        cam.position.set(c0.x + Math.sin(fy) * h * 1.85, c0.y + h * 0.3, c0.z + Math.cos(fy) * h * 1.85); cam.lookAt(c0);
+        const wv = water.visible; water.visible = false; renderer.render(scene, cam); water.visible = wv;
+        const c = document.createElement('canvas'); c.width = c.height = size; const m = Math.min(W, H);
+        c.getContext('2d').drawImage(canvas, (W - m) / 2, (H - m) / 2, m, m, 0, 0, size, size);
+        renderer.render(scene, camera); return c;
+      }
       const s = screenOf(f); const dpr = renderer.getPixelRatio();
       const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
       let cx = s.x, cy = s.y + 50, half = 190;

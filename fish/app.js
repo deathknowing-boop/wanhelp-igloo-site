@@ -1,4 +1,4 @@
-import { createPond } from './pond.js?v=9';
+import { createPond } from './pond.js?v=10';
 import { JOBS, PERSONAS, COLORS, jobOf, personaOf, diary, weekly, reply, today } from './brain.js?v=2';
 import { FISH_API, LINKS } from './config.js?v=1';
 
@@ -69,6 +69,7 @@ $('gl').addEventListener('pointerup', e => {
   const p = pond.surfaceAt(e.clientX, e.clientY); if (p) feedAt(p.x, p.z);
 });
 function clickFish(f) {
+  pond.act(f, f.boss ? 'look_around' : ['greet_01', 'wave_goodbye_01', 'bow', 'heart_pose'][Math.random() * 4 | 0], 3);
   if (f.mine) return openChat();
   if (f.boss) return sayTag(f, ['点我干嘛？去领一条鱼来打工。', '我是塘主，负责派单和扣饲料。', '想看我被打？去玩黑心渔场。'][Math.random() * 3 | 0]);
   const j = jobOf(f.job);
