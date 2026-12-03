@@ -314,7 +314,7 @@ function geoSofa() {
     ...[-0.63, 0.63].map(x => { const g = box(1.22, 0.24, 0.95, 0, 0, 0, 'lime'); const P = g.attributes.position; for (let k = 0; k < P.count; k++) if (P.getY(k) > 0.05) P.setY(k, P.getY(k) + 0.022 * (1 - (P.getX(k) / 0.61) ** 2) * (1 - (P.getZ(k) / 0.475) ** 2)); g.computeVertexNormals(); g.translate(x, -0.11, 0.1); return g; }),   // 坐垫：顶面中间微鼓
     box(1.2, 0.62, 0.2, -0.63, 0.2, -0.27, 'lime', 0.45), box(1.2, 0.62, 0.2, 0.63, 0.2, -0.27, 'lime', 0.45),   // 靠垫
     ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.2, 6, 0.08); { const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const e = Math.max((P.getX(k) / 0.23) ** 2, (P.getY(k) / 0.21) ** 2); P.setZ(k, P.getZ(k) * (1 - 0.6 * e)); P.setX(k, P.getX(k) * (1 - 0.08 * (P.getY(k) / 0.21) ** 2)); } g.computeVertexNormals(); } g.rotateX(sx < 0 ? -0.28 : -0.2); g.rotateZ(sx < 0 ? -0.16 : 0.05); g.rotateY(sx < 0 ? 0.18 : -0.08); g.translate(sx * (sx < 0 ? 0.98 : 1.03), sx < 0 ? 0.2 : 0.24, sx < 0 ? -0.02 : -0.05); g.userData.tone = 'white'; return g; }),   // 抱枕：中间鼓、四边收薄，后仰微斜
-    box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4),   // 底框
+    fin(box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4), 'satin'),   // 底框
   ];
   // 靠垫上的拉扣、坐垫边的滚边
   [-1.0, -0.63, -0.26, 0.26, 0.63, 1.0].forEach((x, i) => { const b = ball(0.034, 0, 0, 0, 'lime'); b.scale(1, 1, 0.45); b.translate(x, i % 2 ? 0.3 : 0.12, -0.172); out.push(b); });   // 包布扣：同色软包、压进靠垫，不再像五金孔
@@ -329,7 +329,17 @@ function geoSofa() {
   });
   // 锥形木脚
   [[-1.12, 0.5], [1.12, 0.5], [-1.12, -0.4], [1.12, -0.4]].forEach(([x, z]) =>   // 脚收进来，站在展台最上一级，不再悬在台阶外
-   out.push(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark')));
+   out.push(fin(rod(0.07, 0.045, [x, -0.64, z], [x * 1.03, -0.9, z * 1.08], 'dark'), 'satin'), fin(cyl(0.05, 0.05, x * 1.03, -0.88, z * 1.08, 'white'), 'chrome')));   // 木脚 + 镀铬脚套
+  // 扶手正面一圈滚边
+  [-1.42, 1.42].forEach(x => { const w = 0.15, h = 0.35, r = 0.08, pts = [];
+    for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cy = (q < 2 ? 1 : -1) * (h - r);
+      for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, -0.18 + cy + Math.sin(a) * r, 0.655)); } }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.016, 8, true); g.userData.tone = 'green'; out.push(g); });
+  // 左扶手上搭一条针织毯：顶面一块 + 外侧垂下一块 + 卷边，垂下部分两道青柠条纹
+  out.push(fin(rbox(0.42, 0.035, 0.72, -1.42, 0.2, 0.12, 'white', 0.45), 'cloth'), fin(rbox(0.035, 0.5, 0.72, -1.61, -0.04, 0.12, 'white', 0.45), 'cloth'));
+  { const g = new THREE.CylinderGeometry(0.035, 0.035, 0.72, 20); g.rotateX(Math.PI / 2); g.translate(-1.6, 0.185, 0.12); g.userData.tone = 'white'; out.push(fin(g, 'cloth')); }
+  [-0.16, -0.22].forEach(y => out.push(fin(rbox(0.04, 0.025, 0.722, -1.612, y, 0.12, 'lime', 0.4), 'cloth')));
+  [-0.27, -0.12, 0.03, 0.18, 0.33, 0.48].forEach(z => out.push(fin(rbox(0.012, 0.05, 0.012, -1.62, -0.31, z, 'white', 0.4), 'cloth')));   // 流苏
   return out.map(g => { g.translate(0, 0.25, 0); g.scale(1.05, 1.25, 1.05); return g; });
 }
 function geoWrench() {
