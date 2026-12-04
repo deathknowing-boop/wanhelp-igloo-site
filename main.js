@@ -680,6 +680,14 @@ function geoAircon() {
     { const p = cv.getPoint(0.06), tg = cv.getTangent(0.06), c = new THREE.CylinderGeometry(0.032, 0.032, 0.03, 20); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tg)); c.translate(p.x, p.y, p.z); c.userData.tone = 'white'; out.push(fin(c, 'chrome')); }
     const n = new THREE.CylinderGeometry(0.045, 0.045, 0.05, 6); n.translate(-1.38, -0.79, -0.28); n.userData.tone = 'white'; out.push(fin(n, 'chrome'));
   }
+  // 右端底下垂一根白色电源线，末端一只香港常用的 BS1363 方脚三脚插头：线从插头底进（吊着时朝上），正面三只钢脚——两片横向火线零线脚根部套黑色绝缘套、一根竖向地脚，侧面一枚青柠保险丝盖
+  { out.push(fin(tube([[1.25, -0.2, -0.26], [1.32, -0.4, -0.22], [1.4, -0.6, -0.14], [1.4, -0.76, -0.1]], 0.016, 'white'), 'satin'));
+    out.push(fin(cyl(0.024, 0.08, 1.25, -0.2, -0.26, 'dark'), 'rubber'));   // 机身出线护套
+    const X = 1.4, Y = -0.87, Z = -0.1;
+    out.push(fin(rbox(0.15, 0.17, 0.07, X, Y, Z, 'white', 0.25), 'satin'), fin(cyl(0.024, 0.05, X, Y + 0.1, Z, 'white'), 'satin'), fin(cyl(0.02, 0.03, X, Y + 0.128, Z, 'dark'), 'rubber'));
+    [-0.042, 0.042].forEach(dx => { out.push(fin(rbox(0.028, 0.016, 0.055, X + dx, Y + 0.035, Z + 0.06, 'white', 0.15), 'steel'), fin(rbox(0.031, 0.019, 0.022, X + dx, Y + 0.035, Z + 0.045, 'dark', 0.2), 'rubber')); });
+    out.push(fin(rbox(0.017, 0.034, 0.065, X, Y - 0.042, Z + 0.065, 'white', 0.15), 'steel'));
+    out.push(fin(rbox(0.012, 0.07, 0.03, X + 0.078, Y - 0.01, Z, 'lime', 0.4), 'satin'), fin(rbox(0.004, 0.05, 0.012, X + 0.085, Y - 0.01, Z, 'white', 0.3), 'chrome')); }
   for (let i = 0; i < 4; i++) { const t = new THREE.TorusGeometry(0.058, 0.006, 6, 24); t.rotateX(Math.PI / 2); t.rotateZ(0.12); t.translate(-1.3 - i * 0.015, -0.22 - i * 0.1, -0.33); t.userData.tone = 'lime'; out.push(t); }   // 管上的扎带
   return out.map(g => { g.translate(0, 0.15, 0); return g; });
 }
