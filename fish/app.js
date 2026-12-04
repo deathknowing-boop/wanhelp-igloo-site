@@ -1,4 +1,4 @@
-import { createPond } from './pond.js?v=42';
+import { createPond } from './pond.js?v=43';
 import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=17';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';

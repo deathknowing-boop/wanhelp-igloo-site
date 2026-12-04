@@ -395,6 +395,7 @@ export function createPond(canvas) {
   // ── 3D 大肥鱼：一个 GLB，每条鱼 SkeletonUtils.clone 一份 + 自己的 AnimationMixer ──
   const M3_H = 2.1;                         // 站立身高（和立绘一样高）
   const QS = new URLSearchParams(location.search);
+  const FLM = QS.get('flm');   // 调试：?flm=std 毛绒版用回 PBR 材质对比
   const SWIM_PITCH = +(QS.get('sp') ?? 0.32), SWIM_Y = +(QS.get('sy') ?? 0.35);   // 游泳时身子抬起的角度、高度
   // 停下来时按工种表演的动作（参考「gpt+tripo 完整角色」视频：待机摇摆、唱跳、比心、挥手）
   const ACTS = { boss: ['standing_relax', 'look_around'], mic: ['sing_01', 'dance_03'], clap: ['cheer', 'dance_01'], aircon: ['look_around', 'idle'],
@@ -411,7 +412,7 @@ export function createPond(canvas) {
   // 多个大肥鱼模型：main = 女仆装（打勾版），fluffy = 冬季毛绒版（v16）。每条鱼按 f.skin 挑，没载入完先用 main，载入后换上
   const MODELS = {
     main: { url: QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', face: 'dafeiyu', chub: true, headC: [-0.017, 0.665, 0.0], headR: 0.2 },
-    fluffy: { url: './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, headC: [0, 0.64, 0.02], headR: 0.22 },
+    fluffy: { url: './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.64, 0.02], headR: 0.22 },
   };
   const m3s = {};
   function loadModel(key) {
@@ -419,7 +420,9 @@ export function createPond(canvas) {
     new GLTFLoader().load(M.url, gltf => {
       gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
         const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0;
-          if (M.matte) { mm.roughnessMap = mm.metalnessMap = null; mm.roughness = M.matte; mm.envMapIntensity = 0.35; mm.color?.multiplyScalar(0.9); mm.needsUpdate = true; } } } });
+          if (M.matte) { mm.roughnessMap = mm.metalnessMap = null; mm.roughness = M.matte; mm.envMapIntensity = 0.35; mm.needsUpdate = true; }
+          // 插画风：不要高光和环境反射，只留漫反射（贴图颜色原样），法线贴图减弱
+          if (M.toon && FLM !== 'std') { o.material = new THREE.MeshLambertMaterial({ map: mm.map, normalMap: mm.normalMap, normalScale: new THREE.Vector2(0.35, 0.35) }); mm.dispose(); } } } });
       const box = new THREE.Box3().setFromObject(gltf.scene);
       swayWeights(gltf.scene);
       if (M.chub) chubby(gltf.scene);
