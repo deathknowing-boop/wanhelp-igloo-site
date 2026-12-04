@@ -563,6 +563,9 @@ function geoLamp() {
   out.push(fin(rod(0.012, 0.012, [-0.12, -0.75, 0.13], [-0.2, -0.95, 0.03], 'white'), 'chrome'), fin(rod(0.012, 0.012, [-0.07, 0.15, 0.13], [-0.05, 0.3, 0.05], 'white'), 'chrome'));   // 弹簧挂钩
   // 灯罩上两道冲压加强筋（细、半嵌进罩面，读成压出来的筋而不是缠上去的线）
   [-0.1, 0.15].forEach(y => { const r = 0.2 + 0.52 * (0.39 - y) / 0.78 + 0.001; const t = new THREE.TorusGeometry(r, 0.005, 6, 80); t.rotateX(Math.PI / 2); t.translate(0, y, 0); shR(t); t.userData.tone = 'lime'; out.push(fin(t, 'paint')); });
+  // 灯罩顶部两排交错的散热孔：顺着锥面倾斜贴合，深色小圆孔一圈 28 个（真金属灯罩在灯泡上方开孔散热）
+  [[0.29, 0], [0.235, 0.5]].forEach(([y, off]) => { const r = 0.2 + 0.52 * (0.39 - y) / 0.78 + 0.002;
+    for (let i = 0; i < 28; i++) { const h = new THREE.CircleGeometry(0.014, 12); h.rotateX(-0.588); h.translate(0, y, r); h.rotateY((i + off) / 28 * Math.PI * 2); shR(h); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); } });
   // 底座上的 U 形铰链夹片：臂根像是被夹住转动，而不是直接插进底座
   [0.1, -0.1].forEach(z => out.push(fin(rbox(0.22, 0.26, 0.03, -0.25, -1.1, z, 'dark', 0.3), 'satin')));
   out.push(fin(rbox(0.26, 0.04, 0.24, -0.25, -1.2, 0, 'dark', 0.3), 'satin'));
