@@ -878,6 +878,11 @@ function geoLaptop() {
     [[0.03, 0.8], [-0.03, 0.5]].forEach(([dy, k]) => scr.push(fin(rbox(w * k - 0.06, 0.018, 0.004, cx - w * (1 - k) / 2, y + dy, 0.0665, 'dark', 0.4), 'gloss'))); });
   scr.push(fin(rbox(0.66, 0.06, 0.004, 0.67, -0.5, 0.062, 'dark', 0.4), 'screen'), fin(rbox(0.3, 0.014, 0.004, 0.52, -0.5, 0.065, 'white', 0.4), 'panel'));
   { const d = new THREE.CircleGeometry(0.024, 20); d.translate(0.96, -0.5, 0.065); d.userData.tone = 'lime'; scr.push(fin(d, 'code')); }
+  // 鼠标指针尖点在青柠发送键上：标准箭头光标，白色本体 + 一圈深色描边（描边层是同一箭头放大一点垫在后面），屏幕像正被人用着
+  { const P = [[0, 0], [0, -0.11], [0.026, -0.085], [0.044, -0.126], [0.06, -0.119], [0.043, -0.079], [0.078, -0.079]], tx = 0.962, ty = -0.502;
+    [[1.32, -0.004, 0.0675, 'dark', 'gloss'], [1, 0, 0.0705, 'white', 'codeW']].forEach(([k, o, z, t, f]) => {
+      const g = new THREE.ExtrudeGeometry(shapeFromPts(P.map(([x, y]) => [(x - 0.026) * k + 0.026, (y + 0.06) * k - 0.06])), { depth: 0.003, bevelEnabled: false });
+      g.translate(tx + o, ty - o, z); g.userData.tone = t; scr.push(fin(g, f)); }); }
   // 屏幕底部一条程序坞：半透明圆角底条 + 6 枚应用图标（当前运行的编辑器用青柠，下面一颗运行指示点）
   scr.push(fin(rbox(0.86, 0.1, 0.004, -0.45, -0.6, 0.058, 'dark', 0.45), 'panel'));
   for (let i = 0; i < 6; i++) { const x = -0.8 + i * 0.14, on = i === 1;
