@@ -960,8 +960,9 @@ export function createPond(canvas) {
     shake(a) { shakeAmt = Math.max(shakeAmt, a); }, setZoom(z) { zoomGoal = z; }, get dpr() { return renderer.getPixelRatio(); }, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
     act(f, name, dur) { act(f, name, dur); },
-    snapshot(f, size = 640) {
-      if (f.m3) { // 给我的鱼单独拍一张近景：临时机位渲染到画布，裁中间方块
+    snapshot(f, size = 640, solo = false) {
+      if (f.m3) {
+        const hid = solo ? fishes.filter(o => o !== f && o.root.visible) : []; hid.forEach(o => o.root.visible = false); // 给我的鱼单独拍一张近景：临时机位渲染到画布，裁中间方块
         const W = canvas.width, H = canvas.height, cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
         const p = f.root.position, h = M3_H * f.scale, fy = f.yaw;
         const c0 = new THREE.Vector3(p.x, p.y + f.g.position.y * f.scale + h * 0.52, p.z);
@@ -969,7 +970,7 @@ export function createPond(canvas) {
         const wv = water.visible; water.visible = false; renderer.render(scene, cam); water.visible = wv;
         const c = document.createElement('canvas'); c.width = c.height = size; const m = Math.min(W, H);
         c.getContext('2d').drawImage(canvas, (W - m) / 2, (H - m) / 2, m, m, 0, 0, size, size);
-        renderer.render(scene, camera); return c;
+        hid.forEach(o => o.root.visible = true); renderer.render(scene, camera); return c;
       }
       const s = screenOf(f); const dpr = renderer.getPixelRatio();
       const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');

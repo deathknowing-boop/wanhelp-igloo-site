@@ -1,5 +1,5 @@
-import { createPond } from './pond.js?v=37';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=14';
+import { createPond } from './pond.js?v=38';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=15';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -326,7 +326,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dat
 $('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); };
 
 // ───── 日记 / 周报 / 分享卡 ─────
-function modal(html) { $('modalBody').innerHTML = html; $('modal').classList.remove('hidden'); }
+function modal(html) { $('modalBody').parentElement.classList.remove('wide'); $('modalBody').innerHTML = html; $('modal').classList.remove('hidden'); }
 function openDiary() {
   const d = todayDiary(); saveBook();
   const past = Object.keys(S.book || {}).filter(k => k < d.date).sort().reverse().slice(0, 14);
@@ -449,24 +449,65 @@ function logEv(k, v) {
   for (const d of Object.keys(S.log).sort().slice(0, -30)) delete S.log[d];
   store.save(S);
 }
-// 成长档案卡
+// 成长档案：参考养成游戏的「档案页」——头像＋阶段进化线、亲密度等级和解锁、性格雷达、出勤日历、徽章墙、它记得的事、回忆时间线
+const BOND = [[0, '陌生', '它还在偷偷观察你'], [20, '认识', '记住了你的称呼'], [35, '熟络', '见到你会主动打招呼'], [60, '亲近', '尾巴只给你一个人碰'], [80, '最亲', '把你当成家人']];
+const BADGES = [
+  ['feed1', '🍙', '第一口饲料', d => d.feeds >= 1], ['feed50', '🍱', '喂了 50 次', d => d.feeds >= 50],
+  ['pat10', '🤚', '摸头 10 次', d => d.head >= 10], ['chat20', '💬', '聊了 20 句', d => d.chat >= 20],
+  ['st3', '📅', '连续来看 3 天', d => d.best >= 3], ['st7', '🗓️', '连续来看 7 天', d => d.best >= 7],
+  ['tal5', '🎤', '看它表演 5 次', d => d.talent >= 5], ['mem3', '🧠', '它记住你 3 件事', d => d.mem >= 3],
+  ['grown', '🐋', '长成大肥鱼', d => d.stage === 'adult'], ['bff', '💖', '好感到「最亲」', d => d.aff >= 80],
+  ['caught', '🎣', '被你钓上来过', d => d.caught >= 1], ['ang5', '🏅', '钓手 Lv.5', d => d.ang >= 5],
+  ['dex6', '📖', '鱼图鉴 6 种', d => d.dex >= 6], ['crew6', '👯', '钓到 6 条不同的大肥鱼', d => d.crew >= 6],
+];
+function growData() {
+  const logs = Object.values(S.log || {}), sum = k => logs.reduce((n, l) => n + (l[k] || 0), 0), F = S.fishing, v = S.visit || {};
+  return { feeds: Object.values(S.feeds).reduce((a, b) => a + b, 0), head: sum('head'), belly: sum('belly'), chat: sum('chat'), talent: sum('talent'), splash: sum('splash'), dizzy: sum('dizzy'),
+    best: v.best || v.streak || 1, days: v.days || 1, mem: (S.mem || []).length, stage: stageOf(), aff: stats().aff,
+    caught: (F.dex['npc:mine']?.n || 0), ang: anglerLv(), dex: FISH_ALL.filter(x => !x.junk && F.dex[x.key]).length, crew: Object.keys(F.dex).filter(k => k.startsWith('npc:') && k !== 'npc:mine').length };
+}
+function radarSVG(vals) {
+  const N = vals.length, R = 70, cx = 100, cy = 92, pt = (i, r) => [cx + Math.sin(i / N * 2 * Math.PI) * r, cy - Math.cos(i / N * 2 * Math.PI) * r];
+  const ring = k => vals.map((_, i) => pt(i, R * k).join(',')).join(' ');
+  return `<svg viewBox="0 0 200 190" class="gp-radar">${[1, 0.66, 0.33].map(k => `<polygon points="${ring(k)}" class="rg"/>`).join('')}
+    ${vals.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, R)[0]}" y2="${pt(i, R)[1]}" class="rg"/>`).join('')}
+    <polygon points="${vals.map(([, v], i) => pt(i, R * (0.12 + 0.88 * Math.min(1, v))).join(',')).join(' ')}" class="rv"/>
+    ${vals.map(([t], i) => { const [x, y] = pt(i, R + 15); return `<text x="${x}" y="${y + 4}" text-anchor="middle">${t}</text>`; }).join('')}</svg>`;
+}
 $('growCard').onclick = () => {
-  const f = S.fish, G = S.grow || {}, ms = G.ms || {}, st = stats(), v = S.visit || {};
+  const f = S.fish, G = S.grow || {}, ms = G.ms || {}, st = stats(), d = growData(), F = S.fishing;
   const p = personaOf(f.persona), stg = STAGES.find(x => x.key === stageOf()), nx = STAGES.find(x => x.xp > (G.xp ?? 100) && x.xp > 0);
   const born = today(new Date(f.born)), days = Math.floor((Date.now() - f.born) / 864e5) + 1;
-  const mile = [['egg', '领养'], ['fry', '孵化'], ['teen', '长成小肥鱼'], ['adult', '长成大肥鱼']].filter(([k]) => ms[k]).map(([k, t]) => `${ms[k].slice(5)} ${t}`).join(' → ');
-  const logs = Object.values(S.log || {}); const sum = k => logs.reduce((n, l) => n + (l[k] || 0), 0);
-  const text = [`领养日：${born}（第 ${days} 天）`,
-    `现在：${stg.label}${nx && stageOf() !== 'egg' ? `（成长 ${G.xp}/${nx.xp}，下一步${nx.label}）` : stageOf() === 'egg' ? '（还在蛋里）' : ''}`,
-    `性格：${p.label}——${p.desc}`,
-    `${owner()}的好感：${Math.round(st.aff)}　心情：${Math.round(st.mood)}`,
-    `你来看了 ${v.days || 1} 天，最长连续 ${v.best || v.streak || 1} 天`,
-    `近 30 天：摸头 ${sum('head')} 次 · 聊天 ${sum('chat')} 句 · 甩晕 ${sum('dizzy')} 次 · 表演 ${sum('talent')} 次`,
-    (S.mem || []).length ? `它记得关于${owner()}的 ${S.mem.length} 件事` : '',
-    mile ? `里程碑：${mile}` : ''].filter(Boolean).join('\n');
-  modal(`<div class="dt mono">${f.name} · 成长档案</div><h2>${esc(stg.label)}·${esc(f.name)}</h2><div class="body">${esc(text)}</div>
+  // 徽章：第一次满足时记下日期
+  const B = S.badges ||= {}; for (const [id, , , ok] of BADGES) if (!B[id] && ok(d)) B[id] = today(); store.save(S);
+  const bi = BOND.reduce((k, b, i) => st.aff >= b[0] ? i : k, 0), bn = BOND[bi + 1];
+  const si = STAGES.findIndex(x => x.key === stageOf());
+  const track = STAGES.map((x, i) => `<div class="gp-st ${i < si ? 'done' : i === si ? 'now' : ''}"><i></i><b>${x.label}</b><span class="mono">${ms[x.key] ? ms[x.key].slice(5) : i === si && x.key === 'adult' ? '已长成' : ''}</span></div>`).join('');
+  const growTxt = stageOf() === 'egg' ? `点蛋 ${G.taps || 0}/5 就会孵化` : nx ? `成长 ${G.xp}/${nx.xp}，再喂、摸头、聊天就会长成${nx.label}` : '已经长成大肥鱼，每天独立接单';
+  const radar = radarSVG([['贪吃', d.feeds / 60], ['黏人', (d.head + d.belly) / 40], ['话痨', d.chat / 60], ['才艺', d.talent / 20], ['胆量', (d.splash + d.dizzy) / 20], ['勤快', d.days / 14]]);
+  const cal = Array.from({ length: 28 }, (_, i) => { const k = today(new Date(Date.now() - (27 - i) * 864e5)), n = S.feeds[k] || 0, seen = !!(S.log || {})[k] || n;
+    return `<i class="${n >= 5 ? 'l3' : n >= 2 ? 'l2' : seen ? 'l1' : ''}" title="${k} 喂 ${n} 次"></i>`; }).join('');
+  const badges = BADGES.map(([id, ic, t]) => `<div class="gp-b ${B[id] ? 'on' : ''}" title="${t}${B[id] ? ' · ' + B[id] : ''}"><span>${B[id] ? ic : '🔒'}</span><em>${t}</em></div>`).join('');
+  const got = BADGES.filter(x => B[x[0]]).length;
+  const mem = (S.mem || []).slice(-6).reverse().map(x => `<li>${esc(factText(x))}</li>`).join('');
+  const tl = [...Object.entries(ms).map(([k, t]) => [t, { egg: '领养了它', fry: '孵化出来', teen: '长成小肥鱼', adult: '长成大肥鱼' }[k]]),
+    ...BADGES.filter(x => B[x[0]]).map(x => [B[x[0]], `解锁「${x[2]}」`])].filter(x => x[1]).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
+  const text = [`领养日：${born}（第 ${days} 天）`, `现在：${stg.label}；${growTxt}`, `性格：${p.label}——${p.desc}`,
+    `亲密度：${BOND[bi][1]}（好感 ${Math.round(st.aff)}）· 心情 ${Math.round(st.mood)}`, `你来看了 ${d.days} 天，最长连续 ${d.best} 天`, `徽章 ${got}/${BADGES.length}`].join('\n');
+  modal(`<div class="dt mono">${esc(f.name)} · 成长档案</div>
+    <div class="gp-head"><img src="${mine ? npcPic(mine) : ''}" alt=""><div><h2>${esc(stg.label)}·${esc(f.name)}</h2>
+      <div class="mono gp-meta">${esc(p.label)} · ${esc(jobOf(f.job).label)}组 · 领养第 ${days} 天<br>${born} 来到鱼塘 · 叫你「${esc(owner())}」</div></div></div>
+    <div class="gp-sec"><h3 class="mono">进化</h3><div class="gp-track">${track}</div><p>${growTxt}</p></div>
+    <div class="gp-sec"><h3 class="mono">亲密度 · ${BOND[bi][1]}</h3><div class="gp-bond">${BOND.map((_, i) => `<span class="${i <= bi ? 'on' : ''}">♥</span>`).join('')}<em class="mono">好感 ${Math.round(st.aff)}</em></div>
+      <p>${BOND[bi][2]}${bn ? `。好感到 ${bn[0]} 变「${bn[1]}」：${bn[2]}` : '。已经是最亲了'}</p></div>
+    <div class="gp-two"><div class="gp-sec"><h3 class="mono">性格雷达 · ${esc(p.label)}</h3>${radar}</div>
+      <div class="gp-sec"><h3 class="mono">近 28 天 · 来了 ${d.days} 天，最长连 ${d.best} 天</h3><div class="gp-cal">${cal}</div><p class="mono gp-small">颜色越深，那天喂得越多</p>
+        <h3 class="mono" style="margin-top:12px">它记得关于你</h3>${mem ? `<ul class="gp-mem">${mem}</ul>` : `<p class="gp-small">还没记住什么。聊天时说「我叫…」「我喜欢…」，它会记下来。</p>`}</div></div>
+    <div class="gp-sec"><h3 class="mono">徽章 ${got}/${BADGES.length}</h3><div class="gp-badges">${badges}</div></div>
+    <div class="gp-sec"><h3 class="mono">回忆</h3>${tl.length ? `<ul class="gp-tl">${tl.map(([t, x]) => `<li><b class="mono">${t.slice(5)}</b>${esc(x)}</li>`).join('')}</ul>` : '<p class="gp-small">还没有回忆，多来看看它。</p>'}
+      <p class="mono gp-small">钓手 Lv.${d.ang} · 钓上过 ${F.total} 次 · 大肥鱼图鉴 ${d.crew} 条</p></div>
     <div class="row"><button class="cta" id="mkGrow">生成分享卡<span>↓</span></button></div>`);
-  $('mkGrow').onclick = () => shareCard('成长档案', today(), text);
+  $('modalBody').parentElement.classList.add('wide'); $('mkGrow').onclick = () => shareCard('成长档案', today(), text);
 };
 
 // ───── 求救卡：朋友打开链接就能帮喂 ─────
@@ -560,9 +601,13 @@ const fishing = createFishing(pond, {
     gainAngler(c.npc ? 15 : priceOf(c) + (c.perfect ? 5 : 0));
     if (c.sp && !c.sp.junk) { F.streak = (F.streak || 0) + 1; F.best = Math.max(F.best || 0, F.streak); if (F.streak === 3 || F.streak === 5 || F.streak % 10 === 0) setTimeout(() => toast(`连钓 ${F.streak} 条！鱼票加成 +${Math.min(50, (F.streak - 1) * 10)}%`), 1400); }
     const quest = questProgress(c); store.save(S); updateFishBar();
-    return { isNew, isRecord, quest, streak: c.sp && !c.sp.junk ? F.streak : 0 };
+    return { isNew, isRecord, quest, n: e.n, streak: c.sp && !c.sp.junk ? F.streak : 0 };
   },
   onShare(c) { catchShare(c); },
+  // 新手保护：钓手 Lv.1–2 最容易，之后慢慢回到正常
+  easy() { const lv = anglerLv(); return lv <= 2 ? 1 : lv <= 4 ? 0.6 : lv <= 6 ? 0.3 : 0; },
+  snap: f => npcPic(f),
+  npcSub: f => f.boss ? '塘主 · 每日派单' : `${f.mine ? '我的鱼 · ' : ''}${jobOf(f.job).label}组 · ${personaOf(f.persona).label}`,
   onKeep(c, price) { if (!price) return; S.fishing.coins += price; store.save(S); updateFishBar(); toast(`+${price} 鱼票`); },
   useBait() { const F = S.fishing, b = BAITS[F.bait]; if (!b || F.bait === 'worm') return null;
     if (!(F.inv[F.bait] > 0)) { F.bait = 'worm'; store.save(S); updateFishBar(); return null; }
@@ -636,7 +681,7 @@ function openBaitShop() {
 }
 $('fbBait').onclick = () => openBaitShop();
 function startFishing() {
-  if (held) return; applyRod(); fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
+  if (held) return; applyRod(); warmPics(); fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
   if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
     modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
@@ -644,7 +689,7 @@ function startFishing() {
       <li><b>等咬钩</b>：浮漂轻轻点几下是鱼在试探，别急；猛地沉下去、出现「!」时<b>马上点</b>。</li>
       <li><b>拉扯</b>：按住收线（电脑也可以按空格）。鱼冲刺、张力条变红时<b>松手</b>，不然线会断；也别一直松着，线太松鱼会脱钩。</li>
       <li><b>钓上来</b>：它会吊在线上挣扎。可以收进鱼篓，也可以放生。</li></ul>
-      <div class="body" style="font-size:13px;opacity:.65">偶尔会钓到塘里的大肥鱼……它们只能放回去。</div>
+      <div class="body" style="font-size:13px;opacity:.65">塘里的大肥鱼最贪吃，一半的竿都是它们来咬。钓上来记进「大肥鱼图鉴」，放它回去会塞给你鱼票；钓到塘主有大红包。</div>
       <div class="row"><button class="cta" data-close="modal">开始钓鱼<span>🎣</span></button></div>`);
     $('modalBody').querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden'); }
 }
@@ -662,16 +707,24 @@ $('fbDex').onclick = () => openDex();
 $('fbMute').onclick = () => { sfx.setMuted(!sfx.muted); updateFishBar(); };
 $('fbExit').onclick = () => stopFishing();
 $('fquest').onclick = () => $('fquest').classList.toggle('open');
+// 大肥鱼照片：用 3D 场景拍一张，缓存
+const picCache = new Map();
+function npcPic(f) { let u = picCache.get(f); if (!u) { try { u = pond.snapshot(f, 200, true).toDataURL('image/jpeg', 0.85); } catch { u = ''; } picCache.set(f, u); } return u; }
+// 进钓鱼前趁大家在正常游，先给每条大肥鱼拍好照片（钓起来时再拍会是倒吊的）
+function warmPics() { pond.fishes.filter(f => f.m3 && !f.visitor && !f.egg && !f.hooked && !picCache.has(f)).forEach((f, i) => setTimeout(() => !f.hooked && npcPic(f), 200 + i * 120)); }
 function openDex() {
   const F = S.fishing;
   const cell = x => { const e = F.dex[x.key]; const st = x.junk ? '' : '★'.repeat(x.rar);
     return `<div class="dx ${e ? 'got' : ''}${x.rar >= 4 ? ' leg' : ''}"><img class="dxi" src="${fishThumb(x.key)}" alt=""><div class="dxn">${e ? esc(x.name) : '？？？'}</div><div class="dxs mono">${st}</div>
       <div class="dxm mono">${e ? (x.junk ? `×${e.n}` : `×${e.n} · 最大 ${e.max}cm`) : esc(x.hint)}</div></div>`; };
-  const npcs = Object.keys(F.dex).filter(k => k.startsWith('npc:'));
+  const crew = pond.fishes.filter(f => f.m3 && !f.visitor && !f.egg), ck = f => 'npc:' + (f.boss ? 'boss' : f.mine ? 'mine' : f.name), gotN = crew.filter(f => F.dex[ck(f)]).length;
+  const crewCell = f => { const e = F.dex[ck(f)]; return `<div class="dx crew ${e ? 'got' : ''}${f.mine ? ' me' : ''}${f.boss ? ' leg' : ''}"><img class="dxi" src="${npcPic(f)}" alt=""><div class="dxn">${e || f.mine ? esc(f.name) : '？？？'}</div>
+    <div class="dxm mono">${e ? `钓过 ${e.n} 次` : f.boss ? '塘主很少咬钩' : esc(jobOf(f.job).label) + '组'}</div></div>`; };
   modal(`<div class="dt mono">鱼篓 · 一共钓上 ${F.total} 次</div><h2>钓鱼图鉴 <button class="ghost mono tankbtn" id="openTank">🐠 看水缸</button></h2>
-    ${anglerHTML()}<div class="dex">${FISH_ALL.filter(x => !x.junk).map(cell).join('')}</div>
+    ${anglerHTML()}<h3 class="mono dex-h">大肥鱼图鉴 ${gotN}/${crew.length} · 放回去有鱼票</h3><div class="dex">${crew.map(crewCell).join('')}</div>
+    <h3 class="mono dex-h">鱼和蟹</h3><div class="dex">${FISH_ALL.filter(x => !x.junk).map(cell).join('')}</div>
     <h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">杂物</h3><div class="dex small">${FISH_ALL.filter(x => x.junk).map(cell).join('')}</div>
-    ${npcs.length ? `<h3 class="mono" style="margin:14px 0 6px;font-size:12px;opacity:.6">钓到过的大肥鱼（都放回去了）</h3><div class="body" style="font-size:13px">${npcs.map(k => `${k === 'npc:boss' ? '塘主' : k === 'npc:mine' ? '我的鱼' : esc(k.slice(4))} ×${F.dex[k].n}`).join('　')}</div>` : ''}`);
+    `);
   $('openTank').onclick = () => openTank();
 }
 // 我的水缸：每种钓到过的鱼按最大纪录的大小养一条，点水面撒饲料

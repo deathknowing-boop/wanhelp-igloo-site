@@ -137,7 +137,7 @@ function buildJunk(j) {
 const thumbs = {}; let tR = null, tScene, tCam;
 // 收进鱼篓换鱼票：稀有度为主，个头和完美收线加成
 export function priceOf(c) {
-  if (!c || c.npc) return 0; const sp = c.sp; if (sp.junk) return 2;
+  if (!c) return 0; if (c.npc) return Math.round((c.npc.boss ? 40 : c.npc.mine ? 8 : 15) * (c.perfect ? 1.3 : 1)); const sp = c.sp; if (sp.junk) return 2;
   const sz = sp.cm ? (c.cm - sp.cm[0]) / Math.max(1, sp.cm[1] - sp.cm[0]) : 0.5;
   return Math.round((4 + sp.rar * sp.rar * 4) * (0.75 + Math.max(0, Math.min(1, sz)) * 0.5) * (c.perfect ? 1.3 : 1));
 }
@@ -268,9 +268,9 @@ export function createFishing(pond, ui) {
     const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.sleep && !f.held && !f.falling && !f.hooked);
     const mine = fishes.find(f => f.mine), boss = fishes.find(f => f.boss), npcs = fishes.filter(f => !f.mine && !f.boss);
     const r = Math.random();
-    if (boss && r < 0.012) return { npc: boss };
-    if (mine && r < 0.05) return { npc: mine };
-    if (npcs.length && r < 0.15) return { npc: pick(npcs) };
+    if (boss && r < 0.05) return { npc: boss };
+    if (mine && r < 0.14) return { npc: mine };
+    if (npcs.length && r < 0.5) return { npc: pick(npcs) };
     if (Math.random() < (bait.junk ?? 0.1)) return { sp: pick(JUNK) };
     const wet = pond.rain > 0.5, RAINK = { catfish: 1.8, loach: 1.6 };
     const pool = SPECIES.filter(s => !s.night || night || bait.night), wt = s => s.w * (night ? (s.night ? 2.5 : s.nightK || 1) : 1) * ((bait.boost && bait.boost[s.key]) || 1) * ((wet && RAINK[s.key]) || 1);
@@ -305,7 +305,7 @@ export function createFishing(pond, ui) {
     if (c.npc) { npc = c.npc; npc.hooked = true; npc.thrash = 0.5; pond.setFocus(npc); ui.say(npc, npcLine(npc, 'hooked'), 2500); }
     else { prey = buildCatchMesh(c.sp); scene.add(prey); prey.scale.setScalar(catchLen(c) * 0.9); pond.setFocus({ root: { position: fishPos } }); }
   }
-  function strength() { const c = catchObj; if (c.npc) return c.npc.boss ? 1.45 : c.npc.mine ? 0.8 : 0.95; if (c.sp.junk) return 0.35; return c.sp.str * (0.75 + 0.5 * c.sizeK); }
+  function strength() { const c = catchObj; if (c.npc) return c.npc.boss ? 1.25 : c.npc.mine ? 0.7 : 0.85; if (c.sp.junk) return 0.35; return c.sp.str * (0.75 + 0.5 * c.sizeK); }
   function catchLen(c) { return c.sp.crab ? 0.5 + c.sizeK * 0.25 : c.sp.junk ? 0.9 : 0.55 + c.cm / 45; }
 
   function buildCatchMesh(sp) { const m = sp.junk ? buildJunk(sp) : buildFish(sp); return m; }
@@ -314,7 +314,7 @@ export function createFishing(pond, ui) {
     const L = {
       hooked: f.boss ? ['谁敢钓塘主？！', '你知道我是谁吗！'] : f.mine ? ['主人你钓我？！', '是我啊！是我！'] : ['咦？我的饲料怎么有线？', '放开我！我还要开工！', '救命——'],
       landed: f.boss ? ['放我下来！扣你一个月饲料！', '这是对塘主的不尊重！'] : f.mine ? [`${ui.owner()}……你认真的？`, '我以为你爱我……'] : ['放我下来！我要回去打工！', '我不好吃的！真的！', '我上有老下有小……'],
-      free: f.boss ? ['哼，这次放你一马。'] : f.mine ? ['下次钓别的鱼啦！', '吓死我了，要抱抱'] : ['谢谢不吃之恩！', '回去跟大家讲我被钓了！'],
+      free: f.boss ? ['哼，这次放你一马。鱼票拿去，别说出去。'] : f.mine ? ['下次钓别的鱼啦！', '吓死我了，要抱抱'] : ['谢谢不吃之恩！鱼票收好～', '回去跟大家讲我被钓了！', '这点鱼票是我今天的工钱……'],
     }; return pick(L[k]);
   }
 
@@ -388,7 +388,7 @@ export function createFishing(pond, ui) {
     }
     if (st === 'nibble') { nextNib -= dt;
       if (nextNib < 0) { if (nibbles-- > 0) { bobDip = 0.13; addR(bobPos, 0.4); sfx.nibble(); nextNib = rand(0.5, 1.3); if (npc) npc.thrash = 0.15; }
-        else { set('bite'); biteWin = catchObj.sp?.junk ? 1.1 : catchObj.npc?.boss ? 0.55 : rand(0.6, 0.9) * (catchObj.sp?.rar >= 3 ? 0.85 : 1); bobDip = 0.55; addR(bobPos, 1.5); splash(bobPos, 10, 0.7);
+        else { set('bite'); biteWin = (catchObj.sp?.junk ? 1.2 : catchObj.npc?.boss ? 0.75 : rand(0.75, 1.05) * (catchObj.sp?.rar >= 3 ? 0.85 : 1)) * (1 + 0.6 * EZ()); bobDip = 0.55; addR(bobPos, 1.5); splash(bobPos, 10, 0.7);
           sfx.bite(); alertOn(true); pond.shake(0.25); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(60); tipText('');
           if (npc) { npc.thrash = 0.6; ui.say(npc, '啊呜！', 1200); } else cheer(['咬了咬了！快点！', '就是现在！', '沉了沉了！']); } } }
     if (st === 'bite' && tSt > biteWin) { alertOn(false); shadowMat.opacity = 0; sfx.lose(); if (npc) { ui.say(npc, '饵我吃了，拜拜～', 2000); release(npc); npc = null; } reelIn(catchObj.sp?.junk ? '钩子松了' : '鱼把饵吃了跑掉了…'); cheer(['慢了一点点！', '浮漂沉下去就要点呀'], 0.8); }
@@ -421,7 +421,7 @@ export function createFishing(pond, ui) {
     else if (st === 'yank' || st === 'landed') end = tmp.copy(hang);
     drawLine(end, st === 'fight' ? T : st === 'yank' || st === 'landed' ? 0.6 : st === 'cast' ? 0 : 0.15, t);
   });
-  let bobDip = 0, showK = 0, forced = null;
+  let bobDip = 0, showK = 0, forced = null; const EZ = () => (ui.easy ? ui.easy() : 0);
 
   function prepCatch(c) {
     c.wait = c.npc ? rand(2, 4) : rand(1.6, 4.8) * (c.sp.rar >= 3 ? 1.3 : 1); c.ang = Math.random() * Math.PI * 2;
@@ -451,8 +451,9 @@ export function createFishing(pond, ui) {
       if (calmT <= 0) { run = 1; runT = rand(0.7, 1.5) * (erratic ? 0.6 : 1) * (0.8 + S * 0.15); runDir = Math.random() < 0.5 ? -1 : 1; splash(fishPos.clone().setY(SURF), 10, 0.8); sfx.splash(0.6); pond.shake(0.22); alertOn(false); } }
     // 张力和距离
     const reelK = holding ? 1 : 0;
-    const lineK = (ui.gear && ui.gear().thick) ? 0.82 : 1;
-    if (holding) { T += (0.35 + run * 1.1 * S) * lineK * dt; p += (0.17 / (0.75 + S * 0.35)) * (1 - run * 0.7) * dt; }
+    let lineK = (ui.gear && ui.gear().thick) ? 0.82 : 1;
+    const ez = EZ(); lineK *= 1 - 0.3 * ez;
+    if (holding) { T += (0.32 + run * 1.0 * S) * lineK * dt; p += (0.18 / (0.75 + S * 0.35)) * (1 + 0.3 * ez) * (1 - run * 0.7) * dt; }
     else { T -= (0.7 - run * 0.2) * dt; p -= (0.012 + run * 0.045 * S) * dt; }
     T += run * 0.12 * S * lineK * dt; T = clamp(T, 0, 1.05);
     if (erratic && Math.random() < dt * 2) T += rand(-0.06, 0.1);
@@ -487,7 +488,7 @@ export function createFishing(pond, ui) {
     if (npc && Math.random() < dt * 0.25) ui.say(npc, pick(['呜哇——', '我不要上岸！', '放手放手！', '救命啊塘主！']), 1500);
     // 结局
     if (T >= 1) return lose('snap');
-    if (p <= 0 || slackT > 2.6) return lose('escape');
+    if (p <= 0 || slackT > 2.8 + 1.6 * ez) return lose('escape');
     if (p >= 1) { set('yank'); shadowMat.opacity = 0; c.perfect = clean && !c.sp?.junk && fightT > 2; sfx.splash(1.2); splash(fishPos.clone().setY(SURF), 22, 1.2); addR(fishPos, 2.4); pond.shake(0.5);
       $h('fhFight').classList.add('hidden'); hang.copy(fishPos); hangV.set(0, 9, 0); alertOn(false);
       const rr = c.npc ? (c.npc.boss ? 4 : 3) : c.sp.junk ? 0 : c.sp.rar;
@@ -497,7 +498,7 @@ export function createFishing(pond, ui) {
   function lose(why) {
     $h('fhFight').classList.add('hidden'); alertOn(false); shadowMat.opacity = 0;
     if (why === 'snap') { sfx.snap(); pond.shake(0.6); ui.toast('线断了！张力太大，鱼冲的时候要松手'); }
-    else { sfx.lose(); ui.toast(slackT > 2.6 ? '线太松，鱼脱钩了' : '鱼挣脱跑掉了…'); }
+    else { sfx.lose(); ui.toast(slackT > 2.7 ? '线太松，鱼脱钩了' : '鱼挣脱跑掉了…'); }
     splash(fishPos.clone().setY(SURF), 10, 0.7); addR(fishPos, 1.4);
     if (why !== 'snap') { bobPos.copy(fishPos).setY(SURF); bob.position.copy(bobPos); bob.visible = true; }
     if (npc) { ui.say(npc, why === 'snap' ? '嘿嘿，线断了！' : '溜了溜了～', 2200); release(npc); npc = null; }
@@ -570,11 +571,12 @@ export function createFishing(pond, ui) {
     const mul = 1 + Math.min(0.5, Math.max(0, (res.streak || 1) - 1) * 0.1); c.price = Math.round(priceOf(c) * (sp && !sp.junk ? mul : 1));
     const stars = sp && !sp.junk ? '★'.repeat(sp.rar) + '☆'.repeat(4 - sp.rar) : '';
     const name = c.npc ? c.npc.name : sp.name;
-    const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : `${c.npc.name}正在上班，被你钓上来了。它很想回去。`) : sp.desc;
+    if (c.npc) c.price = priceOf(c);
+    const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料——不过放它回去，它会塞给你一大把鱼票封口。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : `${c.npc.name}正在上班，被你钓上来了。放它回去，它会塞给你鱼票当谢礼。`) : sp.desc;
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
-    card.innerHTML = `<div class="cc-top mono">${res.isNew && !c.npc ? '<span class="new">NEW 图鉴</span>' : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc ? '<span class="new">特殊</span>' : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
-      ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ''}<h3>${name}${size}</h3><p>${desc}</p>
-      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去<span>↓</span></button><button class="ghost mono" data-c="share">晒一晒</button>`
+    card.innerHTML = `<div class="cc-top mono">${res.isNew ? `<span class="new">${c.npc ? 'NEW 大肥鱼' : 'NEW 图鉴'}</span>` : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc && !res.isNew ? `<span class="new">第 ${res.n} 次</span>` : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
+      ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ui.snap ? `<img class="cc-pic npc" src="${ui.snap(c.npc)}" alt="">` : ''}<h3>${name}${c.npc && ui.npcSub ? `<small class="cc-sub">${ui.npcSub(c.npc)}</small>` : size}</h3><p>${desc}</p>
+      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去 +${c.price}票<span>↓</span></button><button class="ghost mono" data-c="share">晒一晒</button>`
         : sp.junk ? `<button class="cta" data-c="keep">收好 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
         : `<button class="cta" data-c="keep">收进鱼篓 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
@@ -583,7 +585,7 @@ export function createFishing(pond, ui) {
   function finish(kind) {
     if (st !== 'landed') return; card.classList.add('hidden'); const c = catchObj;
     if (c.npc) { const f = c.npc; f.hooked = false; f.thrash = 0; f.dangle = 0; f.shot = 0.2; f.falling = true; f.splashed = false; f.fallV = 0; f.rest = 0; f.dizzy = 3;
-      setTimeout(() => ui.say(f, npcLine(f, 'free'), 3000), 1200); npc = null; ui.onFree && ui.onFree(c); }
+      setTimeout(() => ui.say(f, npcLine(f, 'free'), 3000), 1200); npc = null; ui.onKeep && ui.onKeep(c, c.price); ui.onFree && ui.onFree(c); }
     else if (kind === 'free') { const m = prey; prey = null; const v = new THREE.Vector3(rand(-1, 1), 4, rand(-2, -0.5)); let k = 0;
       const fall = dt => { k += dt; v.y -= 18 * dt; m.position.addScaledVector(v, dt); m.rotation.z += dt * 6;
         if (m.position.y < SURF && !m.userData.sp2) { m.userData.sp2 = 1; splash(m.position.clone().setY(SURF), 14, 0.8); addR(m.position, 1.6); sfx.splash(0.8); pond.hooks.ticks.splice(pond.hooks.ticks.indexOf(fall), 1); escapeAnim(m); } };
