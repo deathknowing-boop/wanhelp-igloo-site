@@ -622,6 +622,9 @@ function geoAircon() {
   out.push(fin(new THREE.TorusGeometry(0.009, 0.003, 6, 16).translate(0.74, 0.163, 0.414), 'led'));
   [0.81, 0.84].forEach((x, i) => out.push(fin(ball(0.008, x, 0.12 + i * 0.03, 0.41, 'lime'), 'led')));
   out.push(fin(rbox(0.16, 0.022, 0.006, -0.72, 0.13, 0.405, 'white', 0.4), 'chrome'));
+  // 显示屏左侧补齐运行状态：上面一枚六角雪花（制冷模式），下面三格由矮到高的风速条，点亮两格（中风）、第三格暗着
+  [0, Math.PI / 3, -Math.PI / 3].forEach(r => { const g = rbox(0.036, 0.005, 0.004, 0, 0, 0, 'lime', 0.4); g.rotateZ(r + Math.PI / 2); g.translate(0.578, 0.158, 0.414); out.push(fin(g, 'led')); });
+  [0, 1, 2].forEach(i => { const h = 0.012 + i * 0.008; out.push(fin(rbox(0.008, h, 0.004, 0.565 + i * 0.013, 0.085 + h / 2, 0.414, i < 2 ? 'lime' : 'dark', 0.3), i < 2 ? 'led' : 'panel')); });
   // 右端盖正面一个应急手动开关（遥控器丢了也能开机）：亮黑凹槽里一颗白色胶钮，钮面一枚青柠小点，下方一道细字线
   out.push(fin(rbox(0.13, 0.05, 0.012, 1.1, 0.13, 0.402, 'dark', 0.45), 'gloss'), fin(rbox(0.09, 0.026, 0.016, 1.1, 0.13, 0.406, 'white', 0.45), 'rubber'),
     fin(ball(0.006, 1.1, 0.13, 0.415, 'lime'), 'anod'), fin(rbox(0.08, 0.007, 0.004, 1.1, 0.085, 0.402, 'white', 0.4), 'codeW'));
