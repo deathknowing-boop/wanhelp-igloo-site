@@ -485,6 +485,13 @@ function geoDrop() {
     const d = new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * r, v.y * r)), 24); d.translate(x, y, z); d.userData.tone = 'mint'; out.push(d); });
   // 水滴底部内侧一道聚光亮弧：水滴像凸透镜，把上方来的光聚在背光一侧的下缘，形成一弯发亮的月牙
   [[0.4, -0.84, 0.011, 1.6], [0.32, -0.88, 0.006, 1.2]].forEach(([r, y, t, arc]) => { const q = new THREE.TorusGeometry(r, t, 6, 48, arc); q.rotateZ(-arc / 2); q.rotateX(Math.PI / 2); q.rotateY(-Math.PI / 2 - 0.35); q.rotateX(0.45); q.translate(0, y, 0); q.userData.tone = 'white'; out.push(fin(q, 'led')); });
+  // 水滴左上方映出一扇四格窗：四块贴着曲面弯成枕形的淡亮窗格（格间留出窗棂的缝），像水面反光而不是贴图，读成「透亮的水」而不是一块绿胶
+  { const P = (t, ph) => { const r = Math.sin(t) * Math.pow(Math.sin(t / 2), 1.1) * 1.004; return [r * Math.sin(ph), Math.cos(t) * 1.25 + 0.1, r * Math.cos(ph)]; };
+    const t0 = 1.12, t1 = 1.46, p0 = -0.78, p1 = -0.38, gt = 0.012, gp = 0.014, tm = (t0 + t1) / 2, pm = (p0 + p1) / 2;
+    [[t0, tm - gt], [tm + gt, t1]].forEach(([ta, tb]) => [[p0, pm - gp], [pm + gp, p1]].forEach(([pa, pb]) => {
+      const q = new THREE.PlaneGeometry(1, 1, 6, 6), A = q.attributes.position;
+      for (let k = 0; k < A.count; k++) { const u = A.getX(k) + 0.5, v = 0.5 - A.getY(k); A.setXYZ(k, ...P(ta + (tb - ta) * v, pa + (pb - pa) * u)); }
+      q.computeVertexNormals(); q.userData.tone = 'white'; out.push(fin(q, 'codeW')); })); }
   // 水滴里的几颗气泡
   [[0.18, -0.55, 0.25, 0.06], [-0.22, -0.2, 0.1, 0.04], [0.05, -0.8, -0.2, 0.035], [0.3, -0.35, -0.05, 0.025]].forEach(([x, y, z, r]) => { const b = new THREE.SphereGeometry(r, 16, 12); b.translate(x, y, z); b.userData.tone = 'white'; out.push(fin(b, 'glass')); });
   return out;
