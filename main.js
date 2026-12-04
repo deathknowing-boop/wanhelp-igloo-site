@@ -434,6 +434,12 @@ function geoWrench() {
     [...str].forEach((ch, i) => { const th = Math.PI + (str.length - 1) / 2 * step - i * step;
       L[ch].forEach(q => { const d = q[0] === 'd', [x, y, bw, bh, rot] = d ? q.slice(1) : q; const g = rbox(bw, bh, 0.006, 0, 0, 0, 'white', 0.3); if (d) g.rotateZ(rot); g.translate(x, y, 0);
         g.rotateZ(th - Math.PI / 2); g.translate(r0 * Math.cos(th), cy + r0 * Math.sin(th), z); out.push(fin(g, 'chrome')); }); }); }
+  // 正面头部右侧沿圆弧再钢印「15°」：开口相对手柄偏转的角度（真开口扳手头上都标），与 CR-V 同一圈半径；字头朝里、顺弧往上读，从镜头看是正的
+  { const h = 0.07, w = 0.042, t = 0.008, L = { 1: [[0, 0, t, h]], 5: [[0, h / 2, w, t], [-w / 2, h / 4, t, h / 2], [0, 0, w, t], [w / 2, -h / 4, t, h / 2], [0, -h / 2, w, t]] };
+    const str = '15o', r0 = 0.31, step = 0.15, z = C.z + zf + 0.004;
+    [...str].forEach((ch, i) => { const th = -0.12 - step + i * step, X = g => { g.rotateZ(th + Math.PI / 2); g.translate(r0 * Math.cos(th), cy + r0 * Math.sin(th), z); out.push(fin(g, 'chrome')); };
+      if (ch === 'o') { const o = new THREE.TorusGeometry(0.013, 0.004, 6, 20); o.translate(-0.01, h / 2 - 0.013, 0); o.userData.tone = 'white'; X(o); return; }
+      L[ch].forEach(([x, y, bw, bh]) => { const g = rbox(bw, bh, 0.006, 0, 0, 0, 'white', 0.3); g.translate(x, y, 0); X(g); }); }); }
   // 手柄两侧窄面：锻造工字槽（深色拉丝钢凹槽 + 上下两道镀铬棱线），左侧槽底再压一道青柠阳极细线
   //   左侧窄面因头部弧线收尾点略外，是一条微斜线：按真实斜率把槽条转过去贴面
   { const tl = pts[pts.findIndex(q => q[1] === -1.05) - 1], k = (tl[0] + hw) / (tl[1] + 1.05);
