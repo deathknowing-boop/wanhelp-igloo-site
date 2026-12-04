@@ -831,6 +831,15 @@ function geoLaptop() {
   scr.push(fin(rbox(2.4, 0.075, 0.006, 0, 0.685, 0.058, 'dark', 0.3), 'panel'));
   [['lime', -1.13], ['white', -1.07], ['white', -1.01]].forEach(([t, x]) => { const d = new THREE.CircleGeometry(0.016, 16); d.translate(x, 0.685, 0.0625); d.userData.tone = t; scr.push(fin(d, t === 'lime' ? 'code' : 'codeW')); });
   scr.push(fin(rbox(0.34, 0.05, 0.004, -0.72, 0.685, 0.063, 'dark', 0.3), 'screen'), fin(rbox(0.2, 0.016, 0.004, -0.74, 0.685, 0.066, 'white', 0.4), 'codeW'), fin(rbox(0.16, 0.016, 0.004, -0.33, 0.685, 0.064, 'white', 0.4), 'panel'));
+  // 标题栏右端系统状态区：Wi-Fi 三道弧 + 电池（白框、青柠电量、正极小凸）+ 七段数字时钟 10:48，真机菜单栏右上角的样子
+  { const y = 0.685, z = 0.064;
+    [0.012, 0.022, 0.032].forEach(r => { const a = new THREE.TorusGeometry(r, 0.0032, 4, 14, Math.PI / 2); a.rotateZ(Math.PI / 4); a.translate(0.7, y - 0.016, z); a.userData.tone = 'white'; scr.push(fin(a, 'codeW')); });
+    { const d = new THREE.CircleGeometry(0.005, 10); d.translate(0.7, y - 0.016, z); d.userData.tone = 'white'; scr.push(fin(d, 'codeW')); }
+    [[0.07, 0.004, 0.8, y + 0.015], [0.07, 0.004, 0.8, y - 0.015], [0.004, 0.034, 0.767, y], [0.004, 0.034, 0.833, y]].forEach(([w, h, x, yy]) => scr.push(fin(rbox(w, h, 0.004, x, yy, z, 'white', 0.001), 'codeW')));
+    scr.push(fin(rbox(0.046, 0.022, 0.004, 0.795, y, z, 'lime', 0.002), 'code'), fin(rbox(0.006, 0.014, 0.004, 0.839, y, z, 'white', 0.002), 'codeW'));
+    const t = []; segText(t, '10', 0.9, y, z, 0.04); segText(t, '48', 0.975, y, z, 0.04);
+    t.forEach(g => { g.userData.tone = 'white'; scr.push(fin(g, 'codeW')); });
+    [0.009, -0.009].forEach(dy => { const d = new THREE.CircleGeometry(0.0035, 8); d.translate(0.951, y + dy, z); d.userData.tone = 'white'; scr.push(fin(d, 'codeW')); }); }
   // 气泡里印两行深色字，气泡不再是实心色块；底部输入框 + 青柠发送键
   [[0.45, 0.42, 1], [0.2, 0.5, -1], [-0.05, 0.36, 1], [-0.3, 0.55, -1]].forEach(([y, w, side]) => { const cx = 0.7 + side * (0.33 - w / 2);
     [[0.03, 0.8], [-0.03, 0.5]].forEach(([dy, k]) => scr.push(fin(rbox(w * k - 0.06, 0.018, 0.004, cx - w * (1 - k) / 2, y + dy, 0.0665, 'dark', 0.4), 'gloss'))); });
