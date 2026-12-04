@@ -503,6 +503,12 @@ function geoDrop() {
       const q = new THREE.PlaneGeometry(1, 1, 6, 6), A = q.attributes.position;
       for (let k = 0; k < A.count; k++) { const u = A.getX(k) + 0.5, v = 0.5 - A.getY(k); A.setXYZ(k, ...P(ta + (tb - ta) * v, pa + (pb - pa) * u)); }
       q.computeVertexNormals(); q.userData.tone = 'white'; out.push(fin(q, 'codeW')); })); }
+  // 右侧轮廓内一道窄亮缘：透明水滴背光一侧，光在水里折射后沿边缘透出一条细亮边（真水滴照片里最典型的高光），贴着曲面做成弯带，中段最宽、两头收尖
+  { const P = (t, ph) => { const r = Math.sin(t) * Math.pow(Math.sin(t / 2), 1.1) * 1.012; return [r * Math.sin(ph), Math.cos(t) * 1.25 + 0.1, r * Math.cos(ph)]; };
+    [[1.0, 2.5, 1.2, 0.045], [1.5, 2.25, 1.06, 0.018]].forEach(([ta, tb, ph, hw]) => {
+      const q = new THREE.PlaneGeometry(1, 1, 2, 40), A = q.attributes.position;
+      for (let k = 0; k < A.count; k++) { const u = A.getX(k), v = 0.5 - A.getY(k); A.setXYZ(k, ...P(ta + (tb - ta) * v, ph - u * 2 * hw * Math.pow(Math.sin(Math.PI * v), 0.7))); }
+      q.computeVertexNormals(); q.userData.tone = 'white'; out.push(fin(q, 'glint')); }); }
   // 水滴里的几颗气泡
   [[0.18, -0.55, 0.25, 0.06], [-0.22, -0.2, 0.1, 0.04], [0.05, -0.8, -0.2, 0.035], [0.3, -0.35, -0.05, 0.025]].forEach(([x, y, z, r]) => { const b = new THREE.SphereGeometry(r, 16, 12); b.translate(x, y, z); b.userData.tone = 'white'; out.push(fin(b, 'glass')); });
   return out;
@@ -1093,6 +1099,7 @@ const FIN = {
   panel: { color: '#17392b', emissive: '#22684a', emissiveIntensity: 0.35, metalness: 0, roughness: 0.2, clearcoat: 0 },
   code: { color: '#2a3a20', emissive: '#c8ff5a', emissiveIntensity: 0.9, roughness: 0.4, clearcoat: 0 },
   codeW: { color: '#30403a', emissive: '#dff5ea', emissiveIntensity: 0.75, roughness: 0.4, clearcoat: 0 },
+  glint: { color: '#ffffff', emissive: '#f2fff7', emissiveIntensity: 1.5, roughness: 0.3, clearcoat: 0 },   // 水滴轮廓亮缘：比 codeW 亮一档的白光
   satin: { metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 },
   smear: { color: '#e6efe9', metalness: 0, roughness: 0.95, clearcoat: 0, transparent: true, opacity: 0.14, depthWrite: false, envMapIntensity: 0.3 },   // 亚克力板上擦不干净的粉笔残影
 };
