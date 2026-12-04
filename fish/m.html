@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef3ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="大肥鱼鱼塘">
+<link rel="apple-touch-icon" href="./assets/dafeiyu-icon.png">
+<title>Wanhelp 鱼塘 · 手机版</title>
+<meta name="description" content="领养一条会打工的大肥鱼：每天去 Wanhelp 接一单，回来给你写打工日记。">
+<meta property="og:title" content="Wanhelp 鱼塘 · 领一条会打工的大肥鱼">
+<meta property="og:description" content="它每天去 Wanhelp 打工，回来给你写日记。点水面就能喂它。">
+<link rel="icon" href="./assets/dafeiyu-icon.png">
+<link rel="stylesheet" href="./style.css?v=32">
+<link rel="stylesheet" href="./m.css?v=1">
+<script>window.FISH_M = 1;</script>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body class="mob">
+<canvas id="gl"></canvas>
+<div id="tags"></div>
+
+<header class="top">
+  <div class="brand">
+    <a class="logo" href="../">Wanhelp</a>
+    <div class="sub mono">鱼塘 · FISH POND<br>© 2026 Wanhelp · Hong Kong</div>
+  </div>
+  <div class="meta mono">
+    <span id="clock">HKT --:--:--</span>
+    <span>塘里 <b id="count">0</b> 条鱼<span class="fedpart"> · 你今日喂了 <b id="fedToday">0</b> 次</span></span>
+  </div>
+</header>
+
+<!-- 开场 -->
+<section class="panel hero" id="hero">
+  <div class="qwrap"><img class="qfish" src="./assets/dafeiyu-hi.webp" alt="Q 版大肥鱼"><span class="qsay mono">今日派单：洗冷气 ×3、装衣柜 ×1</span></div>
+  <div class="tag mono">////// Wanhelp 鱼塘</div>
+  <h1>领一条<br>会打工的<em>大肥鱼</em></h1>
+  <p class="mono">每天去 Wanhelp 接一单，收工回塘给你写打工日记。</p>
+  <div class="row">
+    <button class="cta" id="goAdopt">领养我的鱼<span>→</span></button>
+    <span class="hint mono">先点水面喂喂看 · 按住鱼能拎起来</span>
+  </div>
+  <p class="fine mono">塘里的其他鱼是示例鱼。领养不用注册，鱼住在你这台设备的浏览器里。<br>形象：社区共创 DeepSeek 萌娘「大肥鱼」Q 版二创，与 DeepSeek 官方无关。</p>
+</section>
+
+<!-- 探访：朋友分享来的鱼 -->
+<section class="panel visit hidden" id="visit">
+  <div class="tag mono">////// 有鱼求救</div>
+  <h1 id="visitTitle">阿肥饿了</h1>
+  <p class="mono" id="visitText">它的主人发来求救：点水面撒点饲料，帮它吃一顿。</p>
+  <div class="row">
+    <button class="cta" id="visitAdopt">我也领一条<span>→</span></button>
+    <span class="hint mono">点水面喂它</span>
+  </div>
+</section>
+
+<!-- 领养 -->
+<section class="panel adopt hidden" id="adopt">
+  <div class="tag mono">////// 领养登记</div>
+  <h2>给它起个名</h2>
+  <input id="fName" maxlength="8" placeholder="例如：阿肥" autocomplete="off">
+  <input id="fOwner" class="owner" maxlength="6" placeholder="它怎么叫你？（默认：主人）" autocomplete="off">
+  <h3 class="mono">性格</h3><div class="chips" id="fPersona"></div>
+  <h3 class="mono">去哪个组打工</h3><div class="chips" id="fJob"></div>
+  <h3 class="mono">颜色</h3><div class="chips sw" id="fColor"></div>
+  <div class="row">
+    <button class="cta" id="doAdopt">放进鱼塘<span>→</span></button>
+    <button class="ghost mono" id="cancelAdopt">再想想</button>
+  </div>
+</section>
+
+<!-- 我的鱼 -->
+<section class="panel dock hidden" id="dock">
+  <div class="tag mono">////// 我的鱼</div>
+  <h2 id="myName">阿肥</h2>
+  <p class="mono" id="myMeta">抠门 · 冷气清洗组 · 领养第 1 天</p>
+  <div class="stats4 mono">
+    <div class="bar"><span>饱腹</span><i><b id="hunger"></b></i><em id="hungerTxt">--</em></div>
+    <div class="bar"><span>心情</span><i><b id="sMood"></b></i><em id="sMoodTxt">--</em></div>
+    <div class="bar"><span>精力</span><i><b id="sEnergy"></b></i><em id="sEnergyTxt">--</em></div>
+    <div class="bar"><span>好感</span><i><b id="sAff"></b></i><em id="sAffTxt">--</em></div>
+    <div class="bar grow"><span>成长</span><i><b id="sGrow"></b></i><em id="sGrowTxt">--</em></div>
+  </div>
+  <p class="thought" id="thought">💭 ……</p>
+  <div class="actions">
+    <button class="act" data-a="feed"><b>喂食</b><span class="mono">撒在它附近</span></button>
+    <button class="act" data-a="chat"><b>聊天</b><span class="mono">问它打工的事</span></button>
+    <button class="act" data-a="diary"><b>今日日记</b><span class="mono">收工记录</span></button>
+    <button class="act" data-a="week"><b>本周报告</b><span class="mono">生成分享卡</span></button>
+  </div>
+  <div class="row small">
+    <button class="ghost mono" id="owner">它叫你：主人 ✎</button>
+    <button class="ghost mono" id="growCard">成长档案</button>
+    <button class="ghost mono" id="sos">发求救卡给朋友</button>
+    <button class="ghost mono" id="release">放生</button>
+  </div>
+</section>
+
+<!-- 聊天 -->
+<aside class="chat hidden" id="chat">
+  <div class="chead"><b id="chatName">阿肥</b><span class="mono" id="chatMode">离线脑子 · 不联网</span><button class="x" data-close="chat">×</button></div>
+  <div class="msgs" id="msgs"></div>
+  <form class="cin" id="chatForm"><input id="chatIn" maxlength="200" placeholder="问它：今日做咗咩？" autocomplete="off"><button class="mono">发送</button></form>
+</aside>
+
+<!-- 卡片弹层 -->
+<div class="modal hidden" id="modal">
+  <div class="card">
+    <button class="x" data-close="modal">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 底部导航 -->
+<nav class="bottom mono">
+  <button class="on" data-nav="pond">鱼塘</button>
+  <button data-nav="fish">🎣 钓鱼</button>
+  <button data-nav="live">直播间 <i>筹备中</i></button>
+  <a href="#" id="gameLink" target="_blank" rel="noopener">黑心渔场小游戏 ↗</a>
+  <a href="./?pc=1">电脑版</a>
+</nav>
+
+<div class="rainfx" aria-hidden="true"></div>
+<div class="fishbar mono hidden" id="fishbar">
+  <button id="fbDex">图鉴 <b>0/9</b></button>
+  <span class="fb-hide">鱼篓 <b id="fbTotal">0</b></span>
+  <button id="fbCards" title="家里的卡册：钓上大肥鱼选「带回家」抽卡">🃏 <b>0/10</b></button>
+  <button id="fbBait" title="鱼饵铺">🪱 <span id="fbBaitN">蚯蚓</span></button>
+  <span title="鱼票：收鱼和完成委托获得">🎫 <b id="fbCoin">0</b></span>
+  <button id="fbMute" title="音效">🔊</button>
+  <button id="fbExit">收竿 ×</button>
+</div>
+
+<div class="fquest mono hidden" id="fquest"></div>
+<div class="toast mono" id="toast"></div>
+<script type="module" src="./app.js?v=75"></script>
+</body>
+</html>

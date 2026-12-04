@@ -1,4 +1,4 @@
-import { createPond } from './pond.js?v=48';
+import { createPond, MOBILE } from './pond.js?v=49';
 import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=20';
 import { sfx } from './sfx.js?v=2';
 import { initCards } from './cards.js?v=2';
@@ -14,6 +14,8 @@ let S = store.load();             // { fish, feeds:{date:n}, lastFed, chat:[] }
 S.feeds ||= {}; S.chat ||= []; S.fishing ||= { dex: {}, total: 0 }; S.fishing.coins ||= 0; S.fishing.inv ||= {}; S.fishing.bait ||= 'worm';
 
 $('gameLink').href = LINKS.game;
+// 分享出去的链接统一指向 fish/ 首页（手机打开会自动转到 m.html）
+const HOME = location.origin + location.pathname.replace(/m\.html$/, '');
 
 // ───── 示例鱼（NPC）─────
 const NPC = [
@@ -28,7 +30,9 @@ const NPC = [
   { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false, skin: 'maid' },
   { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false, skin: 'fluffy' },
 ];
-for (const n of NPC) pond.makeFish({ ...n, hat: n.hat ?? Math.random() < 0.6, scale: n.scale || 0.95 + Math.random() * 0.25, curious: Math.random() < 0.5 });
+// 手机版：塘里少放几条示例鱼（塘主 + 三种模型各两条），每条都还能钓
+const NPC_ON = MOBILE ? NPC.filter(n => ['塘主', '阿鲸', '波波', '墨墨', '胖达', '虾米', '泡泡'].includes(n.name)) : NPC;
+for (const n of NPC_ON) pond.makeFish({ ...n, hat: n.hat ?? Math.random() < 0.6, scale: n.scale || 0.95 + Math.random() * 0.25, curious: Math.random() < 0.5 });
 
 // ───── 名牌 ─────
 const tagEls = new Map();
@@ -377,7 +381,7 @@ function shareCard(title, date, text) {
   const url = c.toDataURL('image/png');
   modal(`<div class="dt mono">长按或点下载保存，发小红书 / IG / 朋友圈</div><h2>${esc(title)}分享卡</h2><img src="${url}" alt="分享卡">
     <div class="row"><a class="cta" href="${url}" download="${esc(S.fish.name)}-${date}.png">下载图片<span>↓</span></a><button class="ghost mono" id="cpLink">复制鱼塘链接</button></div>`);
-  $('cpLink').onclick = () => copy(location.origin + location.pathname, '链接已复制');
+  $('cpLink').onclick = () => copy(HOME, '链接已复制');
 }
 // 晒鱼卡：钓到的东西做成一张竖图
 function catchShare(c) {
@@ -406,7 +410,7 @@ function catchShare(c) {
     const url = cv.toDataURL('image/png');
     modal(`<div class="dt mono">长按或点下载保存，发小红书 / IG / 朋友圈</div><h2>晒鱼卡</h2><img src="${url}" alt="晒鱼卡">
       <div class="row"><a class="cta" href="${url}" download="wanhelp-钓鱼-${esc(name)}-${date}.png">下载图片<span>↓</span></a><button class="ghost mono" id="cpLink">复制鱼塘链接</button></div>`);
-    $('cpLink').onclick = () => copy(location.origin + location.pathname, '链接已复制');
+    $('cpLink').onclick = () => copy(HOME, '链接已复制');
   };
   if (c.npc) { const snap = pond.portrait(c.npc, 560) || pond.snapshot(c.npc, 560); g.save(); round(g, 260, 280, 560, 560, 280); g.clip(); g.drawImage(snap, 260, 280); g.restore(); finishCard(); }
   else { const img = new Image(); img.onload = () => { g.drawImage(img, 120, 280, W - 240, (W - 240) / 1.6); finishCard(); }; img.onerror = finishCard; img.src = fishThumb(sp.key, 840, 525); }
@@ -515,7 +519,7 @@ $('growCard').onclick = () => {
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '');
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
 $('sos').onclick = () => {
-  const f = S.fish; const link = location.origin + location.pathname + '#visit=' + enc({ n: f.name, c: f.color, j: f.job, p: f.persona });
+  const f = S.fish; const link = HOME + '#visit=' + enc({ n: f.name, c: f.color, j: f.job, p: f.persona });
   modal(`<div class="dt mono">发给朋友：不用注册，点开就能帮你喂</div><h2>${esc(f.name)}的求救卡</h2>
     <div class="body">「我是${esc(f.name)}，在${jobOf(f.job).label}组打工，主人好久没喂我了。路过的话撒点饲料吧！」</div>
     <div class="row"><button class="cta" id="cpSos">复制求救链接<span>⧉</span></button></div>`);

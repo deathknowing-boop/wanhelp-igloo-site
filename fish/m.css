@@ -1,0 +1,44 @@
+/* 手机独立版（m.html）：竖屏优先、刘海屏安全区、大按钮；3D 那边的减配在 pond.js 的 MOBILE */
+body.mob{--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+body.mob .top{padding:calc(12px + var(--st)) 16px 8px}
+body.mob .logo{font-size:24px}
+body.mob .sub{display:none}
+body.mob .meta{font-size:11px}
+/* 名牌：只留我的鱼、塘主、正在说话的，别的收起来，画面不挤 */
+body.mob .ft.dim{display:none}
+body.mob .ft{font-size:10px;padding:3px 7px}
+/* 开场：收成底部一张卡，不挡池塘中间 */
+body.mob .panel{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + var(--sb));transform:none;animation:none}
+body.mob .hero{background:rgba(255,255,255,.9);border-radius:16px;padding:16px 16px 14px;box-shadow:0 10px 30px -18px rgba(20,35,28,.4)}
+body.mob .hero .tag,body.mob .hero p.fine{display:none}
+body.mob .hero h1{font-size:26px;line-height:1.15;margin:0 0 6px}
+body.mob .hero h1 br{display:none}
+body.mob .hero p{font-size:12px;margin:0 0 10px}
+body.mob .qwrap{position:absolute;right:10px;top:-78px}
+body.mob .qfish{width:78px}
+body.mob .qsay{display:none}
+body.mob .row{gap:10px;flex-wrap:wrap}
+body.mob .cta{padding:13px 20px;font-size:15px}
+body.mob .hint{font-size:11px}
+body.mob.night .hero{background:rgba(28,43,56,.92)}
+/* 我的鱼：底部抽屉 */
+body.mob .dock{bottom:calc(72px + var(--sb));padding:12px 14px;border-radius:16px;max-height:52vh;overflow:auto}
+body.mob .dock .tag{display:none}
+body.mob .dock h2{font-size:22px;margin:0}
+body.mob .dock .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+body.mob .dock .act{padding:11px 4px;text-align:center}
+body.mob .dock .row.small{gap:6px}
+body.mob .dock .row.small .ghost{font-size:11px;padding:6px 8px}
+body.mob .adopt{bottom:calc(72px + var(--sb));max-height:68vh;border-radius:16px}
+body.mob input{font-size:16px!important}   /* iOS 输入框小于 16px 会自动放大页面 */
+body.mob .chat{left:8px;right:8px;top:calc(64px + var(--st));bottom:calc(72px + var(--sb));border-radius:16px}
+/* 底部导航：铺满一排，像 App 的标签栏 */
+body.mob .bottom{left:8px;right:8px;transform:none;bottom:calc(10px + var(--sb));max-width:none;justify-content:space-between;font-size:12px;overflow:hidden}
+body.mob .bottom>*{flex:1;text-align:center;padding:11px 4px}
+body.mob .bottom #gameLink{display:none}
+body.mob .bottom i{display:none}
+/* 钓鱼：顶栏换行、按钮大一点 */
+body.mob .fishbar{top:calc(52px + var(--st));left:8px;right:8px;flex-wrap:wrap;justify-content:center;row-gap:4px}
+body.mob .fishbar button{padding:7px 9px}
+body.mob .toast{top:calc(60px + var(--st))}
+body.mob .modal .card{max-height:86vh;overflow:auto}

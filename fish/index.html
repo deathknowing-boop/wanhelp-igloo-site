@@ -8,6 +8,8 @@
 <meta property="og:title" content="Wanhelp 鱼塘 · 领一条会打工的大肥鱼">
 <meta property="og:description" content="它每天去 Wanhelp 打工，回来给你写日记。点水面就能喂它。">
 <link rel="icon" href="./assets/dafeiyu-icon.png">
+<script>/* 手机（触屏 + 窄屏）自动转到手机版 m.html；?pc=1 留在电脑版 */
+if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600 && !/[?&]pc=1/.test(location.search)) location.replace('m.html' + location.search + location.hash);</script>
 <link rel="stylesheet" href="./style.css?v=32">
 <script type="importmap">
 { "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
@@ -131,6 +133,6 @@
 
 <div class="fquest mono hidden" id="fquest"></div>
 <div class="toast mono" id="toast"></div>
-<script type="module" src="./app.js?v=74"></script>
+<script type="module" src="./app.js?v=75"></script>
 </body>
 </html>

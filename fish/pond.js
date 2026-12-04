@@ -10,8 +10,10 @@ const SURF = 3.0;      // 水面高度
 const rand = (a, b) => a + Math.random() * (b - a);
 // 手机流畅档：触屏 / 窄屏自动开（?lite=1 强开，?lite=0 关）。像素比封顶 1.5、阴影图 1024 且每 3 帧更新一次、
 // 只有大肥鱼投影（水草、石头、萤火虫这些小东西不投）、不保留绘图缓冲；网页上的毛玻璃也关掉（style.css 的 body.lite）
+// 手机独立版 m.html（window.FISH_M）：在流畅档之上再关实时阴影（鱼脚下本来就有圆形影子）、用减面模型（*-m.glb，面数 40%、贴图 1K）
+export const MOBILE = !!window.FISH_M;
 const _LQ = new URLSearchParams(location.search).get('lite');
-export const LITE = _LQ !== null ? _LQ !== '0' : (matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 600);
+export const LITE = MOBILE || (_LQ !== null ? _LQ !== '0' : (matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 600));
 
 export function createPond(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !LITE, powerPreference: 'high-performance' });
@@ -20,7 +22,7 @@ export function createPond(canvas) {
   if (LITE) { document.body.classList.add('lite'); renderer.shadowMap.autoUpdate = false; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !MOBILE;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
@@ -306,7 +308,7 @@ export function createPond(canvas) {
     } }
   const tmpF = new THREE.Vector3();
   // 萤火虫：夜里在水面上慢慢飘、一闪一闪
-  const ffN = 28, ffPos = new Float32Array(ffN * 3), ffSeed = Array.from({ length: ffN }, () => [rand(0, 6.28), rand(1, R * 0.95), rand(0, 6.28), rand(0.3, 1.8)]);
+  const ffN = MOBILE ? 14 : 28, ffPos = new Float32Array(ffN * 3), ffSeed = Array.from({ length: ffN }, () => [rand(0, 6.28), rand(1, R * 0.95), rand(0, 6.28), rand(0.3, 1.8)]);
   const ffGeo = new THREE.BufferGeometry(); ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
   const ffTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d');
     const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(240,255,170,1)'); gr.addColorStop(0.3, 'rgba(210,255,120,.6)'); gr.addColorStop(1, 'rgba(200,255,100,0)');
@@ -417,10 +419,10 @@ export function createPond(canvas) {
   const pickMat = new THREE.MeshBasicMaterial({ visible: false });
   // 多个大肥鱼模型：main = 女仆装（打勾版），fluffy = 冬季毛绒版（v16）。每条鱼按 f.skin 挑，没载入完先用 main，载入后换上
   const MODELS = {
-    main: { url: QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', face: 'dafeiyu', chub: true, headC: [-0.017, 0.665, 0.0], headR: 0.2 },
-    fluffy: { url: './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.64, 0.02], headR: 0.22 },
+    main: { url: QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : MOBILE ? './assets/dafeiyu-v2-m.glb' : './assets/dafeiyu-v2.glb', face: 'dafeiyu', chub: true, headC: [-0.017, 0.665, 0.0], headR: 0.2 },
+    fluffy: { url: MOBILE ? './assets/dafeiyu-fluffy-m.glb' : './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.64, 0.02], headR: 0.22 },
     // v17 女仆 Q 版：GPT 按 Q 版素材出三视图 → Tripo H3.5 预览版；脸的线稿、张嘴都保住了，不用再投脸
-    maid: { url: './assets/dafeiyu-maid.glb?v=4', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
+    maid: { url: MOBILE ? './assets/dafeiyu-maid-m.glb?v=1' : './assets/dafeiyu-maid.glb?v=4', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
   };
   const m3s = {};
   function loadModel(key) {

@@ -155,3 +155,12 @@
 - 像素比封顶 1.5（自适应降到 0.85）；阴影图 1024、每 3 帧更新一次；只有大肥鱼投影；不保留绘图缓冲（头像、分享卡是渲染完马上取，不受影响）。
 - body.lite 关掉全部毛玻璃（backdrop-filter），换成更实的底色；按钮 touch-action:manipulation，页面不回弹。
 - 实测手机视口：每帧绘制 382 → 143 次，投影物体 230 → 10 个。
+
+## v20 手机独立版 m.html（2026-12-04）
+- 入口：`fish/m.html`（标题「Wanhelp 鱼塘 · 手机版」）。电脑版 index.html 头部有一段跳转：触屏 + 短边 < 600 自动 `location.replace('m.html'+search+hash)`，`?pc=1` 留在电脑版；手机版底栏「电脑版」链接就是 `./?pc=1`。
+- m.html 在模块前写 `window.FISH_M = 1`，pond.js 读成 `MOBILE`（并强制 LITE）：
+  - 关阴影贴图（每条鱼本来就有贴地的影子片）；萤火虫 28→14；
+  - 换减面模型 `assets/dafeiyu-v2-m.glb`（4.8k 面）、`dafeiyu-fluffy-m.glb`、`dafeiyu-maid-m.glb`（约 8k 面），动作和骨头名与原版一致；Blender 减面脚本在会话 scratchpad mob/dec.py（Decimate collapse，贴图 1024）。
+- app.js：手机版只放 7 个 NPC（塘主、阿鲸、波波、墨墨、胖达、虾米、泡泡）；复制链接、#visit 分享链接都指向电脑版地址（HOME 去掉 m.html），手机打开再自动跳回手机版。
+- m.css：body 类名用 `mob`（**不要用 `.m`，style.css 里 `.m` 是聊天气泡**，带 pre-wrap 和 82% 宽，曾把开场卡撑出大段空白）。刘海屏安全区、开场卡收到底部、底栏铺满一排、名牌只显示非 dim 的、输入框 16px 防 iOS 放大、钓鱼顶栏换行。
+- 实测（375×812 模拟）：155 次绘制、7.3 万面、无阴影，无报错；抛竿、等咬钩正常。
