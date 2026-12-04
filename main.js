@@ -929,6 +929,13 @@ function geoMic() {
     for (let j = 0; j < 16; j++) { const a = j / 16 * Math.PI * 2; out.push(fin(rbox(0.012, 0.05, 0.012, kx + Math.cos(a) * 0.053, y0 + 0.03, kz + Math.sin(a) * 0.053, 'dark', 0.3), 'rubber')); }
     { const p = rbox(0.008, 0.004, 0.032, 0, 0, 0, 'lime', 0.002); p.rotateY(-0.6); p.translate(kx + 0.01, y0 + 0.069, kz + 0.016); out.push(fin(p, 'led')); }
     for (let j = 0; j < 7; j++) { const a = Math.PI * (0.25 + j / 6 * 1.5) + Math.PI / 2; const d = new THREE.CircleGeometry(0.007, 10); d.rotateX(-Math.PI / 2); d.translate(kx + Math.cos(a) * 0.085, y0 + 0.002, kz + Math.sin(a) * 0.085); d.userData.tone = j === 6 ? 'lime' : 'white'; out.push(fin(d, j === 6 ? 'code' : 'codeW')); } }
+  // 底座右后侧插一根 XLR 话筒线：底座侧壁一圈镀铬插座圈，拉丝钢卡侬插头（一颗青柠锁扣按钮）+ 橡胶尾套，黑色线身落到桌面绕向右前再往后走
+  { const P = (r, a, y) => [r * Math.cos(a), y, -r * Math.sin(a)], a0 = 0.53, y = -1.29;
+    { const c = new THREE.TorusGeometry(0.05, 0.01, 8, 28); c.rotateY(Math.PI / 2 - a0); c.translate(...P(0.69, a0, y)); c.rotateY(0); c.userData.tone = 'white'; out.push(fin(c, 'chrome')); }
+    out.push(fin(rod(0.042, 0.042, P(0.69, a0, y), P(0.84, a0, y), 'white'), 'steel'), fin(rod(0.046, 0.046, P(0.7, a0, y), P(0.72, a0, y), 'white'), 'chrome'));
+    out.push(fin(ball(0.013, ...P(0.79, a0 - 0.05, y + 0.03), 'lime'), 'led'));
+    out.push(fin(rod(0.034, 0.024, P(0.84, a0, y), P(0.95, a0, y), 'dark'), 'rubber'));
+    out.push(fin(tube([P(0.95, a0, y), P(1.02, a0, y - 0.02), P(1.08, a0 - 0.1, -1.355), P(1.16, 0.15, -1.358), P(1.2, -0.25, -1.358), P(1.32, -0.38, -1.358), P(1.45, -0.05, -1.358), P(1.55, 0.45, -1.358), P(1.6, 1.0, -1.358)], 0.02, 'dark'), 'rubber')); }
   // 立杆做成伸缩两节：上节细镀铬管插进下节粗拉丝管，上节刻四道高度刻线，下节管口一圈镀铬收口
   out.push(fin(rod(0.075, 0.075, [0, -0.9, 0], [0, -1.22, 0], 'white'), 'steel'));
   [-0.55, -0.62, -0.69, -0.76].forEach((y, i) => { const t = new THREE.TorusGeometry(0.0505, 0.003, 4, 32); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = i === 1 ? 'lime' : 'dark'; out.push(fin(t, i === 1 ? 'anod' : 'rubber')); });
