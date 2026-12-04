@@ -389,6 +389,12 @@ function geoSofa() {
     for (let q = 0; q < 4; q++) { const cx = (q === 0 || q === 3 ? 1 : -1) * (w - r), cy = (q < 2 ? 1 : -1) * (h - r);
       for (let i = 0; i <= 4; i++) { const a = q * Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector3(x + cx + Math.cos(a) * r, -0.18 + cy + Math.sin(a) * r, 0.655)); } }
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 120, 0.016, 8, true); g.userData.tone = 'green'; out.push(g); });
+  // 靠背前上棱一圈包边滚条：沿靠背正面和顶面交接的圆角棱走，两侧顺竖棱往下收进扶手后面（真布艺沙发靠背的轮廓都靠这道滚条撑出来）
+  { const X = 1.232, Y = 0.627, r = 0.07, z = -0.348, pts = [new THREE.Vector3(-X, 0.12, z), new THREE.Vector3(-X, 0.4, z)];
+    for (let i = 0; i <= 6; i++) { const a = Math.PI - i / 6 * Math.PI / 2; pts.push(new THREE.Vector3(-X + r + Math.cos(a) * r, Y - r + Math.sin(a) * r, z)); }
+    for (let i = 0; i <= 6; i++) { const a = Math.PI / 2 - i / 6 * Math.PI / 2; pts.push(new THREE.Vector3(X - r + Math.cos(a) * r, Y - r + Math.sin(a) * r, z)); }
+    pts.push(new THREE.Vector3(X, 0.4, z), new THREE.Vector3(X, 0.12, z));
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.017, 8, false); g.userData.tone = 'green'; out.push(g); }
   // 左扶手上搭一条针织毯：顶面一块 + 外侧垂下一块 + 卷边，垂下部分两道青柠条纹
   { // 一整片顺着扶手顶面绕过外角垂下的毯子（中线偏移出厚度后挤出），不再是两块板拼接
     const c = [], t = 0.032, R = 0.09, cx = -1.58 + R, cy = 0.18 - R;
