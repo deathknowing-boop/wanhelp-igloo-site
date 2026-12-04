@@ -316,6 +316,11 @@ function geoSofa() {
     ...[-1, 1].map(sx => { const g = new RoundedBoxGeometry(0.46, 0.42, 0.2, 6, 0.08); { const P = g.attributes.position; for (let k = 0; k < P.count; k++) { const e = Math.max((P.getX(k) / 0.23) ** 2, (P.getY(k) / 0.21) ** 2); P.setZ(k, P.getZ(k) * (1 - 0.6 * e)); P.setX(k, P.getX(k) * (1 - 0.08 * (P.getY(k) / 0.21) ** 2)); } g.computeVertexNormals(); } g.rotateX(sx < 0 ? -0.28 : -0.2); g.rotateZ(sx < 0 ? -0.16 : 0.05); g.rotateY(sx < 0 ? 0.18 : -0.08); g.translate(sx * (sx < 0 ? 0.98 : 1.03), sx < 0 ? 0.2 : 0.24, sx < 0 ? -0.02 : -0.05); g.userData.tone = 'white'; return g; }),   // 抱枕：中间鼓、四边收薄，后仰微斜
     fin(box(2.66, 0.05, 1.18, 0, -0.62, 0.05, 'dark', 0.4), 'satin'),   // 底框
   ];
+  // 底框正面：上下两道镀铬包边夹一条拉丝钢饰板，饰板上等距 6 颗内六角镀铬螺栓（底框是钢架，前脸用螺栓锁住，不是一块平板）
+  out.push(fin(rbox(2.62, 0.008, 0.008, 0, -0.597, 0.642, 'white', 0.004), 'chrome'), fin(rbox(2.62, 0.008, 0.008, 0, -0.643, 0.642, 'white', 0.004), 'chrome'),
+    fin(rbox(2.6, 0.03, 0.004, 0, -0.62, 0.641, 'white', 0.002), 'steel'));
+  [-1.1, -0.66, -0.22, 0.22, 0.66, 1.1].forEach(x => { out.push(fin(cyl(0.011, 0.006, x, -0.62, 0.645, 'white', Math.PI / 2), 'chrome'));
+    const h = new THREE.CircleGeometry(0.005, 6); h.translate(x, -0.62, 0.6485); h.userData.tone = 'dark'; out.push(fin(h, 'rubber')); });
   // 抱枕一圈青柠滚边（沿前后片缝合的中缝走）+ 正中一颗压进去的包布扣，和抱枕同样的倾斜摆放
   [-1, 1].forEach(sx => { const xf = g => { g.rotateX(sx < 0 ? -0.28 : -0.2); g.rotateZ(sx < 0 ? -0.16 : 0.05); g.rotateY(sx < 0 ? 0.18 : -0.08); g.translate(sx * (sx < 0 ? 0.98 : 1.03), sx < 0 ? 0.2 : 0.24, sx < 0 ? -0.02 : -0.05); return g; };
     const w = 0.238, h = 0.218, r = 0.08, pts = [];
