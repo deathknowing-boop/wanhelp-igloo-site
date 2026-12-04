@@ -974,6 +974,11 @@ function geoMic() {
     out.push(fin(ball(0.013, ...P(0.79, a0 - 0.05, y + 0.03), 'lime'), 'led'));
     out.push(fin(rod(0.034, 0.024, P(0.84, a0, y), P(0.95, a0, y), 'dark'), 'rubber'));
     out.push(fin(tube([P(0.95, a0, y), P(1.02, a0, y - 0.02), P(1.08, a0 - 0.1, -1.355), P(1.16, 0.15, -1.358), P(1.2, -0.25, -1.358), P(1.32, -0.38, -1.358), P(1.45, -0.05, -1.358), P(1.55, 0.45, -1.358), P(1.6, 1.0, -1.358)], 0.02, 'dark'), 'rubber')); }
+  // 机身和立杆之间的 5/8" 螺纹转接：镀铬六角锁紧螺母 + 青柠垫圈，下面一段露出的拉丝钢螺纹（一圈圈细牙），真话筒就是这样拧在支架上的
+  { const n = new THREE.CylinderGeometry(0.095, 0.095, 0.05, 6); n.translate(0, -0.335, 0); n.userData.tone = 'white'; out.push(fin(n, 'chrome'));
+    [1, -1].forEach(d => { const c = new THREE.CylinderGeometry(0.088, 0.088, 0.006, 24); c.translate(0, -0.335 + d * 0.026, 0); c.userData.tone = 'white'; out.push(fin(c, 'chrome')); });   // 螺母上下倒角面
+    out.push(fin(cyl(0.085, 0.012, 0, -0.367, 0, 'lime'), 'anod'));
+    for (let i = 0; i < 7; i++) { const t = new THREE.TorusGeometry(0.058, 0.0055, 5, 28); t.rotateX(Math.PI / 2); t.translate(0, -0.383 - i * 0.013, 0); t.userData.tone = 'white'; out.push(fin(t, 'steel')); } }
   // 立杆做成伸缩两节：上节细镀铬管插进下节粗拉丝管，上节刻四道高度刻线，下节管口一圈镀铬收口
   out.push(fin(rod(0.075, 0.075, [0, -0.9, 0], [0, -1.22, 0], 'white'), 'steel'));
   [-0.55, -0.62, -0.69, -0.76].forEach((y, i) => { const t = new THREE.TorusGeometry(0.0505, 0.003, 4, 32); t.rotateX(Math.PI / 2); t.translate(0, y, 0); t.userData.tone = i === 1 ? 'lime' : 'dark'; out.push(fin(t, i === 1 ? 'anod' : 'rubber')); });
