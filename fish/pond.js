@@ -8,10 +8,16 @@ import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 const R = 11;          // 鱼塘半径
 const SURF = 3.0;      // 水面高度
 const rand = (a, b) => a + Math.random() * (b - a);
+// 手机流畅档：触屏 / 窄屏自动开（?lite=1 强开，?lite=0 关）。像素比封顶 1.5、阴影图 1024 且每 3 帧更新一次、
+// 只有大肥鱼投影（水草、石头、萤火虫这些小东西不投）、不保留绘图缓冲；网页上的毛玻璃也关掉（style.css 的 body.lite）
+const _LQ = new URLSearchParams(location.search).get('lite');
+export const LITE = _LQ !== null ? _LQ !== '0' : (matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 600);
 
 export function createPond(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !LITE, powerPreference: 'high-performance' });
+  const DPR_MAX = Math.min(devicePixelRatio, LITE ? 1.5 : 2);
+  renderer.setPixelRatio(DPR_MAX);
+  if (LITE) { document.body.classList.add('lite'); renderer.shadowMap.autoUpdate = false; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
@@ -35,7 +41,7 @@ export function createPond(canvas) {
   const sun = new THREE.DirectionalLight('#fffaf0', 1.7);
   sun.position.set(-8, 20, 10);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
   sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
   scene.add(sun);
@@ -797,13 +803,14 @@ export function createPond(canvas) {
   let shakeAmt = 0, zoom = 1, zoomGoal = 1; const shakeV = new THREE.Vector3();
 
   // 自适应分辨率：连续 3 秒平均每帧超过 24ms 就降一档像素比（2 → 1.5 → 1.25 → 1）；页面在后台时不算
-  const DPR_STEPS = [2, 1.5, 1.25, 1].filter(x => x <= Math.min(devicePixelRatio, 2)); let dprI = 0, perfAcc = 0, perfN = 0, perfLast = performance.now();
+  const DPR_STEPS = [DPR_MAX, ...(LITE ? [1.25, 1, 0.85] : [1.5, 1.25, 1]).filter(x => x < DPR_MAX)]; let dprI = 0, perfAcc = 0, perfN = 0, perfLast = performance.now();
   function adaptDpr() {
     const now = performance.now(), ft = now - perfLast; perfLast = now; if (document.hidden || ft > 250) { perfAcc = perfN = 0; return; }
     perfAcc += ft; perfN++; if (perfAcc < 3000) return;
     const avg = perfAcc / perfN; perfAcc = perfN = 0;
-    if (dprI < DPR_STEPS.length - 1 && (avg > 45 || (avg > 24 && DPR_STEPS[dprI + 1] >= 1.25))) { dprI++; renderer.setPixelRatio(DPR_STEPS[dprI]); resize(); }
+    if (dprI < DPR_STEPS.length - 1 && (avg > 45 || (avg > (LITE ? 19 : 24) && DPR_STEPS[dprI + 1] >= (LITE ? 0.85 : 1.25)))) { dprI++; renderer.setPixelRatio(DPR_STEPS[dprI]); resize(); }
   }
+  let frameN = 0;
   function step() {
     adaptDpr();
     const dt = THREE.MathUtils.clamp(clock.getDelta(), 1 / 240, 0.05) * (hooks.slow || 1), t = clock.elapsedTime;
@@ -993,6 +1000,8 @@ export function createPond(canvas) {
     for (const fn of hooks.ticks) fn(dt, t);
     rainStep(dt);
 
+    if (LITE) { if (frameN % 120 === 0) scene.traverse(o => { if (o.castShadow && !o.isSkinnedMesh) o.castShadow = false; });
+      if (frameN % 3 === 0) renderer.shadowMap.needsUpdate = true; frameN++; }
     renderer.render(scene, camera);
     hooks.frame && hooks.frame(t);
     requestAnimationFrame(step);
