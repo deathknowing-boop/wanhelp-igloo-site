@@ -745,6 +745,11 @@ function geoSpray() {
   { let th = -0.46; const ws = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 1, 1, 2, 1, 3, 1, 1, 2], u = 0.0085;
     ws.forEach((w, i) => { if (i % 2 === 0) { const b = new THREE.CylinderGeometry(0.5795, 0.5795, i === 0 || i === ws.length - 1 ? 0.13 : 0.115, 2, 1, true, th, w * u); b.translate(0, i === 0 || i === ws.length - 1 ? -0.7225 : -0.715, 0); b.userData.tone = 'dark'; out.push(fin(b, 'paint')); } th += w * u; });
     [0, 1, 2].forEach(k => { const b = new THREE.CylinderGeometry(0.5795, 0.5795, 0.012, 6, 1, true, -0.45 + k * 0.105, 0.085); b.translate(0, -0.8, 0); b.userData.tone = 'dark'; out.push(fin(b, 'paint')); }); }
+  // 标签左侧印一枚化学品警示菱形（深色粗边框 + 正中一个感叹号），下面两道短字线写注意事项——真清洁剂标签都有这枚标
+  { const ph = -0.84, wrap = (g, z) => { g.translate(0, 0, z); g.rotateY(ph); g.translate(0, -0.55, 0); return g; }, s2 = 0.072;
+    [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([x, y]) => { const g = rbox(0.016, s2 * 1.414 + 0.014, 0.003, 0, 0, 0, 'dark', 0.002); g.rotateZ(x * y > 0 ? Math.PI / 4 : -Math.PI / 4); g.translate(x * s2 / 2, y * s2 / 2, 0); out.push(fin(wrap(g, 0.586), 'paint')); });
+    out.push(fin(wrap(rbox(0.014, 0.05, 0.003, 0, 0.012, 0, 'dark', 0.003), 0.587), 'paint'), fin(wrap(rbox(0.014, 0.013, 0.003, 0, -0.03, 0, 'dark', 0.003), 0.587), 'paint'));
+    [[-0.1, 0.12], [-0.125, 0.08]].forEach(([y, w]) => { const t = new THREE.CylinderGeometry(0.5792, 0.5792, 0.011, 8, 1, true, ph - w / 2 / 0.58, w / 0.58); t.translate(0, -0.55 + y, 0); t.userData.tone = 'dark'; out.push(fin(t, 'paint')); }); }
   // 喷头侧面一块亮黑铭牌，印一道青柠字线；顶面后段防滑横纹
   [1, -1].forEach(sz => { out.push(fin(rbox(0.34, 0.13, 0.008, 0.44, 1.0, sz * 0.211, 'dark', 0.4), 'gloss'), fin(rbox(0.2, 0.022, 0.004, 0.41, 1.0, sz * 0.216, 'lime', 0.4), 'code')); });
   for (let i = 0; i < 6; i++) out.push(fin(rbox(0.022, 0.014, 0.26, -0.18 + i * 0.06, 1.171, 0, 'green', 0.4), 'satin'));
