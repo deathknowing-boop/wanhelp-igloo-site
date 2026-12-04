@@ -3,9 +3,9 @@
 // Webfishing / Dredge（鱼会跃出水面挣扎，钓上来吊在线上乱扭，滴水）。
 // 流程：抛竿 → 等鱼 → 轻啄 → 咬钩（限时收竿）→ 拉扯（按住收线，鱼冲刺时松手，张力别爆、也别全松）→ 吊出水面挣扎 → 放生 / 收进鱼篓
 import * as THREE from 'three';
-import { sfx, initAudio } from './sfx.js?v=1';
+import { sfx, initAudio } from './sfx.js?v=2';
 
-const IDLE_TIP = '点水面抛竿 · 冒泡的地方鱼多';
+const IDLE_TIP = '点水面抛竿 · 按住拖动可以甩竿 · 冒泡的地方鱼多';
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
 const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp;
@@ -244,6 +244,14 @@ export function createFishing(pond, ui) {
   let dangle = { a: 0, v: 0, b: 0, bv: 0 }, flop = 0, flopT = 0;
   const tip = new THREE.Vector3(), base = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+  // 甩竿：拖动时竿梢跟着手（弹簧），松手回弹；空竿时浮漂吊在竿梢摆，钓上来时猎物跟着甩（单摆受竿梢加速度驱动）
+  const sw = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 }; let drag = null, whooshCd = 0, teaseCd = 0, teaseN = 0, wasBig = false;
+  const tipPrev = new THREE.Vector3(), tipVel = new THREE.Vector3(), tipAcc = new THREE.Vector3(), camR = new THREE.Vector3(), camU = new THREE.Vector3();
+  const idleP = { a: 0, v: 0, b: 0, bv: 0 }, IDLE_L = 1.1;
+  function pend(P, L, dt) { // 竿梢加速度推动单摆：横向加速度推 a，纵深推 b，上下加速度改变等效重力
+    const g = Math.max(2, 9.8 + clamp(tipAcc.y, -60, 60)), ax = clamp(tipAcc.x, -80, 80), az = clamp(tipAcc.z, -80, 80);
+    P.v += (-g / L * Math.sin(P.a) - ax / L * Math.cos(P.a)) * dt; P.bv += (-g / L * Math.sin(P.b) - az / L * Math.cos(P.b)) * dt;
+    P.v = clamp(P.v, -16, 16); P.bv = clamp(P.bv, -12, 12); P.a += P.v * dt; P.b += P.bv * dt; }
 
   function tipText(t) { $h('fhTip').textContent = t; $h('fhTip').classList.toggle('on', !!t); }
   function alertOn(v, txt = '!') { const a = $h('fhAlert'); a.textContent = txt; a.classList.toggle('on', v); }
@@ -253,7 +261,7 @@ export function createFishing(pond, ui) {
   function set(s) { st = s; tSt = 0; }
   function enter() {
     if (on) return; on = true; root.visible = true; hud.classList.remove('hidden'); initAudio();
-    set('idle'); tipText(IDLE_TIP); document.body.classList.add('fishing');
+    set('idle'); tipText(IDLE_TIP); document.body.classList.add('fishing'); tipPrev.set(0, 0, 0); tipVel.set(0, 0, 0); idleP.a = idleP.v = idleP.b = idleP.bv = 0;
   }
   function exit() {
     if (!on) return; if (st === 'fight' || st === 'landed' || st === 'yank') return ui.toast('先把手上这条处理完');
@@ -265,7 +273,7 @@ export function createFishing(pond, ui) {
   function cheer(lines, chance = 1) { const c = ui.companion && ui.companion(); if (c && !c.hooked && !c.sleep && Math.random() < chance) ui.say(c, pick(lines), 1800); }
   function rollCatch(isHot, bait = {}) {
     if (isHot || bait.twice) { const a = rollCatch(false, { ...bait, twice: false }), b = rollCatch(false, { ...bait, twice: false }); const rr = x => x.npc ? 2.5 : x.sp.junk ? 0 : x.sp.rar; return rr(a) >= rr(b) ? a : b; }
-    const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.sleep && !f.held && !f.falling && !f.hooked);
+    const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.sleep && !f.held && !f.falling && !f.hooked && !f.home);
     const mine = fishes.find(f => f.mine), boss = fishes.find(f => f.boss), npcs = fishes.filter(f => !f.mine && !f.boss);
     const r = Math.random();
     if (boss && r < 0.05) return { npc: boss };
@@ -282,7 +290,7 @@ export function createFishing(pond, ui) {
   // 抛竿
   function cast(x, z) {
     if (st !== 'idle') return; initAudio(); sfx.cast();
-    bobGoal.set(x, SURF, z); castFrom.copy(tip); bobPos.copy(tip); bob.visible = true; set('cast'); tipText('');
+    bobGoal.set(x, SURF, z); castFrom.copy(bob.visible ? bob.position : tip); bobPos.copy(tip); bob.visible = true; set('cast'); tipText('');
   }
   // 收竿：咬钩窗口内成功，否则吓跑 / 空竿
   function strike() {
@@ -360,6 +368,14 @@ export function createFishing(pond, ui) {
     const target = st === 'fight' ? fishPos : st === 'landed' || st === 'yank' ? hang : bobPos;
     if (st !== 'idle' && st !== 'reel') { tmp.copy(target).sub(tip); const d = tmp.length(); if (d > 0.01) tip.addScaledVector(tmp.normalize(), Math.min(d * 0.1, pull * 1.6)); }
     tip.x += Math.sin(t * 1.3) * 0.03; tip.y += Math.sin(t * 1.7) * 0.03;
+    { const k = drag ? 140 : 70, c = drag ? 16 : 6, tx = drag ? sw.tx : 0, ty = drag ? sw.ty : 0;
+      sw.vx += ((tx - sw.x) * k - sw.vx * c) * dt; sw.vy += ((ty - sw.y) * k - sw.vy * c) * dt; sw.x += sw.vx * dt; sw.y += sw.vy * dt;
+      if (st !== 'idle' && st !== 'landed' && !drag) { sw.x = damp(sw.x, 0, 8, dt); sw.y = damp(sw.y, 0, 8, dt); }
+      camR.set(1, 0, 0).applyQuaternion(camera.quaternion); camU.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      tip.addScaledVector(camR, sw.x).addScaledVector(camU, sw.y); }
+    if (dt > 0) { tmp.copy(tip).sub(tipPrev).divideScalar(dt); if (tipPrev.lengthSq() === 0) tmp.set(0, 0, 0); tipAcc.copy(tmp).sub(tipVel).divideScalar(dt); tipVel.copy(tmp); tipPrev.copy(tip); }
+    whooshCd -= dt; teaseCd -= dt;
+    if (tipVel.length() > 9 && whooshCd < 0 && (st === 'idle' || st === 'landed')) { whooshCd = 0.28; sfx.whoosh(Math.min(1, tipVel.length() / 20)); }
     // 画竿：二次曲线，控制点在 base 和 tip 之间往上抬，张力大时更弯
     const ctrl = tmp2.copy(base).lerp(tip, 0.55); ctrl.y += 0.9 - pull * 0.6;
     let prev = base.clone();
@@ -402,6 +418,8 @@ export function createFishing(pond, ui) {
       bob.rotation.z = Math.sin(t * 1.6) * 0.08 + (st === 'bite' ? Math.sin(t * 22) * 0.2 : 0);
       if (st === 'approach' || st === 'nibble') { if (Math.random() < dt * 0.6) addR(bobPos, 0.2); }
     } else if (st === 'cast') { bob.position.copy(bobPos); }
+    else if (st === 'idle') { pend(idleP, IDLE_L, dt); bob.visible = true;
+      bob.position.set(tip.x + Math.sin(idleP.a) * IDLE_L, tip.y - Math.cos(idleP.a) * Math.cos(idleP.b) * IDLE_L - 0.4, tip.z + Math.sin(idleP.b) * IDLE_L); bob.rotation.z = idleP.a * 0.8; }
 
     // 收竿回来
     if (st === 'reel') { const k = Math.min(tSt / 0.45, 1); bob.position.lerpVectors(bobPos, tip, k); bob.position.y += Math.sin(k * Math.PI) * 1.2;
@@ -419,10 +437,10 @@ export function createFishing(pond, ui) {
 
     // 鱼线
     let end;
-    if (st === 'cast' || st === 'wait' || st === 'approach' || st === 'nibble' || st === 'bite' || st === 'reel') end = tmp.copy(bob.position).setY(bob.position.y + 0.38);
+    if (st === 'cast' || st === 'wait' || st === 'approach' || st === 'nibble' || st === 'bite' || st === 'reel' || st === 'idle') end = tmp.copy(bob.position).setY(bob.position.y + 0.38);
     else if (st === 'fight') end = tmp.copy(fishPos).setY(Math.max(fishPos.y, SURF - 0.2));
     else if (st === 'yank' || st === 'landed') end = tmp.copy(hang);
-    drawLine(end, st === 'fight' ? T : st === 'yank' || st === 'landed' ? 0.6 : st === 'cast' ? 0 : 0.15, t);
+    drawLine(end, st === 'fight' ? T : st === 'yank' || st === 'landed' ? 0.6 : st === 'cast' ? 0 : st === 'idle' ? 1 : 0.15, t);
   });
   let bobDip = 0, showK = 0, forced = null; const EZ = () => (ui.easy ? ui.easy() : 0);
   const nibN = () => Math.random() < 0.35 * (1 + EZ()) ? 0 : 1 + (Math.random() * (EZ() > 0.5 ? 2 : 3) | 0);   // 轻啄次数：新手少啄几下
@@ -531,8 +549,10 @@ export function createFishing(pond, ui) {
     flopT -= dt; if (flopT < 0) { flopT = rand(0.4, 1.3) * (catchObj?.sp?.junk ? 3 : 1); flop = rand(0.6, 1.2); dangle.v += rand(-2.5, 2.5) * flop; dangle.bv += rand(-2, 2) * flop;
       if (!catchObj?.sp?.junk) { drip(hang, 3); sfx.splash(0.15); } }
     flop = damp(flop, 0.25, 1.5, dt);
-    dangle.v += -9.8 / L * Math.sin(dangle.a) * dt; dangle.v *= Math.exp(-dt * 0.8); dangle.a += dangle.v * dt;
-    dangle.bv += -9.8 / L * Math.sin(dangle.b) * dt; dangle.bv *= Math.exp(-dt * 0.8); dangle.b += dangle.bv * dt;
+    pend(dangle, L, dt); dangle.v *= Math.exp(-dt * 0.6); dangle.bv *= Math.exp(-dt * 0.6);
+    // 戏耍：甩得够高算一下，甩够 4 下就晕了（带回家抽卡更容易出好卡）
+    { const big = Math.abs(Math.sin(dangle.a)) > 0.8 || Math.cos(dangle.a) < 0 || Math.abs(dangle.b) > 0.9;
+      if (big && !wasBig && teaseCd < 0 && drag) { teaseCd = 0.35; teaseN++; tease(teaseN); } wasBig = big; }
     hang.set(anchor.x + Math.sin(dangle.a) * L, anchor.y - Math.cos(dangle.a) * Math.cos(dangle.b) * L, anchor.z + Math.sin(dangle.b) * L);
     if (Math.random() < dt * 4) drip(hang, 1);
     if ((catchObj?.sp?.rar >= 4 || catchObj?.npc?.boss) && Math.random() < dt * 6) sparkle(hang, 1, '#ffcf4a');
@@ -566,8 +586,13 @@ export function createFishing(pond, ui) {
 
   // 钓上来了：出卡片
   function hangL() { return npc ? 1.2 : 1.6; }
+  function tease(n) { const c = catchObj; if (!c) return; sfx.splash(0.3); drip(hang, 4); pond.shake(0.12);
+    if (npc) { if (n === 1) ui.say(npc, pick(['哇啊啊——', '别甩！别甩！', '呀——！']), 1400); if (n === 3) ui.say(npc, pick(['头……头好晕……', '我要吐泡泡了……', '世界在转圈圈……']), 1800);
+      if (n >= 4) { npc.dizzy = 4; if (!c.teased) { c.teased = true; ui.toast('它被甩晕了！现在带回家抽卡，SSR / UR 概率翻倍'); sfx.win(1); sparkle(hang, 18, '#9fdcff'); } } }
+    else if (n === 4 && !c.teased) { c.teased = true; ui.toast(c.sp.junk ? '甩了个寂寞' : '甩得它晕头转向'); } }
   function onLanded() {
     const c = catchObj; const sp = c.npc ? null : c.sp; pond.setZoom(1); pond.shake(0.3);
+    teaseN = 0; wasBig = false; tipText(c.npc ? '按住拖动鱼竿，甩一甩戏耍它～' : '按住拖动鱼竿可以甩一甩');
     if (c.npc) { pond.act(c.npc, c.npc.acts?.scared_01 ? 'scared_01' : 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
     else sfx.win(sp.junk ? 0 : sp.rar);
     if (c.perfect) setTimeout(() => sfx.win(1), 350);
@@ -580,7 +605,7 @@ export function createFishing(pond, ui) {
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
     card.innerHTML = `<div class="cc-top mono">${res.isNew ? `<span class="new">${c.npc ? 'NEW 大肥鱼' : 'NEW 图鉴'}</span>` : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc && !res.isNew ? `<span class="new">第 ${res.n} 次</span>` : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ui.snap ? `<img class="cc-pic npc" src="${ui.snap(c.npc)}" alt="">` : ''}<h3>${name}${c.npc && ui.npcSub ? `<small class="cc-sub">${ui.npcSub(c.npc)}</small>` : size}</h3><p>${desc}</p>
-      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去 +${c.price}票<span>↓</span></button><button class="ghost mono" data-c="share">晒一晒</button>`
+      ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? `<button class="cta" data-c="free">放它回去 +${c.price}票<span>↓</span></button>${ui.onHome ? `<button class="cta home" data-c="home">带回家 · 变卡片<span>🃏</span></button>` : ''}<button class="ghost mono" data-c="share">晒一晒</button>`
         : sp.junk ? `<button class="cta" data-c="keep">收好 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
         : `<button class="cta" data-c="keep">收进鱼篓 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
@@ -588,7 +613,8 @@ export function createFishing(pond, ui) {
   }
   function finish(kind) {
     if (st !== 'landed') return; card.classList.add('hidden'); const c = catchObj;
-    if (c.npc) { const f = c.npc; f.hooked = false; f.face = null; f.thrash = 0; f.dangle = 0; f.shot = 0.2; f.falling = true; f.splashed = false; f.fallV = 0; f.rest = 0; f.dizzy = 3;
+    if (c.npc && kind === 'home') { const f = c.npc; npc = null; goHome(f, c); }
+    else if (c.npc) { const f = c.npc; f.hooked = false; f.face = null; f.thrash = 0; f.dangle = 0; f.shot = 0.2; f.falling = true; f.splashed = false; f.fallV = 0; f.rest = 0; f.dizzy = 3;
       setTimeout(() => ui.say(f, npcLine(f, 'free'), 3000), 1200); npc = null; ui.onKeep && ui.onKeep(c, c.price); ui.onFree && ui.onFree(c); }
     else if (kind === 'free') { const m = prey; prey = null; const v = new THREE.Vector3(rand(-1, 1), 4, rand(-2, -0.5)); let k = 0;
       const fall = dt => { k += dt; v.y -= 18 * dt; m.position.addScaledVector(v, dt); m.rotation.z += dt * 6;
@@ -599,25 +625,42 @@ export function createFishing(pond, ui) {
       pond.hooks.ticks.push(shrink); }
     catchObj = null; pond.setZoom(1); pond.setFocus(ui.focusDefault()); set('idle'); tipText(IDLE_TIP);
   }
+  // 带回家：化成一道光收进卡册；20 秒后它自己从天上掉回塘里上班
+  function goHome(f, c) { const at = f.root.position.clone(); at.y += pond.M3_H * f.scale * 0.5; sparkle(at, 40, '#ffe27a'); sparkle(at, 20, '#9fdcff'); sfx.pop(); flash('rgba(255,236,170,.5)');
+    f.thrash = 0; f.dangle = 0; f.face = null; f.home = true; let k = 0; const s0 = f.root.scale.x;
+    const shrink = dt => { k += dt * 2.5; f.root.scale.setScalar(s0 * Math.max(0.01, 1 - k)); f.root.position.y += dt * 3; if (k >= 1) { f.root.visible = false; f.root.scale.setScalar(s0); pond.hooks.ticks.splice(pond.hooks.ticks.indexOf(shrink), 1); } };
+    pond.hooks.ticks.push(shrink); ui.onHome(c);
+    setTimeout(() => { const a = rand(0, 6.28), r = rand(2, R - 4); f.root.position.set(Math.cos(a) * r, SURF + 6, Math.sin(a) * r * 0.6); f.root.visible = true; f.home = false;
+      f.hooked = false; f.falling = true; f.splashed = false; f.fallV = 0; f.shot = 0.2; f.rest = 0; f.dizzy = 2; setTimeout(() => ui.say(f, pick(['我回来上班了！', '卡册里那个是我吗？好看吗！', '在你家玩了一圈，回塘啦～']), 2800), 1500); }, 20000); }
   function release(f) { if (!f) return; f.hooked = false; f.face = null; f.thrash = 0; f.dangle = 0; f.vel.set(rand(-2, 2), 0, rand(-2, 2)); }
   function cleanupCatch(force) { if (prey) { scene.remove(prey); prey = null; } if (npc) { release(npc); npc = null; } shadowMat.opacity = 0; catchObj = null; alertOn(false); $h('fhFight').classList.add('hidden'); }
 
   // 输入：按下 = 收竿 / 开始收线；松开 = 停止收线；点水面 = 抛竿
   function down(x, y) {
     if (!on) return false; initAudio();
-    if (st === 'idle') { const pt = x < 0 ? randomSpot() : pond.surfaceAt(x, y); if (pt) cast(pt.x, pt.z); else ui.toast('点水面抛竿'); return true; }
+    if (st === 'idle') { if (x < 0) { const pt = randomSpot(); cast(pt.x, pt.z); return true; } drag = { sx: x, sy: y, x, y, t0: performance.now(), moved: false, vx: 0, vy: 0, lt: performance.now() }; sw.tx = sw.x; sw.ty = sw.y; return true; }
+    if (st === 'landed') { drag = { sx: x, sy: y, x, y, t0: performance.now(), moved: false, vx: 0, vy: 0, lt: performance.now() }; return true; }
     if (st === 'fight') { holding = true; return true; }
     if (st === 'wait' || st === 'approach' || st === 'nibble' || st === 'bite') { strike(); if (st === 'fight') holding = true; return true; }
     return true;
   }
-  function up() { holding = false; }
+  function move(x, y) { if (!on || !drag) return; const now = performance.now(), dtm = Math.max(1, now - drag.lt);
+    drag.vx = (x - drag.x) / dtm * 1000; drag.vy = (y - drag.y) / dtm * 1000; drag.x = x; drag.y = y; drag.lt = now;
+    if (Math.hypot(x - drag.sx, y - drag.sy) > 10) drag.moved = true;
+    const H = innerHeight, K = narrow() ? 7 : 6; sw.tx = clamp((x - drag.sx) / H * K, -3, 3); sw.ty = clamp(-(y - drag.sy) / H * K, -2.5, 2.5); }
+  function up() { holding = false; const d = drag; drag = null; if (!d || !on) return;
+    if (st !== 'idle') return;
+    const quick = performance.now() - d.t0 < 450;
+    if (!d.moved && quick) { const pt = pond.surfaceAt(d.sx, d.sy); if (pt) cast(pt.x, pt.z); else ui.toast('点水面抛竿'); return; }
+    // 甩竿抛出：往上（往前）一甩松手，浮漂顺势飞出去
+    if (d.vy < -900 && performance.now() - d.lt < 120) { const pt = pond.surfaceAt(d.x, d.y) || randomSpot(); cast(pt.x, pt.z); ui.toast('甩竿抛出！'); } }
   function randomSpot() { const a = rand(0, Math.PI * 2), r = rand(2, R - 3); return { x: Math.cos(a) * r - 2, z: Math.sin(a) * r * 0.6 - 1 }; }
   addEventListener('keydown', e => { if (!on || e.repeat || e.target.closest?.('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); down(-1, -1) ; } if (e.code === 'Escape') exit(); });
   addEventListener('keyup', e => { if (e.code === 'Space') up(); });
   addEventListener('blur', up);
 
   return {
-    enter, exit, down, up, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
+    enter, exit, down, up, move, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
     // 调试 / 测试用
     _rush() { startRush(); }, _force(k) { forced = k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
     preview(key, size = 120) { // 给图鉴画缩略图

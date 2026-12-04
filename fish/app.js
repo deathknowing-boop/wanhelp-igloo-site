@@ -1,6 +1,7 @@
-import { createPond } from './pond.js?v=43';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=17';
-import { sfx } from './sfx.js?v=1';
+import { createPond } from './pond.js?v=45';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=18';
+import { sfx } from './sfx.js?v=2';
+import { initCards } from './cards.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
 
@@ -18,13 +19,13 @@ $('gameLink').href = LINKS.game;
 const NPC = [
   { name: '塘主', boss: true, color: '#1F6E43', scale: 1.9, hat: true, job: 'boss', persona: 'stingy', line: '今天每条鱼都要接一单。' },
   { name: '阿鲸', color: '#5b8db8', job: 'aircon', persona: 'hard', skin: 'fluffy' },
-  { name: '波波', color: '#7fc49a', job: 'sofa', persona: 'stubborn' },
-  { name: '墨墨', color: '#2d4b5c', job: 'mic', persona: 'lazy' },
+  { name: '波波', color: '#7fc49a', job: 'sofa', persona: 'stubborn', skin: 'maid' },
+  { name: '墨墨', color: '#2d4b5c', job: 'mic', persona: 'lazy', skin: 'maid' },
   { name: '小卷', color: '#3f8f68', job: 'clap', persona: 'hard' },
   { name: '圆圆', color: '#d9c27a', job: 'spray', persona: 'stingy', skin: 'fluffy' },
   { name: '胖达', color: '#1F6E43', job: 'drop', persona: 'stubborn' },
   { name: '豆豆', color: '#7fc49a', job: 'laptop', persona: 'lazy', skin: 'fluffy' },
-  { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false },
+  { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false, skin: 'maid' },
   { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false, skin: 'fluffy' },
 ];
 for (const n of NPC) pond.makeFish({ ...n, hat: n.hat ?? Math.random() < 0.6, scale: n.scale || 0.95 + Math.random() * 0.25, curious: Math.random() < 0.5 });
@@ -67,7 +68,7 @@ let downAt = null, downHit = null, held = null;
 const pick1 = a => a[Math.random() * a.length | 0];
 $('gl').addEventListener('pointermove', e => {
   pond.setMouse(e.clientX, e.clientY);
-  if (fishing.on) return;
+  if (fishing.on) return fishing.move(e.clientX, e.clientY);
   if (held) return pond.moveHold(held, e.clientX, e.clientY);
   if (downHit && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8 && pond.hold(downHit.fish, e.clientX, e.clientY)) {
     held = downHit.fish; downHit = null; $('gl').classList.add('grab'); grabbed(held); return;
@@ -587,6 +588,7 @@ setInterval(() => {
 }, 18000);
 
 // ───── 钓鱼 ─────
+const cards = initCards({ S: () => S, save: () => store.save(S), toast, onChange: () => updateFishBar() });
 const fishing = createFishing(pond, {
   toast, owner, say: (f, t, ms) => sayTag(f, t, ms), focusDefault: () => mine || visitor || null,
   companion: () => (mine && !mine.egg && !mine.sleep ? mine : null),
@@ -604,6 +606,8 @@ const fishing = createFishing(pond, {
     return { isNew, isRecord, quest, n: e.n, streak: c.sp && !c.sp.junk ? F.streak : 0 };
   },
   onShare(c) { catchShare(c); },
+  // 钓上来的大肥鱼带回家 → 抽一张卡（甩晕了 SSR/UR 翻倍，完美收线 SR+ 加成，塘主保底 SR）
+  onHome(c) { const n = c.npc; setTimeout(() => cards.draw({ perfect: c.perfect, teased: c.teased, boss: n && n.boss, from: n ? (n.boss ? '塘主' : n.name) : '' }), 900); },
   // 新手保护：钓手 Lv.1–2 最容易，之后慢慢回到正常
   easy() { const lv = anglerLv(); return lv <= 2 ? 1 : lv <= 4 ? 0.6 : lv <= 6 ? 0.3 : 0; },
   snap: f => npcPic(f),
@@ -685,10 +689,11 @@ function startFishing() {
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
   if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
     modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
-      <ul><li><b>抛竿</b>：点水面，浮漂落到哪里就在哪里等鱼。水面<b>冒泡</b>的地方是鱼群，抛过去咬钩快、稀有鱼多。</li>
+      <ul><li><b>抛竿</b>：点水面（或按住往上一甩），浮漂落到哪里就在哪里等鱼。水面<b>冒泡</b>的地方是鱼群，抛过去咬钩快、稀有鱼多。</li>
       <li><b>等咬钩</b>：浮漂轻轻点几下是鱼在试探，别急；猛地沉下去、出现「!」时<b>马上点</b>。</li>
       <li><b>拉扯</b>：按住收线（电脑也可以按空格）。鱼冲刺、张力条变红时<b>松手</b>，不然线会断；也别一直松着，线太松鱼会脱钩。</li>
-      <li><b>钓上来</b>：它会吊在线上挣扎。可以收进鱼篓，也可以放生。</li></ul>
+      <li><b>钓上来</b>：它会吊在线上挣扎。<b>按住左右拖动</b>甩竿戏耍它，甩晕了更容易抽到 SSR/UR。</li>
+      <li><b>带回家</b>：钓到大肥鱼可以带回家变成一张卡，收进「🃏 卡册」，有 N / R / SR / SSR / UR 五档闪卡。</li></ul>
       <div class="body" style="font-size:13px;opacity:.65">塘里的大肥鱼最贪吃，一半的竿都是它们来咬。钓上来记进「大肥鱼图鉴」，放它回去会塞给你鱼票；钓到塘主有大红包。</div>
       <div class="row"><button class="cta" data-close="modal">开始钓鱼<span>🎣</span></button></div>`);
     $('modalBody').querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden'); }
@@ -700,10 +705,11 @@ function stopFishing() {
 }
 function updateFishBar() {
   const F = S.fishing, sp = FISH_ALL.filter(x => !x.junk), got = sp.filter(x => F.dex[x.key]).length;
-  $('fbDex').innerHTML = `图鉴 <b>${got}/${sp.length}</b>`; $('fbTotal').textContent = F.total; $('fbCoin').textContent = F.coins || 0;
+  $('fbDex').innerHTML = `图鉴 <b>${got}/${sp.length}</b>`; { const [a, b] = cards.count(); $('fbCards').innerHTML = `🃏 <b>${a}/${b}</b>`; } $('fbTotal').textContent = F.total; $('fbCoin').textContent = F.coins || 0;
   { const b = BAITS[F.bait] || BAITS.worm; $('fbBait').firstChild.textContent = b.icon + ' '; $('fbBaitN').textContent = F.bait === 'worm' ? b.name : `${b.name}×${F.inv[F.bait] || 0}`; } $('fbMute').textContent = sfx.muted ? '🔇' : '🔊';
 }
 $('fbDex').onclick = () => openDex();
+$('fbCards').onclick = () => cards.album();
 $('fbMute').onclick = () => { sfx.setMuted(!sfx.muted); updateFishBar(); };
 $('fbExit').onclick = () => stopFishing();
 $('fquest').onclick = () => $('fquest').classList.toggle('open');
@@ -770,4 +776,4 @@ setInterval(() => { const b = pond.fishes.find(f => f.boss); if (b && Math.rando
 
 if (!checkVisit()) { if (S.fish) spawnMine(); else show('hero'); }
 else if (S.fish) spawnMine(), show('visit');
-window.__pond = pond; window.__fishing = fishing;
+window.__pond = pond; window.__fishing = fishing; window.__cards = cards;

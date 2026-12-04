@@ -402,7 +402,7 @@ export function createPond(canvas) {
     sofa: ['standing_relax', 'dance_03'], spray: ['dance_01', 'idle'], drop: ['look_around', 'dance_03'], lamp: ['idle', 'look_around'],
     laptop: ['standing_relax', 'idle'], eat: ['dance_01', 'idle'] };
   const HAPPY = ['cheer', 'heart_pose', 'laugh_01'];
-  // 毛绒版多出来的动作：只在模型带这些动作时混进待机表演
+  // 毛绒版 / 女仆 Q 版多出来的动作：只在模型带这些动作时混进待机表演
   const EXTRA = ['clap', 'make_a_call_01', 'play_mobile_game', 'sit', 'scratch', 'swagger', 'greet_01', 'heart_pose', 'wave_goodbye_01'];
   let m3 = null;                            // { scene, clips: {name: clip}, k }
   const FACE = new URLSearchParams(location.search).get('face');   // 调试：?face=blink|happy 固定表情
@@ -413,6 +413,8 @@ export function createPond(canvas) {
   const MODELS = {
     main: { url: QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', face: 'dafeiyu', chub: true, headC: [-0.017, 0.665, 0.0], headR: 0.2 },
     fluffy: { url: './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.64, 0.02], headR: 0.22 },
+    // v17 女仆 Q 版：GPT 按 Q 版素材出三视图 → Tripo H3.5 预览版；脸的线稿、张嘴都保住了，不用再投脸
+    maid: { url: './assets/dafeiyu-maid.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
   };
   const m3s = {};
   function loadModel(key) {
@@ -444,7 +446,7 @@ export function createPond(canvas) {
     }, undefined, e => console.warn(M.url + ' 载入失败', e));
   }
   const modelOf = f => m3s[f.skin] || m3s.main;
-  if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); if (QS.get('m') !== 'v1') loadModel('fluffy'); }
+  if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); if (QS.get('m') !== 'v1') { loadModel('fluffy'); loadModel('maid'); } }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
   const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
     LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],

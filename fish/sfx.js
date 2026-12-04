@@ -36,6 +36,12 @@ export const sfx = {
   snap() { noise(0.08, { vol: 0.35, f0: 5000, f1: 3000, type: 'highpass' }); tone(700, 90, 0.4, { type: 'triangle', vol: 0.2, at: 0.03 }); },
   lose() { tone(520, 300, 0.25, { type: 'triangle', vol: 0.16 }); tone(390, 200, 0.35, { type: 'triangle', vol: 0.16, at: 0.22 }); },
   win(rar = 1) { const n = [523, 659, 784, 1047, 1319]; for (let i = 0; i < 3 + Math.min(rar, 2); i++) tone(n[i], n[i] * 1.01, 0.22, { type: 'triangle', vol: 0.2, at: i * 0.09 }); },
+  whoosh(v = 1) { noise(0.22 + 0.1 * v, { vol: 0.06 + 0.12 * v, f0: 300 + 500 * v, f1: 1400 + 1400 * v, q: 1.6 }); },
+  // 抽卡：鼓点蓄力 → 按稀有度出亮音
+  charge(n = 6) { for (let i = 0; i < n; i++) tone(180 + i * 40, 160 + i * 40, 0.08, { type: 'triangle', vol: 0.12 + i * 0.02, at: i * 0.11 }); },
+  flip() { noise(0.18, { vol: 0.14, f0: 800, f1: 3200, q: 1 }); tone(600, 1200, 0.12, { vol: 0.08 }); },
+  reveal(r = 0) { const n = [523, 659, 784, 1047, 1319, 1568, 2093]; const m = 2 + r; for (let i = 0; i < m; i++) tone(n[i], n[i] * 1.005, 0.35 + r * 0.08, { type: r >= 3 ? 'sine' : 'triangle', vol: 0.16, at: i * (r >= 3 ? 0.09 : 0.07) });
+    if (r >= 3) { tone(2093, 2100, 1.2, { vol: 0.06, at: 0.5 }); noise(1.2, { vol: 0.05, f0: 6000, f1: 9000, type: 'highpass', at: 0.3 }); } },
   pop() { tone(400, 1200, 0.1, { vol: 0.15 }); },
   get muted() { return muted; },
   setMuted(m) { muted = m; localStorage.setItem('wanhelp-fish-mute', m ? '1' : '0'); if (master) master.gain.value = m ? 0 : 0.55; },
