@@ -98,3 +98,17 @@
 - **新手难度** `ui.easy()`：钓手 Lv.1–2 =1、Lv.3–4 =0.6、Lv.5–6 =0.3、之后 0。咬钩窗口 ×(1+0.6e)（基础也放宽到 0.75–1.05 秒）；张力涨幅 ×(1−0.3e)；收线速度 ×(1+0.3e)；线松脱钩 2.8+1.6e 秒；大肥鱼力气降（普通 0.85、自己 0.7、塘主 1.25）。
 - **成长档案改版**（参考电子宠物 / 旅行青蛙 / 动森护照 / 宝可梦亲密度 / Finch 的档案页）：头像、进化线（四阶段带日期）、亲密度 5 级 ♥ 和下一级解锁、性格雷达（贪吃 / 黏人 / 话痨 / 才艺 / 胆量 / 勤快）、近 28 天出勤日历、14 枚徽章（`S.badges` 记首次解锁日期）、它记得关于你的事、回忆时间线、钓鱼小结。弹窗加宽 `.card.wide`。
 - 测试注意：内置浏览器面板隐藏时 rAF 停，测试时把 requestAnimationFrame 换成 MessageChannel 循环。语法检查要拷成 .mjs 再 `node --check`（.js 会按 CommonJS 漏报）。
+
+## v16 毛绒版大肥鱼 + 快咬钩 + 新表情（12-04，用户反馈）
+- 用户：「钓 Q 版大肥鱼效果不错；做更多大肥鱼模型、质量不低于现版；加动作表情；拍正脸；初始上钩加快」。
+- **咬钩加快**：等鱼 NPC 0.8–2 秒、普通鱼 0.9–2.8 秒（稀有 ×1.3），再乘 (1−0.35×新手系数)；轻点次数减少、鱼影靠近更快。
+- **拍正脸**：`pond.portrait(f, size)` 单独摄影棚、头颈转向镜头，大肥鱼图鉴和卡片都用它。
+- **新表情**（只在女仆版贴图上画）：`>< 挤眼`（水里挣扎）、`@@ 晕眼`、`哭`（吊着时随机）。贴图 `assets/dafeiyu-squint/dizzy/cry.jpg`，画法脚本在会话 scratchpad `face/paint2.py`。
+- **第二个模型：冬季毛绒版**：GPT 三视图 → Tripo Studio 高精度模型（4K/去光/3 万面，70 积分）→ Mixamo 绑骨（20）→ 21 段预设动作 → `slim_glb.py --tris 14000 --tex 1024 --step 2` → `assets/dafeiyu-fluffy.glb`（3.7 MB，65 骨）。原件在 `/Volumes/工作盘/project/wanhelp-fish-备份/大肥鱼-v2-毛绒版/`。
+  - 动作：cry、play_mobile_game、laugh_01、make_a_call_01、wave_goodbye_01、greet_01、scared_01、heart_pose、idle、sit、look_around、standing_relax、sing_01、clap、scratch、bow、dance_01、dance_03、swim、cheer、swagger。
+- **多模型架构**（pond.js）：`MODELS` 表（url / face / chub / matte / headC / headR），`loadModel(key)` 存进 `m3s`，`modelOf(f)` 按 `f.skin` 挑；没载完先用 main，载完自动换。`?m=v1` 只载旧版。
+  - 毛绒版贴图粗糙度太低（头发反光），`matte: 0.8` 去掉粗糙度贴图、环境光 0.35、颜色 ×0.9。
+  - app.js 里 阿鲸 / 圆圆 / 豆豆 / 泡泡 用 `skin: 'fluffy'`。
+  - 待机表演：带 clap 的模型 55% 从 `EXTRA`（拍手、打电话、玩手机、坐下、挠头、神气走、打招呼、比心、挥手）里挑。
+  - 吊起来时有 `scared_01` 就播它（否则 cheer）。
+- 以后加模型：MODELS 加一项 + NPC 加 skin；先量头部中心（顶点按高度切片看宽度）。

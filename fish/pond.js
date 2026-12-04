@@ -401,32 +401,47 @@ export function createPond(canvas) {
     sofa: ['standing_relax', 'dance_03'], spray: ['dance_01', 'idle'], drop: ['look_around', 'dance_03'], lamp: ['idle', 'look_around'],
     laptop: ['standing_relax', 'idle'], eat: ['dance_01', 'idle'] };
   const HAPPY = ['cheer', 'heart_pose', 'laugh_01'];
+  // 毛绒版多出来的动作：只在模型带这些动作时混进待机表演
+  const EXTRA = ['clap', 'make_a_call_01', 'play_mobile_game', 'sit', 'scratch', 'swagger', 'greet_01', 'heart_pose', 'wave_goodbye_01'];
   let m3 = null;                            // { scene, clips: {name: clip}, k }
-  const faces = {};                         // open / blink / happy 三张贴图
   const FACE = new URLSearchParams(location.search).get('face');   // 调试：?face=blink|happy 固定表情
-  const SMILEY = new Set(['cheer', 'heart_pose', 'laugh_01', 'dance_01', 'dance_03', 'sing_01', 'greet_01', 'wave_goodbye_01', 'bow']);
+  const SMILEY = new Set(['cheer', 'heart_pose', 'laugh_01', 'dance_01', 'dance_03', 'sing_01', 'greet_01', 'wave_goodbye_01', 'bow', 'clap', 'swagger']);
   const pickGeo = new THREE.CapsuleGeometry(0.42, 1.1, 4, 8).translate(0, 1.0, 0);
   const pickMat = new THREE.MeshBasicMaterial({ visible: false });
-  if (!USE_WHALE && FISH_MODE !== 'sprite') {
-    new GLTFLoader().load(QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', gltf => {
-      const box = new THREE.Box3().setFromObject(gltf.scene);
+  // 多个大肥鱼模型：main = 女仆装（打勾版），fluffy = 冬季毛绒版（v16）。每条鱼按 f.skin 挑，没载入完先用 main，载入后换上
+  const MODELS = {
+    main: { url: QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', face: 'dafeiyu', chub: true, headC: [-0.017, 0.665, 0.0], headR: 0.2 },
+    fluffy: { url: './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, headC: [0, 0.64, 0.02], headR: 0.22 },
+  };
+  const m3s = {};
+  function loadModel(key) {
+    const M = MODELS[key];
+    new GLTFLoader().load(M.url, gltf => {
       gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false;
-        const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0; } } });
+        const mm = o.material; if (mm) { mm.envMapIntensity = 0.7; if (mm.roughness !== undefined) mm.roughness = Math.max(mm.roughness, 0.55); mm.metalness = 0;
+          if (M.matte) { mm.roughnessMap = mm.metalnessMap = null; mm.roughness = M.matte; mm.envMapIntensity = 0.35; mm.color?.multiplyScalar(0.9); mm.needsUpdate = true; } } } });
+      const box = new THREE.Box3().setFromObject(gltf.scene);
       swayWeights(gltf.scene);
-      chubby(gltf.scene);
-      // 表情：同一张贴图的两个改版（眼睛闭上 / ^ ^ 笑眼加腮红），每条鱼一份材质，换 map 就换表情
+      if (M.chub) chubby(gltf.scene);
+      // 表情：同一张贴图的几个改版（闭眼 / 笑眼 / 挤眼 / 晕 / 哭），每条鱼一份材质，换 map 就换表情
       // 闭眼时法线贴图也换成眼睛处抹平的版本，不然原来眼珠的凹凸还透出一圈
+      const fc = {};
       let base = null, nb = null; gltf.scene.traverse(o => { if (o.isMesh && o.material?.map) { base = o.material.map; nb = o.material.normalMap; } });
       const ld = (file, like, cb) => new THREE.TextureLoader().load(file, t => {
         t.flipY = like.flipY; t.colorSpace = like.colorSpace; t.wrapS = like.wrapS; t.wrapT = like.wrapT; t.channel = like.channel;
         t.anisotropy = like.anisotropy; cb(t); });
-      if (base) { faces.open = base; faces.nOpen = nb;
-        for (const k of ['blink', 'happy']) ld(`./assets/dafeiyu-${k}.jpg`, base, t => faces[k] = t);
-        if (nb) ld('./assets/dafeiyu-closed-n.jpg', nb, t => faces.nClosed = t); }
-      m3 = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H / (box.max.y - box.min.y) };
-      for (const f of fishes) if (f.q) attach3D(f);
-    }, undefined, e => console.warn('dafeiyu.glb 载入失败，继续用立绘', e));
+      if (base && M.face) { fc.open = base; fc.nOpen = nb;
+        for (const k of ['blink', 'happy', 'squint', 'dizzy', 'cry']) ld(`./assets/${M.face}-${k}.jpg`, base, t => fc[k] = t);
+        if (nb) ld(`./assets/${M.face}-closed-n.jpg`, nb, t => fc.nClosed = t); }
+      const H = box.max.y - box.min.y;
+      m3s[key] = { key, scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H / H, faces: fc,
+        headC: new THREE.Vector3(...M.headC), headR: M.headR };
+      if (key === 'main') m3 = m3s.main;
+      for (const f of fishes) if (f.q && (modelOf(f) === m3s[key]) && f.m3key !== key) { if (f.m3) detach3D(f); attach3D(f); }
+    }, undefined, e => console.warn(M.url + ' 载入失败', e));
   }
+  const modelOf = f => m3s[f.skin] || m3s.main;
+  if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); if (QS.get('m') !== 'v1') loadModel('fluffy'); }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
   const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
     LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],
@@ -489,12 +504,12 @@ export function createPond(canvas) {
   }
   // 抬头看镜头：动作播完后再转头骨（限制角度，不扭断脖子）
   const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _id = new THREE.Quaternion();
-  function lookCam(f, weight, maxAng) {
+  function lookCam(f, weight, maxAng, cam = camera) {
     for (const [b, fw, share] of f.lookBones) {
       b.updateWorldMatrix(true, false);
       b.getWorldQuaternion(_q); b.getWorldPosition(_v);
       const cur = _v2.copy(fw).applyQuaternion(_q);
-      const tgt = _v.subVectors(camera.position, _v).normalize();
+      const tgt = _v.subVectors(cam.position, _v).normalize();
       _q2.setFromUnitVectors(cur, tgt);
       const ang = 2 * Math.acos(Math.min(1, Math.abs(_q2.w)));
       const k = weight * share * (ang > 1e-4 ? Math.min(1, maxAng / ang) : 0);
@@ -504,12 +519,11 @@ export function createPond(canvas) {
     }
   }
   // 头部碰撞球（模型坐标，绑定姿势）：中心在脸后面一点，半径盖住脸和刘海
-  const HEAD_C = new THREE.Vector3(-0.017, 0.665, 0.0), HEAD_R = 0.2;
-  const _hc = new THREE.Vector3(), _hp = new THREE.Vector3(), _sp = new THREE.Vector3(), _tg = new THREE.Vector3(), _q3 = new THREE.Quaternion();
+    const _hc = new THREE.Vector3(), _hp = new THREE.Vector3(), _sp = new THREE.Vector3(), _tg = new THREE.Vector3(), _q3 = new THREE.Quaternion();
   function handsOff(f) {
     const hb = f.headBone; if (!hb) return;
     hb.updateWorldMatrix(true, false); _hc.copy(f.headC).applyMatrix4(hb.matrixWorld);
-    const r = HEAD_R * m3.k * f.scale * 1.08;
+    const r = f.mdl.headR * f.mdl.k * f.scale * 1.08;
     for (const [arm, fore, ...pts] of f.arms) for (const hand of pts) {
       for (let it = 0; it < 2; it++) {
         hand.updateWorldMatrix(true, false); hand.getWorldPosition(_hp);
@@ -523,8 +537,14 @@ export function createPond(canvas) {
       }
     }
   }
+  function detach3D(f) {
+    f.holder.removeFromParent(); f.proxy.removeFromParent(); f.mixer.stopAllAction();
+    f.body.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
+    f.m3 = false; f.cur = null;
+  }
   function attach3D(f) {
-    const body = skClone(m3.scene); body.scale.setScalar(m3.k);
+    const md = modelOf(f); if (!md) return;
+    const body = skClone(md.scene); body.scale.setScalar(md.k);
     const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; holder.add(body); f.g.add(holder);
     f.root.updateMatrixWorld(true);
     // 记下脖子、头在绑定姿势下的「正前方」（模型朝 +Z）
@@ -535,13 +555,13 @@ export function createPond(canvas) {
     body.traverse(o => { if (o.isMesh && o.material?.map) { o.material = o.material.clone(); faceMat = o.material; addSway(o.material, swayU); } });
     const bone = n => body.getObjectByName('mixamorig' + n);
     const headBone = bone('Head');
-    const headC = headBone ? headBone.worldToLocal(body.localToWorld(HEAD_C.clone())) : null;
+    const headC = headBone ? headBone.worldToLocal(body.localToWorld(md.headC.clone())) : null;
     const arms = ['Left', 'Right'].map(s => [bone(s + 'Arm'), bone(s + 'ForeArm'), bone(s + 'Hand'), bone(s + 'HandMiddle4') || bone(s + 'HandMiddle3') || bone(s + 'Hand')]).filter(a => a.every(Boolean));
     const mixer = new THREE.AnimationMixer(body), acts = {};
-    for (const [n, c] of Object.entries(m3.clips)) acts[n] = mixer.clipAction(c);
+    for (const [n, c] of Object.entries(md.clips)) acts[n] = mixer.clipAction(c);
     f.sp.visible = false;
     const proxy = new THREE.Mesh(pickGeo, pickMat); proxy.userData.fish = f; f.g.add(proxy);
-    Object.assign(f, { m3: true, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0,
+    Object.assign(f, { m3: true, m3key: md.key, mdl: md, body, holder, mixer, acts, proxy, lookBones, cur: null, mode: '', yaw: rand(-1, 1), rest: 0, shot: 0,
       faceMat, swayU, headBone, headC, arms, blinkT: rand(1, 4), blinkOn: 0 });
     f.mixer.setTime(rand(0, 5));
     play(f, 'idle', 0);
@@ -549,9 +569,11 @@ export function createPond(canvas) {
   }
   // 表情：表演开心动作 / 刚吃到东西时笑眼；其余时间每 2–5 秒眨一次眼（偶尔连眨两下）
   function face(f, dt) {
-    if (!f.faceMat || !faces.open) return;
+    const faces = f.mdl?.faces; if (!f.faceMat || !faces?.open) return;
     let k = 'open';
-    if (f.sleep || f.dizzy > 0) k = 'blink';
+    if (f.dizzy > 0) k = faces.dizzy ? 'dizzy' : 'blink';
+    else if (f.face && faces[f.face]) k = f.face;
+    else if (f.sleep) k = 'blink';
     else if (SMILEY.has(f.curName) || f.happy > 0) k = 'happy';
     else {
       f.blinkT -= dt;
@@ -562,6 +584,38 @@ export function createPond(canvas) {
     const t = faces[k] || faces.open, n = (t !== faces.open && faces.nClosed) || faces.nOpen;
     if (f.faceMat.map !== t) f.faceMat.map = t;
     if (n && f.faceMat.normalMap !== n) f.faceMat.normalMap = n;
+  }
+  // 图鉴正脸照：单独一个摄影棚场景，克隆一份模型，按鱼的工种摆一个动作、换表情，正面半身拍（不受水下姿势影响）
+  const POSE = { boss: ['standing_relax', 1.2, 'open'], aircon: ['greet_01', 0.9, 'happy'], sofa: ['wave_goodbye_01', 1.0, 'happy'], mic: ['sing_01', 1.6, 'happy'],
+    clap: ['cheer', 0.7, 'happy'], spray: ['laugh_01', 0.8, 'happy'], drop: ['look_around', 1.0, 'open'], lamp: ['idle', 1.0, 'open'], laptop: ['standing_relax', 2.0, 'open'], eat: ['dance_01', 0.6, 'happy'] };
+  const studios = {};
+  function portrait(f, size) {
+    const md = f.mdl || m3, faces = md.faces;
+    if (!studios[md.key]) {
+      const sc = new THREE.Scene(); sc.environment = scene.environment; sc.environmentIntensity = 0.45;
+      sc.add(new THREE.HemisphereLight('#ffffff', '#9fb8b0', 1.5));
+      const key = new THREE.DirectionalLight('#fff6ea', 2.4); key.position.set(1.6, 3, 4); sc.add(key);
+      const rim = new THREE.DirectionalLight('#cfe9ff', 1.2); rim.position.set(-2.5, 2, -3); sc.add(rim);
+      const body = skClone(md.scene); body.scale.setScalar(md.k); sc.add(body);
+      let mat = null; body.traverse(o => { if (o.isMesh && o.material?.map) { o.material = o.material.clone(); mat = o.material; } });
+      sc.updateMatrixWorld(true);
+      const lookBones = [['Spine2', 0.25], ['Neck', 0.45], ['Head', 1]].map(([n, share]) => { const b = body.getObjectByName('mixamorig' + n); if (!b) return null;
+        const q0 = b.getWorldQuaternion(new THREE.Quaternion()).invert(); return [b, new THREE.Vector3(0, 0, 1).applyQuaternion(q0), share]; }).filter(Boolean);
+      studios[md.key] = { sc, body, mat, lookBones, mixer: new THREE.AnimationMixer(body), cam: new THREE.PerspectiveCamera(24, 1, 0.1, 50), bg: new THREE.Color() };
+    }
+    const st = studios[md.key], [clip, tt, ex] = POSE[f.boss ? 'boss' : f.job] || POSE.lamp;
+    st.mixer.stopAllAction(); const c = md.clips[clip] || md.clips.idle;
+    if (c) { const a = st.mixer.clipAction(c); a.reset().play(); st.mixer.setTime(Math.min(tt, c.duration - 0.05)); }
+    const fx = FACE || ex; if (st.mat && faces.open) { st.mat.map = faces[fx] || faces.open; st.mat.normalMap = (fx !== 'open' && faces.nClosed) || faces.nOpen; }
+    st.sc.background = st.bg.set(f.color || '#9fd3c7').lerp(new THREE.Color('#ffffff'), 0.62);
+    const W = canvas.width, H = canvas.height, cam = st.cam; cam.aspect = W / H; cam.updateProjectionMatrix();
+    const cy = M3_H * 0.63; cam.position.set(M3_H * 0.3, cy + M3_H * 0.16, M3_H * 2.05); cam.lookAt(0, cy, 0); cam.updateMatrixWorld();
+    st.sc.updateMatrixWorld(true); lookCam(st, 1, 0.9, cam);
+    const ex0 = renderer.toneMappingExposure; renderer.toneMappingExposure = 1;
+    renderer.render(st.sc, cam); renderer.toneMappingExposure = ex0;
+    const out = document.createElement('canvas'); out.width = out.height = size; const m = Math.min(W, H);
+    out.getContext('2d').drawImage(canvas, (W - m) / 2, (H - m) / 2, m, m, 0, 0, size, size);
+    renderer.render(scene, camera); return out;
   }
   function play(f, name, fade = 0.4, once = false) {
     const a = f.acts[name]; if (!a || (f.cur === a && !once)) return;
@@ -594,7 +648,7 @@ export function createPond(canvas) {
     const f = { ...o, q: true, pose, root, g, sp, shadow, ring, flip: 1, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)), target: new THREE.Vector3(),
       ph: rand(0, 6), happy: 0, turn: 0, wander: 0, ate: 0, nextBubble: rand(2, 8) };
     newTarget(f); sp.userData.fish = f; fishes.push(f);
-    if (m3) attach3D(f);
+    if (modelOf(f)) attach3D(f);
     return f;
   }
 
@@ -804,7 +858,7 @@ export function createPond(canvas) {
       f.wander -= dt;
       if (!chasing && !resting && (f.wander < 0 || pos.distanceTo(f.target) < 1)) {
         newTarget(f);
-        if (f.m3 && Math.random() < 0.3) { f.rest = rand(4, 8); const l = ACTS[f.boss ? 'boss' : f.job] || ACTS.eat; f.restAct = l[Math.random() * l.length | 0]; }
+        if (f.m3 && Math.random() < 0.3) { f.rest = rand(4, 8); let l = ACTS[f.boss ? 'boss' : f.job] || ACTS.eat; if (f.acts.clap && Math.random() < 0.55) l = EXTRA.filter(n => f.acts[n]); f.restAct = l[Math.random() * l.length | 0]; if (f.restAct === 'sit' || f.restAct === 'play_mobile_game') f.rest += 3; }
       }
       if (resting) { tmp.set(0, 0, 0); }
       else { tmp.copy(goal).sub(pos); const d = tmp.length();
@@ -960,6 +1014,7 @@ export function createPond(canvas) {
     shake(a) { shakeAmt = Math.max(shakeAmt, a); }, setZoom(z) { zoomGoal = z; }, get dpr() { return renderer.getPixelRatio(); }, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
     act(f, name, dur) { act(f, name, dur); },
+    portrait(f, size = 256) { return f.m3 && m3 ? portrait(f, size) : null; },
     snapshot(f, size = 640, solo = false) {
       if (f.m3) {
         const hid = solo ? fishes.filter(o => o !== f && o.root.visible) : []; hid.forEach(o => o.root.visible = false); // 给我的鱼单独拍一张近景：临时机位渲染到画布，裁中间方块

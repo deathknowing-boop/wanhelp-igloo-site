@@ -375,19 +375,22 @@ export function createFishing(pond, ui) {
         if (bait.wait) catchObj.wait *= bait.wait; if (pond.rain > 0.5) catchObj.wait *= 0.7;
         if (rushT > 0) catchObj.wait *= 0.5;
         if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + (rushT > 0 ? 1.2 : 4)); } } }
-    if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0; } }
+    if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0;
+      // 离得太远就先挪到浮漂附近的水下（看不见），不用游很久
+      const pos = npc.root.position, dx = pos.x - bobPos.x, dz = pos.z - bobPos.z, dd = Math.hypot(dx, dz);
+      if (dd > 3.2) { pos.x = bobPos.x + dx / dd * 3; pos.z = bobPos.z + dz / dd * 3; } } }
     if (st === 'approach') {
       if (npc) { // 大肥鱼游过来咬
         tmp.copy(bobPos).setY(SURF - pond.M3_H * npc.scale * 0.55); const pos = npc.root.position; tmp2.copy(tmp).sub(pos); const d = tmp2.length();
-        npc.vel.copy(tmp2).setY(0).normalize().multiplyScalar(Math.min(2.4, d * 1.5)); pos.lerp(tmp, 1 - Math.exp(-dt * 1.1));
-        if (d < 0.9 || tSt > 6) { set('nibble'); nibbles = 1 + (Math.random() * 3 | 0); nextNib = rand(0.4, 1.1); }
-      } else { const k = Math.min(tSt / 2.2, 1); shadowMat.opacity = 0.32 * Math.min(1, tSt) * (catchObj.sp.junk ? 0.4 : 1);
+        npc.vel.copy(tmp2).setY(0).normalize().multiplyScalar(Math.min(3.2, d * 1.8)); pos.lerp(tmp, 1 - Math.exp(-dt * 1.8));
+        if (d < 0.9 || tSt > 3) { set('nibble'); nibbles = nibN(); nextNib = rand(0.3, 0.8); }
+      } else { const k = Math.min(tSt / 1.6, 1); shadowMat.opacity = 0.32 * Math.min(1, tSt) * (catchObj.sp.junk ? 0.4 : 1);
         tmp.copy(bobPos).add(tmp2.set(Math.cos(catchObj.ang) * 2.6 * (1 - k), 0, Math.sin(catchObj.ang) * 2.6 * (1 - k))); shadow.position.set(tmp.x, SURF - 0.35, tmp.z);
         shadow.scale.set(catchLen(catchObj) * 1.1, catchLen(catchObj) * 0.5, 1); shadow.rotation.z = catchObj.ang;
-        if (k >= 1) { set('nibble'); nibbles = catchObj.sp.junk ? 0 : 1 + (Math.random() * 3 | 0); nextNib = rand(0.4, 1.1); } }
+        if (k >= 1) { set('nibble'); nibbles = catchObj.sp.junk ? 0 : nibN(); nextNib = rand(0.3, 0.8); } }
     }
     if (st === 'nibble') { nextNib -= dt;
-      if (nextNib < 0) { if (nibbles-- > 0) { bobDip = 0.13; addR(bobPos, 0.4); sfx.nibble(); nextNib = rand(0.5, 1.3); if (npc) npc.thrash = 0.15; }
+      if (nextNib < 0) { if (nibbles-- > 0) { bobDip = 0.13; addR(bobPos, 0.4); sfx.nibble(); nextNib = rand(0.4, 0.9); if (npc) npc.thrash = 0.15; }
         else { set('bite'); biteWin = (catchObj.sp?.junk ? 1.2 : catchObj.npc?.boss ? 0.75 : rand(0.75, 1.05) * (catchObj.sp?.rar >= 3 ? 0.85 : 1)) * (1 + 0.6 * EZ()); bobDip = 0.55; addR(bobPos, 1.5); splash(bobPos, 10, 0.7);
           sfx.bite(); alertOn(true); pond.shake(0.25); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(60); tipText('');
           if (npc) { npc.thrash = 0.6; ui.say(npc, '啊呜！', 1200); } else cheer(['咬了咬了！快点！', '就是现在！', '沉了沉了！']); } } }
@@ -422,9 +425,10 @@ export function createFishing(pond, ui) {
     drawLine(end, st === 'fight' ? T : st === 'yank' || st === 'landed' ? 0.6 : st === 'cast' ? 0 : 0.15, t);
   });
   let bobDip = 0, showK = 0, forced = null; const EZ = () => (ui.easy ? ui.easy() : 0);
+  const nibN = () => Math.random() < 0.35 * (1 + EZ()) ? 0 : 1 + (Math.random() * (EZ() > 0.5 ? 2 : 3) | 0);   // 轻啄次数：新手少啄几下
 
   function prepCatch(c) {
-    c.wait = c.npc ? rand(2, 4) : rand(1.6, 4.8) * (c.sp.rar >= 3 ? 1.3 : 1); c.ang = Math.random() * Math.PI * 2;
+    c.wait = (c.npc ? rand(0.8, 2) : rand(0.9, 2.8) * (c.sp.rar >= 3 ? 1.3 : 1)) * (1 - 0.35 * EZ()); c.ang = Math.random() * Math.PI * 2;
     if (c.sp) { const [a, b] = c.sp.cm || [0, 0]; c.sizeK = Math.random() ** 1.6; c.cm = Math.round(a + (b - a) * c.sizeK); }
     else c.sizeK = 0.5;
   }
@@ -539,8 +543,8 @@ export function createFishing(pond, ui) {
   function poseCatch(dt, t, energy, where) {
     if (npc) {
       const pos = npc.root.position;
-      if (where === 'water') { tmp.copy(fishPos); tmp.y = SURF - pond.M3_H * npc.scale * 0.75 + (fishPos.y - (SURF - 0.22)); pos.lerp(tmp, 1 - Math.exp(-dt * 6)); npc.vel.copy(fishVel).setY(0); if (npc.vel.lengthSq() < 0.01) npc.vel.set(0.01, 0, 0); npc.thrash = 0.35 + energy * 0.4; }
-      else { tmp.copy(hang); tmp.y -= pond.M3_H * npc.scale * 0.95; pos.lerp(tmp, 1 - Math.exp(-dt * 12)); npc.vel.set(0, 0, 0); npc.thrash = 0.4 + energy * 0.6; npc.dangle = clamp(-dangle.a, -0.7, 0.7); }
+      if (where === 'water') { tmp.copy(fishPos); tmp.y = SURF - pond.M3_H * npc.scale * 0.75 + (fishPos.y - (SURF - 0.22)); pos.lerp(tmp, 1 - Math.exp(-dt * 6)); npc.vel.copy(fishVel).setY(0); if (npc.vel.lengthSq() < 0.01) npc.vel.set(0.01, 0, 0); npc.thrash = 0.35 + energy * 0.4; npc.face = 'squint'; }
+      else { tmp.copy(hang); tmp.y -= pond.M3_H * npc.scale * 0.95; pos.lerp(tmp, 1 - Math.exp(-dt * 12)); npc.vel.set(0, 0, 0); npc.thrash = 0.4 + energy * 0.6; npc.dangle = clamp(-dangle.a, -0.7, 0.7); npc.face = energy > 0.3 || flop > 0.5 ? 'squint' : 'cry'; }
       return;
     }
     if (!prey) return; const m = prey, sp = m.userData.sp, tail = m.userData.tail;
@@ -564,7 +568,7 @@ export function createFishing(pond, ui) {
   function hangL() { return npc ? 1.2 : 1.6; }
   function onLanded() {
     const c = catchObj; const sp = c.npc ? null : c.sp; pond.setZoom(1); pond.shake(0.3);
-    if (c.npc) { pond.act(c.npc, 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
+    if (c.npc) { pond.act(c.npc, c.npc.acts?.scared_01 ? 'scared_01' : 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
     else sfx.win(sp.junk ? 0 : sp.rar);
     if (c.perfect) setTimeout(() => sfx.win(1), 350);
     const res = ui.onCatch(c); // { isNew, isRecord, quest, streak }
@@ -584,7 +588,7 @@ export function createFishing(pond, ui) {
   }
   function finish(kind) {
     if (st !== 'landed') return; card.classList.add('hidden'); const c = catchObj;
-    if (c.npc) { const f = c.npc; f.hooked = false; f.thrash = 0; f.dangle = 0; f.shot = 0.2; f.falling = true; f.splashed = false; f.fallV = 0; f.rest = 0; f.dizzy = 3;
+    if (c.npc) { const f = c.npc; f.hooked = false; f.face = null; f.thrash = 0; f.dangle = 0; f.shot = 0.2; f.falling = true; f.splashed = false; f.fallV = 0; f.rest = 0; f.dizzy = 3;
       setTimeout(() => ui.say(f, npcLine(f, 'free'), 3000), 1200); npc = null; ui.onKeep && ui.onKeep(c, c.price); ui.onFree && ui.onFree(c); }
     else if (kind === 'free') { const m = prey; prey = null; const v = new THREE.Vector3(rand(-1, 1), 4, rand(-2, -0.5)); let k = 0;
       const fall = dt => { k += dt; v.y -= 18 * dt; m.position.addScaledVector(v, dt); m.rotation.z += dt * 6;
@@ -595,7 +599,7 @@ export function createFishing(pond, ui) {
       pond.hooks.ticks.push(shrink); }
     catchObj = null; pond.setZoom(1); pond.setFocus(ui.focusDefault()); set('idle'); tipText(IDLE_TIP);
   }
-  function release(f) { if (!f) return; f.hooked = false; f.thrash = 0; f.dangle = 0; f.vel.set(rand(-2, 2), 0, rand(-2, 2)); }
+  function release(f) { if (!f) return; f.hooked = false; f.face = null; f.thrash = 0; f.dangle = 0; f.vel.set(rand(-2, 2), 0, rand(-2, 2)); }
   function cleanupCatch(force) { if (prey) { scene.remove(prey); prey = null; } if (npc) { release(npc); npc = null; } shadowMat.opacity = 0; catchObj = null; alertOn(false); $h('fhFight').classList.add('hidden'); }
 
   // 输入：按下 = 收竿 / 开始收线；松开 = 停止收线；点水面 = 抛竿

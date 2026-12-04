@@ -1,5 +1,5 @@
-import { createPond } from './pond.js?v=38';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=15';
+import { createPond } from './pond.js?v=42';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=17';
 import { sfx } from './sfx.js?v=1';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
@@ -17,15 +17,15 @@ $('gameLink').href = LINKS.game;
 // ───── 示例鱼（NPC）─────
 const NPC = [
   { name: '塘主', boss: true, color: '#1F6E43', scale: 1.9, hat: true, job: 'boss', persona: 'stingy', line: '今天每条鱼都要接一单。' },
-  { name: '阿鲸', color: '#5b8db8', job: 'aircon', persona: 'hard' },
+  { name: '阿鲸', color: '#5b8db8', job: 'aircon', persona: 'hard', skin: 'fluffy' },
   { name: '波波', color: '#7fc49a', job: 'sofa', persona: 'stubborn' },
   { name: '墨墨', color: '#2d4b5c', job: 'mic', persona: 'lazy' },
   { name: '小卷', color: '#3f8f68', job: 'clap', persona: 'hard' },
-  { name: '圆圆', color: '#d9c27a', job: 'spray', persona: 'stingy' },
+  { name: '圆圆', color: '#d9c27a', job: 'spray', persona: 'stingy', skin: 'fluffy' },
   { name: '胖达', color: '#1F6E43', job: 'drop', persona: 'stubborn' },
-  { name: '豆豆', color: '#7fc49a', job: 'laptop', persona: 'lazy' },
+  { name: '豆豆', color: '#7fc49a', job: 'laptop', persona: 'lazy', skin: 'fluffy' },
   { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false },
-  { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false },
+  { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false, skin: 'fluffy' },
 ];
 for (const n of NPC) pond.makeFish({ ...n, hat: n.hat ?? Math.random() < 0.6, scale: n.scale || 0.95 + Math.random() * 0.25, curious: Math.random() < 0.5 });
 
@@ -407,7 +407,7 @@ function catchShare(c) {
       <div class="row"><a class="cta" href="${url}" download="wanhelp-钓鱼-${esc(name)}-${date}.png">下载图片<span>↓</span></a><button class="ghost mono" id="cpLink">复制鱼塘链接</button></div>`);
     $('cpLink').onclick = () => copy(location.origin + location.pathname, '链接已复制');
   };
-  if (c.npc) { const snap = pond.snapshot(c.npc, 560); g.save(); round(g, 260, 280, 560, 560, 280); g.clip(); g.drawImage(snap, 260, 280); g.restore(); finishCard(); }
+  if (c.npc) { const snap = pond.portrait(c.npc, 560) || pond.snapshot(c.npc, 560); g.save(); round(g, 260, 280, 560, 560, 280); g.clip(); g.drawImage(snap, 260, 280); g.restore(); finishCard(); }
   else { const img = new Image(); img.onload = () => { g.drawImage(img, 120, 280, W - 240, (W - 240) / 1.6); finishCard(); }; img.onerror = finishCard; img.src = fishThumb(sp.key, 840, 525); }
 }
 function round(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
@@ -709,7 +709,7 @@ $('fbExit').onclick = () => stopFishing();
 $('fquest').onclick = () => $('fquest').classList.toggle('open');
 // 大肥鱼照片：用 3D 场景拍一张，缓存
 const picCache = new Map();
-function npcPic(f) { let u = picCache.get(f); if (!u) { try { u = pond.snapshot(f, 200, true).toDataURL('image/jpeg', 0.85); } catch { u = ''; } picCache.set(f, u); } return u; }
+function npcPic(f) { let u = picCache.get(f); if (!u) { try { u = (pond.portrait(f, 240) || pond.snapshot(f, 200, true)).toDataURL('image/jpeg', 0.86); } catch { u = ''; } picCache.set(f, u); } return u; }
 // 进钓鱼前趁大家在正常游，先给每条大肥鱼拍好照片（钓起来时再拍会是倒吊的）
 function warmPics() { pond.fishes.filter(f => f.m3 && !f.visitor && !f.egg && !f.hooked && !picCache.has(f)).forEach((f, i) => setTimeout(() => !f.hooked && npcPic(f), 200 + i * 120)); }
 function openDex() {
