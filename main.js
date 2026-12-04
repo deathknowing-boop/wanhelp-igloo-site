@@ -960,6 +960,11 @@ function geoClap() {
   [[-0.7, -0.24, 0.42], [0.55, -0.24, 0.28], [-0.7, -0.59, 0.36], [0.55, -0.59, 0.28], [-0.62, -0.94, 0.6]].forEach(([x, y, w]) => out.push(fin(rbox(w, 0.045, 0.01, x, y, 0.09, 'lime', 0.4), 'code')));   // 标签
   { const t = []; segText(t, '12', -0.05, -0.33, 0.092, 0.17); segText(t, '3', 0.8, -0.33, 0.092, 0.17); segText(t, '24', -0.05, -0.68, 0.092, 0.17); segText(t, '1', 0.8, -0.68, 0.092, 0.17);
     t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'codeW')); }); }   // 粉笔数字：场次 / 镜次
+  // 擦过的粉笔残影：上一条的场次 11、镜次 2 没擦干净，淡淡留在新数字旁边；再加几簇板擦斜抹留下的细白痕
+  { const t = []; segText(t, '11', -0.33, -0.31, 0.087, 0.17); segText(t, '2', 0.52, -0.35, 0.087, 0.15); segText(t, '23', -0.36, -0.7, 0.087, 0.15);
+    t.forEach(g => { g.userData.tone = 'white'; out.push(fin(g, 'smear')); });
+    [[-0.3, -0.32, 0.34, 0.09, 0.12], [0.6, -0.36, 0.26, 0.08, -0.1], [-0.32, -0.7, 0.3, 0.08, 0.18], [0.1, -0.98, 0.42, 0.06, -0.05], [0.62, -0.72, 0.2, 0.07, 0.25]].forEach(([x, y, w, h, r]) => {
+      for (let i = 0; i < 4; i++) { const g = rbox(w * (0.7 + (i % 2) * 0.3), 0.008, 0.002, 0, 0, 0, 'white', 0.45); g.translate((i - 1.5) * 0.02, (i - 1.5) * h / 4, 0); g.rotateZ(r); g.translate(x, y, 0.0865); out.push(fin(g, 'smear')); } }); }
   // 顶栏：片名两行粉笔字线 + 青柠小标签 + 日期
   out.push(fin(rbox(0.32, 0.045, 0.01, -0.72, 0.17, 0.09, 'lime', 0.4), 'code'));
   [[-0.38, 0.06, 1.0], [-0.52, -0.04, 0.72]].forEach(([x, y, w]) => { const g = rbox(w, 0.032, 0.008, x, y, 0.088, 'white', 0.4); out.push(fin(g, 'codeW')); });
@@ -1075,6 +1080,7 @@ const FIN = {
   code: { color: '#2a3a20', emissive: '#c8ff5a', emissiveIntensity: 0.9, roughness: 0.4, clearcoat: 0 },
   codeW: { color: '#30403a', emissive: '#dff5ea', emissiveIntensity: 0.75, roughness: 0.4, clearcoat: 0 },
   satin: { metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 },
+  smear: { color: '#e6efe9', metalness: 0, roughness: 0.95, clearcoat: 0, transparent: true, opacity: 0.14, depthWrite: false, envMapIntensity: 0.3 },   // 亚克力板上擦不干净的粉笔残影
 };
 function solidMat(tone, U, prof, fin) {
   const fabric = prof === 'fabric' && tone !== 'dark', alu = prof === 'alu' && (tone === 'white' || tone === 'dark'), enamel = prof === 'enamel' && tone !== 'dark';
