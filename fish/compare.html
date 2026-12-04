@@ -28,7 +28,7 @@
 <div id="wrap">
   <div class="pane"><canvas id="a"></canvas><div class="lab"><b>v2 · 女仆装（打勾版）</b><small>单张设定图 → Tripo；脸靠后期手绘贴图（眨眼 / 笑眼 / 晕眼）</small></div></div>
   <div class="pane"><canvas id="b"></canvas><div class="lab"><b>v16 · 冬季毛绒版</b><small>GPT 三视图（自由发挥的毛绒造型）→ Tripo；脸糊，靠把三视图正面投影回贴图补救</small></div></div>
-  <div class="pane"><canvas id="c"></canvas><div class="lab"><b>v17 · 女仆 Q 版</b><i>还原度最好</i><small>GPT 严格照 Q 版素材出三视图 → Tripo H3.5 预览版 + 去光；线稿眼、张嘴原样保住，不用后期</small></div></div>
+  <div class="pane"><canvas id="c"></canvas><div class="lab"><b>v17 · 女仆 Q 版</b><i>还原度最好</i><small>GPT 严格照 Q 版素材出三视图 → Tripo H3.5 预览版 + 去光；线稿眼、张嘴原样保住；v17.2 发色重做：把贴图每个像素对回模型位置，只挑头发（避开眼睛、蝴蝶结、耳朵、鲸尾），按高度上色——头顶深宝蓝 → 中段钴蓝 → 发梢亮青蓝，保留原来的明暗和高光</small></div></div>
 </div>
 <div id="bar"></div>
 <script type="module">
@@ -81,7 +81,7 @@ function buildBar() {
 
 const A = makeView(document.getElementById('a'), './assets/dafeiyu-v2.glb');
 makeView(document.getElementById('b'), './assets/dafeiyu-fluffy.glb', true);
-makeView(document.getElementById('c'), './assets/dafeiyu-maid.glb', true);
+makeView(document.getElementById('c'), './assets/dafeiyu-maid.glb?v=4', true);
 // 两边视角同步：谁在被拖就以谁为准
 let lead = A;
 for (const v of views) v.ctl.addEventListener('start', () => { lead = v; spin = false; const s = [...document.querySelectorAll('#bar button')].pop(); if (s) { s.textContent = '自动转圈：关'; s.classList.remove('on'); } });

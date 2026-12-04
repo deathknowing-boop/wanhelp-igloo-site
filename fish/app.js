@@ -1,7 +1,7 @@
-import { createPond } from './pond.js?v=45';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=18';
+import { createPond } from './pond.js?v=47';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=20';
 import { sfx } from './sfx.js?v=2';
-import { initCards } from './cards.js?v=1';
+import { initCards } from './cards.js?v=2';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
 

@@ -9,20 +9,37 @@ export const RARITY = {
   SSR: { w: 5,  rank: 3, label: 'SSR', color: '#ffc93c', name: '特级稀有' },
   UR:  { w: 1,  rank: 4, label: 'UR',  color: '#ff6ad5', name: '传说' },
 };
+// 系列（卡池）：常驻三个 + 限定两个
+export const SERIES = {
+  day:   { name: '塘边日常',   en: 'POND DAYS',    icon: '🌿' },
+  work:  { name: '打工季',     en: 'PART-TIME',    icon: '🎣' },
+  live:  { name: '夜场演唱会', en: 'NIGHT LIVE',   icon: '🎤' },
+  abyss: { name: '深海宫殿',   en: 'ABYSS PALACE', icon: '🪼', limited: true },
+  star:  { name: '星海传说',   en: 'STAR SEA',     icon: '🐋', limited: true },
+};
+// 属性
+export const ATTR = {
+  sun:   { name: '晴', icon: '☀', c: '#ffb43c' },
+  water: { name: '水', icon: '💧', c: '#3fa9f5' },
+  moon:  { name: '夜', icon: '☾', c: '#8a7dff' },
+  gold:  { name: '财', icon: '◈', c: '#f2c230' },
+  star:  { name: '星', icon: '✦', c: '#ff7ad9' },
+};
+// st = [萌力, 打工, 好运]；sk = 技能名 + 一句卡面描述
 export const CARDS = [
-  { id: 'n1',   r: 'N',   name: '塘边打招呼', line: '「今天也来钓我了吗？」——每天第一个跟你挥手的鱼。' },
-  { id: 'n2',   r: 'N',   name: '码头叉腰',   line: '码头是我罩的。钓鱼先交保护费（一条蚯蚓）。' },
-  { id: 'n3',   r: 'N',   name: '傲娇抱臂',   line: '才、才不是因为想见你才咬钩的！' },
-  { id: 'r1',   r: 'R',   name: '加油打气',   line: '张力条红了就松手！我在水里给你喊加油！' },
-  { id: 'r2',   r: 'R',   name: '被钩吓一跳', line: '咬到一半才发现有钩子，整条鱼弹了起来。' },
-  { id: 'r3',   r: 'R',   name: '就是你了',   line: '指着你说：下一竿，我要钓你。' },
-  { id: 'sr1',  r: 'SR',  name: '抱紧鱼票',   line: '打工一个月的鱼票全在这袋里，谁都别想抢。' },
-  { id: 'sr2',  r: 'SR',  name: '塘边演唱会', line: '收工以后的夜场。全塘的鱼都来听，塘主坐第一排。' },
-  { id: 'ssr1', r: 'SSR', name: '海底宫殿的眨眼', line: '塘底下其实有座宫殿。她眨一下眼，水母就全亮了。' },
-  { id: 'ur1',  r: 'UR',  name: '星海鲸王',   line: '传说中骑着星空巨鲸巡塘的鲸王陛下。敬礼的时候，整片星海都会安静下来。' },
+  { id: 'n1',   no: 1,  r: 'N',   s: 'day',   a: 'sun',   role: '治愈', st: [62, 40, 48],    name: '塘边打招呼', sk: ['早安挥手', '每天第一个跟你挥手的鱼，看到它今天就会顺。'], line: '「今天也来钓我了吗？」' },
+  { id: 'n2',   no: 2,  r: 'N',   s: 'day',   a: 'sun',   role: '守护', st: [50, 58, 42],    name: '码头叉腰',   sk: ['码头罩着', '码头是我罩的，钓鱼先交保护费（一条蚯蚓）。'], line: '「这片水域，归我管。」' },
+  { id: 'n3',   no: 3,  r: 'N',   s: 'day',   a: 'water', role: '傲娇', st: [66, 38, 46],    name: '傲娇抱臂',   sk: ['才不是为了你', '嘴上说不要，鱼钩一下水就第一个游过来。'], line: '「才、才不是因为想见你才咬钩的！」' },
+  { id: 'r1',   no: 4,  r: 'R',   s: 'work',  a: 'water', role: '应援', st: [70, 72, 60],    name: '加油打气',   sk: ['加油喊麦', '张力条红了就松手！它在水里给你喊加油。'], line: '「坚持住！我看好你！」' },
+  { id: 'r2',   no: 5,  r: 'R',   s: 'work',  a: 'water', role: '搞笑', st: [78, 55, 66],    name: '被钩吓一跳', sk: ['弹射起步', '咬到一半才发现有钩子，整条鱼原地弹起。'], line: '「等等这个饲料怎么有线？！」' },
+  { id: 'r3',   no: 6,  r: 'R',   s: 'work',  a: 'sun',   role: '挑战', st: [72, 76, 62],    name: '就是你了',   sk: ['锁定目标', '指着你宣布：下一竿，我要钓你。'], line: '「下一竿，轮到我钓你！」' },
+  { id: 'sr1',  no: 7,  r: 'SR',  s: 'work',  a: 'gold',  role: '招财', st: [82, 90, 98],    name: '抱紧鱼票',   sk: ['鱼票守财奴', '打工一个月的鱼票全在这袋里，谁都别想抢。'], line: '「这些都是我的血汗鱼票！」' },
+  { id: 'sr2',  no: 8,  r: 'SR',  s: 'live',  a: 'moon',  role: '偶像', st: [96, 80, 84],    name: '塘边演唱会', sk: ['安可！', '收工后的夜场，全塘的鱼都来听，塘主坐第一排。'], line: '「下一首，献给今天被钓上来的大家～」' },
+  { id: 'ssr1', no: 9,  r: 'SSR', s: 'abyss', a: 'water', role: '梦幻', st: [118, 96, 110],  name: '海底宫殿的眨眼', sk: ['水母灯海', '塘底下其实有座宫殿。她眨一下眼，水母就全亮了。'], line: '「欢迎光临～这是只有你知道的秘密哦。」' },
+  { id: 'ur1',  no: 10, r: 'UR',  s: 'star',  a: 'star',  role: '王者', st: [135, 128, 140], name: '星海鲸王',   sk: ['星海号令', '骑着星空巨鲸巡塘的鲸王陛下。她敬礼时，整片星海都会安静。'], line: '「以鲸王之名——今夜，全塘放假！」' },
 ];
 const ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];
-const art = c => `./assets/cards/${c.id}.webp`;
+const art = c => `./assets/cards/${c.id}.webp`, ui = n => `./assets/cards/ui/${n}.webp`;
 
 export function initCards({ S, save, toast, onChange }) {
   const F = () => (S().fishing.cards ||= { got: {}, draws: 0, pity: 0, log: [] });
@@ -42,15 +59,28 @@ export function initCards({ S, save, toast, onChange }) {
     save(); onChange && onChange(); return { card: c, isNew, n: C.got[c.id] };
   }
 
-  // 卡面 HTML（抽卡和卡册共用）
+  // 卡面 HTML（抽卡和卡册共用）：GPT 出的卡框和稀有度字标 + CSS 排的系列、属性、编号、数值、技能
+  // n = 拿到的张数，重复的卡算「突破」（最多 4 次）
   function face(c, n = 1, from = '') {
-    const R = RARITY[c.r]; const stars = '★'.repeat(Math.min(5, n)) + '☆'.repeat(Math.max(0, 5 - Math.min(5, n)));
-    return `<div class="tc tc-${c.r.toLowerCase()}" style="--rc:${R.color}">
+    const R = RARITY[c.r], S = SERIES[c.s], A = ATTR[c.a], lb = Math.min(4, Math.max(0, n - 1));
+    const stars = '★'.repeat(R.rank + 1), lab = ['萌力', '打工', '好运'], tot = c.st.reduce((a, b) => a + b, 0);
+    const pips = Array.from({ length: 4 }, (_, i) => `<i class="${i < lb ? 'on' : ''}"></i>`).join('');
+    return `<div class="tc tc-${c.r.toLowerCase()}" style="--rc:${R.color};--ac:${A.c}">
       <div class="tc-art" style="background-image:url(${art(c)})"></div>
       <div class="tc-foil"></div><div class="tc-glit"></div><div class="tc-shine"></div>
-      <div class="tc-frame"></div>
-      <div class="tc-top"><b class="tc-r">${R.label}</b><span class="tc-brand mono">WANHELP · 鱼塘</span></div>
-      <div class="tc-bot"><div class="tc-name">${c.name}</div><div class="tc-stars mono">${stars}</div><div class="tc-line">${c.line}</div>${from ? `<div class="tc-from mono">钓到：${from}</div>` : ''}</div>
+      <div class="tc-plate"></div>
+      <img class="tc-fr" src="${ui('frame_' + c.r.toLowerCase())}" alt="" draggable="false">
+      <div class="tc-rk"><img src="${ui('logo_' + c.r.toLowerCase())}" alt="${R.label}" draggable="false"><span class="tc-st">${stars}</span></div>
+      <div class="tc-at"><b>${A.icon}</b><span>${A.name}</span></div>
+      <div class="tc-no mono">No.${String(c.no).padStart(3, '0')}<small>/${String(CARDS.length).padStart(3, '0')}</small></div>
+      <div class="tc-bot">
+        <div class="tc-ser"><span>${S.icon} ${S.name}</span><em class="mono">${S.en}</em>${S.limited ? '<b>限定</b>' : ''}</div>
+        <div class="tc-name">${c.name}</div>
+        <div class="tc-tags"><span class="tc-role">${c.role}</span><span class="tc-lb" title="突破 ${lb}/4">${pips}</span><span class="tc-tot mono">综合 <b>${tot}</b></span></div>
+        <div class="tc-sts">${c.st.map((v, i) => `<div><span>${lab[i]}</span><i style="--v:${Math.min(100, v / 1.5)}%"></i><b class="mono">${v}</b></div>`).join('')}</div>
+        <div class="tc-sk"><b>技能 · ${c.sk[0]}</b>${c.sk[1]}</div>
+        ${from ? `<div class="tc-from mono">钓到：${from}</div>` : ''}
+      </div>
     </div>`;
   }
   // 鼠标 / 手指移动时卡片倾斜，闪光层跟着走
@@ -69,7 +99,7 @@ export function initCards({ S, save, toast, onChange }) {
     const ov = document.createElement('div'); ov.className = `gacha g-${c.r.toLowerCase()}`; ov.style.setProperty('--rc', R.color);
     ov.innerHTML = `<div class="g-rays"></div><div class="g-burst"></div>
       <div class="g-stage"><div class="g-card"><div class="g-back"><div class="g-emb">🐳</div><div class="mono g-bt">WANHELP<br>大肥鱼卡</div></div><div class="g-front">${face(c, n, from)}</div></div></div>
-      <div class="g-info"><div class="g-tag mono">${isNew ? 'NEW · 新卡入册' : `重复 · 星级 ${Math.min(5, n)}★`}</div><div class="g-rn"><b>${R.label}</b> ${R.name}</div>
+      <div class="g-info"><div class="g-tag mono">${isNew ? 'NEW · 新卡入册' : n <= 5 ? `重复 · 突破 ${n - 1}/4` : '重复 · 已满突破'}</div><div class="g-rn"><b>${R.label}</b> ${R.name} · ${SERIES[c.s].icon} ${SERIES[c.s].name}</div><div class="g-line">${c.line}</div>
         <div class="row"><button class="cta" data-g="ok">收进卡册<span>✓</span></button><button class="ghost mono" data-g="album">看卡册</button></div></div>
       <div class="g-hint mono">点卡片翻开</div>`;
     document.body.appendChild(ov); sfx.charge(rank >= 3 ? 9 : 6);
@@ -89,12 +119,14 @@ export function initCards({ S, save, toast, onChange }) {
   function album(focus) {
     const C = F(); const got = CARDS.filter(c => C.got[c.id]).length;
     const ov = document.createElement('div'); ov.className = 'album';
-    const cells = ORDER.flatMap(r => CARDS.filter(c => c.r === r)).map(c => C.got[c.id]
+    const cell = c => C.got[c.id]
       ? `<button class="al-c" data-id="${c.id}">${face(c, C.got[c.id])}<span class="al-n mono">×${C.got[c.id]}</span></button>`
-      : `<div class="al-c lock" style="--rc:${RARITY[c.r].color}"><div class="al-q">？</div><b class="mono">${c.r}</b></div>`).join('');
+      : `<div class="al-c lock" style="--rc:${RARITY[c.r].color}"><div class="al-q">？</div><b class="mono">${c.r}</b><small class="mono">No.${String(c.no).padStart(3, '0')}</small></div>`;
+    const cells = Object.entries(SERIES).map(([k, S]) => { const cs = CARDS.filter(c => c.s === k), g = cs.filter(c => C.got[c.id]).length;
+      return `<div class="al-sec"><div class="al-sh"><span>${S.icon} ${S.name}</span><em class="mono">${S.en}</em>${S.limited ? '<b>限定</b>' : ''}<i class="mono">${g}/${cs.length}</i></div><div class="al-row">${cs.map(cell).join('')}</div></div>`; }).join('');
     ov.innerHTML = `<div class="al-box"><button class="x al-x">×</button>
       <div class="dt mono">我的家 · 大肥鱼卡册</div><h2>卡册 ${got}/${CARDS.length}</h2>
-      <p class="mono al-sub">钓上大肥鱼 → 选「带回家」抽一张。甩晕了再带回家 SSR/UR 翻倍；完美收线更容易出 SR 以上；钓到塘主保底 SR；10 抽内必出 SSR。<br>已抽 ${C.draws} 次 · 距保底还剩 ${10 - C.pity} 抽 · 重复的卡会升星（最多 5★）</p>
+      <p class="mono al-sub">钓上大肥鱼 → 选「带回家」抽一张。甩晕了再带回家 SSR/UR 翻倍；完美收线更容易出 SR 以上；钓到塘主保底 SR；10 抽内必出 SSR。<br>已抽 ${C.draws} 次 · 距保底还剩 ${10 - C.pity} 抽 · 重复的卡算突破（最多 4 次）</p>
       <div class="al-rates mono">${ORDER.map(r => `<span style="--rc:${RARITY[r].color}"><b>${r}</b> ${(RARITY[r].w)}%</span>`).join('')}</div>
       <div class="al-grid">${cells}</div></div>`;
     document.body.appendChild(ov);
@@ -105,7 +137,7 @@ export function initCards({ S, save, toast, onChange }) {
   }
   function big(c, n) {
     const ov = document.createElement('div'); ov.className = `gacha g-${c.r.toLowerCase()} flip done solo`; ov.style.setProperty('--rc', RARITY[c.r].color);
-    ov.innerHTML = `<div class="g-rays"></div><div class="g-stage"><div class="g-card"><div class="g-front">${face(c, n)}</div></div></div><div class="g-hint mono">移动鼠标 / 手指看闪光 · 点空白处关闭</div>`;
+    ov.innerHTML = `<div class="g-rays"></div><div class="g-stage"><div class="g-card"><div class="g-front">${face(c, n)}</div></div></div><div class="g-info"><div class="g-rn"><b>${RARITY[c.r].label}</b> ${RARITY[c.r].name} · ${SERIES[c.s].icon} ${SERIES[c.s].name}</div><div class="g-line">${c.line}</div></div><div class="g-hint mono">移动鼠标 / 手指看闪光 · 点空白处关闭</div>`;
     document.body.appendChild(ov); tilt(ov.querySelector('.g-front'));
     ov.onclick = e => { if (!e.target.closest('.g-card')) { ov.classList.add('out'); setTimeout(() => ov.remove(), 250); } };
   }

@@ -367,35 +367,59 @@ body.night .gp-b{background:#2a3b44}body.night .gp-b.on{background:#33503a}body.
 
 /* ───── 大肥鱼卡牌：卡面 / 闪卡 / 抽卡演出 / 卡册 ───── */
 .catchcard .cta.home{background:linear-gradient(100deg,#ffd45a,#ff8ad8 55%,#8fd0ff);color:#2a1630}
-.tc{--mx:50%;--my:30%;position:relative;width:100%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#123;transform-style:preserve-3d;
-  transition:transform .25s ease-out;box-shadow:0 0 0 3px var(--rc),0 14px 40px rgba(0,0,0,.35);isolation:isolate}
-.tc-art{position:absolute;inset:0;background-size:cover;background-position:center 30%}
-.tc-frame{position:absolute;inset:6px;border-radius:10px;border:2px solid color-mix(in srgb,var(--rc) 80%,#fff);pointer-events:none;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.tc-top{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;z-index:3}
-.tc-r{font:900 22px/1 system-ui;letter-spacing:.02em;color:#fff;padding:5px 10px;border-radius:8px;background:var(--rc);
-  text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:0 2px 10px rgba(0,0,0,.3)}
-.tc-brand{font-size:9px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6);letter-spacing:.12em}
-.tc-bot{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;z-index:3;color:#fff;
-  background:linear-gradient(transparent,rgba(10,18,30,.55) 30%,rgba(10,18,30,.88))}
-.tc-name{font:800 19px/1.2 system-ui}
-.tc-stars{font-size:11px;color:var(--rc);margin:3px 0 5px;letter-spacing:.1em}
-.tc-line{font-size:11.5px;line-height:1.55;opacity:.9}
-.tc-from{font-size:9.5px;opacity:.65;margin-top:6px}
-.tc-foil,.tc-glit,.tc-shine{position:absolute;inset:0;pointer-events:none;z-index:2}
+/* 卡面按卡宽排版（cqw = 卡宽的 1%），卡册小图和抽卡大图同一套比例 */
+.tc{--mx:50%;--my:30%;container-type:inline-size;position:relative;width:100%;aspect-ratio:2/3;border-radius:4.5cqw;overflow:hidden;background:#0d1a26;transform-style:preserve-3d;
+  transition:transform .25s ease-out;box-shadow:0 14px 40px rgba(0,0,0,.35);isolation:isolate;color:#fff;text-align:left;font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
+.tc-art{position:absolute;inset:2.5cqw;border-radius:3cqw;background-size:cover;background-position:center 28%}
+.tc-fr{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;user-select:none;filter:drop-shadow(0 0 1.2cqw rgba(0,0,0,.35))}
+.tc-plate{position:absolute;left:2.5cqw;right:2.5cqw;bottom:2.5cqw;height:70cqw;z-index:2;border-radius:0 0 3cqw 3cqw;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--rc) 12%,rgba(8,14,28,.72)) 26%,rgba(8,14,28,.93) 62%)}
+.tc-rk{position:absolute;left:6.5cqw;top:6cqw;z-index:4;display:flex;flex-direction:column;align-items:flex-start}
+.tc-rk img{height:15cqw;width:auto;max-width:36cqw;object-fit:contain;filter:drop-shadow(0 .6cqw 1.2cqw rgba(0,0,0,.5))}
+.tc-st{font-size:4.2cqw;line-height:1;letter-spacing:.05em;color:#ffe27a;margin:.6cqw 0 0 1cqw;text-shadow:0 0 1.2cqw rgba(0,0,0,.8),0 .3cqw 0 #a5650b}
+.tc-at{position:absolute;right:7cqw;top:7cqw;z-index:4;width:12cqw;height:12cqw;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--ac) 55%,#fff),var(--ac) 60%,color-mix(in srgb,var(--ac) 60%,#000));
+  box-shadow:0 0 0 .8cqw rgba(255,255,255,.85),0 .8cqw 2cqw rgba(0,0,0,.45)}
+.tc-at b{font-size:5.2cqw;line-height:1;text-shadow:0 .3cqw .6cqw rgba(0,0,0,.35)}.tc-at span{font-size:2.8cqw;font-weight:800;margin-top:.2cqw}
+.tc-no{position:absolute;right:6.5cqw;top:21.5cqw;z-index:4;font-size:3.2cqw;font-weight:700;padding:.5cqw 1.6cqw;border-radius:2cqw;background:rgba(8,14,28,.6);letter-spacing:.04em}
+.tc-no small{opacity:.55;font-size:2.6cqw}
+.tc-bot{position:absolute;left:9.5cqw;right:9.5cqw;bottom:16.5cqw;z-index:4}
+.tc-ser{display:flex;align-items:center;gap:1.5cqw;font-size:3.4cqw;font-weight:700;margin-bottom:1cqw}
+.tc-ser span{padding:.6cqw 2cqw;border-radius:99px;background:color-mix(in srgb,var(--rc) 55%,rgba(0,0,0,.4));box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.35)}
+.tc-ser em{font-style:normal;font-size:2.6cqw;opacity:.6;letter-spacing:.12em}
+.tc-ser b{margin-left:auto;font-size:3cqw;padding:.5cqw 1.8cqw;border-radius:1.5cqw;color:#3a1600;background:linear-gradient(180deg,#fff1a8,#ffb92e);box-shadow:0 0 2cqw rgba(255,200,60,.6)}
+.tc-name{font-size:7.6cqw;font-weight:900;line-height:1.15;letter-spacing:.02em;text-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.6),0 0 .3cqw color-mix(in srgb,var(--rc) 80%,#000)}
+.tc-tags{display:flex;align-items:center;gap:2cqw;margin:1cqw 0 1.4cqw;font-size:3.2cqw}
+.tc-role{padding:.4cqw 1.8cqw;border-radius:1.2cqw;background:var(--ac);color:#1a1020;font-weight:800}
+.tc-lb{display:flex;gap:.9cqw}.tc-lb i{width:2.6cqw;height:2.6cqw;transform:rotate(45deg);border:.35cqw solid rgba(255,255,255,.7);border-radius:.4cqw}
+.tc-lb i.on{background:linear-gradient(135deg,#fff6b0,#ffb92e);border-color:#fff3c0;box-shadow:0 0 1.5cqw #ffcf4a}
+.tc-tot{margin-left:auto;opacity:.85}.tc-tot b{font-size:4.2cqw;color:#ffe27a}
+.tc-sts{display:grid;gap:.5cqw;margin-bottom:1.6cqw}
+.tc-sts div{display:grid;grid-template-columns:9cqw 1fr 7cqw;align-items:center;gap:1.6cqw;font-size:3cqw}
+.tc-sts span{opacity:.75}.tc-sts b{text-align:right;font-size:3.2cqw}
+.tc-sts i{height:1.6cqw;border-radius:1cqw;background:linear-gradient(90deg,var(--rc) var(--v),rgba(255,255,255,.15) var(--v))}
+.tc-sk{font-size:3.1cqw;line-height:1.5;opacity:.92;padding:1.4cqw 2.2cqw;border-radius:2cqw;background:rgba(255,255,255,.08);border-left:.8cqw solid var(--rc)}
+.tc-sk b{display:block;font-size:3.4cqw;color:color-mix(in srgb,var(--rc) 60%,#fff)}
+.tc-from{font-size:2.8cqw;opacity:.6;margin-top:1.2cqw}
+.tc-foil,.tc-glit,.tc-shine{position:absolute;inset:2.5cqw;border-radius:3cqw;pointer-events:none;z-index:2}
 /* 闪光一层只在 SR 以上出现：彩虹渐变 + color-dodge，跟着指针走 */
-.tc-shine{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.45),transparent 45%);mix-blend-mode:soft-light;opacity:.7}
+.tc-shine{inset:0;z-index:5;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.45),transparent 45%);mix-blend-mode:soft-light;opacity:.7}
 .tc-sr .tc-foil,.tc-ssr .tc-foil,.tc-ur .tc-foil{
   background:repeating-linear-gradient(115deg,#ff6ad5 0%,#ffd45a 7%,#7dffb0 14%,#5ab8ff 21%,#b37bff 28%,#ff6ad5 35%);
-  background-size:300% 300%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:.22;animation:foil 6s linear infinite}
-.tc-ssr .tc-foil{opacity:.32}.tc-ur .tc-foil{opacity:.45}
+  background-size:300% 300%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:.18;animation:foil 6s linear infinite}
+.tc-ssr .tc-foil{opacity:.26}.tc-ur .tc-foil{opacity:.38}
 .tc-ssr .tc-glit,.tc-ur .tc-glit{background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 68% 8%,#fff,transparent),
   radial-gradient(1.6px 1.6px at 84% 42%,#fff,transparent),radial-gradient(1.2px 1.2px at 32% 61%,#fff,transparent),radial-gradient(1.5px 1.5px at 52% 33%,#fff,transparent),
   radial-gradient(1.2px 1.2px at 22% 82%,#fff,transparent),radial-gradient(1.4px 1.4px at 76% 72%,#fff,transparent);background-size:90px 120px;mix-blend-mode:screen;animation:glit 1.6s steps(2) infinite}
-.tc-ur{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 70%,transparent),0 18px 50px rgba(0,0,0,.4)}
-.tc-ur .tc-frame{border-image:linear-gradient(var(--a,0deg),#ff6ad5,#ffd45a,#7dffb0,#5ab8ff,#b37bff,#ff6ad5) 1;border-width:3px;animation:urspin 4s linear infinite}
-.tc-ur .tc-r{background:linear-gradient(100deg,#ff6ad5,#ffd45a,#7dffb0,#5ab8ff,#b37bff);background-size:200%;animation:foil 3s linear infinite}
-.tc-ssr .tc-r{background:linear-gradient(180deg,#ffe58a,#e8a300)}
+/* 卡框本身也反光：SSR 金框扫一道光，UR 彩虹框色相流动 */
+.tc-ssr::after,.tc-ur::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);
+  background-size:250% 100%;mix-blend-mode:overlay;animation:sweep 3.2s ease-in-out infinite}
+.tc-ur{box-shadow:0 0 40px color-mix(in srgb,var(--rc) 60%,transparent),0 18px 50px rgba(0,0,0,.4)}
+.tc-ssr{box-shadow:0 0 30px rgba(255,201,60,.45),0 18px 50px rgba(0,0,0,.4)}
+@keyframes sweep{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+/* 卡册小图：只留稀有度、属性、名字 */
+@container (max-width:220px){.tc-sts,.tc-sk,.tc-from,.tc-ser em,.tc-tot,.tc-no small{display:none}.tc-name{font-size:10cqw}.tc-ser{font-size:5cqw}.tc-rk img{height:20cqw}.tc-at{width:15cqw;height:15cqw}.tc-at b{font-size:7cqw}.tc-at span{display:none}
+  .tc-no{font-size:5cqw;top:25cqw}.tc-plate{height:45cqw}.tc-tags{font-size:5cqw}.tc-lb i{width:4cqw;height:4cqw}.tc-st{font-size:6cqw}.tc-ser b{font-size:4.6cqw}}
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes urspin{to{--a:360deg}}
 @keyframes foil{to{background-position:calc(var(--mx) + 300%) var(--my)}}
@@ -413,7 +437,7 @@ body.night .gp-b{background:#2a3b44}body.night .gp-b.on{background:#33503a}body.
 .g-burst{position:absolute;left:50%;top:45%;width:20px;height:20px;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
 .gacha.done .g-burst{animation:burst .7s ease-out}
 @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(80)}}
-.g-stage{perspective:1200px;width:min(300px,70vw);position:relative;z-index:1;animation:gdrop .55s cubic-bezier(.3,1.5,.5,1)}
+.g-stage{perspective:1200px;width:min(340px,78vw,calc(62vh * 2 / 3));position:relative;z-index:1;animation:gdrop .55s cubic-bezier(.3,1.5,.5,1)}
 .g-card{position:relative;width:100%;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
 @keyframes gdrop{from{transform:translateY(-70vh) rotate(-14deg)}}
 .gacha.glow:not(.flip) .g-card{animation:gshake .12s linear infinite}
@@ -435,7 +459,7 @@ body.night .gp-b{background:#2a3b44}body.night .gp-b.on{background:#33503a}body.
 .g-info{position:relative;z-index:1;text-align:center;color:#fff;opacity:0;transform:translateY(10px);transition:.35s .2s}
 .gacha.done .g-info{opacity:1;transform:none}
 .g-tag{font-size:11px;letter-spacing:.15em;color:var(--rc)}
-.g-rn{font-size:15px;margin:4px 0 12px}.g-rn b{font:900 26px/1 system-ui;color:var(--rc);margin-right:6px}
+.g-rn{font-size:15px;margin:4px 0 6px}.g-line{font-size:13px;opacity:.85;margin:0 0 12px;max-width:min(420px,86vw)}.g-rn b{font:900 26px/1 system-ui;color:var(--rc);margin-right:6px}
 .g-info .row{display:flex;gap:10px;justify-content:center}
 .g-info .ghost{color:#fff;border-color:rgba(255,255,255,.4)}
 .g-hint{position:absolute;bottom:22px;color:#fff;opacity:.5;font-size:11px}
@@ -449,12 +473,15 @@ body.night .gp-b{background:#2a3b44}body.night .gp-b.on{background:#33503a}body.
 .al-sub{font-size:11.5px;line-height:1.7;opacity:.7;margin:0 0 10px}
 .al-rates{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-bottom:16px}
 .al-rates span{padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--rc) 22%,#fff)}
-.al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.al-grid{display:grid;gap:22px}
+.al-sh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px dashed rgba(0,0,0,.15)}
+.al-sh span{font-weight:800;font-size:16px}.al-sh em{font-style:normal;font-size:10px;opacity:.5;letter-spacing:.15em}
+.al-sh b{font-size:10px;padding:2px 7px;border-radius:5px;color:#3a1600;background:linear-gradient(180deg,#fff1a8,#ffb92e)}.al-sh i{margin-left:auto;font-style:normal;font-size:12px;opacity:.6}
+.al-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .al-c{position:relative;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s}
 .al-c:hover{transform:translateY(-4px)}
-.al-c .tc-line,.al-c .tc-from{display:none}.al-c .tc-name{font-size:14px}.al-c .tc-r{font-size:15px;padding:3px 7px}.al-c .tc-brand{display:none}
 .al-n{position:absolute;right:8px;top:8px;z-index:4;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:5px;display:none}
 .al-c.lock{aspect-ratio:2/3;border-radius:14px;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   background:repeating-linear-gradient(45deg,#eef2ef 0 8px,#e3e9e5 8px 16px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 60%,#fff)}
-.al-c.lock:hover{transform:none}.al-q{font-size:40px;opacity:.25;font-weight:900}.al-c.lock b{color:color-mix(in srgb,var(--rc) 80%,#333);font-size:12px}
+.al-c.lock:hover{transform:none}.al-q{font-size:40px;opacity:.25;font-weight:900}.al-c.lock small{font-size:10px;opacity:.5}.al-c.lock b{color:color-mix(in srgb,var(--rc) 80%,#333);font-size:12px}
 body.night .al-box{background:#1e2c34;color:#e6efe9}

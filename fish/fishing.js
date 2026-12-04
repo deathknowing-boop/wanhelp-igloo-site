@@ -273,7 +273,9 @@ export function createFishing(pond, ui) {
   function cheer(lines, chance = 1) { const c = ui.companion && ui.companion(); if (c && !c.hooked && !c.sleep && Math.random() < chance) ui.say(c, pick(lines), 1800); }
   function rollCatch(isHot, bait = {}) {
     if (isHot || bait.twice) { const a = rollCatch(false, { ...bait, twice: false }), b = rollCatch(false, { ...bait, twice: false }); const rr = x => x.npc ? 2.5 : x.sp.junk ? 0 : x.sp.rar; return rr(a) >= rr(b) ? a : b; }
-    const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.sleep && !f.held && !f.falling && !f.hooked && !f.home);
+    // 兜底：上一竿没收干净、还挂着 hooked 的大肥鱼放回去，不然它再也钓不到
+    for (const f of pond.fishes) if (f.hooked && f !== npc) release(f);
+    const night = pond.night > 0.5, fishes = pond.fishes.filter(f => f.m3 && !f.egg && !f.visitor && !f.held && !f.falling && !f.hooked && !f.home);
     const mine = fishes.find(f => f.mine), boss = fishes.find(f => f.boss), npcs = fishes.filter(f => !f.mine && !f.boss);
     const r = Math.random();
     if (boss && r < 0.05) return { npc: boss };
@@ -294,7 +296,7 @@ export function createFishing(pond, ui) {
   }
   // 收竿：咬钩窗口内成功，否则吓跑 / 空竿
   function strike() {
-    if (st === 'wait' || st === 'approach') { reelIn('还没鱼咬钩…'); return; }
+    if (st === 'wait' || st === 'approach') { if (npc) { release(npc); npc = null; } reelIn('还没鱼咬钩…'); return; }
     if (st === 'nibble') { sfx.lose(); spook('太早了，鱼被吓跑了'); return; }
     if (st === 'bite') { sfx.hook(); startFight(); return; }
   }
@@ -310,7 +312,7 @@ export function createFishing(pond, ui) {
     $h('fhHelp').textContent = narrow() ? '按住屏幕收线 · 鱼冲的时候松手' : '按住鼠标 / 空格 收线 · 鱼冲的时候松手';
     if (c.sp?.junk) p = 0.45;
     splash(bobPos, 18, 1); addR(bobPos, 2); bob.visible = false; sfx.splash(1); pond.shake(0.5); pond.setZoom(0.86);
-    if (c.npc) { npc = c.npc; npc.hooked = true; npc.thrash = 0.5; pond.setFocus(npc); ui.say(npc, npcLine(npc, 'hooked'), 2500); }
+    if (c.npc) { npc = c.npc; npc.hooked = true; if (npc.sleep) { npc.sleep = false; npc.wokeUntil = Date.now() + 90000; } npc.thrash = 0.5; pond.setFocus(npc); ui.say(npc, npcLine(npc, 'hooked'), 2500); }
     else { prey = buildCatchMesh(c.sp); scene.add(prey); prey.scale.setScalar(catchLen(c) * 0.9); pond.setFocus({ root: { position: fishPos } }); }
   }
   function strength() { const c = catchObj; if (c.npc) return c.npc.boss ? 1.25 : c.npc.mine ? 0.7 : 0.85; if (c.sp.junk) return 0.35; return c.sp.str * (0.75 + 0.5 * c.sizeK); }
@@ -320,7 +322,7 @@ export function createFishing(pond, ui) {
 
   function npcLine(f, k) {
     const L = {
-      hooked: f.boss ? ['谁敢钓塘主？！', '你知道我是谁吗！'] : f.mine ? ['主人你钓我？！', '是我啊！是我！'] : ['咦？我的饲料怎么有线？', '放开我！我还要开工！', '救命——'],
+      hooked: f.boss ? ['谁敢钓塘主？！', '你知道我是谁吗！'] : f.wokeUntil > Date.now() + 85000 && !f.mine ? ['Zzz……啊？！我在睡觉啊！', '半夜钓鱼你有没有良心！'] : f.mine ? ['主人你钓我？！', '是我啊！是我！'] : ['咦？我的饲料怎么有线？', '放开我！我还要开工！', '救命——'],
       landed: f.boss ? ['放我下来！扣你一个月饲料！', '这是对塘主的不尊重！'] : f.mine ? [`${ui.owner()}……你认真的？`, '我以为你爱我……'] : ['放我下来！我要回去打工！', '我不好吃的！真的！', '我上有老下有小……'],
       free: f.boss ? ['哼，这次放你一马。鱼票拿去，别说出去。'] : f.mine ? ['下次钓别的鱼啦！', '吓死我了，要抱抱'] : ['谢谢不吃之恩！鱼票收好～', '回去跟大家讲我被钓了！', '这点鱼票是我今天的工钱……'],
     }; return pick(L[k]);
@@ -391,7 +393,7 @@ export function createFishing(pond, ui) {
         if (bait.wait) catchObj.wait *= bait.wait; if (pond.rain > 0.5) catchObj.wait *= 0.7;
         if (rushT > 0) catchObj.wait *= 0.5;
         if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + (rushT > 0 ? 1.2 : 4)); } } }
-    if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0;
+    if (st === 'wait' && tSt > catchObj.wait) { set('approach'); if (catchObj.npc) { npc = catchObj.npc; npc.hooked = true; npc.thrash = 0; if (npc.sleep) { npc.sleep = false; npc.wokeUntil = Date.now() + 90000; }
       // 离得太远就先挪到浮漂附近的水下（看不见），不用游很久
       const pos = npc.root.position, dx = pos.x - bobPos.x, dz = pos.z - bobPos.z, dd = Math.hypot(dx, dz);
       if (dd > 3.2) { pos.x = bobPos.x + dx / dd * 3; pos.z = bobPos.z + dz / dd * 3; } } }
@@ -662,7 +664,7 @@ export function createFishing(pond, ui) {
   return {
     enter, exit, down, up, move, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
     // 调试 / 测试用
-    _rush() { startRush(); }, _force(k) { forced = k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
+    _roll(h) { return rollCatch(!!h); }, _rush() { startRush(); }, _force(k) { forced = k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
     preview(key, size = 120) { // 给图鉴画缩略图
       const sp = ALL.find(s => s.key === key); return sp;
     },

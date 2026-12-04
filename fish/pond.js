@@ -414,7 +414,7 @@ export function createPond(canvas) {
     main: { url: QS.get('m') === 'v1' ? './assets/dafeiyu.glb' : './assets/dafeiyu-v2.glb', face: 'dafeiyu', chub: true, headC: [-0.017, 0.665, 0.0], headR: 0.2 },
     fluffy: { url: './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.64, 0.02], headR: 0.22 },
     // v17 女仆 Q 版：GPT 按 Q 版素材出三视图 → Tripo H3.5 预览版；脸的线稿、张嘴都保住了，不用再投脸
-    maid: { url: './assets/dafeiyu-maid.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
+    maid: { url: './assets/dafeiyu-maid.glb?v=4', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
   };
   const m3s = {};
   function loadModel(key) {
