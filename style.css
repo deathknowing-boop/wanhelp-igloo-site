@@ -369,3 +369,30 @@ footer.sh-foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:24px;mar
 }
 .sh-how .how,.how-go{margin-left:2.6vw;margin-right:2.6vw}
 #trackers g text{font-size:12.5px}
+
+/* v157：展台流程条、手机展台排版 */
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none;font-size:12.5px}
+.flow li{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;background:rgba(250,252,249,.7);border:1px solid rgba(29,42,35,.1);color:#33403a;text-shadow:none;
+  opacity:0;translate:0 6px;animation:flow-in .5s calc(.5s + var(--k) * .12s) cubic-bezier(.2,.8,.3,1) forwards}
+.flow li i{font-style:normal;display:grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:#17201A;color:#C9F55A;font-size:10.5px}
+.flow li+li::before{content:'';width:0}
+.flow.all li{background:#17201A;color:#eef3ee;border-color:#17201A}
+.flow.all li i{background:#C9F55A;color:#17201A}
+.flow.gig li i{background:#C9F55A;color:#17201A}
+.info.out .flow li{animation:none;opacity:0}
+@keyframes flow-in{to{opacity:1;translate:0 0}}
+@media (max-width:800px){
+  .flow{display:none}
+  .flow.all{display:flex;margin:2px 0 4px;font-size:11.5px;gap:5px}
+  #note{width:90vw;padding:10px 14px 12px;box-sizing:border-box}
+  #note .nidx{font-size:11px;margin-bottom:4px}
+  #note b{font-size:17px;margin-bottom:4px}
+  #note p{font-size:13px;line-height:1.6;min-height:0}
+  .sound{bottom:12px;font-size:12px;opacity:.6}
+  .info h1{font-size:34px;margin-bottom:8px}
+}
+@media (max-width:800px){
+  .flow.all{flex-wrap:nowrap;font-size:10.5px;gap:4px}
+  .flow.all li{padding:4px 8px 4px 4px;gap:4px;white-space:nowrap}
+  .flow.all li i{min-width:17px;height:17px;font-size:9.5px}
+}

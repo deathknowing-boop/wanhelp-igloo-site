@@ -44,6 +44,8 @@ const QUOTE_Q = { sofa: '装一张双人床同一个衣柜', wrench: '换一把�
   aircon: '洗冷气 2 部', spray: '500 呎单位开荒清洁' };
 document.querySelectorAll('[data-app]').forEach(a => { a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; });
 document.querySelectorAll('[data-join]').forEach(a => { a.href = JOIN_URL; a.target = '_blank'; a.rel = 'noopener'; });
+// v157：展台正文下的一单流程，跟开场四步同一套说法；副业展品换成接单方的流程
+const FLOW_HOME = ['发需求', '收报价', '师傅上门', '完工'], FLOW_GIG = ['登记技能', '看需求', '报价接单', '交付'];
 const AZ0 = -0.5;   // 所有解析角整体偏一点，默认停在 3/4 侧视而不是正面
 const NOTES = {
   logo:   [[0, [0, 0.75, 0.35], '一个平台', '维修、安装、清洁、副业接单，\n都在 Wanhelp 一个 App 里。'],
@@ -701,6 +703,9 @@ function renderUI(i) {
     else if (s.cta) { c2.href = './tools/worth/'; c2.textContent = '先测下你的身价 →'; c2.dataset.ev = 'cta2_worth_' + s.key; c2.hidden = false; }
     else c2.hidden = true; }
   car.querySelectorAll('.item').forEach((el, k) => el.classList.toggle('on', k === i));
+  { const gig = !!SLIDES[i].cta, st = gig ? FLOW_GIG : FLOW_HOME, f = $('flow');
+    f.className = 'flow mono' + (gig ? ' gig' : '') + (SLIDES[i].key === 'house' ? ' all' : '');
+    f.innerHTML = st.map((t, k) => `<li style="--k:${k}"><i>${String(k + 1).padStart(2, '0')}</i>${t}</li>`).join(''); }
   $('idx').textContent = String(i + 1).padStart(2, '0');
   const info = document.querySelector('.info');
   info.classList.add('out');
@@ -951,12 +956,13 @@ function drawNote() {
   const fitL = sx0 - gap - W >= 24, fitR = sx1 + gap + W <= rightLimit;
   const left = fitL && (!fitR || x < (sx0 + sx1) / 2);
   const stack = !fitL && !fitR, below = sy1 + 24 + H2 <= innerHeight - 130;   // 左右都放不下（偏方的视口）：卡片改放物体下方，放不下再放上方，不压住物体
-  const bx = stack ? THREE.MathUtils.clamp(sx0, 24, rightLimit - W) : left ? sx0 - gap - W : sx1 + gap;
-  const by = stack ? (below ? sy1 + 24 : Math.max(90, sy0 - 24 - H2)) : THREE.MathUtils.clamp(y - H2 * 0.5, 90, innerHeight - H2 - 130);
+  const phone = innerWidth < 800 && innerHeight > innerWidth;   // 竖屏手机：解析框固定在顶栏下方，不压标题和按钮
+  const bx = phone ? innerWidth * 0.05 : stack ? THREE.MathUtils.clamp(sx0, below ? 24 : 300, rightLimit - W) : left ? sx0 - gap - W : sx1 + gap;
+  const by = phone ? 92 : stack ? (below ? sy1 + 24 : Math.max(90, sy0 - 24 - H2)) : THREE.MathUtils.clamp(y - H2 * 0.5, bx < 340 ? 160 : 90, innerHeight - H2 - 130);   // 左上角有品牌字，贴左时再往下让
   noteEl.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px)`;
   nDot.setAttribute('cx', x.toFixed(1)); nDot.setAttribute('cy', y.toFixed(1));
   nLine.setAttribute('x1', x.toFixed(1)); nLine.setAttribute('y1', y.toFixed(1));
-  nLine.setAttribute('x2', (stack ? bx + 28 : left ? bx + W : bx).toFixed(1)); nLine.setAttribute('y2', (stack ? (below ? by : by + H2) : by + 28).toFixed(1));
+  nLine.setAttribute('x2', (phone ? THREE.MathUtils.clamp(x, bx + 20, bx + W - 20) : stack ? bx + 28 : left ? bx + W : bx).toFixed(1)); nLine.setAttribute('y2', (phone ? by + H2 : stack ? (below ? by : by + H2) : by + 28).toFixed(1));
 }
 let typeTimer2;
 function typeText2(el, txt) {
@@ -1075,7 +1081,7 @@ function tick() {
 }
 
 // 展品连同展台整体上移一截，让台面前缘落在底部导航上方
-function liftView() { const xo = innerWidth < 800 ? 0 : THREE.MathUtils.clamp((1700 - innerWidth) * 0.28, 0, innerWidth / innerHeight < 1.5 ? 150 : 80); camera.setViewOffset(innerWidth, innerHeight, xo, innerHeight * 0.09, innerWidth, innerHeight); }   // 视口偏窄时展品整体左移，不贴进右侧正文
+function liftView() { const xo = innerWidth < 800 ? 0 : THREE.MathUtils.clamp((1700 - innerWidth) * 0.28, 0, innerWidth / innerHeight < 1.5 ? 150 : 80); camera.setViewOffset(innerWidth, innerHeight, xo, innerHeight * (innerWidth < 800 && innerHeight > innerWidth ? 0.115 : 0.09), innerWidth, innerHeight); }   // 视口偏窄时展品整体左移，不贴进右侧正文
 liftView(); camera.updateProjectionMatrix();
 let lastSz = '';
 addEventListener('resize', () => {
