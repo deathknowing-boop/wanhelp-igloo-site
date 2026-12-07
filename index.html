@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wanhelp · 香港家居服务</title>
 <link rel="stylesheet" href="./style.css?v=69">
-<script type="importmap">
-{ "imports": {
-  "three": "./vendor/three/three.module.js",
-  "three/addons/": "./vendor/three/addons/"
-} }
-</script>
+<link rel="modulepreload" href="./dist/main.js?v=62a0eaa9">
+<link rel="modulepreload" href="./dist/chunk-CCEBK562.js">
+<link rel="modulepreload" href="./dist/chunk-NTVR62BI.js">
+<link rel="modulepreload" href="./dist/chunk-VPREKYHX.js">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff7a1a%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22%23111%22 font-family=%22Arial%22 font-weight=%22bold%22%3EW%3C/text%3E%3C/svg%3E">
 </head>
 <body class="mode-hero">
 <canvas id="gl"></canvas>
@@ -21,6 +20,15 @@
   <div class="ld-bar"><i></i></div>
   <div class="ld-num mono">000</div>
 </div>
+<script>
+// 进度条：脚本下载、解析期间按时间往 90% 逼近；main.js 第一帧画出后调 __ld() 收尾到 100
+(function () {
+  var bar = document.querySelector('.ld-bar i'), num = document.querySelector('.ld-num'), t0 = performance.now(), done = false;
+  function set(p) { bar.style.width = p + '%'; num.textContent = String(Math.floor(p)).padStart(3, '0'); }
+  (function f() { if (done) return; set(90 * (1 - Math.exp(-(performance.now() - t0) / 900))); requestAnimationFrame(f); })();
+  window.__ld = function () { done = true; set(100); };
+})();
+</script>
 
 <!-- 界面层 -->
 <svg id="trackers"></svg>
@@ -113,6 +121,6 @@
 
 <script src="./courses/data.js?v=1"></script>
 <script src="./hooks.js?v=1"></script>
-<script type="module" src="./main.js?v=155"></script>
+<script type="module" src="./dist/main.js?v=62a0eaa9"></script>
 </body>
 </html>
