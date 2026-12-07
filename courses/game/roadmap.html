@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练打卡清单｜一句话做个能玩的网页小游戏</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #fff; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="3" fill="#F07B1D"/><rect x="5" y="15" width="14" height="5" rx="2.5" fill="#FFFFFF"/></svg></span>
+        <span>一句话做个能玩的网页小游戏</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练打卡清单</h1>
+      <p>每节做完一项就勾一项。7 节全勾完，你就有一个发出去了的游戏和一套宣传包。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 最小能玩版</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样跑通《接星星》</b><span>复制第 06 页提示词，双击打开能玩完一局</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-slots"><div><b>写好自己的 5 个槽</b><span>操作、得分、输、4 个画面、完成标准</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-check"><div><b>60 秒验收 5 步全过</b><span>打开、会涨分、会结束、重开清零、手机和断网都能玩</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-friend"><div><b>发给一个朋友玩</b><span>不解释，看他会不会自己点第二次「再来一局」</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 手感三件套</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-backup"><div><b>把第一版另存一份</b><span>改坏了能回来</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-feel"><div><b>跟手、有回响、输得明白各有一处</b><span>能指出画面上是哪一处</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-tune"><div><b>手感数值都收进 TUNE</b><span>文件最上面，每行有中文注释</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-table"><div><b>调参表填满 3 行</b><span>每行只改一个数，玩 3 局再下结论</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 难度曲线和关卡</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l3-knobs"><div><b>列出你游戏的难度旋钮</b><span>速度、间隔、耐心、复杂度……哪些数能让它变难</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-curve"><div><b>填一张 3 段难度曲线表</b><span>前段、中段、后段各自的旋钮值</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-random"><div><b>随手乱玩测一次时长</b><span>乱玩也能一直赢，说明太简单</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 存档和收集</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l4-save"><div><b>最高分和收集进度刷新不丢</b><span>关掉浏览器再开也还在；存档写坏不白屏，无痕窗口也能玩</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l4-goal"><div><b>加一个看得见的下一目标</b><span>图鉴、成就或「还差几分破纪录」</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 统一画风和代码音效</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l5-style"><div><b>定一套写下来的画风规则</b><span>代码画的写进 STYLE 和色板；用 AI 生图的，固定前缀存成一行字</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-local"><div><b>素材全部放进本地</b><span>断网刷新，图一张不缺</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-sound"><div><b>音效默认静音，有开关</b><span>开关状态会被记住</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 试玩和修复</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l6-watch"><div><b>做一次试玩，填试玩记录</b><span>没玩过的人只看不说，或者让新开的 AI 对话只看同一局的截图</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l6-fix"><div><b>按记录改掉排在前面的问题</b><span>前 3 条里至少改掉 2 条，改完用同样的方法再测一轮</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 结业：上线、宣传包、复盘</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l7-link"><div><b>拿到一个公开链接</b><span>别人的手机、流量网络各打开一次，能玩到结算</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-pack"><div><b>宣传包备齐</b><span>3 张截图、一段 15 秒录屏、一句话介绍</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-review"><div><b>一周后填复盘表</b><span>9 格都填，看不到的写「看不到」，最后一格写成下一版的提示词</span></div></label>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话做个能玩的网页小游戏</strong> · 跟练打卡清单</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

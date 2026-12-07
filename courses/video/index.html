@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一句话，复刻一条爆款视频｜拆解 · 反推 · 复刻 · 创新</title>
+  <style>
+    :root {
+      --bg: #FDF8F2;
+      --bg-soft: #F7EFE5;
+      --surface: #FFFFFF;
+      --surface-tint: #FBF5EC;
+      --green: #163A2C;
+      --green-mid: #235340;
+      --green-soft: #E6EFE9;
+      --cinema: #0F231B;
+      --cinema-card: #163026;
+      --cinema-border: rgba(253, 248, 242, 0.12);
+      --coral: #E85D35;
+      --coral-hover: #D44D26;
+      --coral-soft: #FCECE5;
+      --ink: #1C2E26;
+      --ink-muted: #52665D;
+      --ink-light: #788A82;
+      --border: rgba(22, 58, 44, 0.10);
+      --border-strong: rgba(22, 58, 44, 0.18);
+      --shadow-sm: 0 4px 16px rgba(22, 58, 44, 0.05);
+      --shadow-md: 0 12px 34px rgba(22, 58, 44, 0.08);
+      --shadow-lg: 0 22px 54px rgba(22, 58, 44, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(253, 248, 242, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--green);
+      font-size: 16.5px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a {
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--green);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #FFFFFF;
+      padding: 13px 26px;
+      font-size: 15px;
+      box-shadow: 0 10px 24px rgba(232, 93, 53, 0.26);
+    }
+
+    .btn-primary:hover {
+      background: var(--coral-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(232, 93, 53, 0.34);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--green);
+      border-color: var(--border-strong);
+      padding: 13px 24px;
+      font-size: 15px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--green-soft);
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 9px 18px;
+      font-size: 13.5px;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.35);
+      padding: 13px 24px;
+      font-size: 15px;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 60px 0 84px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(232, 93, 53, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(22, 58, 44, 0.07) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 54px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 4.8vw, 54px);
+      line-height: 1.15;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 .accent {
+      color: var(--coral);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero h1 .accent::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 8px;
+      background: rgba(232, 93, 53, 0.18);
+      border-radius: 6px;
+      z-index: -1;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(16.5px, 1.9vw, 19.5px);
+      font-weight: 700;
+      color: var(--green-mid);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .hero-lead {
+      font-size: 18px;
+      line-height: 1.78;
+      color: var(--ink-muted);
+      max-width: 550px;
+      margin-bottom: 30px;
+      padding-left: 16px;
+      border-left: 4px solid var(--coral);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-item strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 2px;
+    }
+
+    .meta-item span {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .cover-frame {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .cover-frame img {
+      width: 100%;
+      border-radius: 20px;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+    }
+
+    /* 浮动标签放在封面底部的空暗角和底缘，绝不遮挡封面上半部的标题文字 */
+    .floating-pill {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      border-radius: 16px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .floating-pill.bottom-left {
+      bottom: 26px;
+      left: -24px;
+    }
+
+    .floating-pill.bottom-right {
+      bottom: -18px;
+      right: -16px;
+    }
+
+    .pill-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .pill-badge.green { background: var(--green-soft); color: var(--green); }
+    .pill-badge.coral { background: var(--coral-soft); color: var(--coral); }
+
+    /* Sections */
+    section {
+      padding: 84px 0;
+    }
+
+    section.alt {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    section.cinema {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(232, 93, 53, 0.14), transparent 40%),
+        radial-gradient(circle at 86% 84%, rgba(56, 130, 96, 0.16), transparent 44%),
+        var(--cinema);
+      color: #FDF8F2;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--coral);
+      background: var(--coral-soft);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    section.cinema .section-tag {
+      background: rgba(232, 93, 53, 0.22);
+      color: #FFB093;
+    }
+
+    .section-head h2 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    section.cinema .section-head h2 {
+      color: #FFFFFF;
+    }
+
+    .section-head p {
+      font-size: 16.5px;
+      color: var(--ink-muted);
+    }
+
+    section.cinema .section-head p {
+      color: rgba(253, 248, 242, 0.78);
+    }
+
+    /* Four-Step Method Visualization */
+    .method-arch {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 26px;
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 2.6fr 0.95fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .arch-bookend {
+      background: var(--surface-tint);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .arch-bookend:hover,
+    .arch-bookend.active {
+      border-style: solid;
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .arch-bookend .ab-tag {
+      display: inline-block;
+      margin: 0 auto 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .arch-bookend strong {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .arch-bookend span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .arch-core {
+      background: linear-gradient(135deg, #163A2C 0%, #1F4D3B 100%);
+      border-radius: 22px;
+      padding: 18px 20px 20px;
+      color: #FFFFFF;
+      position: relative;
+    }
+
+    .arch-core-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .arch-core-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #FFB093;
+    }
+
+    .arch-core-sub {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .four-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fs-box {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 13px 12px;
+      text-align: left;
+      color: #FFFFFF;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .fs-box:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .fs-box.active {
+      background: var(--coral);
+      border-color: var(--coral);
+      box-shadow: 0 8px 20px rgba(232, 93, 53, 0.35);
+    }
+
+    .fs-step-num {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .fs-box strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+
+    .fs-box small {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Interactive 7-step switcher */
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .pipe-node {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .pipe-node:hover {
+      border-color: var(--coral);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pipe-node.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-md);
+    }
+
+    .pipe-node .p-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+
+    .pipe-node.active .p-tag {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .pipe-node .p-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .pipe-node .p-out {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .pipe-node.active .p-out {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .pipe-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .pipe-visual {
+      background: #101714;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .pipe-visual img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .pipe-info .pi-kicker {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+
+    .pipe-info h3 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .pipe-info .pi-desc {
+      font-size: 15px;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .pi-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pi-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .pi-chip strong {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-light);
+      margin-bottom: 2px;
+    }
+
+    .pi-quote {
+      background: var(--surface-tint);
+      border-left: 4px solid var(--coral);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    /* Real Cases (Cinema Dark Section) */
+    .case-specs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .spec-pill {
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--cinema-border);
+      font-size: 13px;
+      color: rgba(253, 248, 242, 0.88);
+    }
+
+    .spec-pill strong {
+      color: #FFB093;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .case-card {
+      background: var(--cinema-card);
+      border: 1px solid var(--cinema-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+    }
+
+    .case-card.featured {
+      border-color: rgba(232, 93, 53, 0.55);
+    }
+
+    .case-video-wrap {
+      position: relative;
+      background: #08120E;
+      padding: 14px 14px 0;
+    }
+
+    .case-video-box {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000000;
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      margin: 0 auto;
+    }
+
+    .case-video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .case-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .case-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .case-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(232, 93, 53, 0.22);
+      color: #FFB093;
+    }
+
+    .case-badge.green {
+      background: rgba(140, 196, 168, 0.18);
+      color: #A7DFC2;
+    }
+
+    .case-badge.warn {
+      background: rgba(255, 200, 110, 0.18);
+      color: #FFD58C;
+    }
+
+    .case-body h3 {
+      font-size: 21px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.3;
+    }
+
+    .case-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cm-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--cinema-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .cm-item strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .cm-item span {
+      font-size: 11.5px;
+      color: rgba(253, 248, 242, 0.65);
+    }
+
+    .case-block {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: rgba(253, 248, 242, 0.86);
+    }
+
+    .case-block strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .case-block.like strong { color: #9DE0BE; }
+    .case-block.gap strong { color: #FFB093; }
+    .case-block.next strong { color: #FFE0A3; }
+
+    .case-sheets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .sheet-btn {
+      background: rgba(255, 255, 255, 0.09);
+      color: #FDF8F2;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sheet-btn:hover {
+      background: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .cinema-note {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(253, 248, 242, 0.65);
+    }
+
+    /* Deliverables */
+    .deliverables-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .deliverable-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .d-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .deliverable-card:nth-child(even) .d-num {
+      background: var(--coral);
+    }
+
+    .deliverable-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.35;
+    }
+
+    .deliverable-card p {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .d-tag {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green-mid);
+    }
+
+    /* Syllabus Section */
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .lesson-card.featured {
+      border: 2px solid var(--coral);
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF7F2 100%);
+    }
+
+    .lesson-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .lesson-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-num {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .lesson-card.featured .badge-num {
+      background: var(--coral);
+    }
+
+    .badge-step {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge-duration {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      font-weight: 600;
+    }
+
+    .lesson-title {
+      font-size: 19.5px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .lesson-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.35fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .lm-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .lm-box strong {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-light);
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+
+    .lesson-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .lesson-quote {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--coral);
+    }
+
+    .lesson-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--coral);
+      transition: background-color 0.2s ease;
+    }
+
+    .lesson-link:hover {
+      background: var(--coral-hover);
+    }
+
+    .lesson-link.green {
+      background: var(--green);
+    }
+
+    .lesson-link.green:hover {
+      background: var(--green-mid);
+    }
+
+    .lesson-status {
+      font-size: 12.5px;
+      color: var(--ink-light);
+      font-weight: 600;
+    }
+
+    /* Audience Fit */
+    .fit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .fit-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 32px 30px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fit-card.yes {
+      border-top: 5px solid var(--green);
+    }
+
+    .fit-card.no {
+      border-top: 5px solid #B6ABA0;
+      background: #FAF6F0;
+    }
+
+    .fit-card h3 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fit-card.no h3 {
+      color: #5C554D;
+    }
+
+    .fit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .fit-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .fit-card.yes .fit-icon {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .fit-card.no .fit-icon {
+      background: #E9E2D9;
+      color: #6B6258;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item.open {
+      border-color: var(--green);
+    }
+
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 22px 24px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    .faq-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 24px 22px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.8;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    .faq-a p + p {
+      margin-top: 10px;
+    }
+
+    /* Final CTA */
+    .cta-banner {
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: 32px;
+      padding: 56px 44px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .cta-banner::before,
+    .cta-banner::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .cta-banner::before {
+      width: 340px;
+      height: 340px;
+      background: rgba(232, 93, 53, 0.18);
+      top: -120px;
+      right: -80px;
+    }
+
+    .cta-banner::after {
+      width: 260px;
+      height: 260px;
+      background: rgba(255, 255, 255, 0.06);
+      bottom: -110px;
+      left: -60px;
+    }
+
+    .cta-banner h2 {
+      position: relative;
+      font-size: clamp(26px, 3.4vw, 38px);
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .cta-banner p {
+      position: relative;
+      font-size: 16.5px;
+      color: rgba(255, 255, 255, 0.84);
+      max-width: 620px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-actions {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(9, 22, 16, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lb-box {
+      max-width: 1080px;
+      width: 100%;
+      background: #142B22;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+    }
+
+    .lb-head strong {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .lb-close {
+      background: var(--coral);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .lb-img-wrap {
+      max-height: 76vh;
+      overflow: auto;
+      border-radius: 14px;
+      background: #08120E;
+    }
+
+    .lb-img-wrap img {
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0 56px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-light);
+    }
+
+    footer p + p {
+      margin-top: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .arch-grid,
+      .pipe-stage,
+      .cases-grid,
+      .fit-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-visual {
+        max-width: 440px;
+        margin: 0 auto;
+      }
+      .floating-pill.bottom-left { left: 10px; bottom: 20px; }
+      .floating-pill.bottom-right { right: 10px; bottom: -14px; }
+      .four-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pipeline-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .deliverables-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lesson-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .hero {
+        padding: 40px 0 60px;
+      }
+      section {
+        padding: 60px 0;
+      }
+      .hero-meta,
+      .pi-meta,
+      .deliverables-grid,
+      .pipeline-track {
+        grid-template-columns: 1fr;
+      }
+      .cta-banner {
+        padding: 40px 24px;
+        border-radius: 24px;
+      }
+      .floating-pill {
+        display: none;
+      }
+    }
+
+    /* ===== v2 升级（2026-11-26）：交付承诺、先玩成品、每节交付、资料包、我们自己做过的 ===== */
+    .v2-promise {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      max-width: 560px;
+      margin: -6px 0 22px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--coral);
+      border-left-width: 6px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .v2-promise-icon {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--coral);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+    .v2-promise strong {
+      display: block;
+      font-size: clamp(17px, 1.9vw, 20px);
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.45;
+    }
+    .v2-promise span.v2-promise-sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .v2-origin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
+      margin: 0 0 24px;
+      padding: 8px 16px 8px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--green);
+      box-shadow: var(--shadow-sm);
+    }
+    .v2-origin-chip img {
+      width: 74px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .v2-origin-chip em {
+      font-style: normal;
+      color: var(--coral);
+      white-space: nowrap;
+    }
+
+    /* 先玩成品 */
+    .v2-demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .v2-demo-card {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .v2-demo-card img {
+      width: 100%;
+      height: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .v2-demo-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      padding: 4px 4px 4px 0;
+    }
+    .v2-pill {
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .v2-pill.coral {
+      color: var(--coral);
+      background: var(--coral-soft);
+    }
+    .v2-demo-body h3 {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.35;
+    }
+    .v2-demo-body p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+    .v2-demo-body .btn {
+      margin-top: auto;
+      align-self: flex-start;
+    }
+    .v2-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+
+    /* 每节交出什么 */
+    .v2-steps {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .v2-step {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 18px;
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      align-items: baseline;
+    }
+    .v2-step:first-child {
+      border-top: 0;
+    }
+    .v2-step-num {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--coral);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .v2-step-num small {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-light);
+    }
+    .v2-step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-light);
+      margin-bottom: 2px;
+    }
+    .v2-step-out {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.6;
+    }
+    .v2-roadmap-cta {
+      max-width: 920px;
+      margin: 22px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px 22px;
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+    }
+    .v2-roadmap-cta p {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.86);
+      flex: 1 1 320px;
+    }
+    .v2-roadmap-cta p strong {
+      color: #FFFFFF;
+      font-size: 16px;
+    }
+
+    /* 资料包 */
+    .v2-kit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      list-style: none;
+    }
+    .v2-kit-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .v2-kit-item strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+    .v2-kit-item strong::before {
+      content: "";
+      flex-shrink: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--coral);
+    }
+    .v2-kit-item span {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    /* 我们自己做过的 */
+    .v2-self {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+    .v2-self h3 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .v2-self > div > p {
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.8;
+    }
+    .v2-flow {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .v2-flow-item {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 12px;
+      align-items: baseline;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    .v2-flow-item b {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--coral);
+    }
+    .v2-self-imgs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .v2-self-imgs figure {
+      margin: 0;
+      text-align: center;
+    }
+    .v2-self-imgs img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .v2-self-imgs figcaption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+    .v2-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .v2-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .v2-table th,
+    .v2-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .v2-table thead th {
+      border-top: 0;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .v2-table td.num {
+      white-space: nowrap;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .v2-table td strong {
+      color: var(--green);
+    }
+
+    @media (max-width: 980px) {
+      .v2-demo-grid,
+      .v2-self {
+        grid-template-columns: 1fr;
+      }
+      .v2-kit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 620px) {
+      .v2-promise {
+        margin-top: -4px;
+        padding: 12px 14px;
+      }
+      .v2-demo-card {
+        grid-template-columns: 108px minmax(0, 1fr);
+        gap: 14px;
+        padding: 12px;
+      }
+      .v2-demo-card img {
+        max-height: 234px;
+      }
+      .v2-demo-body h3 {
+        font-size: 18px;
+      }
+      .v2-demo-body p {
+        font-size: 13.5px;
+      }
+      .v2-step {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 14px 16px;
+      }
+      .v2-step-num small {
+        display: inline;
+        margin-left: 6px;
+      }
+      .v2-kit-grid {
+        grid-template-columns: 1fr;
+      }
+      .v2-self {
+        padding: 18px;
+      }
+      .v2-flow-item {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+      .v2-table-wrap {
+        overflow: visible;
+      }
+      .v2-table,
+      .v2-table tbody,
+      .v2-table tr,
+      .v2-table td {
+        display: block;
+      }
+      .v2-table {
+        font-size: 13.5px;
+      }
+      .v2-table thead {
+        display: none;
+      }
+      .v2-table tr {
+        padding: 14px 16px;
+        border-top: 1px solid var(--border);
+      }
+      .v2-table tbody tr:first-child {
+        border-top: 0;
+      }
+      .v2-table td {
+        border: 0;
+        padding: 2px 0;
+      }
+      .v2-table td.num {
+        display: inline-block;
+        margin-right: 14px;
+      }
+      .v2-table td.num::before {
+        content: attr(data-label) " ";
+        font-weight: 600;
+        color: var(--ink-light);
+      }
+      .v2-table td:first-child {
+        font-size: 15.5px;
+        margin-bottom: 4px;
+      }
+      .v2-table td:last-child {
+        margin-top: 6px;
+      }
+    }
+
+    /* v2：视频课首屏成片 + 宣传片位 */
+    .v2-reel {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .v2-reel-video {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #000000;
+      aspect-ratio: 9 / 16;
+      box-shadow: var(--shadow-lg);
+      border: 6px solid var(--surface);
+    }
+    .v2-reel-video video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .v2-reel-tag {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      background: rgba(15, 35, 27, 0.78);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .v2-reel-copy h2 {
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.3;
+      margin: 10px 0 12px;
+    }
+    .v2-reel-copy > p {
+      font-size: 15.5px;
+      color: var(--ink-muted);
+      line-height: 1.8;
+    }
+    .v2-reel-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .v2-reel-metrics div {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .v2-reel-metrics strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--coral);
+    }
+    .v2-reel-metrics span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .v2-promo {
+      margin-top: 22px;
+    }
+    .v2-promo[hidden] {
+      display: none;
+    }
+    .v2-promo-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    .v2-promo video {
+      display: block;
+      aspect-ratio: 9 / 16;
+      height: min(70vh, 520px);
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      background: #000000;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 980px) {
+      .v2-reel {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+      .v2-reel-video {
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+      }
+    }
+    @media (max-width: 620px) {
+      .v2-reel-video {
+        max-width: 260px;
+      }
+      .v2-reel-metrics strong {
+        font-size: 17px;
+      }
+    }
+
+    /* v3：首屏手机竖屏框放宣传片 */
+    .v3-phone-wrap {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .v3-phone {
+      width: min(100%, 300px);
+      aspect-ratio: 9 / 16;
+      max-height: 560px;
+      padding: 8px;
+      background: #0F231B;
+      border-radius: 34px;
+      box-shadow: var(--shadow-lg);
+    }
+    .v3-phone video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 27px;
+      background: #000000;
+    }
+    .v3-phone-cap {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+    .v3-dir-m { display: none; }
+    @media (max-width: 980px) {
+      .v3-dir-d { display: none; }
+      .v3-dir-m { display: inline; }
+    }
+    @media (max-width: 620px) {
+      .v3-phone { width: min(100%, 250px); border-radius: 30px; }
+      .v3-phone video { border-radius: 23px; }
+    }
+    /* r3: 不保证结果 + 实测记录（做法 17） */
+    .r3-honest {
+      max-width: 560px;
+      margin: -10px 0 20px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-muted, #52665D);
+    }
+    .r3-honest b { color: var(--ink, #1C2E26); font-weight: 800; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="3.5" stroke="#FDF8F2" stroke-width="2.1"/>
+            <path d="M10 9.2v5.6l5-2.8-5-2.8Z" fill="#E85D35"/>
+          </svg>
+        </span>
+        <span>一句话，复刻一条爆款视频</span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#method">四步法全链路</a>
+        <a href="#cases">真实复刻案例</a>
+        <a href="#syllabus">课程目录</a>
+        <a href="#audience">适合谁</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a href="lesson01.html" class="btn btn-primary btn-sm">第 1 节免费观看</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>AI 实战系列课 · 第二门｜第 1、2 节免费试看</span>
+          </div>
+          <h1>一句话，<br><span class="accent">复刻一条爆款视频</span></h1>
+          <p class="hero-subtitle">拆解、反推、复刻、创新，用 GitHub 高星开源工具一条变十条</p>
+          <p class="v2-promise">
+            <span class="v2-promise-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <span><strong>学完交出一条你自己的成片，并说清这条结构为什么能让人看完。</strong><span class="v2-promise-sub">拆出别人的结构，换成你的主角重拍；钩子在哪一秒、每一镜起什么作用，拆解表上一格一格写着。</span></span>
+          </p>
+          <p class="r3-honest"><b>不保证涨粉或收入。</b>我们的实测记录：《天阙 · 一灯》26 秒 6 镜，用了 180 积分，零重试一次过（即梦 Seedance 2.0 mini 首尾帧模式只放首帧，720P 9:16，积分以平台当前规则为准）。</p>
+          <p class="hero-lead"><span class="v3-dir-d">右边</span><span class="v3-dir-m">下面</span>这条片的画面全是 AI 生成的，一个镜头都没拍。片里的《天阙 · 一灯》借的是一条爆款的结构：先定首帧图，再逐镜生成。</p>
+          <div class="hero-actions">
+            <a href="lesson01.html" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+              <span>第 1 节免费观看</span>
+            </a>
+            <a href="lesson02.html" class="btn btn-secondary">免费看第 2 节：自动拆解</a>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-item">
+              <strong>7 节实战课</strong>
+              <span>每节 8–12 分钟，第 1、2 节免费</span>
+            </div>
+            <div class="meta-item">
+              <strong>零剪辑零代码</strong>
+              <span>开源工具 + AI 提示词跑通全链路</span>
+            </div>
+            <div class="meta-item">
+              <strong>4 项结业成果</strong>
+              <span>成片 + 10 变体 + Agent 技能 + 报价单</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="v3-phone-wrap">
+            <div class="v3-phone">
+              <video src="promo/promo30.mp4" poster="promo/promo30_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="课程宣传片，AI 生成，静音循环播放"></video>
+            </div>
+            <figcaption class="v3-phone-cap">这是我们用这套方法做的 · AI 生成</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- v2: 天阙成片（自动静音循环）；v3 起宣传片移到首屏 -->
+    <section id="reel" style="padding-top: 8px;">
+      <div class="container">
+        <div class="v2-reel">
+          <div class="v2-reel-video">
+            <video src="assets/case_tianque.mp4" poster="assets/poster_tianque.jpg" autoplay muted loop playsinline preload="auto" aria-label="《天阙 · 一灯》成片，静音循环播放"></video>
+            <span class="v2-reel-tag">静音循环 · 我们的成片</span>
+          </div>
+          <div class="v2-reel-copy">
+            <span class="section-tag">MADE WITH THIS METHOD</span>
+            <h2>这是我们用这套方法做的</h2>
+            <p>《天阙 · 一灯》：先把一条公开爆款拆成逐镜头的结构表，再反推提示词、换上原创主角重新生成。镜头语言和节奏照着学，画面全部是新的。</p>
+            <div class="v2-reel-metrics">
+              <div><strong>26 秒</strong><span>成片时长</span></div>
+              <div><strong>6 镜头</strong><span>零重试一次过</span></div>
+              <div><strong>180 积分</strong><span>实测总耗*</span></div>
+            </div>
+            <a href="#cases" class="btn btn-secondary btn-sm">看三条成片的积分和差距 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Four-Step Method Visualization -->
+    <section id="method" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">FOUR-STEP PIPELINE</span>
+          <h2>从「一键成片」到「一句话复刻」的四步法全链路</h2>
+          <p>先用第 1 节看清为什么素材拼接出不了爆款，再用核心四步法（拆解 → 反推 → 复刻包装 → 创新）把一条结构变出十条，最后用第 7 节交给编程 Agent 自动跑完。</p>
+        </div>
+
+        <!-- Macro Architecture Bar -->
+        <div class="method-arch">
+          <div class="arch-grid">
+            <button type="button" class="arch-bookend active" data-step="0">
+              <span class="ab-tag">起点 · 第 1 节（免费）</span>
+              <strong>一键成片</strong>
+              <span>跑通脚本、素材、配音、字幕、合成五环节，看清素材拼接的天花板</span>
+            </button>
+
+            <div class="arch-core">
+              <div class="arch-core-head">
+                <span class="arch-core-title">核心四步法（第 2–6 节）</span>
+                <span class="arch-core-sub">火的是结构，不是某个画面 · 点击任意一步查看详情</span>
+              </div>
+              <div class="four-steps">
+                <button type="button" class="fs-box" data-step="1">
+                  <span class="fs-step-num">STEP 01 · 第 2 节</span>
+                  <strong>拆解</strong>
+                  <small>切镜头、转台词、吐出逐镜头拆解表</small>
+                </button>
+                <button type="button" class="fs-box" data-step="2">
+                  <span class="fs-step-num">STEP 02 · 第 3 节</span>
+                  <strong>反推</strong>
+                  <small>画面、运动、时长三句式反推提示词</small>
+                </button>
+                <button type="button" class="fs-box" data-step="3">
+                  <span class="fs-step-num">STEP 03 · 第 4–5 节</span>
+                  <strong>复刻 + 包装</strong>
+                  <small>先定首帧图再动起来，配音字幕卡点</small>
+                </button>
+                <button type="button" class="fs-box" data-step="5">
+                  <span class="fs-step-num">STEP 04 · 第 6 节</span>
+                  <strong>创新</strong>
+                  <small>主体/场景/风格变量矩阵，一条变十条</small>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="arch-bookend" data-step="6">
+              <span class="ab-tag">终点 · 第 7 节</span>
+              <strong>自动化</strong>
+              <span>把四步写成 Agent 技能，一句「照这条做三版」自动跑完</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7-Lesson Interactive Selector -->
+        <div class="pipeline-track" role="tablist" aria-label="七节课完整链路">
+          <button class="pipe-node active" type="button" data-idx="0" role="tab" aria-selected="true">
+            <span class="p-tag">第 1 节 · 免费</span>
+            <span class="p-name">一键成片</span>
+            <span class="p-out">带配音字幕的竖屏片</span>
+          </button>
+          <button class="pipe-node" type="button" data-idx="1" role="tab" aria-selected="false">
+            <span class="p-tag">第 2 节 · 免费</span>
+            <span class="p-name">拆解结构</span>
+            <span class="p-out">逐镜头拆解表</span>
+          </button>
+          <button class="pipe-node" type="button" data-idx="2" role="tab" aria-selected="false">
+            <span class="p-tag">第 3 节 · 反推</span>
+            <span class="p-name">反推提示词</span>
+            <span class="p-out">分镜提示词包</span>
+          </button>
+          <button class="pipe-node" type="button" data-idx="3" role="tab" aria-selected="false">
+            <span class="p-tag">第 4 节 · 复刻</span>
+            <span class="p-name">换角重拍</span>
+            <span class="p-out">同结构全新画面</span>
+          </button>
+          <button class="pipe-node" type="button" data-idx="4" role="tab" aria-selected="false">
+            <span class="p-tag">第 5 节 · 包装</span>
+            <span class="p-name">声音包装</span>
+            <span class="p-out">可直接发布的成片</span>
+          </button>
+          <button class="pipe-node" type="button" data-idx="5" role="tab" aria-selected="false">
+            <span class="p-tag">第 6 节 · 创新</span>
+            <span class="p-name">一条变十条</span>
+            <span class="p-out">10 变体 + 测试表</span>
+          </button>
+          <button class="pipe-node" type="button" data-idx="6" role="tab" aria-selected="false">
+            <span class="p-tag">第 7 节 · 自动化</span>
+            <span class="p-name">一句话复刻</span>
+            <span class="p-out">Agent 技能 + 报价单</span>
+          </button>
+        </div>
+
+        <div class="pipe-stage" id="pipeStage" aria-live="polite">
+          <div class="pipe-visual">
+            <img id="piImg" src="assets/b1_oneclick.jpg" alt="第 1 节：一键成片流程示意">
+          </div>
+          <div class="pipe-info">
+            <div class="pi-kicker" id="piKicker">第 1 节（免费）· 起点：一键成片</div>
+            <h3 id="piTitle">输入一个主题，11 万星的开源工具直接吐出一条成片</h3>
+            <p class="pi-desc" id="piDesc">带你跑通短视频的五个核心环节：脚本、素材、配音、字幕、合成；同时直观拆透为什么单靠素材拼接出不了爆款，引出后面六节的结构复刻方法。</p>
+            <div class="pi-meta">
+              <div class="pi-chip">
+                <strong>这节的成品</strong>
+                <span id="piOut">一条带配音和字幕的竖屏短视频</span>
+              </div>
+              <div class="pi-chip">
+                <strong>用到的工具</strong>
+                <span id="piTool">MoneyPrinterTurbo（开源，MIT 许可）</span>
+              </div>
+            </div>
+            <div class="pi-quote" id="piQuote">金句：「印钞机印不出爆款，结构可以」</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Cases Cinema Section -->
+    <section id="cases" class="cinema">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">REAL EXPERIMENTS</span>
+          <h2>三条真实复刻实验：成品、积分与复盘全公开</h2>
+          <p>以下三条竖屏视频均为本课程团队亲手实测产出。不藏翻车细节——每条花了多少积分、用了几个镜头、哪里像、哪里还有差距、下次怎么改，直接播放对照。</p>
+        </div>
+
+        <div class="case-specs-bar">
+          <span class="spec-pill"><strong>首帧图：</strong>AI 生图原创生成</span>
+          <span class="spec-pill"><strong>图生视频：</strong>即梦 Seedance 2.0 mini「首尾帧」模式（只放首帧）</span>
+          <span class="spec-pill"><strong>成片规格：</strong>720P · 9:16 竖屏 · FFmpeg 剪辑</span>
+        </div>
+
+        <div class="cases-grid">
+          <!-- Case 1: 天阙 · 一灯 -->
+          <article class="case-card featured">
+            <div class="case-video-wrap">
+              <div class="case-video-box">
+                <video src="assets/case_tianque.mp4" poster="assets/poster_tianque.jpg" controls playsinline muted loop preload="metadata"></video>
+              </div>
+            </div>
+            <div class="case-body">
+              <div class="case-top">
+                <span class="case-badge">复刻 + 创新标杆</span>
+                <span class="case-badge green">零重试一次过</span>
+              </div>
+              <h3>《天阙 · 一灯》</h3>
+              <div class="case-metrics">
+                <div class="cm-item"><strong>26 秒</strong><span>成片时长</span></div>
+                <div class="cm-item"><strong>6 镜头</strong><span>每镜 30 积分</span></div>
+                <div class="cm-item"><strong>180 积分</strong><span>实测总耗*</span></div>
+              </div>
+              <div class="case-block like">
+                <strong>✓ 像在哪（保留原片结构）</strong>
+                保留原片的缓推、仰拍、俯拍、极远景镜头语言；冷银蓝 + 朱红 + 一点暖光配色；米粒人影比例尺；全程只有风声与钟声。
+              </div>
+              <div class="case-block next">
+                <strong>✦ 创新在哪（做出自己的记号）</strong>
+                横屏改竖屏 9:16；加入同一提灯白衣人走上天宫挂灯的主线；第 3、4 镜石灯 / 灯笼一盏盏亮起最具记忆点；结尾反向比例尺把天宫缩成光河；开头字幕钩子「有人提着一盏灯 / 走上了天阙」，可直接做系列。
+              </div>
+              <div class="case-sheets">
+                <button type="button" class="sheet-btn" data-img="assets/case_tianque_frames.jpg" data-title="《天阙 · 一灯》6 镜头首帧图联系表">看 6 镜首帧图</button>
+                <button type="button" class="sheet-btn" data-img="assets/case_tianque_check.jpg" data-title="《天阙 · 一灯》成片逐秒抽帧检查图">看逐秒自查图</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Case 2: 巨构 · 雪原光门 -->
+          <article class="case-card">
+            <div class="case-video-wrap">
+              <div class="case-video-box">
+                <video src="assets/case_mega.mp4" poster="assets/poster_megastructure.jpg" controls playsinline muted loop preload="metadata"></video>
+              </div>
+            </div>
+            <div class="case-body">
+              <div class="case-top">
+                <span class="case-badge green">巨构类结构复刻</span>
+                <span class="case-badge green">零重试</span>
+              </div>
+              <h3>《巨构 · 雪原光门》</h3>
+              <div class="case-metrics">
+                <div class="cm-item"><strong>18 秒</strong><span>成片时长</span></div>
+                <div class="cm-item"><strong>4 镜头</strong><span>每镜 30 积分</span></div>
+                <div class="cm-item"><strong>120 积分</strong><span>实测总耗*</span></div>
+              </div>
+              <div class="case-block like">
+                <strong>✓ 像在哪</strong>
+                比例尺钩子（米粒大的人影、驯鹿）、几乎静止的镜头、冷雾低饱和氛围、结尾一道暖光。
+              </div>
+              <div class="case-block gap">
+                <strong>△ 差在哪（实测暴露的 3 个问题）</strong>
+                原作循环两遍、首尾能接上，我们是 4 镜顺序播；第 2 镜上摇后人影出画，比例尺丢了；4 段自带环境声响度差 7 dB，没有统一配乐。
+              </div>
+              <div class="case-block next">
+                <strong>→ 下次怎么改</strong>
+                结尾接回第 1 镜做成循环；第 2 镜提示词写明「镜头不动」；统一铺一条氛围音轨并做响度均衡。
+              </div>
+              <div class="case-sheets">
+                <button type="button" class="sheet-btn" data-img="assets/case_mega_frames.jpg" data-title="《巨构 · 雪原光门》（前 4 帧）与《萌宠》首帧联系表">看首帧联系表</button>
+                <button type="button" class="sheet-btn" data-img="assets/case_mega_check.jpg" data-title="《巨构 · 雪原光门》成片逐秒抽帧检查图（留意第 2 行人影出画）">看逐秒自查图</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Case 3: 萌宠 · 今天跳舞 -->
+          <article class="case-card">
+            <div class="case-video-wrap">
+              <div class="case-video-box">
+                <video src="assets/case_pet.mp4" poster="assets/poster_cute-pet.jpg" controls playsinline muted loop preload="metadata"></video>
+              </div>
+            </div>
+            <div class="case-body">
+              <div class="case-top">
+                <span class="case-badge warn">反面案例 · 一镜 vs 拆镜</span>
+              </div>
+              <h3>《萌宠 · 今天跳舞》</h3>
+              <div class="case-metrics">
+                <div class="cm-item"><strong>15 秒</strong><span>成片时长</span></div>
+                <div class="cm-item"><strong>1 镜头</strong><span>一镜到底</span></div>
+                <div class="cm-item"><strong>90 积分</strong><span>实测总耗*</span></div>
+              </div>
+              <div class="case-block like">
+                <strong>✓ 像在哪</strong>
+                固定机位全身、两只猫站立跳舞、胖猫冲到镜头前怼脸的趣味节奏。
+              </div>
+              <div class="case-block gap">
+                <strong>△ 差在哪（一镜塞太满的代价）</strong>
+                站立跳舞只有前 5 秒；「用屁股顶一下」的动作没生成出来；12 秒处出现一次明显跳切。
+              </div>
+              <div class="case-block next">
+                <strong>→ 下次怎么改</strong>
+                拆成 2 镜（0–8 秒跳舞、8–15 秒抢镜），第 2 镜用第 1 镜尾帧做首帧保持画面连续。
+              </div>
+              <div class="case-sheets">
+                <button type="button" class="sheet-btn" data-img="assets/case_pet_check.jpg" data-title="《萌宠 · 今天跳舞》成片逐秒抽帧检查图（留意 5 秒后与 12 秒跳切）">看逐秒自查图</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="cinema-note">* 提示：视频均为点击播放、默认静音（可在播放器右下角开声音）；即梦、可灵等在线工具的积分与价格会随平台调整，积分以平台当前规则为准。</p>
+      </div>
+    </section>
+
+    <!-- v2: 我们自己做过的 -->
+    <section id="we-did" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">WE USE IT OURSELVES</span>
+          <h2>我们自己做过的</h2>
+          <p>上面三条片子，就是我们照这门课的步骤自己做的。花了多少积分、几个镜头、差在哪，原样摆在一张表里。</p>
+        </div>
+        <div class="v2-table-wrap">
+          <table class="v2-table">
+            <thead>
+              <tr><th>成片</th><th>时长</th><th>镜头</th><th>积分*</th><th>差距和下次怎么改</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>《天阙 · 一灯》</strong></td><td class="num" data-label="时长">26 秒</td><td class="num" data-label="镜头">6 镜</td><td class="num" data-label="积分">180</td><td>零重试一次过。保留原片的缓推、仰拍、俯拍和极远景，加了提灯白衣人走上天宫挂灯的主线。</td></tr>
+              <tr><td><strong>《巨构 · 雪原光门》</strong></td><td class="num" data-label="时长">18 秒</td><td class="num" data-label="镜头">4 镜</td><td class="num" data-label="积分">120</td><td>原作首尾能接成循环，我们是顺序播；第 2 镜上摇后人影出画，比例尺丢了；4 段环境声响度差 7 dB。下次结尾接回第 1 镜，第 2 镜写明「镜头不动」，统一铺氛围音轨。</td></tr>
+              <tr><td><strong>《萌宠 · 今天跳舞》</strong></td><td class="num" data-label="时长">15 秒</td><td class="num" data-label="镜头">1 镜</td><td class="num" data-label="积分">90</td><td>一镜塞太满：站立跳舞只有前 5 秒，「用屁股顶一下」没生成出来，12 秒处有一次跳切。下次拆成 2 镜，第 2 镜用第 1 镜尾帧做首帧。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="v2-note">* 实测用即梦 Seedance 2.0 mini 首尾帧模式（只放首帧）、720P 9:16；积分以平台当前规则为准。这些坑都写进了对应章节的「常见坑」。</p>
+      </div>
+    </section>
+
+    <!-- Deliverables -->
+    <section id="deliverables">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">WHAT YOU TAKE AWAY</span>
+          <h2>学完这 7 节课，你会带走这 4 样实战成果</h2>
+          <p>不是停在收藏夹里的理论笔记，而是能跑、能改、能批量复用的整套视频生产资产。</p>
+        </div>
+
+        <div class="deliverables-grid">
+          <article class="deliverable-card">
+            <div class="d-num">01</div>
+            <h3>一条自己的爆款结构视频</h3>
+            <p>挑一条公开爆款拆透结构，换上你自己的原创主角与场景，完成配音、字幕与卡点包装，拿到一条可直接发布的竖屏成片。</p>
+            <div class="d-tag">覆盖：第 2–5 节实操交付</div>
+          </article>
+          <article class="deliverable-card">
+            <div class="d-num">02</div>
+            <h3>十个结构变体 + 测试表</h3>
+            <p>用主体、场景、风格变量矩阵（每次只换一个变量），把跑通的结构一条变十条，配套一张发布与数据测试记录表。</p>
+            <div class="d-tag">覆盖：第 6 节批量创新</div>
+          </article>
+          <article class="deliverable-card">
+            <div class="d-num">03</div>
+            <h3>一个「一句话复刻」Agent 技能</h3>
+            <p>把拆解、反推、复刻、创新四步写成编程 Agent 技能文件，以后一句「照这条做三版」，自动替你跑完重复工序。</p>
+            <div class="d-tag">覆盖：第 7 节自动化封装</div>
+          </article>
+          <article class="deliverable-card">
+            <div class="d-num">04</div>
+            <h3>接单与带货报价单模板</h3>
+            <p>提供清晰的交付项、镜头数档位、修改次数与验收边界的报价单结构模板（只给框架，按自身情况自主定价）。</p>
+            <div class="d-tag">覆盖：第 7 节商业交付规范</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- v2: 每节交出什么 -->
+    <section id="per-lesson">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">WHAT YOU HAND IN</span>
+          <h2>每节交出什么</h2>
+          <p>不按「学会某个软件」排课，按「这节结束时手里多了什么」排课。每一行都是一样能打开、能检查的东西。</p>
+        </div>
+        <div class="v2-steps">
+          <div class="v2-step">
+            <div class="v2-step-num">第 1 节<small>免费</small></div>
+            <div>
+              <div class="v2-step-title">输入一个主题，11 万星的开源工具直接吐出一条成片</div>
+              <div class="v2-step-out">第一条完整竖屏短视频：9:16、自动口播脚本、配音加字幕、本地 MP4，当作你的「0 号基准线」</div>
+            </div>
+          </div>
+          <div class="v2-step">
+            <div class="v2-step-num">第 2 节<small>免费</small></div>
+            <div>
+              <div class="v2-step-title">把百万赞的视频丢进去，自动吐出一张拆解表</div>
+              <div class="v2-step-out">一张逐镜头拆解表：镜号、起止时长、景别、画面与运镜、台词 / 声音、节拍作用 6 列</div>
+            </div>
+          </div>
+          <div class="v2-step">
+            <div class="v2-step-num">第 3 节<small>正课</small></div>
+            <div>
+              <div class="v2-step-title">每个镜头，自动反推成能直接用的提示词</div>
+              <div class="v2-step-out">一套分镜提示词包：原创主角与风格设定、逐镜首帧生图词、逐镜运动词、统一尾缀与禁区</div>
+            </div>
+          </div>
+          <div class="v2-step">
+            <div class="v2-step-num">第 4 节<small>正课</small></div>
+            <div>
+              <div class="v2-step-title">换上你的主角，按原节奏重拍一条</div>
+              <div class="v2-step-out">一条同结构、全新画面的 9:16 粗剪成片，首帧联系表和逐秒抽帧自查都过关</div>
+            </div>
+          </div>
+          <div class="v2-step">
+            <div class="v2-step-num">第 5 节<small>正课</small></div>
+            <div>
+              <div class="v2-step-title">爆款的另一半在声音：配音、字幕、卡点一次做完</div>
+              <div class="v2-step-out">一条可以直接发布的声画成片：前 3 秒有声钩、响度平稳、字幕干净、标注 AI 生成</div>
+            </div>
+          </div>
+          <div class="v2-step">
+            <div class="v2-step-num">第 6 节<small>正课</small></div>
+            <div>
+              <div class="v2-step-title">一条变十条：用变量矩阵做创新爆款</div>
+              <div class="v2-step-out">一张 10 变体矩阵表（主体 / 场景 / 风格每次只换一个）+ 一张测试记录表</div>
+            </div>
+          </div>
+          <div class="v2-step">
+            <div class="v2-step-num">第 7 节<small>结业</small></div>
+            <div>
+              <div class="v2-step-title">结业：一句「照这条做三版」，Agent 自己跑完</div>
+              <div class="v2-step-out">一个「复刻爆款」Agent 技能文件夹（带两道人工确认闸门）、三指标复盘指南、报价单结构</div>
+            </div>
+          </div>
+        </div>
+        <div class="v2-roadmap-cta">
+          <p><strong>跟做打卡表</strong><br>把每节的交付物列成勾选清单，做完一项勾一项，顶部看进度。勾选只存在你自己的浏览器里。</p>
+          <a href="roadmap.html" class="btn btn-primary btn-sm">打开跟做打卡表（购课后跟做用）</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Syllabus Section -->
+    <section id="syllabus" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">COURSE SYLLABUS</span>
+          <h2>课程目录（第 1–7 节 + 复盘）</h2>
+          <p>每节 8–12 分钟，第 1、2 节免费开放试看。每学完一节，手上都多出一个真实可用的成品。</p>
+        </div>
+
+        <div class="lesson-list">
+          <!-- Lesson 1 -->
+          <article class="lesson-card featured">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 1 节 · 免费</span>
+                <span class="badge-step">起点 · 一键成片</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">输入一个主题，11 万星的开源工具直接吐出一条成片</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一条带配音和字幕的竖屏短视频</div>
+              <div class="lm-box"><strong>用到的工具</strong>MoneyPrinterTurbo（开源，MIT 许可）</div>
+              <div class="lm-box"><strong>讲透什么</strong>短视频的五个环节：脚本、素材、配音、字幕、合成；素材拼接为什么出不了爆款。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「印钞机印不出爆款，结构可以」</span>
+              <a href="lesson01.html" class="lesson-link">免费看第 1 节讲义 →</a>
+            </div>
+          </article>
+
+          <!-- Lesson 2 -->
+          <article class="lesson-card featured">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 2 节 · 免费</span>
+                <span class="badge-step">四步法 ① · 拆解</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">把百万赞的视频丢进去，自动吐出一张拆解表</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一张逐镜头拆解表：时长、景别、运动、台词</div>
+              <div class="lm-box"><strong>用到的工具</strong>PySceneDetect 切镜头，Whisper 转台词，多模态模型看关键帧</div>
+              <div class="lm-box"><strong>讲透什么</strong>钩子、铺垫、反转、收尾的节拍结构，和每段的时长占比。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「火的是结构，不是那只猫」</span>
+              <a href="lesson02.html" class="lesson-link green">免费看第 2 节讲义 →</a>
+            </div>
+          </article>
+
+          <!-- Lesson 3 -->
+          <article class="lesson-card">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 3 节</span>
+                <span class="badge-step">四步法 ② · 反推</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">每个镜头，自动反推成能直接用的提示词</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一整套分镜提示词包</div>
+              <div class="lm-box"><strong>用到的工具</strong>沿用第 2 节的链路，加反推模板</div>
+              <div class="lm-box"><strong>讲透什么</strong>画面、运动、时长三句式；反推的是镜头安排，不是别人的角色。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「一个镜头，三句话：画面、运动、时长」</span>
+              <span class="lesson-status">正课章节</span>
+            </div>
+          </article>
+
+          <!-- Lesson 4 -->
+          <article class="lesson-card">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 4 节</span>
+                <span class="badge-step">四步法 ③ · 复刻</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">换上你的主角，按原节奏重拍一条</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一条同结构、全新画面的视频</div>
+              <div class="lm-box"><strong>用到的工具</strong>ComfyUI + 开源视频模型（本地），或即梦、可灵（在线）</div>
+              <div class="lm-box"><strong>讲透什么</strong>首帧图、图生视频、首尾帧；参考图保持角色一致。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「先定图，再让图动」</span>
+              <span class="lesson-status">正课章节</span>
+            </div>
+          </article>
+
+          <!-- Lesson 5 -->
+          <article class="lesson-card">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 5 节</span>
+                <span class="badge-step">四步法 ③ · 包装</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">爆款的另一半在声音：配音、字幕、卡点一次做完</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一条可以直接发布的成片</div>
+              <div class="lm-box"><strong>用到的工具</strong>开源语音合成 + FFmpeg</div>
+              <div class="lm-box"><strong>讲透什么</strong>节奏卡点、字幕密度、前 3 秒的声音钩子。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「画面让人停下，声音让人看完」</span>
+              <span class="lesson-status">正课章节</span>
+            </div>
+          </article>
+
+          <!-- Lesson 6 -->
+          <article class="lesson-card">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 6 节</span>
+                <span class="badge-step">四步法 ④ · 创新</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">一条变十条：用变量矩阵做创新爆款</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>10 个变体，加一张测试记录表</div>
+              <div class="lm-box"><strong>用到的工具</strong>第 3–5 节的链路批量跑</div>
+              <div class="lm-box"><strong>讲透什么</strong>主体、场景、风格三个变量，一次只换一个；固定记号做成系列。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「结构是借来的，记号是自己的」</span>
+              <span class="lesson-status">正课章节</span>
+            </div>
+          </article>
+
+          <!-- Lesson 7 -->
+          <article class="lesson-card">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 7 节 · 结业</span>
+                <span class="badge-step">终点 · 自动化</span>
+                <span class="badge-duration">8–12 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">结业：一句「照这条做三版」，Agent 自己跑完</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一个「复刻爆款」技能，加接单和带货的报价单模板</div>
+              <div class="lm-box"><strong>用到的工具</strong>编程 Agent + 技能文件</div>
+              <div class="lm-box"><strong>讲透什么</strong>把四步写成技能；数据复盘：3 秒留存、完播、收藏。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">金句：「会做一条是手艺，能让它自己做是生意」</span>
+              <span class="lesson-status">正课章节</span>
+            </div>
+          </article>
+          <!-- Lesson 8 复盘（r3） -->
+          <article class="lesson-card">
+            <div class="lesson-top">
+              <div class="lesson-badges">
+                <span class="badge-num">第 8 节 · 复盘</span>
+                <span class="badge-step">收尾 · 下次自己判断</span>
+                <span class="badge-duration">约 10 分钟</span>
+              </div>
+            </div>
+            <h3 class="lesson-title">复盘：从做出一个东西，到下次自己能判断怎么做</h3>
+            <div class="lesson-meta-grid">
+              <div class="lm-box"><strong>这节的成品</strong>一份复盘表 + 踩坑本 + 第 2 个作品计划</div>
+              <div class="lm-box"><strong>用到的工具</strong>拆解表、逐秒检查图、测试记录表</div>
+              <div class="lm-box"><strong>讲透什么</strong>回看第 1–7 节每条片该看什么，把花掉的积分和返工写进复盘表和踩坑本，再定下第 2 条片。</div>
+            </div>
+            <div class="lesson-bottom">
+              <span class="lesson-quote">做完一条，下一条自己判断</span>
+              <span class="lesson-status">正课章节</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- v2: 资料包 -->
+    <section id="kit">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">COURSE KIT</span>
+          <h2>资料包里有什么</h2>
+          <p>讲义里出现过的技能、模板和提示词，都做成了能直接复制使用的文件。</p>
+        </div>
+        <ul class="v2-kit-grid">
+          <li class="v2-kit-item"><strong>「一句话复刻」Agent 技能文件夹</strong><span>含拆解、反推、变量矩阵模板和 FFmpeg 脚本，交给编程 Agent 照着跑</span></li>
+          <li class="v2-kit-item"><strong>拆解表模板 +《天阙 · 一灯》拆解示例</strong><span>6 列逐镜头拆解表，对着示例填自己的那条</span></li>
+          <li class="v2-kit-item"><strong>测试记录表</strong><span>记下每一版上线后的留存、完播和收藏，决定下一版改哪里</span></li>
+          <li class="v2-kit-item"><strong>报价单结构</strong><span>交付物、镜头数、改稿次数、版权标注和积分归属怎么写清</span></li>
+          <li class="v2-kit-item"><strong>全课提示词合集</strong><span>每节用到的提示词收在一起，复制就能用</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Audience Section -->
+    <section id="audience">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">WHO IT IS FOR</span>
+          <h2>适合谁，不适合谁</h2>
+          <p>提前把适合人群和边界说清，帮你少走弯路。</p>
+        </div>
+
+        <div class="fit-grid">
+          <div class="fit-card yes">
+            <h3>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>特别适合你</span>
+            </h3>
+            <ul class="fit-list">
+              <li>
+                <span class="fit-icon">✓</span>
+                <span><strong>想靠 AI 视频起号、做垂直系列的人：</strong>不想天天靠运气瞎蒙选题，想先吃透经过验证的爆款结构，再换成自己的视觉记号。</span>
+              </li>
+              <li>
+                <span class="fit-icon">✓</span>
+                <span><strong>想接短视频制作单或做带货素材的人：</strong>需要稳定的分镜拆解、风格可控出片、以及快速一条变十条的批量测试能力。</span>
+              </li>
+              <li>
+                <span class="fit-icon">✓</span>
+                <span><strong>不会剪辑、不会写代码的普通人：</strong>全流程用开源现成工具、在线视频模型和编程 Agent 配合完成，你只管当「导演」把关节奏。</span>
+              </li>
+              <li>
+                <span class="fit-icon">✓</span>
+                <span><strong>愿意亲手复盘打磨的实干派：</strong>会看逐秒抽帧、会按数据调前 3 秒钩子和镜头节奏，而不是指望点一下按钮就结束。</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="fit-card no">
+            <h3>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <span>暂时不建议报名</span>
+            </h3>
+            <ul class="fit-list">
+              <li>
+                <span class="fit-icon">×</span>
+                <span><strong>寻找「一键自动出爆款」按钮的人：</strong>课程第 1 节就会诚实告诉你，素材拼接出不了爆款，我们也不做任何流量或收益承诺。</span>
+              </li>
+              <li>
+                <span class="fit-icon">×</span>
+                <span><strong>想直接搬运原片、去水印二创或克隆他人声音的人：</strong>本课只拆公开视频的结构和节奏，画面、角色、声音全部原创生成。</span>
+              </li>
+              <li>
+                <span class="fit-icon">×</span>
+                <span><strong>想蹭知名影视、游戏、动漫角色或真人名人流量的人：</strong>课程严守版权与肖像边界，不做已有知名角色，不用他人肖像与声音。</span>
+              </li>
+              <li>
+                <span class="fit-icon">×</span>
+                <span><strong>想学专业电影级三维建模或复杂手工剪辑特效的人：</strong>本课追求轻量、可批量、可交给 Agent 自动跑通的短视频方法。</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">FAQ</span>
+          <h2>报名前你可能最关心的几个问题</h2>
+          <p>把工具门槛、成本构成和版权边界一次性讲透。</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>1. 我完全不会剪辑，也不会写代码，真的能学会吗？</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="faq-a">
+              <p>可以。这门课就是专门为「不会剪辑、不会写代码」的人设计的。切镜头、转台词、拼接剪辑和响度均衡这些繁琐环节，我们交给开源工具（PySceneDetect、Whisper、FFmpeg）和编程 Agent 来执行，你不需要去学复杂的非线性剪辑软件轨道操作。</p>
+              <p>你在整条链路里的角色是「视频导演」——看懂拆解表里的节奏、选对首帧图、检查逐秒抽帧有没有穿帮，再下达调整指令。</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>2. 跟着做视频，工具和积分要花多少钱？</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="faq-a">
+              <p>整条链路的成本分为「免费开源部分」和「生成消耗部分」两块，你可以按自己的设备灵活选路线：</p>
+              <p><strong>① 开源软件全部免费：</strong>MoneyPrinterTurbo（MIT 许可）、PySceneDetect、Whisper、ComfyUI、开源语音合成与 FFmpeg 都是开源项目，软件本身免费。如果你本地有独立显卡，第 4 节也可以用 ComfyUI + 开源视频模型在本地生成。</p>
+              <p><strong>② 在线模型按积分 / 接口用量计费：</strong>如果电脑没有强显卡，可以直接用在线工具（如即梦、可灵）生图生视频，以及调用多模态大模型看关键帧。以本课程团队实测的三条案例为例（即梦 Seedance 2.0 mini 首尾帧模式、720P 9:16）：18 秒 4 镜消耗 120 积分、15 秒 1 镜消耗 90 积分、26 秒 6 镜消耗 180 积分。在线平台的积分与价格会动态调整，具体以平台当前规则为准。</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>3. 「复刻爆款视频」会不会侵权？合规边界在哪里？</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="faq-a">
+              <p>我们在整门课里划定了非常清晰的<strong>复刻边界</strong>，只要严格守住这四条，就是安全、干净的原创创作：</p>
+              <p>① <strong>只分析公开视频的结构和节奏</strong>（比如前 3 秒怎么抓人、每镜几秒、景别怎么切、比例尺怎么摆），绝不搬运原片的任何画面、音频或台词素材；</p>
+              <p>② <strong>画面、角色、声音全部自己生成</strong>，不使用他人肖像，不使用也不克隆他人的声音；</p>
+              <p>③ <strong>不做已有的知名角色</strong>（不碰已有影视、游戏、动漫角色和他人品牌标志）；</p>
+              <p>④ <strong>发布时按各平台要求如实标注「AI 生成」</strong>。</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>4. 第 1 节的 MoneyPrinterTurbo 既然能一键成片，为什么还要学后面 6 节？</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="faq-a">
+              <p>MoneyPrinterTurbo（MIT 开源，GitHub 约 11 万星，2026 年 11 月数据，以 GitHub 页面为准）非常擅长帮你把「脚本 → 免版权素材 → 配音 → 字幕 → 合成」这五个基础环节一次跑通。</p>
+              <p>但它的本质是「免版权素材拼接」，缺少爆款必备的前 3 秒钩子、比例尺反差、节奏反转和专属视觉记忆点。所以它不是自动赚钱按钮——第 1 节带你摸清五环节，第 2–7 节才真正教你用「拆解 → 反推 → 复刻 → 创新 → 自动化」做出有结构、有记号的作品。</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>5. 实操里用在线工具生成视频，有没有什么容易踩的坑？</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="faq-a">
+              <p>有很多我们亲手踩过、课里会直接帮大家避开的真实细节：比如把 15 秒强行塞进 1 个镜头容易在后半段失控或跳切（《萌宠 · 今天跳舞》就是活生生的反面教材）；即梦网页粘贴首帧图时剪贴板容易被别的程序覆盖，一定要放图后立刻粘贴、看一眼缩略图再提交；连续下载多段视频会被浏览器拦截，建议打包一次下载。这些都会在对应章节的「常见坑」里逐一拆解。</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>6. 工具换代了怎么办？</span>
+              <span class="faq-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div class="faq-a">
+              <p>这门课教的是一套做法，不是某一款软件：<strong>拆结构（逐镜头拆解表）→ 反推提示词（先写死主角和风格，再逐镜写生图词和运动词）→ 保住角色按原节奏重拍 → 每次只换一个变量做变体 → 花积分和发布前各设一道人工确认闸门。</strong></p>
+              <p>课里用到的在线视频模型、开源切镜和语音工具都会换代，名字和积分规则会变，这套做法不变。拆解表、提示词包和变量矩阵不绑某一个工具；第 7 节的技能写成纯文本文件，换一款编程 Agent 也能读懂照做。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section>
+      <div class="container">
+        <div class="cta-banner">
+          <h2>先免费看前 2 节，亲眼看清爆款的结构长什么样</h2>
+          <p>第 1 节用 11 万星开源工具跑通短视频五环节，第 2 节用真实 6 镜头案例教你自动吐出逐镜头拆解表。</p>
+          <div class="cta-actions">
+            <a href="lesson01.html" class="btn btn-primary">第 1 节免费观看</a>
+            <a href="lesson02.html" class="btn btn-ghost-light">免费看第 2 节讲义</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>一句话，复刻一条爆款视频</strong> · 拆解 · 反推 · 复刻 · 创新</p>
+      <p>所有示范成片、首帧图与插图均为本课程原创；在线工具积分以平台当前规则为准，发布 AI 生成内容请按平台规范标注。</p>
+    </div>
+  </footer>
+
+  <!-- Image Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lb-box">
+      <div class="lb-head">
+        <strong id="lbTitle">检查图预览</strong>
+        <button type="button" class="lb-close" id="lbClose">关闭 (Esc)</button>
+      </div>
+      <div class="lb-img-wrap">
+        <img id="lbImg" src="" alt="案例检查图大图预览">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const pipelineData = [
+        {
+          kicker: "第 1 节（免费）· 起点：一键成片",
+          title: "输入一个主题，11 万星的开源工具直接吐出一条成片",
+          desc: "带你跑通短视频的五个核心环节：脚本、素材、配音、字幕、合成；同时直观拆透为什么免版权素材拼接出不了爆款，引出后面六节的结构复刻方法。",
+          out: "一条带配音和字幕的竖屏短视频",
+          tool: "MoneyPrinterTurbo（开源，MIT 许可）",
+          quote: "金句：「印钞机印不出爆款，结构可以」",
+          img: "assets/b1_oneclick.jpg",
+          arch: 0
+        },
+        {
+          kicker: "第 2 节（免费）· 四步法 ①：拆解",
+          title: "把百万赞的视频丢进去，自动吐出一张拆解表",
+          desc: "用开源工具自动切镜头、转台词、抽关键帧并让多模态模型逐镜分析，看穿钩子、铺垫、反转、收尾的四段节拍结构与每段时长占比。",
+          out: "一张逐镜头拆解表：时长、景别、运动、台词",
+          tool: "PySceneDetect + Whisper + 多模态模型",
+          quote: "金句：「火的是结构，不是那只猫」",
+          img: "assets/b2_auto_breakdown.jpg",
+          arch: 1
+        },
+        {
+          kicker: "第 3 节 · 四步法 ②：反推",
+          title: "每个镜头，自动反推成能直接用的提示词",
+          desc: "把拆解表变成「画面、运动、时长」三句式分镜提示词包。记住：反推的是镜头安排和调度节奏，而不是抄别人的角色和故事。",
+          out: "一整套分镜提示词包",
+          tool: "沿用第 2 节链路 + 反推模板",
+          quote: "金句：「一个镜头，三句话：画面、运动、时长」",
+          img: "assets/b3_reverse.jpg",
+          arch: 2
+        },
+        {
+          kicker: "第 4 节 · 四步法 ③：复刻",
+          title: "换上你的主角，按原节奏重拍一条",
+          desc: "掌握首帧图、图生视频、首尾帧衔接与参考图保持角色一致的实战技巧，把反推出来的镜头语言换成你自己的原创角色和画面。",
+          out: "一条同结构、全新画面的视频",
+          tool: "ComfyUI + 开源视频模型，或即梦、可灵",
+          quote: "金句：「先定图，再让图动」",
+          img: "assets/b4_remake.jpg",
+          arch: 3
+        },
+        {
+          kicker: "第 5 节 · 四步法 ③：声音包装",
+          title: "爆款的另一半在声音：配音、字幕、卡点一次做完",
+          desc: "解决多镜头响度不均、缺少氛围音轨的问题；把节奏卡点、字幕密度和前 3 秒的声音钩子一次打磨到位，拿到能直接发布的成片。",
+          out: "一条可以直接发布的成片",
+          tool: "开源语音合成 + FFmpeg",
+          quote: "金句：「画面让人停下，声音让人看完」",
+          img: "assets/b5_sound.jpg",
+          arch: 3
+        },
+        {
+          kicker: "第 6 节 · 四步法 ④：创新",
+          title: "一条变十条：用变量矩阵做创新爆款",
+          desc: "拆出主体、场景、风格三个变量，每次只换一个变量做对照实验；同时固定你的专属开场钩子或视觉记号，把单条爆款做成可连载的系列。",
+          out: "10 个变体 + 一张测试记录表",
+          tool: "第 3–5 节链路批量运行",
+          quote: "金句：「结构是借来的，记号是自己的」",
+          img: "assets/b6_remix.jpg",
+          arch: 5
+        },
+        {
+          kicker: "第 7 节（结业）· 终点：自动化",
+          title: "结业：一句「照这条做三版」，Agent 自己跑完",
+          desc: "把拆解、反推、复刻、创新四步写成编程 Agent 技能文件，配合 3 秒留存、完播、收藏的数据复盘方法和接单带货报价单模板，跑通可持续生产。",
+          out: "一个「复刻爆款」技能 + 报价单模板",
+          tool: "编程 Agent + 技能文件",
+          quote: "金句：「会做一条是手艺，能让它自己做是生意」",
+          img: "assets/b7_one_sentence.jpg",
+          arch: 6
+        }
+      ];
+
+      const pipeNodes = document.querySelectorAll(".pipe-node");
+      const archTriggers = document.querySelectorAll("[data-step]");
+      const piImg = document.getElementById("piImg");
+      const piKicker = document.getElementById("piKicker");
+      const piTitle = document.getElementById("piTitle");
+      const piDesc = document.getElementById("piDesc");
+      const piOut = document.getElementById("piOut");
+      const piTool = document.getElementById("piTool");
+      const piQuote = document.getElementById("piQuote");
+
+      function selectPipeline(idx) {
+        const item = pipelineData[idx];
+        if (!item) return;
+
+        pipeNodes.forEach((n, i) => {
+          const isAct = i === idx;
+          n.classList.toggle("active", isAct);
+          n.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+
+        archTriggers.forEach((el) => {
+          el.classList.toggle("active", Number(el.dataset.step) === item.arch);
+        });
+
+        piImg.src = item.img;
+        piImg.alt = item.kicker;
+        piKicker.textContent = item.kicker;
+        piTitle.textContent = item.title;
+        piDesc.textContent = item.desc;
+        piOut.textContent = item.out;
+        piTool.textContent = item.tool;
+        piQuote.textContent = item.quote;
+      }
+
+      pipeNodes.forEach((node) => {
+        node.addEventListener("click", () => selectPipeline(Number(node.dataset.idx)));
+      });
+
+      archTriggers.forEach((el) => {
+        el.addEventListener("click", () => selectPipeline(Number(el.dataset.step)));
+      });
+
+      // FAQ Accordion
+      const faqItems = document.querySelectorAll(".faq-item");
+      faqItems.forEach((item) => {
+        const btn = item.querySelector(".faq-q");
+        btn.addEventListener("click", () => {
+          const isOpen = item.classList.contains("open");
+          faqItems.forEach((other) => {
+            other.classList.remove("open");
+            other.querySelector(".faq-q").setAttribute("aria-expanded", "false");
+          });
+          if (!isOpen) {
+            item.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+
+      // Lightbox for contact sheets & frame checks
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbClose = document.getElementById("lbClose");
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        lightbox.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll(".sheet-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          lbImg.src = btn.dataset.img;
+          lbTitle.textContent = btn.dataset.title || "检查图预览";
+          lightbox.classList.add("open");
+          lightbox.setAttribute("aria-hidden", "false");
+        });
+      });
+
+      lbClose.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+  <script>
+    /* v2/v3：首屏宣传片和天阙成片自动静音循环；个别浏览器没自动播时再补一次 play() */
+    (function () {
+      document.querySelectorAll(".v3-phone video, #reel .v2-reel-video video").forEach(function (r) {
+        r.muted = true;
+        if (r.paused) { var p = r.play(); if (p && p.catch) p.catch(function () {}); }
+      });
+    })();
+  </script>
+</body>
+</html>

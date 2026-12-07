@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>盐灯镇 9 格旅行手账（第 02 节示范）</title>
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-in">
+      <b>第 02 节示范 · 9 格旅行手账</b>
+      <div class="bar-btns">
+        <button type="button" id="btnExport">导出 1080 宽 PNG</button>
+        <a href="../lesson01-demo/index.html">看同一天的地图</a>
+      </div>
+    </div>
+    <p class="status" id="status" aria-live="polite">点「导出」会在这台电脑上合成一张长图并下载，不上传任何地方。</p>
+  </header>
+
+  <main class="wrap">
+    <article class="sheet" id="sheet">
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+      <div class="grid" id="grid"></div>
+      <p class="foot" id="foot"></p>
+    </article>
+
+    <section class="panel">
+      <h2>这张手账是怎么做的</h2>
+      <ol>
+        <li>先写 9 格清单（<span class="mono">journal.js</span> 最上面的 CELLS）：每格一句话、一个画面。</li>
+        <li>每格的出图提示词 = 画风锁定句 + 这格的画面，锁定句 9 次一字不改，9 张才像同一本手账。</li>
+        <li>图里不画字；每格那句话、标题、日期都是网页排的，导出时用 canvas 画进长图。</li>
+      </ol>
+      <p class="note">盐灯镇是虚构的小镇，9 张图都是 AI 生成的示范图，没有真人照片。</p>
+    </section>
+  </main>
+
+  <script src="journal.img.js"></script>
+  <script src="journal.js"></script>
+</body>
+</html>

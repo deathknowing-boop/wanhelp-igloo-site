@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练清单｜一句话把一次旅行做成一张手绘地图</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #1B2A33; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3.5 6.2 9 4l6 2.2 5.5-2.2v13.8L15 20l-6-2.2-5.5 2.2z" fill="#FFFFFF"/><circle cx="15" cy="10" r="2.4" fill="#E46F5A"/></svg></span>
+        <span>一句话把一次旅行做成一张手绘地图</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练清单</h1>
+      <p>每节做完一项就勾一项。第 01、02 节现在就能做；第 03 节起按周上新，上新后这里会补上跟练项。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 地图海报</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样打开一遍示范海报</b><span>勾几项核对清单后刷新还在，再看一次打印预览</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-trip"><div><b>写好行程表</b><span>6–9 站，每站时间、站名、一句感受（16 字以内）、方位</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-check"><div><b>出图前核对一遍</b><span>时间从早到晚、站名写法一致、按序号连方位不打结</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-base"><div><b>出一张不带字的底图</b><span>提示词开头写死 no text；打结就回去改方位再出</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-print"><div><b>叠好字，打印预览是一页 A3</b><span>站名和行程表逐字一致，角落写「不能当导航用」</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 9 格手账长图</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>原样打开一遍示范手账</b><span>点一次导出，看下载的长图是不是 1080 宽</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-list"><div><b>写好 9 格清单</b><span>一格一件小事、一句话写做了什么</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-lock"><div><b>写好画风锁定句</b><span>媒介、颜色、线条、光线、避免，5 样写死</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-pics"><div><b>出齐 9 张图，记下走样的格</b><span>锁定句一字不改，只换这一格的内容</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-export"><div><b>导出 1080 宽的长图</b><span>9 格的字都是网页写的，图里没有字</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 换成你自己的旅行</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 地图上的字</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 多日行程</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 打印装框</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 路线短视频</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="8">
+        <div class="rm-lhead"><h2>第 08 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话把一次旅行做成一张手绘地图</strong> · 跟练清单</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

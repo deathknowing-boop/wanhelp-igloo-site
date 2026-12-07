@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>重复事清单</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>重复事清单</h1>
+        <p class="sub">把你工作里重复做的事列出来，看看哪件该先交给小助手</p>
+      </div>
+      <button type="button" class="ghost" id="btnSample">↺ 用示例</button>
+    </header>
+
+    <section class="pick" id="pick" aria-live="polite"></section>
+
+    <section class="panel">
+      <div class="list-head">
+        <h2>清单 <span class="muted" id="count"></span></h2>
+        <span class="muted" id="total"></span>
+      </div>
+      <p class="muted small">按「每周花的分钟」从多到少排。数字可以直接改，改完马上重排。</p>
+      <ol class="list" id="list"></ol>
+    </section>
+
+    <section class="panel">
+      <h2>加一件重复的事</h2>
+      <form id="addForm" class="add" autocomplete="off">
+        <label class="wide">这件事是
+          <input id="inName" type="text" maxlength="30" placeholder="例如：回复「多少钱」的询问" required>
+        </label>
+        <label>每周几次
+          <input id="inFreq" type="number" min="0" max="200" step="1" value="5" required>
+        </label>
+        <label>每次几分钟
+          <input id="inMin" type="number" min="0" max="600" step="1" value="10" required>
+        </label>
+        <label>规则说得清吗
+          <select id="inRule"><option value="clear">说得清</option><option value="half">一半</option><option value="vague">说不清</option></select>
+        </label>
+        <label>做错了麻烦吗
+          <select id="inRisk"><option value="low">不麻烦</option><option value="mid">有点</option><option value="high">很麻烦</option></select>
+        </label>
+        <button type="submit" class="primary wide">＋ 加进清单</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="list-head">
+        <h2>文字版</h2>
+        <button type="button" class="ghost" id="btnText">生成文字版</button>
+      </div>
+      <textarea id="outText" rows="8" readonly placeholder="点「生成文字版」，这里会出现一段可以复制的清单"></textarea>
+      <p class="muted small" id="saveNote">清单只存在这台设备的这个浏览器里，不会上传。</p>
+    </section>
+
+    <footer class="foot">示例内容全部虚构 · 结论只是建议，交不交由你决定</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

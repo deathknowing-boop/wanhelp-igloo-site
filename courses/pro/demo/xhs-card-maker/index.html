@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>3:4 图文卡片生成器（课程示范）</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1 class="brand-title">3:4 轮播卡片机</h1>
+          <span class="brand-sub">1080×1440 高清直出 · 纯本地离线</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-quick-export" class="top-pill-btn">一键出图</button>
+      </div>
+    </header>
+
+    <!-- 实时轮播预览舞台 -->
+    <section class="preview-stage" aria-label="卡片预览区">
+      <div id="stage-swipe-zone" class="stage-swipe-zone">
+        <button type="button" id="btn-prev-page" class="nav-arrow nav-prev" aria-label="上一页">‹</button>
+        <div class="canvas-frame">
+          <canvas id="preview-canvas" width="1080" height="1440"></canvas>
+        </div>
+        <button type="button" id="btn-next-page" class="nav-arrow nav-next" aria-label="下一页">›</button>
+      </div>
+
+      <!-- 页码胶囊栏 -->
+      <div class="pager-bar">
+        <div id="page-pills" class="page-pills"></div>
+        <span id="page-counter" class="page-counter">01 / 04</span>
+      </div>
+    </section>
+
+    <!-- 底部 3 Tab 工作台 -->
+    <section class="workbench" aria-label="编辑工作台">
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="content" role="tab" aria-selected="true">内容编辑</button>
+        <button type="button" class="tab-btn" data-tab="style" role="tab" aria-selected="false">风格排版</button>
+        <button type="button" class="tab-btn" data-tab="export" role="tab" aria-selected="false">高清出图</button>
+      </nav>
+
+      <!-- Tab 1: 内容编辑 -->
+      <div id="panel-content" class="tab-panel is-active">
+        <div class="preset-row">
+          <span class="field-label">示例文案</span>
+          <div id="preset-chips" class="chip-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-title">封面大标题</label>
+          <input id="input-title" class="text-input" type="text" maxlength="46" placeholder="输入吸睛标题，支持换行或直接自动排版" />
+        </div>
+
+        <div class="two-col-row">
+          <div class="field-group">
+            <label class="field-label" for="input-subtitle">副标题 / 摘要</label>
+            <input id="input-subtitle" class="text-input" type="text" maxlength="60" placeholder="一句话点明痛点或结论" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-author">右下角署名</label>
+            <input id="input-author" class="text-input" type="text" maxlength="24" placeholder="@你的账号" />
+          </div>
+        </div>
+
+        <div class="two-col-row">
+          <div class="field-group">
+            <label class="field-label" for="input-tag">角标标签</label>
+            <input id="input-tag" class="text-input" type="text" maxlength="16" placeholder="如：干货收藏" />
+          </div>
+          <div class="field-group">
+            <span class="field-label">封面配图（可选）</span>
+            <div class="upload-row">
+              <label for="input-cover-file" class="file-btn" id="btn-upload-label">选本地图</label>
+              <input id="input-cover-file" class="sr-file" type="file" accept="image/*" />
+              <button type="button" id="btn-clear-cover" class="mini-ghost-btn" hidden>清除</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-action-row">
+            <label class="field-label" for="input-body">内页正文（--- 分页 · # 标题 · &gt; 金句 · **重点**）</label>
+            <button type="button" id="btn-auto-split" class="inline-action-btn">智能拆页</button>
+          </div>
+          <textarea id="input-body" class="body-textarea" rows="6" placeholder="输入正文内容，用 --- 分隔每一页卡片..."></textarea>
+        </div>
+      </div>
+
+      <!-- Tab 2: 风格排版 -->
+      <div id="panel-style" class="tab-panel">
+        <div class="field-group">
+          <span class="field-label">美学模板（6 套高颜值主题）</span>
+          <div id="theme-grid" class="theme-grid"></div>
+        </div>
+
+        <div class="style-controls-box">
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="field-label">正文字号</span>
+              <strong id="font-size-val" class="slider-val">36 px</strong>
+            </div>
+            <input id="input-font-size" class="range-slider" type="range" min="28" max="44" step="2" value="36" />
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle-chip">
+              <input id="toggle-page-num" type="checkbox" checked />
+              <span>显示页码</span>
+            </label>
+            <label class="toggle-chip">
+              <input id="toggle-author" type="checkbox" checked />
+              <span>显示署名</span>
+            </label>
+            <label class="toggle-chip">
+              <input id="toggle-highlight" type="checkbox" checked />
+              <span>重点荧光笔</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 高清出图 -->
+      <div id="panel-export" class="tab-panel">
+        <div class="export-hero">
+          <div class="export-hero-info">
+            <strong id="export-summary">共 4 张 · 1080×1440 px</strong>
+            <span>生成后点击单张卡片查看大图，长按或截图保存直发笔记</span>
+          </div>
+          <button type="button" id="btn-generate-all" class="primary-btn">生成整套轮播图</button>
+        </div>
+
+        <div id="export-gallery" class="export-gallery">
+          <div class="gallery-empty">点击上方「生成整套轮播图」，即可批量导出全部 3:4 高清卡片</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 高清大图预览弹窗（合规保存图片：长按/右键/截图） -->
+    <div id="modal-full-preview" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="full-preview-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="full-preview-title" class="modal-title">第 01 / 04 张 · 1080×1440</h2>
+            <p class="modal-sub">长按图片或右键另存为 PNG</p>
+          </div>
+          <button type="button" id="btn-close-modal" class="close-btn" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-img-wrap">
+          <img id="modal-preview-img" class="modal-img" alt="高清轮播卡片预览" />
+        </div>
+        <div class="modal-foot-actions">
+          <button type="button" id="btn-modal-prev" class="secondary-btn">上一张</button>
+          <button type="button" id="btn-modal-next" class="secondary-btn">下一张</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/templates.js"></script>
+  <script src="./assets/renderer.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

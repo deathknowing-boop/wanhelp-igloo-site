@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>15 秒出场片：饭团摘星星</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #111; }
+  canvas { display: block; }
+  body.preview { padding: 16px; color: #eee; font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.preview canvas { height: 80vh; width: auto; border-radius: 12px; }
+  .bar { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+  .bar input { width: 360px; }
+  body.render .bar { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="bar"><button id="play" type="button">播放 / 暂停</button><input id="time" type="range" min="0" max="15" step="0.0333" value="0"><span id="label">0.00 s</span><a id="cardLink" href="?card=1" style="color:#9cf">看角色卡</a></div>
+<script>
+// ===== 角色卡：以后每一条片都从这里取，不在别处另写颜色和尺寸 =====
+const CHAR = {
+  name: '饭团',
+  body: '#FFFDF6', line: '#2B2233', nori: '#1F3B2D', blush: '#FF9A8B',
+  size: 1.3,                              // 整体缩放
+  signature: '跳起来摘星星',               // 招牌动作
+  catchphrase: '明天见',                   // 每条片结尾同一句
+};
+// ===== 拍点表：几秒发生什么（改节奏只改这里） =====
+const T = { land: 1.0, hello: 1.2, crouch: 4.4, jump: 5.0, grab: 5.8, down: 6.6, glow: 9.6, bye: 11.6, end: 15 };
+const LINES = [
+  [T.hello, 4.2, '你好，我是饭团'],
+  [6.0, 9.4, '今天的星星，我自己摘'],
+  [T.bye, 15, '明天见'],
+];
+window.META = { fps: 30, duration: T.end, width: 1080, height: 1920 };
+
+const W = 1080, H = 1920, GROUND = 1460;
+const g = document.getElementById('c').getContext('2d');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// 可复现的「随机」：同一个种子永远得到同一串数，任意一帧单独重画都一样
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const STARS = (() => { const r = rng(7); return Array.from({ length: 60 }, () => ({ x: r() * W, y: r() * 900, s: 2 + r() * 4, p: r() * 6.28 })); })();
+
+function sky(t) {
+  const k = seg(t, 0, T.end);
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, `hsl(${235 + 10 * k}, 55%, ${24 - 10 * k}%)`);
+  grd.addColorStop(1, `hsl(${280 + 20 * k}, 45%, ${46 - 16 * k}%)`);
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  for (const s of STARS) {
+    g.fillStyle = `rgba(255,255,240,${0.35 + 0.35 * Math.sin(t * 2 + s.p)})`;
+    g.fillRect(s.x, s.y, s.s, s.s);
+  }
+  g.fillStyle = '#2A2140'; g.fillRect(0, GROUND, W, H - GROUND);
+}
+
+function bigStar(x, y, r, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.translate(x, y);
+  const halo = g.createRadialGradient(0, 0, 0, 0, 0, r * 3);
+  halo.addColorStop(0, 'rgba(255,230,120,0.55)'); halo.addColorStop(1, 'rgba(255,230,120,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(0, 0, r * 3, 0, 6.283); g.fill();
+  g.fillStyle = '#FFE27A'; g.strokeStyle = CHAR.line; g.lineWidth = 6; g.lineJoin = 'round';
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(rr * Math.cos(an), rr * Math.sin(an)); }
+  g.closePath(); g.fill(); g.stroke();
+  g.restore();
+}
+
+function riceBall(x, y, o) {
+  // o: { sq 压扁, blink 眨眼, arm 手臂抬起 0–1, smile 0–1 }
+  const c = CHAR;
+  g.save(); g.translate(x, y); g.scale(c.size * (1 + o.sq), c.size * (1 - o.sq));
+  g.strokeStyle = c.line; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round';
+  // 手臂：从身体侧面伸出，arm=1 时右手举过头顶
+  g.beginPath(); g.moveTo(-150, -70); g.lineTo(-215, -20); g.stroke();
+  g.beginPath(); g.moveTo(150, -70); g.lineTo(lerp(215, 120, o.arm), lerp(-20, -400, o.arm)); g.stroke();
+  g.fillStyle = c.body;
+  g.beginPath();
+  g.moveTo(0, -330); g.quadraticCurveTo(40, -330, 180, -60);
+  g.quadraticCurveTo(210, 0, 150, 0); g.lineTo(-150, 0);
+  g.quadraticCurveTo(-210, 0, -180, -60); g.quadraticCurveTo(-40, -330, 0, -330);
+  g.fill(); g.stroke();
+  g.fillStyle = c.nori; g.fillRect(-80, -120, 160, 120);
+  g.fillStyle = c.line;
+  const eh = o.blink ? 4 : 30;
+  g.beginPath(); g.ellipse(-55, -190, 15, eh / 2 + 2, 0, 0, 6.283); g.fill();
+  g.beginPath(); g.ellipse(55, -190, 15, eh / 2 + 2, 0, 0, 6.283); g.fill();
+  g.beginPath(); g.lineWidth = 7; g.arc(0, -160, 18, 0.15 * Math.PI, (0.15 + 0.7 * o.smile) * Math.PI); g.stroke();
+  g.fillStyle = c.blush;
+  g.beginPath(); g.ellipse(-100, -150, 24, 14, 0, 0, 6.283); g.fill();
+  g.beginPath(); g.ellipse(100, -150, 24, 14, 0, 0, 6.283); g.fill();
+  g.restore();
+}
+
+function subtitle(text, alpha) {
+  if (alpha <= 0) return;
+  g.save(); g.globalAlpha = alpha;
+  g.font = '900 84px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  g.textAlign = 'center'; g.lineJoin = 'round';
+  g.lineWidth = 16; g.strokeStyle = CHAR.line; g.strokeText(text, W / 2, 480);
+  g.fillStyle = '#FFFFFF'; g.fillText(text, W / 2, 480);
+  g.restore();
+}
+
+function heroY(t) {
+  if (t < T.land) { const k = t / T.land; return lerp(900, GROUND, k * k); }
+  if (t >= T.jump && t < T.down) {                       // 抛物线跳起，最高点在 T.grab
+    const p = (t - T.jump) / (T.down - T.jump);
+    return GROUND - 620 * 4 * p * (1 - p);
+  }
+  return GROUND;
+}
+
+window.renderFrame = function (t) {
+  sky(t);
+  const y = heroY(t);
+  // 落地、起跳前下蹲、再落地：三处压扁
+  const sq = 0.22 * Math.max(0, 1 - Math.abs(t - T.land) / 0.15)
+           + 0.18 * seg(t, T.crouch, T.jump - 0.1) * (t < T.jump ? 1 : 0)
+           + 0.2 * Math.max(0, 1 - Math.abs(t - T.down) / 0.15);
+  const arm = seg(t, T.jump, T.grab) * (1 - seg(t, T.glow, T.glow + 0.6));
+  const blink = [2.6, 8.2, 13.0].some(b => t > b && t < b + 0.1);
+  const smile = seg(t, T.grab, T.grab + 0.3);
+
+  // 星星：先挂在天上，T.grab 被抓住后跟着手走，T.glow 之后变成头顶的小灯
+  const sx0 = W / 2 + 120 * CHAR.size, sy0 = GROUND - 620 - 400 * CHAR.size;
+  let sx = sx0, sy = sy0, sr = 46;
+  if (t >= T.grab) { sx = W / 2 + 120 * CHAR.size; sy = y - 400 * CHAR.size; }
+  if (t >= T.glow) { const k = seg(t, T.glow, T.glow + 0.8); sx = lerp(sx, W / 2, k); sy = lerp(sy, GROUND - 330 * CHAR.size - 120, k); sr = lerp(46, 36, k); }
+  const shadowK = (GROUND - y) / 700;
+  g.fillStyle = `rgba(0,0,0,${0.28 * (1 - 0.6 * shadowK)})`;
+  g.beginPath(); g.ellipse(W / 2, GROUND + 12, 220 * (1 - 0.4 * shadowK), 32, 0, 0, 6.283); g.fill();
+  riceBall(W / 2, y, { sq, blink, arm, smile });
+  bigStar(sx, sy + 6 * Math.sin(t * 3), sr, 1);
+  for (const [a, b, text] of LINES) subtitle(text, seg(t, a, a + 0.4) * (1 - seg(t, b - 0.3, b)));
+  if (![y, sx, sy].every(Number.isFinite)) throw new Error('第 ' + t.toFixed(2) + ' 秒有坐标不是数字');
+};
+
+// 角色卡：同一个角色的三个姿势 + 配色，截图存档，以后每条片照它画
+function renderCard() {
+  g.fillStyle = '#F6F1E7'; g.fillRect(0, 0, W, H);
+  g.fillStyle = CHAR.line; g.font = '900 96px "PingFang SC", "Microsoft YaHei", sans-serif'; g.textAlign = 'center';
+  g.fillText('角色卡 · ' + CHAR.name, W / 2, 260);
+  g.font = '600 44px "PingFang SC", "Microsoft YaHei", sans-serif';
+  g.fillText('招牌动作：' + CHAR.signature + '　口头禅：' + CHAR.catchphrase, W / 2, 350);
+  const keep = CHAR.size; CHAR.size = 0.72;
+  [[220, { sq: 0, blink: false, arm: 0, smile: 0 }, '站着'], [540, { sq: 0.2, blink: true, arm: 0, smile: 0 }, '落地压扁'], [860, { sq: 0, blink: false, arm: 1, smile: 1 }, '举手']]
+    .forEach(([x, o, label]) => { riceBall(x, 1000, o); g.fillStyle = CHAR.line; g.font = '700 44px "PingFang SC", "Microsoft YaHei", sans-serif'; g.fillText(label, x, 1090); });
+  CHAR.size = keep;
+  [['body', CHAR.body], ['line', CHAR.line], ['nori', CHAR.nori], ['blush', CHAR.blush]].forEach(([k, c], i) => {
+    const x = 105 + i * 230;
+    g.fillStyle = c; g.strokeStyle = CHAR.line; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(x, 1260, 180, 180, 24); g.fill(); g.stroke();
+    g.fillStyle = CHAR.line; g.font = '600 36px "PingFang SC", "Microsoft YaHei", sans-serif';
+    g.fillText(k, x + 90, 1500); g.fillText(c, x + 90, 1550);
+  });
+}
+
+// ---------- 预览控件；导出时（?render=1）不运行 ----------
+const isCard = location.search.includes('card=1');
+if (location.search.includes('render=1')) {
+  document.body.className = 'render';
+  if (isCard) { window.renderFrame = renderCard; window.META = { fps: 1, duration: 1, width: W, height: H }; }
+} else if (isCard) {
+  document.body.className = 'preview';
+  renderCard();
+} else {
+  document.body.className = 'preview';
+  const slider = document.getElementById('time'), label = document.getElementById('label');
+  slider.max = String(META.duration);
+  let playing = false, start = 0;
+  const show = t => { window.renderFrame(t); slider.value = String(t); label.textContent = t.toFixed(2) + ' s'; };
+  slider.addEventListener('input', () => { playing = false; show(+slider.value); });
+  document.getElementById('play').addEventListener('click', () => {
+    playing = !playing;
+    start = performance.now() - (+slider.value) * 1000;
+    const tick = now => { if (!playing) return; show(((now - start) / 1000) % META.duration); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  show(0);
+}
+</script>
+</body>
+</html>

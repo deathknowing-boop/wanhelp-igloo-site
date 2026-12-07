@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 02 节（11:00）｜一句话做出第一版，而且能离线跑</title>
+  <style>
+    :root {
+      --stage-bg: #10261D;
+      --slide-bg: #FDF8F2;
+      --slide-soft: #F6EDE2;
+      --surface: #FFFFFF;
+      --green: #163A2C;
+      --green-mid: #245441;
+      --green-soft: #E6EFE9;
+      --coral: #E85D35;
+      --coral-soft: #FCECE5;
+      --ink: #1B2D25;
+      --ink-muted: #52665D;
+      --ink-light: #7B8E85;
+      --border: rgba(22, 58, 44, 0.11);
+      --shadow: 0 12px 30px rgba(22, 58, 44, 0.08);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      font-family: var(--font);
+      color: var(--ink);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .viewport {
+      width: 100vw;
+      height: calc(100vh - 54px);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-frame {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      background: var(--slide-bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 50px 64px 48px;
+      background: var(--slide-bg);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(26px);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.dark {
+      background: radial-gradient(circle at 82% 22%, rgba(232, 93, 53, 0.24), transparent 46%),
+                  radial-gradient(circle at 14% 82%, rgba(140, 196, 168, 0.14), transparent 45%),
+                  #163A2C;
+      color: #FDF8F2;
+    }
+
+    .s-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+
+    .s-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .s-tag.green { background: var(--green-soft); color: var(--green); }
+    .slide.dark .s-tag { background: rgba(232, 93, 53, 0.24); color: #FFB299; }
+
+    .s-lesson { font-size: 14px; font-weight: 700; color: var(--ink-light); }
+    .slide.dark .s-lesson { color: rgba(253, 248, 242, 0.6); }
+
+    .s-title {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-title { color: #FFFFFF; }
+
+    .s-sub {
+      font-size: 18.5px;
+      color: var(--ink-muted);
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+
+    .s-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-light);
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-foot { color: rgba(253, 248, 242, 0.55); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.green-top { border-top: 5px solid var(--green); }
+    .card.coral-top { border-top: 5px solid var(--coral); }
+
+    .card h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+
+    .card p, .card li {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .accent { color: var(--coral); }
+
+    .vs-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 8px;
+    }
+
+    .vs-card {
+      border-radius: 22px;
+      padding: 26px 28px;
+      border: 1.5px solid var(--border);
+    }
+
+    .vs-card.bad {
+      background: #FBF1EB;
+      border-color: rgba(232, 93, 53, 0.25);
+    }
+
+    .vs-card.good {
+      background: #EDF5F0;
+      border-color: rgba(22, 58, 44, 0.22);
+    }
+
+    .vs-badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .vs-card.bad .vs-badge { background: rgba(232, 93, 53, 0.16); color: #B8401E; }
+    .vs-card.good .vs-badge { background: var(--green); color: #FFFFFF; }
+
+    .vs-card h3 { font-size: 22px; font-weight: 900; margin-bottom: 14px; color: var(--green); }
+    .vs-card.bad h3 { color: #9E381B; }
+
+    /* Mock Phone Deliverable */
+    .deliver-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .phone-mock {
+      width: 296px;
+      margin: 0 auto;
+      background: #143327;
+      border-radius: 34px;
+      padding: 12px;
+      box-shadow: 0 20px 44px rgba(22, 58, 44, 0.22);
+    }
+
+    .phone-screen {
+      background: #FDF8F2;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pm-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 7px 12px;
+      border-radius: 12px;
+    }
+
+    .pm-order {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .pm-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .pm-chip {
+      background: var(--slide-soft);
+      border: 1.5px solid rgba(22, 58, 44, 0.14);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .pm-chip.picked {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      color: #B8401E;
+    }
+
+    .pm-btn {
+      background: var(--coral);
+      color: #FFFFFF;
+      text-align: center;
+      border-radius: 999px;
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #143327;
+      color: #FDF8F2;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .prompt-box {
+      background: #143327;
+      color: #F4EFE8;
+      border-radius: 20px;
+      padding: 20px 26px;
+      font-size: 15px;
+      line-height: 1.7;
+      box-shadow: var(--shadow);
+      user-select: text;
+    }
+
+    .prompt-label {
+      display: inline-block;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-box .hl { color: #FFB092; font-weight: 700; }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-card.coral .step-num { background: var(--coral); }
+
+    .pit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .pit-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .pit-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pit-num {
+      padding: 4px 11px;
+      border-radius: 10px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-weight: 900;
+      font-size: 13.5px;
+    }
+
+    .pit-card h3 { font-size: 18px; color: #9E381B; margin: 0; }
+
+    .pit-fix {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .quote-center {
+      text-align: center;
+      max-width: 960px;
+      margin: auto;
+    }
+
+    .quote-main {
+      font-size: 56px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.28;
+      margin-bottom: 24px;
+      letter-spacing: -0.01em;
+    }
+
+    .quote-main .hl { color: #FF9673; }
+
+    .quote-sub {
+      font-size: 21px;
+      color: rgba(253, 248, 242, 0.84);
+      line-height: 1.65;
+      max-width: 790px;
+      margin: 0 auto 28px;
+    }
+
+    .quote-chip {
+      display: inline-block;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(232, 93, 53, 0.25);
+      border: 1.5px solid rgba(255, 165, 133, 0.45);
+      color: #FFD2C2;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 14px 0 20px;
+    }
+
+    .check-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .next-banner {
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .next-banner strong { font-size: 20px; display: block; margin-bottom: 4px; }
+    .next-banner span { font-size: 14.5px; color: rgba(255, 255, 255, 0.82); }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--coral);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15.5px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* HUD */
+    .hud {
+      height: 54px;
+      background: #0B1D16;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: rgba(253, 248, 242, 0.85);
+      font-size: 13.5px;
+      gap: 16px;
+    }
+
+    .hud-left, .hud-center, .hud-right { display: flex; align-items: center; gap: 10px; }
+
+    .hud a, .hud button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FDF8F2;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud a:hover, .hud button:hover { background: rgba(232, 93, 53, 0.88); border-color: transparent; }
+
+    .progress-wrap {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill { height: 100%; background: var(--coral); width: 9%; transition: width 0.25s ease; }
+
+    .counter { font-variant-numeric: tabular-nums; font-weight: 800; min-width: 58px; text-align: center; }
+
+    .edge-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 38, 29, 0.65);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .edge-nav:hover { background: var(--coral); }
+    .edge-nav.prev { left: 16px; }
+    .edge-nav.next { right: 16px; }
+    .edge-nav:disabled { opacity: 0.22; cursor: default; pointer-events: none; }
+
+    .overview {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 29, 22, 0.94);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview.open { display: flex; }
+
+    .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; color: #FFFFFF; }
+    .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+    .ov-item {
+      background: #FDF8F2;
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .ov-item:hover, .ov-item.current { border-color: var(--coral); background: #FFF4EE; }
+    .ov-item .ov-n { font-size: 12px; font-weight: 800; color: var(--coral); margin-bottom: 6px; }
+    .ov-item .ov-t { font-size: 15.5px; font-weight: 800; color: var(--green); line-height: 1.4; }
+
+    @media (max-width: 720px) {
+      .progress-wrap, .hud-hint { display: none; }
+      .edge-nav { width: 36px; height: 36px; }
+    }
+  
+    /* 避免孤字成行 */
+    p, li, h1, h2, h3, blockquote { text-wrap: pretty; }
+    li, .quote-sub { text-wrap: balance; }
+  </style>
+</head>
+<body>
+
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- SLIDE 01: 开场钩子页 -->
+      <section class="slide active" data-title="开场钩子：为什么改了 20 轮还是跑不起来">
+        <div class="s-top">
+          <span class="s-tag">第 02 节 · 11:00 · 8–15 分钟</span>
+          <span class="s-lesson">1 天做一个能赚钱的小工具</span>
+        </div>
+        <h1 class="s-title" style="font-size: 44px;">一句话做出第一版，而且<span class="accent">能离线跑</span></h1>
+        <p class="s-sub">很多人试过让 AI 写小工具，结果越改越乱、越跑越报错——不是 AI 笨，是你没告诉它「做成什么样算过关」。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 许愿式指令</span>
+              <h3>「帮我做个好玩的温泉合成小游戏」</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 16.5px; color: #753A26;">
+                <li>• 没说给谁用：AI 默认按电脑大屏画，手机打开池子全挤变形</li>
+                <li>• 没说离线边界：AI 顺手引用外部物理库或在线图片，断网就白屏</li>
+                <li>• 没说怎么算完成：缺红线判定、缺结算、缺重开按钮，来回返工 20 轮</li>
+              </ul>
+            </div>
+
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 验收式一句话指令</span>
+              <h3>说清「给谁用 + 做什么 + 怎么算完成」</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 16.5px; color: var(--green-mid);">
+                <li>• 11:00 发出 1 段话，几分钟拿到能双击打开的单文件 HTML</li>
+                <li>• 拔掉网线也能完整跑通核心流程，零配置、零服务器</li>
+                <li>• 先有「能玩的第一版」，下午才能顺畅叠上头设计和美术</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>上午 11:00 的唯一目标：不写一行代码，先把第一版跑通在自己浏览器里</span>
+          <span>01 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: 本节成品页 -->
+      <section class="slide" data-title="本节成品：一个能打开的离线单文件 HTML">
+        <div class="s-top">
+          <span class="s-tag green">本节成品 · 11:00 交付物</span>
+          <span class="s-lesson">第 02 节 · 从选题卡到可运行原型</span>
+        </div>
+        <h2 class="s-title">学完这 12 分钟，你电脑里会多出一个能打开的 HTML</h2>
+        <p class="s-sub">不用装运行环境、不用配服务器，双击浏览器直接打开，拔掉网线照样跑完全部流程。</p>
+        <div class="s-body">
+          <div class="deliver-grid" style="grid-template-columns: 0.72fr 1.28fr;">
+            <div style="text-align: center;">
+              <div class="phone-mock" style="width: 184px; padding: 8px; border-radius: 26px;">
+                <img src="assets/capy_playing.jpg" alt="《水豚温泉》手机竖屏游玩画面" style="width: 100%; height: auto; display: block; border-radius: 18px;">
+              </div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-top: 8px;">《水豚温泉》目标游玩态（第一版先用简洁圆球跑通物理）</div>
+            </div>
+
+            <div class="card green-top">
+              <div class="file-pill">📄 index.html &nbsp;·&nbsp; 单文件 · 纯 Canvas 圆形物理</div>
+              <h3>第一版只要做到这 4 件事就满分</h3>
+              <ul style="margin-top: 8px;">
+                <li>• <strong>打开就能玩：</strong>双击 HTML 在浏览器里秒开，手机竖屏滑屏瞄准、松手放下顺畅不溢界。</li>
+                <li>• <strong>闭环完整：</strong>开始页 → 11 级碰碰合成 → 越过池口红线累计超 2.5 秒结算 → 再泡一局。</li>
+                <li>• <strong>断网不报错：</strong>纯 Canvas 自己写圆形物理（重力、碰撞、合成），不用外部库、零网络资源。</li>
+                <li>• <strong>结构清爽好扩展：</strong>第一版先用简洁彩色圆球验证手感和难度；下午 14:00 加连击/温泉蛋/图鉴/战绩卡，15:00 换 12 张原创贴纸，16:00 外置脚本打 <code>capy-onsen.zip</code>。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜提示：第一版不追求华丽画风，先让核心动作丝滑跑通</span>
+          <span>02 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: 核心讲解 ① 一句话提示词三段结构（SVG） -->
+      <section class="slide" data-title="核心讲解 ①：给编程 Agent 的一句话提示词结构">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ① · 提示词公式</span>
+          <span class="s-lesson">第 02 节 · 把需求翻译成验收单</span>
+        </div>
+        <h2 class="s-title">好提示词不用写三千字，只要说清这 3 段</h2>
+        <p class="s-sub">把第 01 节《选题卡》里的内容，按「给谁用 → 做什么 → 怎么算完成」顺序拼成一段话。</p>
+        <div class="s-body">
+          <svg viewBox="0 0 1152 360" width="100%" height="360">
+            <!-- Block 1 -->
+            <rect x="8" y="18" width="334" height="318" rx="22" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="8" y="18" width="334" height="58" rx="22" fill="#163A2C"/>
+            <rect x="8" y="54" width="334" height="22" fill="#163A2C"/>
+            <text x="175" y="55" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="900">① 给谁用（场景与屏幕）</text>
+            <text x="32" y="114" fill="#163A2C" font-size="16" font-weight="800">定死设备、人群和打开方式</text>
+            <rect x="32" y="134" width="286" height="62" rx="14" fill="#E6EFE9"/>
+            <text x="48" y="160" fill="#163A2C" font-size="14.5" font-weight="700">• 手机竖屏（375px–430px）单手点按</text>
+            <text x="48" y="183" fill="#163A2C" font-size="14.5" font-weight="700">• 面向小红书用户，3 秒看懂规则</text>
+            <text x="32" y="226" fill="#52665D" font-size="14">不写这一段，AI 经常做成电脑</text>
+            <text x="32" y="250" fill="#52665D" font-size="14">宽屏后台表格，手机上根本没法玩。</text>
+            <rect x="32" y="274" width="286" height="40" rx="12" fill="#FDF8F2" stroke="rgba(22,58,44,0.14)"/>
+            <text x="175" y="299" text-anchor="middle" fill="#163A2C" font-size="13.5" font-weight="800">写得最短：交代使用场景</text>
+
+            <!-- Plus 1 -->
+            <circle cx="372" cy="178" r="19" fill="#E85D35"/>
+            <text x="372" y="186" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="900">+</text>
+
+            <!-- Block 2 -->
+            <rect x="402" y="18" width="334" height="318" rx="22" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="402" y="18" width="334" height="58" rx="22" fill="#245441"/>
+            <rect x="402" y="54" width="334" height="22" fill="#245441"/>
+            <text x="569" y="55" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="900">② 做什么（核心动作）</text>
+            <text x="426" y="114" fill="#163A2C" font-size="16" font-weight="800">只保留 1 条主流程，先砍枝叶</text>
+            <rect x="426" y="134" width="286" height="62" rx="14" fill="#E6EFE9"/>
+            <text x="442" y="160" fill="#163A2C" font-size="14.5" font-weight="700">• 滑屏瞄准 → 松手放下 → 碰撞合成</text>
+            <text x="442" y="183" fill="#163A2C" font-size="14.5" font-weight="700">• 越线累计超 2.5 秒结束（纯 Canvas）</text>
+            <text x="426" y="226" fill="#52665D" font-size="14">把动作写成「动词链」，AI 就能</text>
+            <text x="426" y="250" fill="#52665D" font-size="14">准确排布每个按钮的位置与状态。</text>
+            <rect x="426" y="274" width="286" height="40" rx="12" fill="#FDF8F2" stroke="rgba(22,58,44,0.14)"/>
+            <text x="569" y="299" text-anchor="middle" fill="#163A2C" font-size="13.5" font-weight="800">写清楚：交互步骤</text>
+
+            <!-- Plus 2 -->
+            <circle cx="766" cy="178" r="19" fill="#E85D35"/>
+            <text x="766" y="186" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="900">+</text>
+
+            <!-- Block 3 (Highlight!) -->
+            <rect x="796" y="10" width="348" height="334" rx="22" fill="#FFF8F4" stroke="#E85D35" stroke-width="3"/>
+            <rect x="796" y="10" width="348" height="62" rx="22" fill="#E85D35"/>
+            <rect x="796" y="50" width="348" height="22" fill="#E85D35"/>
+            <text x="970" y="49" text-anchor="middle" fill="#FFFFFF" font-size="21" font-weight="900">③ 怎么算完成（核心秘诀！）</text>
+            <text x="820" y="108" fill="#B8401E" font-size="16" font-weight="900">写出 4 条可检查的验收硬标准：</text>
+            <rect x="820" y="124" width="300" height="148" rx="14" fill="#FFFFFF" stroke="rgba(232,93,53,0.28)"/>
+            <text x="836" y="152" fill="#163A2C" font-size="14.5" font-weight="700">1. 单文件 index.html，零外部链接</text>
+            <text x="836" y="180" fill="#163A2C" font-size="14.5" font-weight="700">2. 断网也能跑，无 AI 接口/登录</text>
+            <text x="836" y="208" fill="#163A2C" font-size="14.5" font-weight="700">3. 含开始/进行/结算/重开 4 状态</text>
+            <text x="836" y="236" fill="#163A2C" font-size="14.5" font-weight="700">4. 控制台零报错，手机竖屏无滚动</text>
+            <text x="836" y="261" fill="#E85D35" font-size="13.5" font-weight="800">★ 有标准，Agent 就会自己检查并修完！</text>
+            <rect x="820" y="286" width="300" height="40" rx="12" fill="#FCECE5"/>
+            <text x="970" y="311" text-anchor="middle" fill="#A63818" font-size="14" font-weight="900">写得最细：决定做没做对</text>
+          </svg>
+        </div>
+        <div class="s-foot">
+          <span>把「怎么算完成」写明白，你就从反复催 AI 返工的人，变成了能验收成果的导演</span>
+          <span>03 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: 核心讲解 ② 为什么做纯前端离线、不接 AI 接口 -->
+      <section class="slide" data-title="核心讲解 ②：为什么坚持纯前端离线、不接 AI 接口">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ② · 架构取舍</span>
+          <span class="s-lesson">第 02 节 · 少即是稳</span>
+        </div>
+        <h2 class="s-title">为什么第一版必须纯前端离线，而且坚决不接 AI 接口？</h2>
+        <p class="s-sub">这不是为了偷懒，而是小红书小工具的硬边界——也是新手能「1 天上线」的最大捷径。</p>
+        <div class="s-body">
+          <svg viewBox="0 0 1152 340" width="100%" height="340">
+            <!-- Left: Offline Pure Frontend -->
+            <rect x="8" y="12" width="554" height="316" rx="22" fill="#EDF5F0" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="28" y="30" width="232" height="34" rx="17" fill="#163A2C"/>
+            <text x="144" y="52" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="800">✓ 纯前端离线版（我们做这个）</text>
+            <text x="28" y="96" fill="#163A2C" font-size="22" font-weight="900">所有逻辑都在用户手机浏览器里完成</text>
+
+            <rect x="28" y="116" width="514" height="44" rx="12" fill="#FFFFFF"/>
+            <text x="44" y="143" fill="#163A2C" font-size="15" font-weight="700">1. 符合平台定位：小红书小工具专为不联网纯前端 HTML 设计</text>
+
+            <rect x="28" y="170" width="514" height="44" rx="12" fill="#FFFFFF"/>
+            <text x="44" y="197" fill="#163A2C" font-size="15" font-weight="700">2. 零运维零账单：一万个人点开，你也不用付一分钱接口费</text>
+
+            <rect x="28" y="224" width="514" height="44" rx="12" fill="#FFFFFF"/>
+            <text x="44" y="251" fill="#163A2C" font-size="15" font-weight="700">3. 响应零延迟：没有转圈等待，点下去立刻出反馈、出结果卡</text>
+
+            <text x="28" y="304" fill="#245441" font-size="14.5" font-weight="800">★ 后续升级：同一套本地代码还能顺滑迁到工具类微信小程序</text>
+
+            <!-- Right: Online / AI API -->
+            <rect x="590" y="12" width="554" height="316" rx="22" fill="#FBF1EB" stroke="#E85D35" stroke-width="2.2"/>
+            <rect x="610" y="30" width="254" height="34" rx="17" fill="#E85D35"/>
+            <text x="737" y="52" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="800">× 接 AI 接口 / 联网版（今天不做）</text>
+            <text x="610" y="96" fill="#9E381B" font-size="22" font-weight="900">一碰联网，复杂度直接翻十倍</text>
+
+            <rect x="610" y="116" width="514" height="44" rx="12" fill="#FFFFFF"/>
+            <text x="626" y="143" fill="#753A26" font-size="15" font-weight="700">× 平台不适用：小红书小工具环境不允许联网请求外部接口</text>
+
+            <rect x="610" y="170" width="514" height="44" rx="12" fill="#FFFFFF"/>
+            <text x="626" y="197" fill="#753A26" font-size="15" font-weight="700">× 密钥与费用风险：把接口密钥写进前端会被盗刷，还需买服务器</text>
+
+            <rect x="610" y="224" width="514" height="44" rx="12" fill="#FFFFFF"/>
+            <text x="626" y="251" fill="#753A26" font-size="15" font-weight="700">× 体验易卡顿：排队、超时、限流，用户等 5 秒就划走看下条笔记</text>
+
+            <text x="610" y="304" fill="#B8401E" font-size="14.5" font-weight="800">💡 替代方案：把 AI 放在制作阶段——提前用 AI 写好精彩本地文案库！</text>
+          </svg>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜把 AI 当「生产线」而不是「运行依赖」，成品又快又稳</span>
+          <span>04 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: 核心讲解 ③ 认识开源编程 Agent -->
+      <section class="slide" data-title="核心讲解 ③：选一个顺手的编程 Agent">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ③ · 工具准备</span>
+          <span class="s-lesson">第 02 节 · 不复制粘贴代码，让 Agent 直接干活</span>
+        </div>
+        <h2 class="s-title">别在聊天框里手动复制代码了，用「编程 Agent」</h2>
+        <p class="s-sub">普通网页聊天框只能给你贴代码片段；编程 Agent 能直接在你电脑文件夹里新建文件、改完保存、自动排查问题。</p>
+        <div class="s-body">
+          <div class="grid-3" style="margin-bottom: 18px;">
+            <div class="card green-top">
+              <span class="s-tag green" style="margin-bottom: 12px;">终端里的全能助手</span>
+              <h3>OpenCode</h3>
+              <p>GitHub 上的高星开源编程 Agent。在命令行里直接打开项目目录，用中文说清需求，就能自动建文件、改代码、跑自检。</p>
+            </div>
+            <div class="card coral-top">
+              <span class="s-tag" style="margin-bottom: 12px;">编辑器里的可视化搭档</span>
+              <h3>Cline</h3>
+              <p>GitHub 上的高星开源编辑器插件。适合喜欢看着左侧文件树、一边点确认一边看改动的同学，上手直观。</p>
+            </div>
+            <div class="card green-top">
+              <span class="s-tag green" style="margin-bottom: 12px;">轻量高频改稿利器</span>
+              <h3>Aider</h3>
+              <p>GitHub 上的高星开源终端编程工具。擅长按对话精准修改指定文件，改动清晰、节奏利落，非常适合小工具迭代。</p>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 16px 26px; background: var(--green-soft); border-color: rgba(22,58,44,0.18);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+              <div>
+                <strong style="font-size: 16.5px; color: var(--green); display: block; margin-bottom: 3px;">选哪一个最关键？</strong>
+                <p style="font-size: 14.5px; color: var(--green-mid);">三个开源工具都很好用，你电脑上装好哪一个、或者已经在用其他顺手的编程 Agent 都可以——<strong>核心不是工具本身，而是你喂给它的「一句话验收指令」。</strong></p>
+              </div>
+              <span class="s-tag green" style="background: var(--green); color: #fff; flex-shrink: 0;">装好 1 个即可开工</span>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>小提醒：新建一个干净的空文件夹（如 capy-onsen）再启动编程 Agent，别在桌面乱放文件</span>
+          <span>05 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: 操作步骤 ① 直接复制的一句话提示词 -->
+      <section class="slide" data-title="操作步骤 ①：把选题卡填进一句话提示词">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ① · 发出第一条指令</span>
+          <span class="s-lesson">第 02 节 · 可直接复制的开工模板</span>
+        </div>
+        <h2 class="s-title">实操第 1 步：把你的《选题卡》套进这段提示词</h2>
+        <div class="s-body">
+          <div class="prompt-box">
+            <span class="prompt-label">可直接复制 · 第一版单文件 HTML 开工提示词（以《水豚温泉》为例）</span>
+            <p>
+              请你在当前目录帮我做一个离线版 HTML 小工具，保存为 <span class="hl">index.html</span>：<br>
+              <strong>【给谁用】</strong>给小红书手机竖屏用户（宽度按 375–430px 适配，单手左右滑屏操作），午休解压玩，打开 3 秒就能看懂。<br>
+              <strong>【做什么】</strong>原创合成小游戏《水豚温泉》第一版：往温泉池里丢小动物，手指左右滑动瞄准、松手放下（每次投放后有 0.45 秒冷却），两只一样的碰在一起就合成更大一只，共 11 级（小黄鸭 → 仓鼠 → 垂耳兔 → 橘猫 → 柴犬 → 企鹅宝宝 → 小熊猫 → 考拉 → 大熊猫 → 北极熊 → 水豚大王），落定的小动物越过池口红线就累计计时（降回线下时计时按 0.6 倍速回落），累计超过 2.5 秒这局结束。<br>
+              <strong>【怎么算完成】</strong><br>
+              1. 先做成<span class="hl">单文件 HTML</span>，用<span class="hl">纯 Canvas 自己写圆形物理（重力、碰撞、合成）</span>，不用外部物理库，禁止外部图片、字体、CDN、AI 接口或联网请求，断网可跑；<br>
+              2. 画面先用暖色温泉池和不同大小的简洁彩色圆球占位（标上动物名），方便下午换成 12 张原创贴纸；<br>
+              3. 完整走通 4 个界面状态：开始页 → 滑屏合成页 → 越线超时结算页 → 一键再泡一局；做完自查无语法错误、竖屏不溢出。
+            </p>
+          </div>
+          <div style="margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="card" style="padding: 13px 18px; border-radius: 14px;">
+              <strong style="color: var(--coral); font-size: 13px;">换成「整活测试 / 生成器」怎么改？</strong>
+              <p style="font-size: 14px; margin-top: 3px;">只改【做什么】这一段，【给谁用】和【怎么算完成】的 4 条硬标准原封不动照抄！</p>
+            </div>
+            <div class="card" style="padding: 13px 18px; border-radius: 14px;">
+              <strong style="color: var(--green); font-size: 13px;">为什么要先单文件，第 05 节再拆外置脚本？</strong>
+              <p style="font-size: 14px; margin-top: 3px;">上午先双击秒测手感最省心；第 05 节上架前，让 Agent 按官方规范一键把脚本拆到外部 JS 即可。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不要在第一版里塞音效、图鉴和复杂动画——先 5 分钟跑出能玩的骨架</span>
+          <span>06 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: 操作步骤 ② 30 秒断网验收法 -->
+      <section class="slide" data-title="操作步骤 ②：浏览器打开 + 30 秒断网验收法">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ② · 本地试玩与验收</span>
+          <span class="s-lesson">第 02 节 · 自己先当第一个玩家</span>
+        </div>
+        <h2 class="s-title">实操第 2 步：文件出来后，立刻做「30 秒断网验收」</h2>
+        <p class="s-sub">不要光听 AI 说「我已经做好了」，按这 3 个动作亲自验收，30 秒就能测出大部分隐蔽问题。</p>
+        <div class="s-body">
+          <div class="step-row">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h3 style="font-size: 20px; color: var(--green);">双击打开 + 切手机视图</h3>
+              <p style="font-size: 15px; color: var(--ink-muted); line-height: 1.65;">在文件夹里双击 <code>index.html</code> 用浏览器打开，右键「检查」点开手机模拟图标，选 375px 左右的常见手机尺寸。</p>
+              <div style="margin-top: auto; padding: 10px 13px; border-radius: 12px; background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 700;">
+                看一眼：按钮是不是都在一屏内，不用来回上下拖？
+              </div>
+            </div>
+
+            <div class="step-card coral">
+              <div class="step-num">2</div>
+              <h3 style="font-size: 20px; color: var(--green);">关掉 Wi-Fi 再刷新</h3>
+              <p style="font-size: 15px; color: var(--ink-muted); line-height: 1.65;">直接断开电脑网络（或在检查面板的「网络」里勾「离线」），按一下刷新键，看界面有没有缺图标、缺字体或转圈卡住。</p>
+              <div style="margin-top: auto; padding: 10px 13px; border-radius: 12px; background: var(--coral-soft); color: #A63818; font-size: 13.5px; font-weight: 700;">
+                这一步能当场揪出 AI 偷偷引入的外部链接！
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h3 style="font-size: 20px; color: var(--green);">完整玩通 1 局 + 重开</h3>
+              <p style="font-size: 15px; color: var(--ink-muted); line-height: 1.65;">滑屏放下几只看两只一样能否顺利合成，再故意堆过池口红线、让越线计时累计超过 2.5 秒，看结算页是否弹出，再点「再泡一局」确认分数和池子有没有清空。</p>
+              <div style="margin-top: auto; padding: 10px 13px; border-radius: 12px; background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 700;">
+                重开后分数或池子没清干净，是新手第一版最高频的小 bug。
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜断网刷新这一步养成习惯，下午第 05 节打包审核省一半时间</span>
+          <span>07 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: 操作步骤 ③ 精准返修话术 -->
+      <section class="slide" data-title="操作步骤 ③：发现小毛病？一轮说准直接修好">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ③ · 高效改稿</span>
+          <span class="s-lesson">第 02 节 · 不吵架，一轮改到位</span>
+        </div>
+        <h2 class="s-title">实操第 3 步：发现小毛病别说「不对」，用「现象 + 预期」发回</h2>
+        <div class="s-body">
+          <div class="grid-2" style="margin-bottom: 18px;">
+            <div class="vs-card bad" style="padding: 20px 24px;">
+              <span class="vs-badge" style="margin-bottom: 10px;">× 越改越乱的反馈</span>
+              <h3 style="font-size: 19px; margin-bottom: 8px;">「这不对啊，按钮乱了，重做！」</h3>
+              <p style="font-size: 14.5px; color: #753A26; line-height: 1.65;">AI 不知道你具体指哪个按钮，可能会把本来没问题的计时和计分一起重写，越改毛病越多。</p>
+            </div>
+            <div class="vs-card good" style="padding: 20px 24px;">
+              <span class="vs-badge" style="margin-bottom: 10px;">✓ 一轮修好的反馈</span>
+              <h3 style="font-size: 19px; margin-bottom: 8px;">「重开后旧动物没清空，而且大号动物太小随便乱放就通关」</h3>
+              <p style="font-size: 14.5px; color: var(--green-mid); line-height: 1.65;">指出「在哪一步 + 看到了什么 + 想要什么」，顺手补一句「别改其他正常功能」，Agent 30 秒就能精准修完。</p>
+            </div>
+          </div>
+
+          <div class="prompt-box" style="padding: 18px 24px;">
+            <span class="prompt-label">可直接复制 · 一轮返修句式（含真实调难度示例）</span>
+            <p>
+              我刚在 375px 手机视图下断网测试了 <span class="hl">index.html</span>，发现 2 个具体问题，请只修复这两处，不要改动其他正常逻辑：<br>
+              1. <strong>【现象】</strong>点击「再泡一局」后，上一局的得分和池子里的小动物没有清空；<strong>【预期】</strong>重开后得分归零、池子清空回到初始状态；<br>
+              2. <strong>【现象】</strong>自动随机乱放测了几局，发现太简单、乱放都能合出水豚大王；<strong>【预期】</strong>把大号动物半径调大，让随机乱放 1.5–2.5 分钟结束，一般到大熊猫或北极熊，认真玩才合得出水豚大王。
+            </p>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>每次最多提 2–3 个具体问题，改完再测，节奏比「一次写 10 条吐槽」快三倍</span>
+          <span>08 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: 常见坑 -->
+      <section class="slide" data-title="常见坑：做出第一版最容易踩的 4 个雷">
+        <div class="s-top">
+          <span class="s-tag">常见坑 · 11:00 避雷</span>
+          <span class="s-lesson">第 02 节 · 少走弯路</span>
+        </div>
+        <h2 class="s-title">第一版阶段，最容易让你卡半天的 4 个坑</h2>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 1</span>
+                <h3>第一句话就想要「美术 + 音效 + 图鉴 + 分享卡」</h3>
+              </div>
+              <p>需求堆太满，AI 顾此失彼，往往界面看着花哨，但核心按钮点不动、计时器卡死。</p>
+              <div class="pit-fix">✓ 正确做法：11:00 只做「能玩通的骨架」，下午 14:00 再加上头机制、15:00 再换精致美术。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 2</span>
+                <h3>没禁止外部 CDN 字体、图标库或在线图片</h3>
+              </div>
+              <p>你在自己电脑联网打开看着挺好，一断网或者上传小红书小工具容器，图标全裂、页面直接报错。</p>
+              <div class="pit-fix">✓ 正确做法：提示词里写死「零外部链接」，交付后必做一次「断网刷新」验收。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 3</span>
+                <h3>让 AI 顺手接了大模型接口或在线登录</h3>
+              </div>
+              <p>小红书小工具适合不联网也能用的纯前端作品，接了接口既上不了架，还会多出密钥和费用麻烦。</p>
+              <div class="pit-fix">✓ 正确做法：把 11 级动物数据、称号与调侃文案、题库全部提前写进本地代码里。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 4</span>
+                <h3>只在电脑大屏看了一眼就宣布完工</h3>
+              </div>
+              <p>小红书用户大多在手机竖屏里点开小工具，电脑上宽敞的排版到手机上经常按钮叠在一起。</p>
+              <div class="pit-fix">✓ 正确做法：所有测试一律用浏览器 375px 竖屏模式，确保拇指单手点着顺手。</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜先跑通、再上头、再变美，永远不要颠倒顺序</span>
+          <span>09 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 金句页 -->
+      <section class="slide dark" data-title="金句页：一句话说清「怎么算完成」，AI 就一次做对">
+        <div class="s-top">
+          <span class="s-tag">第 02 节金句</span>
+          <span class="s-lesson">11:00 · 驱动编程 Agent 的心法</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <p class="quote-main">一句话说清<span class="hl">「怎么算完成」</span>，<br>AI 就一次做对</p>
+            <p class="quote-sub">
+              编程 Agent 最怕的不是任务具体，而是要求含糊。把「给谁用、做什么、怎么算完成」清清楚楚写出来，你不需要懂一行代码，也能像产品经理一样一次拿到能离线跑的第一版。
+            </p>
+            <span class="quote-chip">好指令 = 手机竖屏场景 + 1 条主动作 + 4 条可验收硬标准</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>1 天做一个能赚钱的小工具 · 第 02 节</span>
+          <span>10 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 课后作业页 -->
+      <section class="slide" data-title="课后作业：15 分钟跑出你的第一版离线 HTML">
+        <div class="s-top">
+          <span class="s-tag green">课后作业 · 马上行动</span>
+          <span class="s-lesson">第 02 节 → 第 03 节（14:00）</span>
+        </div>
+        <h2 class="s-title">现在就开工：15 分钟拿到你的第一版单文件 HTML</h2>
+        <p class="s-sub">打开你的编程 Agent，把第 01 节《选题卡》套进第 06 页模板，拿到文件后逐条打勾验收：</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item">
+              <span class="check-box">1</span>
+              <div>
+                <strong style="font-size: 16.5px; color: var(--green);">双击秒开：</strong>
+                <p style="font-size: 14.5px; color: var(--ink-muted); margin-top: 3px;">无需装插件或启服务，双击本地 HTML 文件即可在浏览器打开。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">2</span>
+              <div>
+                <strong style="font-size: 16.5px; color: var(--green);">断网验收通过：</strong>
+                <p style="font-size: 14.5px; color: var(--ink-muted); margin-top: 3px;">断开 Wi-Fi 刷新页面，画面完整、零缺失资源、不调用任何在线接口。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">3</span>
+              <div>
+                <strong style="font-size: 16.5px; color: var(--green);">竖屏单手顺手：</strong>
+                <p style="font-size: 14.5px; color: var(--ink-muted); margin-top: 3px;">375px 手机宽度下，核心按钮一屏放得下，没有文字重叠或裁切。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">4</span>
+              <div>
+                <strong style="font-size: 16.5px; color: var(--green);">完整走通并能重开：</strong>
+                <p style="font-size: 14.5px; color: var(--ink-muted); margin-top: 3px;">从开始到结果页全部点通，「再来一局 / 重新生成」能正确重置状态。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="next-banner">
+            <div>
+              <strong>下一节预告 · 第 03 节（14:00）：点开就停不下来——让小工具上头的 3 个设计</strong>
+              <span>吃完午饭，我们给这版骨架装上「重复动作循环 + 稀有掉落 + 值得晒的结果卡」，让它从能玩变上头。</span>
+            </div>
+            <a href="../locked.html?c=tool&l=03" class="cta-btn">进入第 03 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜第一版跑通的那一刻，你今天最难的一关就已经过去了</span>
+          <span>11 / 11</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson01.html">← 第 01 节</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 11</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint" style="color: rgba(253,248,242,0.5); font-size: 12px;">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2 style="font-size: 22px; font-weight: 800;">第 02 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" style="background: var(--coral); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-weight: 800; cursor: pointer;">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const deck = document.getElementById("deck");
+      const viewport = document.getElementById("viewport");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnPrevEdge = document.getElementById("btnPrevEdge");
+      const btnNextEdge = document.getElementById("btnNextEdge");
+      const overview = document.getElementById("overview");
+      const ovGrid = document.getElementById("ovGrid");
+
+      let current = 0;
+      const total = slides.length;
+
+      function fitDeck() {
+        const vw = viewport.clientWidth - 40;
+        const vh = viewport.clientHeight - 28;
+        const scale = Math.min(vw / 1280, vh / 720, 1.35);
+        deck.style.transform = "scale(" + Math.max(scale, 0.2) + ")";
+      }
+
+      function pad(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderOverview() {
+        ovGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "ov-item" + (i === current ? " current" : "");
+          item.innerHTML = '<div class="ov-n">第 ' + pad(i + 1) + ' 页</div><div class="ov-t">' + (s.dataset.title || "幻灯片 " + (i + 1)) + "</div>";
+          item.addEventListener("click", () => {
+            go(i);
+            toggleOverview(false);
+          });
+          ovGrid.appendChild(item);
+        });
+      }
+
+      function go(idx) {
+        if (idx < 0 || idx >= total) return;
+        slides[current].classList.remove("active");
+        current = idx;
+        slides[current].classList.add("active");
+        counter.textContent = pad(current + 1) + " / " + pad(total);
+        progressFill.style.width = (((current + 1) / total) * 100) + "%";
+        btnPrevEdge.disabled = current === 0;
+        btnNextEdge.disabled = current === total - 1;
+        window.location.hash = "slide-" + (current + 1);
+      }
+
+      function toggleOverview(force) {
+        const willOpen = typeof force === "boolean" ? force : !overview.classList.contains("open");
+        if (willOpen) {
+          renderOverview();
+          overview.classList.add("open");
+          overview.setAttribute("aria-hidden", "false");
+        } else {
+          overview.classList.remove("open");
+          overview.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      }
+
+      btnPrev.addEventListener("click", () => go(current - 1));
+      btnNext.addEventListener("click", () => go(current + 1));
+      btnPrevEdge.addEventListener("click", () => go(current - 1));
+      btnNextEdge.addEventListener("click", () => go(current + 1));
+      document.getElementById("btnOverview").addEventListener("click", () => toggleOverview());
+      document.getElementById("btnCloseOv").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("btnFull").addEventListener("click", toggleFullscreen);
+
+      deck.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, .prompt-box")) return;
+        const rect = deck.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX > 0.35) go(current + 1);
+        else go(current - 1);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overview.classList.contains("open")) {
+          toggleOverview(false);
+          return;
+        }
+        if (overview.classList.contains("open")) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          go(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          go(current - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(total - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          toggleOverview();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        }
+      });
+
+      let touchX = 0;
+      viewport.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      viewport.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) go(current + 1);
+          else go(current - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", fitDeck);
+      fitDeck();
+
+      const m = window.location.hash.match(/^#slide-(\d+)$/);
+      if (m) {
+        const n = parseInt(m[1], 10) - 1;
+        if (n >= 0 && n < total) go(n);
+      } else {
+        go(0);
+      }
+    })();
+  </script>
+</body>
+</html>

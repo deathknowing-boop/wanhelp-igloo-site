@@ -1,0 +1,46 @@
+:root { --bg: #FBF6EC; --paper: #FFFDF8; --main: #2F6B4F; --main-soft: #E3F0E8; --accent: #E8823A; --ink: #1F2A22; --muted: #4D5A50; --light: #7E8A80; --border: rgba(47, 107, 79, 0.16); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.bar h1 { font-size: 18px; color: var(--main); white-space: nowrap; }
+.bar-actions { display: flex; gap: 8px; }
+.bar-btn { border: 1.5px solid var(--border); background: #fff; color: var(--main); font: inherit; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 6px 12px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.reader { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 10px; position: relative; touch-action: pan-y; }
+.stage { width: min(100%, 980px); position: relative; }
+.page { background: var(--paper); border-radius: 18px; box-shadow: 0 16px 40px rgba(47, 107, 79, 0.14); overflow: hidden; animation: in .32s ease; }
+.page.from-left { animation-name: in-left; }
+@keyframes in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes in-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.page img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: contain; background: #F3EBDA; }
+.page p { font-size: clamp(18px, 2.6vw, 28px); line-height: 1.5; text-align: center; padding: 14px 18px 18px; color: var(--ink); font-weight: 600; }
+.page .pn { display: block; font-size: 12px; color: var(--light); font-weight: 700; margin-top: 4px; }
+.nav { flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--main); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding-bottom: 4px; }
+.nav:disabled { opacity: .25; cursor: default; }
+.pager { padding: 6px 16px 14px; text-align: center; }
+.dots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; background: #D9E4DC; cursor: pointer; padding: 0; }
+.dots button.on { background: var(--accent); }
+.count { display: inline-block; font-weight: 900; color: var(--main); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.again { margin-left: 10px; border: 0; background: var(--accent); color: var(--ink); font: inherit; font-weight: 800; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.again[hidden] { display: none; }
+.tip { font-size: 12px; color: var(--light); margin-top: 4px; }
+.print-book { display: none; }
+@media (max-width: 640px) {
+  .nav { position: absolute; bottom: 4px; width: 40px; height: 40px; font-size: 26px; z-index: 2; opacity: .9; }
+  .nav.prev { left: 12px; } .nav.next { right: 12px; }
+  .reader { padding: 12px 10px 54px; align-items: center; }
+  .page p { font-size: 19px; }
+}
+/* A4 打印：一页一图一句，不打印按钮 */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html, body { background: #fff; height: auto; display: block; }
+  .bar, .reader, .pager { display: none !important; }
+  .print-book { display: block; }
+  .print-page { height: 185mm; display: flex; flex-direction: column; align-items: center; justify-content: center; page-break-after: always; break-after: page; }
+  .print-page:last-child { page-break-after: auto; break-after: auto; }
+  .print-page img { width: 250mm; max-width: 100%; height: auto; border-radius: 4mm; }
+  .print-page p { font-size: 20pt; margin-top: 7mm; color: #1F2A22; text-align: center; font-weight: 600; }
+  .print-page .pn { font-size: 9pt; color: #7E8A80; margin-top: 2mm; }
+}

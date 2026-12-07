@@ -1,0 +1,46 @@
+:root { --main: #0F4C5C; --soft: #E1EFEF; --accent: #E3A21A; --accent-soft: #FBF0D6; --green: #3A8E5C; --green-soft: #E4F2E8; --berry: #B23A63; --berry-soft: #F8E3EA; --ink: #17262B; --muted: #4C5E63; --light: #84949A; --bg: #F6F7F2; --line: rgba(15, 76, 92, 0.14); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.app { max-width: 640px; margin: 0 auto; padding: 18px 16px 30px; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h1 { font-size: 26px; color: var(--main); line-height: 1.25; }
+h2 { font-size: 17px; color: var(--main); }
+.sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.muted { color: var(--light); font-weight: 600; font-size: 13.5px; }
+.small { font-size: 12.5px; margin: 2px 0 10px; }
+button { font: inherit; cursor: pointer; }
+.ghost { background: #fff; border: 1.5px solid var(--line); color: var(--main); font-weight: 800; font-size: 13.5px; border-radius: 999px; padding: 7px 13px; white-space: nowrap; }
+.primary { background: var(--main); color: #fff; border: none; border-radius: 14px; padding: 12px; font-weight: 800; font-size: 15.5px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.pick { border-radius: 18px; padding: 16px 18px; background: var(--main); color: #fff; }
+.pick.draft { background: #7A5200; }
+.pick.none { background: #5B6B70; }
+.pick-lab { font-size: 12.5px; font-weight: 800; background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; }
+.pick-name { font-size: 22px; font-weight: 900; margin: 8px 0 2px; line-height: 1.35; }
+.pick-meta { font-size: 13.5px; opacity: 0.86; margin-top: 6px; }
+.add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.add label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.add .wide { grid-column: span 2; }
+input, select, textarea { font: inherit; font-size: 15px; color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 11px; background: var(--bg); width: 100%; }
+textarea { font-size: 13.5px; line-height: 1.6; resize: vertical; margin-top: 10px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.row { border: 1.5px solid var(--line); border-left: 6px solid var(--green); border-radius: 14px; padding: 11px 12px; }
+.row.draft { border-left-color: var(--accent); }
+.row.keep { border-left-color: var(--berry); }
+.row-head { display: flex; align-items: center; gap: 8px; }
+.rank { width: 24px; height: 24px; border-radius: 8px; background: var(--soft); color: var(--main); font-weight: 900; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+.name { flex: 1; font-size: 15.5px; color: var(--ink); line-height: 1.4; }
+.del { background: none; border: none; color: var(--light); font-size: 12.5px; padding: 4px; }
+.nums { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; font-size: 13.5px; color: var(--muted); }
+.num { display: flex; align-items: center; gap: 5px; }
+.num input { width: 64px; padding: 5px 7px; font-size: 14px; text-align: center; }
+.wk { font-weight: 800; color: var(--main); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; font-weight: 700; background: var(--bg); color: var(--muted); border-radius: 999px; padding: 3px 9px; }
+.tag.soft { color: var(--light); }
+.verdict { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+.verdict.give { background: var(--green-soft); color: #23603C; }
+.verdict.draft { background: var(--accent-soft); color: #7A5200; }
+.verdict.keep { background: var(--berry-soft); color: var(--berry); }
+.foot { text-align: center; font-size: 12.5px; color: var(--light); }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>盐灯镇一日慢走｜手绘地图海报（第 01 节示范）</title>
+  <link rel="stylesheet" href="map.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-in">
+      <b>第 01 节示范 · 手绘地图海报</b>
+      <div class="bar-btns">
+        <button type="button" id="btnPrint">打印 / 存 PDF（A3）</button>
+        <a href="compare.html">看反面对照</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="poster-box">
+      <div class="poster" id="poster">
+        <svg id="map" viewBox="0 0 1000 1414" role="img" aria-label="盐灯镇一日慢走手绘地图">
+          <image id="base" href="img/base.jpg" x="0" y="0" width="1000" height="1414" preserveAspectRatio="xMidYMid slice"/>
+          <g id="route"></g>
+          <g id="pins"></g>
+          <g id="head"></g>
+          <g id="side"></g>
+          <g id="foot"></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>行程表（地图上的字全部从这里来）</h2>
+      <p class="hint">先核对这张表，再看地图。站名、时间改这里一处，地图自动跟着变，不用重新出图。</p>
+      <div class="tbl-wrap">
+        <table class="tbl" id="tbl">
+          <thead><tr><th>#</th><th>时间</th><th>站名</th><th>一句感受</th><th>方位</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h2>核对清单</h2>
+      <p class="hint" id="saveNote">勾选会保存在这台设备的这个浏览器里。</p>
+      <ul class="checks" id="checks"></ul>
+      <p class="score" id="score">0 / 0</p>
+
+      <h2>这张图是怎么做的</h2>
+      <ol class="how">
+        <li>先写行程表（<span class="mono">route.js</span> 最上面的 TRIP），核对过才画。</li>
+        <li>底图用一句英文提示词出：只画小镇和 7 个地标，<b>不画任何字</b>。</li>
+        <li>编号、路线、站名、时间、感受、标题都是网页叠上去的，字和行程表一字不差；改字只改表格，不重新出图。</li>
+      </ol>
+      <p class="note">盐灯镇和 7 个站名都是虚构的。底图是 AI 生成的示范图，路线是示意，不按比例，不能当导航用。</p>
+    </section>
+  </main>
+
+  <script src="route.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

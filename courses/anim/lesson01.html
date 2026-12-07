@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 1 节（免费）｜一条动画片，其实就是一个网页</title>
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场：这条片没有用任何剪辑软件">
+        <div class="s-top">
+          <span class="s-tag">第 1 节（免费）· 约 10 分钟</span>
+          <span class="s-lesson">一句话让 AI 写代码，做一条不露脸的动画短片</span>
+        </div>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 300px 1fr; gap: 40px; align-items: center;">
+            <div class="video-card" style="height: 540px;">
+              <video src="assets/hero_tree.mp4" poster="assets/poster_tree.jpg" muted autoplay loop playsinline></video>
+            </div>
+            <div>
+              <h1 class="s-title" style="font-size: 44px;">左边这条片，<br>没开过一次<span class="accent">剪辑软件</span></h1>
+              <p class="s-sub" style="font-size: 20px;">它是我们自己做的《技能树》，35 秒竖版。每一帧都是代码画出来的：一个网页，给它一个时间，它画出那一刻的画面；再把 1050 个画面按顺序拼起来，就是视频。</p>
+              <div class="card coral-top" style="padding: 18px 22px;">
+                <h3>这一节你会做的事</h3>
+                <ul>
+                  <li>• 看懂「一条片 = 一个网页」到底是什么意思</li>
+                  <li>• 用一句话让 AI 写出这个网页</li>
+                  <li>• 用一条命令，把它导出成一条 5 秒的 MP4</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不画画、不露脸、不剪辑。会复制粘贴就能跟。</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 本节成品 -->
+      <section class="slide" data-title="本节成品：一个网页 + 一条 5 秒 MP4">
+        <div class="s-top">
+          <span class="s-tag green">本节成品</span>
+          <span class="s-lesson">学完交出两个文件</span>
+        </div>
+        <h2 class="s-title">学完这一节，你的文件夹里会多出两个文件</h2>
+        <p class="s-sub">一个是会动的网页 <code class="k">anim.html</code>，一个是从它导出的视频 <code class="k">out.mp4</code>。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 230px 1fr; gap: 30px; align-items: center;">
+            <div class="video-card" style="height: 410px;">
+              <video src="assets/demo_riceball5.mp4" muted autoplay loop playsinline></video>
+            </div>
+            <div>
+              <div class="stat-strip">
+                <div class="stat-box"><strong>1080×1920</strong><span>竖版，手机全屏</span></div>
+                <div class="stat-box"><strong>150 帧</strong><span>30 帧每秒 × 5 秒</span></div>
+                <div class="stat-box coral"><strong>8.6 秒</strong><span>我们这台 Mac 上的导出用时</span></div>
+              </div>
+              <div class="img-card" style="height: 150px; padding: 6px;"><img style="object-fit: contain;" src="assets/demo_strip.jpg" alt="5 秒测试片每 0.5 秒抽一帧"></div>
+              <p class="cap">上面是这条 5 秒片每 0.5 秒抽一帧：饭团从半空落下，落地压扁一下，弹两下，字幕淡入。左边是成片。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>用时是 2026-11-26 在 16 GB 内存的 Mac 上实测，你的电脑可能快一点或慢一点</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 原理 ① -->
+      <section class="slide" data-title="核心原理 ①：画面是时间的函数">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">这一页懂了，后面六节都好懂</span>
+        </div>
+        <h2 class="s-title">给网页一个时间，它画出那一刻；一帧一帧截下来，就是视频</h2>
+        <p class="s-sub">网页里只有一个关键函数：<code class="k">renderFrame(t)</code>。t 是秒数，它的工作是「把第 t 秒的画面画出来」。</p>
+        <div class="s-body">
+          <svg class="diagram" viewBox="0 0 1150 330" role="img" aria-label="时间 t 进入 renderFrame，画出一帧，截图后交给 ffmpeg 拼成 MP4">
+            <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+              <g fill="#ECEAF7" stroke="#2E2A5C" stroke-width="2">
+                <rect x="10" y="40" width="170" height="70" rx="14"/><rect x="10" y="130" width="170" height="70" rx="14"/><rect x="10" y="220" width="170" height="70" rx="14"/>
+              </g>
+              <g font-size="22" font-weight="800" fill="#2E2A5C" text-anchor="middle">
+                <text x="95" y="83">t = 0 秒</text><text x="95" y="173">t = 0.033 秒</text><text x="95" y="263">t = 0.067 秒 …</text>
+              </g>
+              <g stroke="#86839A" stroke-width="3" fill="none"><path d="M185 75 L300 150"/><path d="M185 165 L300 165"/><path d="M185 255 L300 180"/></g>
+              <rect x="305" y="110" width="230" height="110" rx="18" fill="#2E2A5C"/>
+              <text x="420" y="160" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">renderFrame(t)</text>
+              <text x="420" y="192" font-size="16" fill="#C9C5F0" text-anchor="middle">只看 t，不看别的</text>
+              <path d="M540 165 L610 165" stroke="#E8692E" stroke-width="4"/><path d="M600 155 L614 165 L600 175" fill="#E8692E"/>
+              <g>
+                <rect x="620" y="70" width="80" height="140" rx="8" fill="#fff" stroke="#2E2A5C" stroke-width="2"/>
+                <rect x="640" y="90" width="80" height="140" rx="8" fill="#fff" stroke="#2E2A5C" stroke-width="2"/>
+                <rect x="660" y="110" width="80" height="140" rx="8" fill="#FDEDE3" stroke="#E8692E" stroke-width="2"/>
+                <text x="700" y="290" font-size="18" font-weight="700" fill="#58556E" text-anchor="middle">一帧一张截图</text>
+              </g>
+              <path d="M760 165 L840 165" stroke="#E8692E" stroke-width="4"/><path d="M830 155 L844 165 L830 175" fill="#E8692E"/>
+              <rect x="850" y="115" width="140" height="100" rx="18" fill="#E8692E"/>
+              <text x="920" y="160" font-size="22" font-weight="900" fill="#fff" text-anchor="middle">ffmpeg</text>
+              <text x="920" y="188" font-size="15" fill="#FFE3D6" text-anchor="middle">按顺序拼起来</text>
+              <path d="M995 165 L1040 165" stroke="#E8692E" stroke-width="4"/><path d="M1030 155 L1044 165 L1030 175" fill="#E8692E"/>
+              <rect x="1050" y="125" width="94" height="80" rx="14" fill="#2E2A5C"/>
+              <text x="1097" y="172" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">MP4</text>
+            </g>
+          </svg>
+          <div class="grid-3" style="margin-top: 8px;">
+            <div class="card green-top"><h3>能单独重画任意一帧</h3><p>第 3.2 秒有问题，只看第 3.2 秒，不用从头播。</p></div>
+            <div class="card green-top"><h3>帧数一帧不差</h3><p>5 秒 × 30 帧 = 150 帧，导出来就是 150 帧，不会像录屏那样掉帧。</p></div>
+            <div class="card coral-top"><h3>每次导出都一样</h3><p>所以不能用随机数和系统时间，否则两次导出画面会不同。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>截图用的是电脑里的 Chrome（不弹窗口，在后台跑），拼视频用的是 ffmpeg</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 原理 ② -->
+      <section class="slide" data-title="核心原理 ②：为什么不录屏、不用生成视频">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">和另外两种做法比一比</span>
+        </div>
+        <h2 class="s-title">为什么不直接录屏，也不让 AI 直接生成视频？</h2>
+        <p class="s-sub">三种做法都能出片，适合的事不一样。本课只走第三种。</p>
+        <div class="s-body">
+          <div class="grid-3">
+            <div class="vs-card bad">
+              <span class="vs-badge">录屏</span>
+              <h3>网页动画边播边录</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 15px; color: #6E3A22; line-height: 1.55;">
+                <li>• 电脑一卡就掉帧，画面会顿</li>
+                <li>• 想改第 3 秒，要从头再录</li>
+                <li>• 分辨率受屏幕限制</li>
+              </ul>
+            </div>
+            <div class="vs-card bad">
+              <span class="vs-badge">AI 生成视频</span>
+              <h3>写一段描述，模型给你视频</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 15px; color: #6E3A22; line-height: 1.55;">
+                <li>• 写实、快，这是它的长处</li>
+                <li>• 同一个角色每次长得不太一样</li>
+                <li>• 字常常写错，改一个细节要重新生成</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 本课：逐帧算出来</span>
+              <h3>代码画画面，一帧一帧导出</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 15px; color: var(--green-mid); line-height: 1.55;">
+                <li>• 同一个角色每一帧都一样</li>
+                <li>• 字是程序写上去的，不会错字</li>
+                <li>• 改一个数字，重新导出就行</li>
+                <li>• 短处：风格偏扁平卡通</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>想走「AI 生成视频」那条线，看本系列的另一门课《一句话，复刻一条爆款视频》</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 我们做过的 -->
+      <section class="slide" data-title="我们自己做过的：同一套做法出的三条片">
+        <div class="s-top">
+          <span class="s-tag green">我们自己做过的</span>
+          <span class="s-lesson">豆仔游戏厅系列，原创角色</span>
+        </div>
+        <h2 class="s-title">这套做法我们自己在用，下面是三条成片的片段</h2>
+        <p class="s-sub">都是「一个网页 + 一条导出命令」做出来的，主角是我们自己的角色豆仔。</p>
+        <div class="s-body">
+          <div class="grid-3" style="grid-template-columns: 200px 200px 1fr; gap: 22px; align-items: start;">
+            <div>
+              <div class="video-card" style="height: 340px;"><video src="assets/hero_tree.mp4" poster="assets/poster_tree.jpg" muted autoplay loop playsinline></video></div>
+              <p class="cap"><b>《技能树》</b>竖版 35 秒</p>
+            </div>
+            <div>
+              <div class="video-card" style="height: 340px;"><video src="assets/case_yaya.mp4" poster="assets/poster_yaya.jpg" muted autoplay loop playsinline></video></div>
+              <p class="cap"><b>《芽芽上楼》</b>竖版 39 秒</p>
+            </div>
+            <div>
+              <div class="video-card" style="height: 220px;"><video src="assets/case_rhythm.mp4" poster="assets/poster_rhythm.jpg" muted autoplay loop playsinline></video></div>
+              <p class="cap"><b>《下班节奏》</b>横版 40 秒。音效和画面用同一份谱面驱动，误差在 5 毫秒以内。</p>
+              <div class="card" style="margin-top: 12px; padding: 14px 18px;">
+                <p>我们的项目里，《编钟弹珠》375 帧、《一条规则》420 帧，1080p 导出分别用了 23 秒和约 30 秒（2 个进程并行）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>片子里的字和数字都来自我们的项目记录；不保证你做的片子涨粉或带来收入</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 步骤 ① -->
+      <section class="slide" data-title="步骤 ①：装好三样东西，各用一条命令确认">
+        <div class="s-top">
+          <span class="s-tag">操作步骤 ①</span>
+          <span class="s-lesson">一次装好，后面六节都用</span>
+        </div>
+        <h2 class="s-title">先装三样东西，各用一条命令确认装好了</h2>
+        <p class="s-sub">打开「终端」（Windows 打开 PowerShell），一条一条粘进去回车。能出版本号就是装好了。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 22px;">
+            <div class="steps">
+              <div class="step"><span class="step-n">1</span><div><h3>Node（22 以上）</h3><p>负责跑导出脚本。去官网下载长期支持版安装。</p></div></div>
+              <div class="step"><span class="step-n">2</span><div><h3>ffmpeg</h3><p>负责把截图拼成视频。Mac 可用 Homebrew 装，Windows 下载后把它加进 PATH。</p></div></div>
+              <div class="step"><span class="step-n">3</span><div><h3>Chrome 浏览器</h3><p>负责在后台一帧一帧画画面、截图。平时用的那个就行。</p></div></div>
+            </div>
+            <div class="prompt-box">
+              <span class="prompt-label">复制到终端，逐条运行</span>
+<pre><span class="cm"># 1. 看 Node 版本，要 v22 以上</span>
+node -v
+<span class="cm"># 我们这台：v25.6.0</span>
+
+<span class="cm"># 2. 看 ffmpeg 版本，出第一行就行</span>
+ffmpeg -version
+<span class="cm"># 我们这台：ffmpeg version 9.0.1 …</span>
+
+<span class="cm"># 3. Chrome 装在默认位置即可
+#    不在默认位置，导出时用 CHROME=路径 指定</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>本页命令 2026-11-26 在 Mac 上实测；Windows 只写了默认路径，还没实测</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 步骤 ② -->
+      <section class="slide" data-title="步骤 ②：一句话让 AI 写出 anim.html">
+        <div class="s-top">
+          <span class="s-tag">操作步骤 ②</span>
+          <span class="s-lesson">复制给任何一个会写代码的 AI</span>
+        </div>
+        <h2 class="s-title">一句话让 AI 写出会动的网页 anim.html</h2>
+        <p class="s-sub">下面这段整段复制给 AI。黄色的部分是规矩，必须留着；饭团和字幕可以换成你想要的。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="padding: 20px 26px;">
+            <span class="prompt-label">提示词 · 复制整段</span>
+<pre>帮我写一个单文件网页 anim.html，用来逐帧导出视频：
+<span class="hl">1. 页面里只有一块 1080×1920 的 canvas；定义 window.META = { fps: 30, duration: 5, width: 1080, height: 1920 }。
+2. 定义 window.renderFrame(t)：画面只由秒数 t 决定。不用 CSS 动画，不用 Math.random，不读系统时间。
+3. 第 0 帧角色就要在画面里，不能是黑屏或空画面。字幕离顶部至少 180 像素、离底部至少 320 像素。</span>
+4. 内容：一个白色的饭团（有海苔、两只眼睛、腮红）0–1.2 秒从半空落到地上，落地压扁一下，之后每 0.8 秒小跳一次，
+   地上有影子；1.3 秒起淡入一句大字幕「你好，我是饭团」。
+<span class="hl">5. 网址不带 ?render=1 时，画布下面加一个时间滑块和播放按钮，方便我在浏览器里预览；带 ?render=1 时不显示它们。</span></pre>
+          </div>
+          <div class="tag-row"><span>拿到后双击 anim.html，用 Chrome 打开</span><span>拖滑块看每一秒对不对</span><span>不对就告诉 AI「第 X 秒的 Y 不对」</span></div>
+        </div>
+        <div class="s-foot">
+          <span>课件包里有我们照这段话做好的 anim.html，可以先拿它跑通流程</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 步骤 ③ -->
+      <section class="slide" data-title="步骤 ③：一条命令导出 MP4，再数一遍帧">
+        <div class="s-top">
+          <span class="s-tag">操作步骤 ③</span>
+          <span class="s-lesson">导出 + 检查</span>
+        </div>
+        <h2 class="s-title">一条命令导出 MP4，再用一条命令数帧</h2>
+        <p class="s-sub">把 <code class="k">anim.html</code> 和课件包里的 <code class="k">render.mjs</code> 放进同一个文件夹，在终端进入这个文件夹。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.1fr 0.9fr; gap: 22px;">
+            <div class="prompt-box">
+              <span class="prompt-label">导出</span>
+<pre><span class="cm"># 进入放文件的文件夹（换成你的路径）</span>
+cd ~/Desktop/my-anim
+
+node render.mjs anim.html out.mp4
+
+<span class="cm"># 正常会看到：</span>
+检查通过：150 帧，1080×1920，30 fps
+30/150 帧  2s
+…
+完成：out.mp4（150 帧，用时 8.6 秒）</pre>
+            </div>
+            <div class="prompt-box">
+              <span class="prompt-label">数帧：应该是 150</span>
+<pre>ffprobe -v error -count_frames \
+  -select_streams v:0 \
+  -show_entries stream=nb_read_frames \
+  -of csv=p=0 out.mp4
+
+<span class="cm"># 输出：150</span></pre>
+            </div>
+          </div>
+          <div class="card" style="margin-top: 14px; padding: 14px 20px;">
+            <p><b>render.mjs 做了三件事：</b>在后台开一个 Chrome 打开网页 → 先把 150 帧全跑一遍不截图，有一帧报错就停下（不白跑）→ 再逐帧截图交给 ffmpeg。不用装任何 npm 包。</p>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>我们正式项目里的导出脚本更复杂（两个进程分段并行、4K），第 5 节再讲；这里是为零安装重写的最小版</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 常见坑 -->
+      <section class="slide" data-title="常见坑：我们自己踩过的 4 个">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">都来自我们的踩坑记录</span>
+        </div>
+        <h2 class="s-title">这 4 个坑，我们自己都踩过</h2>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card">
+              <div class="pit-top"><span class="pit-num">坑 1</span><h3>第 0 帧是空的</h3></div>
+              <p>做这节课的示例时，第一版饭团从画面外掉进来，第 0 帧什么都没有。平台的封面常取第一帧。</p>
+              <div class="pit-fix">→ 提示词里写明「第 0 帧角色就要在画面里」</div>
+            </div>
+            <div class="pit-card">
+              <div class="pit-top"><span class="pit-num">坑 2</span><h3>两次导出画面不一样</h3></div>
+              <p>用了随机数或系统时间，星星每次位置不同，同一条片重导一次就对不上。</p>
+              <div class="pit-fix">→ 只用 t 算画面；要「随机」就用固定种子</div>
+            </div>
+            <div class="pit-card">
+              <div class="pit-top"><span class="pit-num">坑 3</span><h3>角色突然消失，也不报错</h3></div>
+              <p>某个坐标算出来不是数字（NaN），画布就什么都不画，也不报错。</p>
+              <div class="pit-fix">→ 在 renderFrame 末尾检查坐标，不是数字就报错</div>
+            </div>
+            <div class="pit-card">
+              <div class="pit-top"><span class="pit-num">坑 4</span><h3>字幕被平台按钮挡住</h3></div>
+              <p>竖屏顶部有标题栏，底部有文案和按钮，贴边的字会被盖住。</p>
+              <div class="pit-fix">→ 重要的字离顶部 180、离底部 320 像素以上</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>坑 3、坑 4 的规矩来自我们项目里的踩坑本，第 7 节会讲怎么记自己的</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 卡住了 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">从上往下，查到哪一步不对就停</span>
+        </div>
+        <h2 class="s-title">导不出来？从第 1 条往下查</h2>
+        <div class="s-body">
+          <ol class="trouble">
+            <li><span><b>node -v</b> 出不来或低于 v22</span><span>重装 Node 长期支持版；报「Node 版本太旧」也是这条</span></li>
+            <li><span><b>ffmpeg -version</b> 出不来</span><span>没装好或没加进 PATH；报「找不到 ffmpeg」也是这条</span></li>
+            <li><span>报「打不开 Chrome」或「12 秒内没响应」</span><span>Chrome 不在默认位置：<code class="k">CHROME="Chrome 的完整路径" node render.mjs anim.html out.mp4</code></span></li>
+            <li><span>双击 anim.html，<b>拖滑块画面不动</b></span><span>网页本身有错：按 F12 看控制台的红字，把红字整段发给 AI</span></li>
+            <li><span>报「页面里没有 window.META 或 window.renderFrame」</span><span>AI 漏了规矩 1、2：把提示词黄色部分再发一遍</span></li>
+            <li><span>报「页面报错：第 X 秒…」，没出「检查通过」</span><span>某一帧出错：拖到第 X 秒看，把报错发给 AI</span></li>
+          </ol>
+        </div>
+        <div class="s-foot">
+          <span>报错原文都是中文，照着上面对一下就知道是哪一条</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：视频不是剪出来的，是一帧一帧算出来的">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 1 节</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <p class="quote-main">视频不是剪出来的，<br>是<span class="hl">一帧一帧算出来的</span>。</p>
+            <p class="quote-sub">画面只看时间。所以哪一帧有问题就只改哪一帧，改完重导，150 帧一帧不差。</p>
+            <span class="quote-chip">一条片 = 一个网页 + 一条导出命令</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话系列 · 动画线</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：导出你的第一条 5 秒 MP4">
+        <div class="s-top">
+          <span class="s-tag green">课后作业</span>
+          <span class="s-lesson">做完再进第 2 节</span>
+        </div>
+        <h2 class="s-title">作业：导出你的第一条 5 秒 MP4</h2>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><b>三条版本命令都能出版本号</b><br><span style="color: var(--ink-muted); font-size: 14.5px;">node -v、ffmpeg -version，Chrome 能打开</span></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><b>用课件包里的 anim.html 跑通一次</b><br><span style="color: var(--ink-muted); font-size: 14.5px;">看到「完成：out.mp4」，数帧是 150</span></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><b>换成你自己的东西</b><br><span style="color: var(--ink-muted); font-size: 14.5px;">把饭团换成一个你想的角色，或改一句字幕</span></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><b>记下你的导出用时</b><br><span style="color: var(--ink-muted); font-size: 14.5px;">和我们的 8.6 秒比一比，后面估时间用得上</span></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节：一句话定角色，拍出 15 秒出场片</strong>
+              <span>这一节的饭团只会跳。下一节给它一张角色卡和一个招牌动作，让它每一条片都长得一样。</span>
+            </div>
+            <a class="cta-btn" href="lesson02.html">进入第 2 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>卡住了就回到第 10 页，从第 1 条往下查</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 2 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2 style="font-size: 22px; font-weight: 800;">第 1 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="deck.js"></script>
+</body>
+</html>

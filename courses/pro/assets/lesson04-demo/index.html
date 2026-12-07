@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>卡片批量出图</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>卡片批量出图</h1>
+      <p class="sub">一段文字 → 一组同样式的 3:4 竖图</p>
+    </header>
+
+    <section class="panel">
+      <div class="head-row">
+        <h2>写字（--- 单独一行是分页）</h2>
+        <button type="button" class="ghost" id="btnSample">恢复示例</button>
+      </div>
+      <textarea id="text" rows="9" aria-label="卡片文字"></textarea>
+      <p class="hint"># 开头是小标题，- 开头是列表。</p>
+      <div class="opts">
+        <label class="chk"><input type="checkbox" id="auto"> 一张放不下，自动拆到下一张</label>
+        <input type="text" id="author" maxlength="20" placeholder="署名，比如 @你的账号" aria-label="署名">
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>样式（定一次，每张都一样）</h2>
+      <div class="styles" id="styles"></div>
+    </section>
+
+    <p class="state" id="info" aria-live="polite"></p>
+    <section class="preview" id="preview" aria-label="卡片预览"></section>
+
+    <button type="button" class="solid" id="btnExport">批量出图</button>
+    <p class="hint" id="galleryNote" hidden></p>
+    <section class="gallery" id="gallery" aria-label="导出的图片"></section>
+
+    <p class="hint center" id="saveNote">文字和样式会保存在这台设备的浏览器里。</p>
+    <footer class="foot">示范数据，虚构 · 数据只存在这台设备的浏览器里</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练打卡清单｜一句话做一份能上台讲的演示稿</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #1E1A26; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="11" rx="2" fill="#FFFFFF"/><path d="M12 16v4M8 20h8" stroke="#F2C14E" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+        <span>一句话做一份能上台讲的演示稿</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练打卡清单</h1>
+      <p>做完一项勾一项。全程围着同一份稿：你下一次真要讲的那一份。第 01、02 节现在就能做，第 03–08 节按周上新。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 先骨架，后成稿</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样跑一遍示范主题</b><span>复制第 06 页提示词，先交骨架表，回「骨架可以」再出 12 页</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-skel"><div><b>交一张你自己的 12 行骨架表</b><span>每句不超过 20 字，12 句连起来念是一段讲得通的摘要</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-deck"><div><b>照表出 12 页稿</b><span>双击能开、能翻页，标题和骨架表逐字一致</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-fake"><div><b>检查数字</b><span>练习用的虚构数字在首末页标明；没有单位的敏感数据</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 讲稿和计时</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>原样做出讲稿计时器</b><span>点「用示例讲稿」，看到第 7 页标红、总长 6:47</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-script"><div><b>给你的 12 页配 12 段讲稿</b><span>每段一行「## 第 N 页｜标题」，计时器里没有缺页、重页提醒</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-wpm"><div><b>换成你自己的每分钟字数</b><span>读一段 200 字左右的稿，掐一次表，换掉 260</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-cut"><div><b>没有标红的页</b><span>超了就在稿子上砍，总长比目标短一点</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 逐页截图自查</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l3-shots"><div><b>12 页各截一张图</b><span>用检查脚本截，报错和溢出都是 0</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-eye"><div><b>一张张看过截图</b><span>记下太挤、字太浅、一个字单独成行的页</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-fix"><div><b>改完再截一遍</b><span>问题清单每条都标了「已改」或「不改，因为……」</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 图表和示意图</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l4-chart"><div><b>把一页数字换成一张图</b><span>图上只标你要说的那一根</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l4-check"><div><b>图和标题对得上</b><span>看图能说出标题那句话</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 换成你单位的样式</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l5-vars"><div><b>样式写成变量</b><span>颜色、字体、页脚都在一处改</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-swap"><div><b>换一次样式，12 页一起变</b><span>内容一个字没动</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 导出和投屏</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l6-export"><div><b>导出 PDF 或 PPTX</b><span>对照网页版，记下哪里变了样</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l6-screen"><div><b>在要讲的那台设备上投一次</b><span>按投屏检查单逐条看</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 彩排和被提问</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l7-rehearse"><div><b>用提词模式掐表讲一遍</b><span>记下每页实际讲了多久</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-qa"><div><b>备 5 张问答卡</b><span>可能被问的问题，每张一句话答案</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="8">
+        <div class="rm-lhead"><h2>第 08 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l8-table"><div><b>填复盘表</b><span>每页的估算时长、实际时长、被问到的问题，没记的写「没记」</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l8-next"><div><b>写下下一份稿先改什么</b><span>一句话，下次开工前先看它</span></div></label>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话做一份能上台讲的演示稿</strong> · 跟练打卡清单</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

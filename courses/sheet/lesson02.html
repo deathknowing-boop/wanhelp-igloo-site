@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 02 节｜一句话出周报：第一行写结论，数字放后面</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：老板打开周报，只看第一行">
+        <div class="s-top">
+          <span class="s-tag">第 02 节 · 免费 · 约 10 分钟</span>
+          <span class="s-lesson">一句话让 AI 把表格活干完</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">老板打开周报，<span class="accent">只看第一行</span></h1>
+        <p class="s-sub">同样是第 4 周的数字。左边是一张透视表，16 个格子让人自己比；右边第一行就把话说完了。</p>
+        <div class="s-body">
+          <div class="vs-box big">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 第一行是一张表</span>
+              <table class="tbl roomy" style="box-shadow: none;">
+                <tr><th>品类</th><th class="num">第 1 周</th><th class="num">第 2 周</th><th class="num">第 3 周</th><th class="num">第 4 周</th></tr>
+                <tr><td>面包</td><td class="num">1,818</td><td class="num">1,741</td><td class="num">1,774</td><td class="num">2,036</td></tr>
+                <tr><td>蛋糕</td><td class="num">2,500</td><td class="num">1,126</td><td class="num">1,190</td><td class="num">2,450</td></tr>
+                <tr><td>饮品</td><td class="num">1,580</td><td class="num">1,703</td><td class="num">1,322</td><td class="num">1,134</td></tr>
+                <tr><td>西点</td><td class="num">1,396</td><td class="num">2,136</td><td class="num">1,132</td><td class="num">1,414</td></tr>
+              </table>
+              <p style="margin-top: 10px; font-size: 14.5px; color: #6A3A26;">老板要自己找：哪一周？涨了还是跌了？谁拖了后腿？</p>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 第一行是一句话</span>
+              <div class="sentence" style="font-size: 20px;">第 4 周卖了 <span class="n1">7,034 元</span>，比第 3 周多 <span class="n1">1,616 元（+29.8%）</span>；涨得最多的是<span class="n2">蛋糕（+1,260 元）</span>，跌得最多的是<span class="n3">饮品（−188 元）</span>。</div>
+              <ul style="margin-top: 14px;">
+                <li>• 表和图都还在，放在这句话下面</li>
+                <li>• 句子里每个数，都能在表里找到出处</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>数字来自第 01 节洗干净的示范流水（虚构面包房）；百分比 = 增减 ÷ 上周</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 成品 -->
+      <section class="slide" data-title="本节成品：一份顶部带一句话结论的周报 xlsx">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">学完这节，你交出去的是一份 xlsx，不是一段聊天记录</h2>
+        <p class="s-sub">3 个 sheet，每个 sheet 第 2 行都是「一句话：……」。打开就知道这页讲什么、要不要细看。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l2_week4.jpg" alt="周报预览：第 4 周一句话结论、4 个关键数和小表"></div><div class="phone-cap">周报：结论在最上面</div></div>
+              <div><div class="phone"><img src="assets/l2_readback.jpg" alt="xlsx 读回校验：3 个 sheet 的第 2 行和合计核对"></div><div class="phone-cap">读回：做完再核一遍</div></div>
+            </div>
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>「周报」sheet</b><span>第 2 行给老板的结论，下面一张小表、一张柱状图</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>「按周×品类」sheet</b><span>4 周 × 4 类的金额，下面一块环比，结论的数都在这</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>「明细」sheet</b><span>141 行洗干净的流水，多一列「周」，核数用</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>一份读回报告</b><span>AI 把文件重新打开读一遍：几行、合计、对不对得上</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>截图来自课程附带的「周报预览」页，它读的就是生成好的 xlsx 里的数</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 分层 -->
+      <section class="slide" data-title="核心原理 ①：一份周报分 4 层，越往下越细">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">一份周报分 4 层：越往下越细，看到哪层都能停</h2>
+        <p class="s-sub">老板看第 1 层就够；想知道为什么，往下看表和图；要核数，翻到明细。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.25fr 1fr; align-items: center;">
+            <div class="layer-list">
+              <div class="layer"><span class="lv">第 1 层</span><div><b>第 2 行：一句话结论</b><span>多少钱、比上周怎样、谁涨谁跌。只看这行也能交差</span></div></div>
+              <div class="layer l2"><span class="lv">第 2 层</span><div><b>本周 vs 上周小表</b><span>4 个品类 + 合计：本周、上周、增减、环比</span></div></div>
+              <div class="layer l3"><span class="lv">第 3 层</span><div><b>柱状图</b><span>4 周的走势，一眼看出哪周低、哪类波动大</span></div></div>
+              <div class="layer l4"><span class="lv">第 4 层</span><div><b>按周×品类 + 明细</b><span>单独的 sheet，结论里的每个数都能在这里找到</span></div></div>
+            </div>
+            <div class="card main-top">
+              <span class="k">我们自己一直这么做</span>
+              <h3>每个 sheet 顶部一句话</h3>
+              <p>我们自己交付 xlsx 有一条固定规矩：每个 sheet 标题下一行写「一句话：……」，说清这页是干什么的、值不值得细看。新加 sheet 也要补。</p>
+              <p style="margin-top: 8px;">这节的提示词把这条规矩原样写了进去。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>「明细」那页的一句话可以直接写：一般不用细看，核数字时再来</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 周和环比 -->
+      <section class="slide" data-title="核心原理 ②：周怎么分、环比怎么算，要先说死">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">周怎么分、环比怎么算：你不说，AI 就自己定</h2>
+        <p class="s-sub">「按周汇总」有好几种分法。分法一变，每周的数就变，结论也跟着变。所以提示词里写死。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 14px 22px;">
+            <svg viewBox="0 0 1120 170" role="img" aria-label="4 周的分法：周一到周日，第 1 周从 10 月 26 日开始">
+              <g font-size="15" font-weight="700">
+                <rect x="10" y="20" width="262" height="70" rx="16" fill="#F5E6DE" stroke="#9A4A2B" stroke-width="2"/>
+                <text x="141" y="50" text-anchor="middle" font-size="20" font-weight="900" fill="#9A4A2B">第 1 周</text>
+                <text x="141" y="76" text-anchor="middle" fill="#5E4C43">10/26 周一 – 11/1 周日</text>
+                <rect x="290" y="20" width="262" height="70" rx="16" fill="#F5E6DE" stroke="#9A4A2B" stroke-width="2"/>
+                <text x="421" y="50" text-anchor="middle" font-size="20" font-weight="900" fill="#9A4A2B">第 2 周</text>
+                <text x="421" y="76" text-anchor="middle" fill="#5E4C43">11/2 周一 – 11/8 周日</text>
+                <rect x="570" y="20" width="262" height="70" rx="16" fill="#E3EFF9" stroke="#2F80C0" stroke-width="2"/>
+                <text x="701" y="50" text-anchor="middle" font-size="20" font-weight="900" fill="#1D5F97">第 3 周（上周）</text>
+                <text x="701" y="76" text-anchor="middle" fill="#5E4C43">11/9 周一 – 11/15 周日</text>
+                <rect x="850" y="20" width="262" height="70" rx="16" fill="#2F80C0"/>
+                <text x="981" y="50" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">第 4 周（本周）</text>
+                <text x="981" y="76" text-anchor="middle" fill="#E3EFF9">11/16 周一 – 11/22 周日</text>
+              </g>
+              <text x="560" y="128" text-anchor="middle" font-size="19" font-weight="800" fill="#2B1E18">环比 = （本周 − 上周）÷ 上周</text>
+              <text x="560" y="156" text-anchor="middle" font-size="15.5" fill="#5E4C43">蛋糕：（2,450 − 1,190）÷ 1,190 = +105.9%　　合计：（7,034 − 5,418）÷ 5,418 = +29.8%</text>
+            </svg>
+          </div>
+          <div class="grid-3" style="margin-top: 16px;">
+            <div class="card accent-top" style="padding: 20px 22px;"><h3 style="font-size: 19px;">周从哪天开始</h3><p style="font-size: 15.5px;">写「周一到周日」。有的软件默认周日开始，11/22 那天就会被分到下一周。</p></div>
+            <div class="card accent-top" style="padding: 20px 22px;"><h3 style="font-size: 19px;">第 1 周是哪天</h3><p style="font-size: 15.5px;">写「第 1 周从 2026-10-26 开始」。不写的话，可能按一年里的第几周编号，变成「第 44 周」。</p></div>
+            <div class="card accent-top" style="padding: 20px 22px;"><h3 style="font-size: 19px;">百分比除以谁</h3><p style="font-size: 15.5px;">写「除以上周」。除以本周算出来的数会小一截，两种都有人用，所以要说清。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范流水正好 28 天，4 个整周；你的表头尾不满一周时，告诉 AI「不满一周的单独标出来」</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 结论模板 -->
+      <section class="slide" data-title="核心原理 ③：结论句里的每个数，都要有出处">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">结论句里的每个数，都要能在表里指出来</h2>
+        <p class="s-sub">AI 写结论很顺，顺到会顺手编一个「看起来合理」的数。所以给它一个固定句式，每个空都对应表里的一格。</p>
+        <div class="s-body">
+          <div class="sentence">第 N 周（日期）卖了 <span class="n1">本周合计</span> 元，比第 N−1 周 多／少 <span class="n1">增减</span> 元（<span class="n1">环比</span>）；涨得最多的是 <span class="n2">某类（+多少元）</span>，跌得最多的是 <span class="n3">某类（−多少元）</span>。</div>
+          <div class="trace">
+            <div class="t1"><b>7,034 / 1,616 / +29.8%</b>「按周×品类」合计那一行：第 4 周 7,034，第 3 周 5,418，相减再除</div>
+            <div class="t2"><b>蛋糕 +1,260</b>同一页蛋糕那一行：2,450 − 1,190。4 类里涨得最多</div>
+            <div class="t3"><b>饮品 −188</b>饮品那一行：1,134 − 1,322。4 类里唯一下跌的</div>
+          </div>
+          <div class="grid-2" style="margin-top: 14px;">
+            <div class="card" style="padding: 18px 22px;"><p style="font-size: 16px;"><b style="color: var(--main);">句式固定的好处：</b>每周换数不换话，老板看惯了，一眼就找到要看的那个数。</p></div>
+            <div class="card" style="padding: 18px 22px;"><p style="font-size: 16px;"><b style="color: var(--main);">不让 AI 写原因：</b>「因为天冷了」「因为做了活动」表里没有，那是你的判断，你自己补。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>结论只说「发生了什么」；「为什么」和「接下来怎么办」留给你</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤 ①：复制这条提示词">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ①</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">复制这条，连同上一节洗好的表一起交给 AI</h2>
+        <p class="s-sub">用的是第 01 节的「-clean.csv」。没洗过的表别直接拿来出周报，合计会差一截。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 14.8px; line-height: 1.7;">
+            <span class="prompt-label">第 02 节提示词 · 可直接复制</span>
+            <div><span class="hl">附件是洗干净的销售流水（面包店流水-示范-clean.csv），列是日期、品类、品名、数量、金额。</span>帮我出一份给老板看的周报 xlsx，文件名「<span class="hl">周报-示范.xlsx</span>」；如果这个文件已经有了，不要覆盖，另存为 -v2、-v3，依次往后排。<span class="hl">周按周一到周日算，第 1 周从 2026-10-26 开始。</span>做 3 个 sheet：「周报」「按周×品类」「明细」。每个 sheet 第 1 行写标题，第 2 行写「一句话：……」，说清这页是干什么的。「周报」第 2 行就是给老板的结论：最近一周卖了多少、比上周多或少多少、百分之几（除以上周）、涨得最多和跌得最多的品类各是哪个、各多少元；结论里的每个数都要能在「按周×品类」里找到，不要写原因。「周报」下面放一张本周、上周、增减、环比的小表，再放一张按周分品类的柱状图。「按周×品类」放每周每类的金额，下面一块算环比。「明细」放全部流水，多加一列「周」。<span class="hl2">做完把文件重新打开读一遍，告诉我：明细几行、合计多少、和「按周×品类」的合计对不对得上、每个 sheet 第 2 行写的是什么。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">黄色 = 换成你的</h3><p style="font-size: 14px;">文件名、列名、第 1 周从哪天开始。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">绿色 = 读回报告</h3><p style="font-size: 14px;">它交回来的 4 个数，你拿来核。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">白色 = 周报的骨架</h3><p style="font-size: 14px;">3 个 sheet、第 2 行一句话、另存不覆盖。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>还是第 01 节那 5 个槽：什么表 · 先查什么 · 按什么做 · 出什么文件 · 怎么算完成</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 另存 + 读回 -->
+      <section class="slide" data-title="操作步骤 ②：另存新版本，再让 AI 读回来">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ②</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">改一次存一个新版本，存完让 AI 自己读回来核</h2>
+        <p class="s-sub">第一条是我们自己踩过坑才定下的；第二条让你不用只听 AI 说「做好了」。</p>
+        <div class="s-body">
+          <div class="file-row">
+            <div class="file-chip">周报-示范.xlsx<small>第一次生成</small></div>
+            <span class="file-arrow">→</span>
+            <div class="file-chip new">周报-示范-v2.xlsx<small>第 2 次生成，文件已存在</small></div>
+            <span class="file-arrow">→</span>
+            <div class="file-chip new">周报-示范-v3.xlsx<small>第 3 次生成</small></div>
+          </div>
+          <div class="grid-2" style="margin-top: 20px;">
+            <div class="card main-top">
+              <span class="k">我们踩过的坑</span>
+              <h3>为什么不覆盖原文件</h3>
+              <p>表格已经在 WPS 里开着的时候，AI 在后台覆盖了同名文件，WPS 不会自动刷新，你看到的还是旧内容，以为它没改。所以我们定了规矩：更新就另存 -v2、-v3，旧版留着。</p>
+              <p style="margin-top: 6px;">示范脚本连跑 3 次，得到的就是上面这 3 个文件。</p>
+            </div>
+            <div class="card accent-top">
+              <span class="k">读回校验</span>
+              <h3>让它把文件重新打开读一遍</h3>
+              <p>AI 说「已生成」，不等于文件里就是那样。让它重新打开刚存的 xlsx，报回 4 件事：</p>
+              <ul style="margin-top: 6px;">
+                <li>• 明细几行、合计多少</li>
+                <li>• 和「按周×品类」的合计对不对得上</li>
+                <li>• 每个 sheet 第 2 行写了什么、图有没有</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>只能在网页里聊天的 AI 交不出 xlsx 的，让它给你一段能跑的代码，或者换能读写文件的工具</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测 -->
+      <section class="slide" data-title="实测记录：我们按这条提示词做了一份">
+        <div class="s-top">
+          <span class="s-tag main">实测记录</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">我们按这条提示词做了一份，读回来逐个对上</h2>
+        <p class="s-sub">用 Python 生成 xlsx，再用另一段代码重新打开读一遍；「周报预览」页显示的就是读回来的数。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l2_chart.jpg" alt="周报预览页的柱状图：4 周 × 4 个品类" style="height: 400px;"></div></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-row">
+                <div class="test-ok"><b>3 个 sheet，第 2 行都以「一句话：」开头</b>周报 / 按周×品类 / 明细</div>
+                <div class="test-ok"><b>明细 141 行，合计 26,452</b>和第 01 节清洗后的数一样</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>按周×品类合计也是 26,452</b>4 周：7,294 / 6,706 / 5,418 / 7,034</div>
+                <div class="test-ok"><b>周报里第 4 周 7,034，两页对得上</b>柱状图 1 张</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>文件已存在时自动另存</b>连跑 3 次：原名、-v2、-v3</div>
+                <div class="test-ok warn"><b>第 4 周西点含 2 行「要你核」</b>第 137、139 行蛋挞（84 元、126 元），我们没替你删</div>
+              </div>
+              <div class="card" style="padding: 13px 18px;"><p style="font-size: 14.5px;"><b style="color: var(--main);">没做到的：</b>我们这台电脑上没法把 xlsx 渲染成图片，所以 xlsx 里那张柱状图只核了「有 1 张、数据范围对」，长什么样请你在 WPS 里打开看一眼。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>xlsx、生成脚本和读回结果在课程文件夹 assets/lesson02-demo/</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 坑 -->
+      <section class="slide" data-title="常见坑：出周报最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">出周报，最容易踩的 4 个坑</h2>
+        <p class="s-sub">前两个让数字错，后两个让你以为没错。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>结论句里的数，表里找不到</h3></div><p>AI 把 +29.8% 写成 +30%，或者把「涨得最多」写成了第二名。句子读着顺，数是错的。</p><div class="pit-fix">改法：要求「每个数都能在按周×品类里找到」，你挑一个数去表里指。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>周的边界没说清</h3></div><p>按周日开始分，11/22 那天跑到下一周，第 4 周少一天的钱。</p><div class="pit-fix">改法：写明「周一到周日，第 1 周从哪天开始」。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>忘了上一节「要你核」的行</h3></div><p>那 2 行蛋挞你还没核，它们就照样算进了第 4 周的西点。</p><div class="pit-fix">改法：出周报前先把要你核的行处理掉，或在周报里注明含哪几行。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>覆盖了正开着的文件</h3></div><p>WPS 里看到的还是旧版本，你以为 AI 没改，又让它改一遍。</p><div class="pit-fix">改法：每次另存 -v2、-v3；先关掉旧文件再打开新的。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>周报交出去之前，至少挑一个数，自己从明细里加一遍</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">周报不对，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">每一步右边都是你可以原样发给 AI 的话。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">4 周合计和上一节的合计不一样？</div><div class="debug-a">说：「明细合计请和清洗后的 csv 合计对一下，差多少、差在哪几行」。多半是用了没洗过的表。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">某一周的数明显偏少？</div><div class="debug-a">说：「请列出每周的起止日期和天数」。看是不是周日开始，或者头尾不满一周。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">结论句的数和表对不上？</div><div class="debug-a">说：「结论里的 7,034 在按周×品类的哪一格？请逐个数字指出位置」。指不出来的就是编的。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">打开 xlsx 没有图，或者第 2 行是空的？</div><div class="debug-a">说：「请重新读一遍文件，报告每个 sheet 的 A2 内容和图表数量」。让它看文件，不看它自己的记忆。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">WPS 里看着没变化？</div><div class="debug-a"><b>先看文件名。</b>它可能存成了 -v2，你开着的还是旧的。关掉旧文件，打开最新的那个。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>描述问题的句式：我做了什么 → 看到了什么 → 我想要什么</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：第一行写结论，数字放后面">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">第一行写<span class="hl">结论</span>，<br>数字放后面</div>
+            <p class="quote-sub">看周报的人时间最少，所以把话说完的那一句放最上面。表、图、明细都在下面等着，谁想核，往下翻就能找到出处。结论里只写发生了什么，为什么，由你来说。</p>
+            <span class="quote-chip">一句话结论 · 每个数有出处 · 另存不覆盖</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话让 AI 把表格活干完</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：给你的表出一份周报">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 20 分钟</span>
+          <span class="s-lesson">第 02 节 · 一句话出周报</span>
+        </div>
+        <h2 class="s-title">作业：用你上一节洗好的表，出一份周报 xlsx</h2>
+        <p class="s-sub">先用示范表对上 7,034 和 +29.8%；再换成你自己的表。周不一定按周一分，按你实际对账的习惯写。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>示范表对上数</strong><p>第 4 周 7,034 元、比上周 +1,616（+29.8%）、蛋糕 +1,260、饮品 −188。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>每个 sheet 第 2 行都有「一句话：」</strong><p>在 WPS 里逐个点开 sheet 看，一个不漏。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>结论里挑一个数，你自己找到出处</strong><p>在「按周×品类」里指出来，再从明细里加一遍。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>改过一次，有 -v2 文件</strong><p>让 AI 改一处（比如结论句），确认旧文件还在、新文件是 -v2。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>接下来：第 03 节「两张表对账」按周上新</strong>
+              <span>回到课程首页看完整课表：对账、看板、每周自动更新、看懂公式、先脱敏再给 AI，最后一节复盘。</span>
+            </div>
+            <a href="index.html#syllabus" class="cta-btn">回到课表 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不保证替你做决定，数字要你自己核</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson01.html">← 第 01 节</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 02 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

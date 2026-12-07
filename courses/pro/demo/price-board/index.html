@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小店价目牌</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <img class="logo" src="./assets/img/icon.webp" alt="" />
+      <div class="brand">
+        <div class="brand-name">小店价目牌</div>
+        <div class="brand-sub">摆摊 · 美甲 · 小吃店 一键出价目表</div>
+      </div>
+      <button class="ghost" id="btnReset" type="button">↺ 用示例</button>
+    </header>
+
+    <section class="stage">
+      <div class="card-wrap">
+        <canvas id="main" width="1080" height="1440"></canvas>
+        <button class="zoom" id="btnZoom" type="button" aria-label="全屏预览">⤢</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row-head"><span>选行业</span><span class="muted">一键套用示例价目</span></div>
+      <div class="presets" id="presets"></div>
+
+      <div class="row-head"><span>选模板</span><span class="muted" id="tplName"></span></div>
+      <div class="tpl-strip" id="tplStrip"></div>
+
+      <div class="row-head"><span>配色</span></div>
+      <div class="chips" id="varChips"></div>
+
+      <div class="field two">
+        <div>
+          <label for="inShop">店名</label>
+          <input id="inShop" type="text" maxlength="14" />
+        </div>
+        <div class="narrow">
+          <label for="inEmoji">图标</label>
+          <input id="inEmoji" type="text" maxlength="4" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="inSlogan">一句话招牌语</label>
+        <input id="inSlogan" type="text" maxlength="24" />
+      </div>
+      <div class="field">
+        <label for="inItems">价目 <em>一行一项：名称 空格 价格</em></label>
+        <textarea id="inItems" class="items" rows="9"></textarea>
+        <div class="quick">
+          <button type="button" data-ins="# 新分类">＋ 分类</button>
+          <button type="button" data-ins="新品名称 10">＋ 一项</button>
+          <button type="button" data-ins="*招牌单品 18">＋ 招牌</button>
+        </div>
+        <div class="hint"><code># 奶茶</code> 是分类标题，<code>*芋泥波波 16</code> 带「招牌」角标，<code>中杯/大杯 12/15</code> 可写两个价。超过 12 项会自动分两栏。</div>
+      </div>
+      <div class="field">
+        <label for="inNote">底部小字</label>
+        <input id="inNote" type="text" maxlength="30" />
+      </div>
+
+      <div class="pro">
+        <div class="pro-title">✨ 价目牌 Pro</div>
+        <div class="pro-text">去水印 · 横版/竖版/A4 打印尺寸 · 保存到相册 · 商家专属定制款</div>
+      </div>
+    </section>
+
+    <footer class="bar">
+      <button class="primary" id="btnPreview" type="button">全屏预览 · 截图保存</button>
+    </footer>
+  </div>
+
+  <div class="viewer" id="viewer" hidden>
+    <canvas id="viewerCanvas" width="1080" height="1440"></canvas>
+    <div class="viewer-tip">截图就能保存到相册 · 点任意处返回</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="./assets/templates.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

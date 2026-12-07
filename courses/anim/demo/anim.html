@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>5 秒测试片：饭团跳出来</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #111; }
+  canvas { display: block; }
+  body.preview { padding: 16px; color: #eee; font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.preview canvas { height: 80vh; width: auto; border-radius: 12px; }
+  .bar { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+  .bar input { width: 360px; }
+  body.render .bar { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="bar"><button id="play" type="button">播放 / 暂停</button><input id="time" type="range" min="0" max="5" step="0.0333" value="0"><span id="label">0.00 s</span></div>
+<script>
+// 一条片 = 一个网页。画面只由时间 t 决定：renderFrame(t) 是「时间 → 画面」的纯函数。
+// 不用 CSS 动画、不用 Math.random、不读系统时间，所以任意一帧都能单独重画。
+window.META = { fps: 30, duration: 5, width: 1080, height: 1920 };
+const W = 1080, H = 1920;
+const g = document.getElementById('c').getContext('2d');
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };   // 0→1 的平滑过渡
+const seg = (t, a, b) => ease((t - a) / (b - a));                         // t 在 a→b 之间走 0→1
+
+function sky(t) {
+  const k = seg(t, 0, 5);
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, `hsl(${215 - 40 * k}, 60%, ${30 + 10 * k}%)`);
+  grd.addColorStop(1, `hsl(${30 + 10 * k}, 80%, ${70 - 6 * k}%)`);
+  g.fillStyle = grd;
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#3B2F4A';
+  g.fillRect(0, 1380, W, H - 1380);                                       // 地面
+}
+
+function riceBall(x, y, sq, blink) {
+  // 饭团：圆角三角 + 海苔 + 两只眼睛。sq 是落地压扁量（0 不压，0.3 压得最扁）
+  g.save();
+  g.translate(x, y);
+  g.scale(1.4 * (1 + sq), 1.4 * (1 - sq));
+  g.fillStyle = '#FFFDF6';
+  g.strokeStyle = '#2B2233'; g.lineWidth = 10; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(0, -330); g.quadraticCurveTo(40, -330, 180, -60);
+  g.quadraticCurveTo(210, 0, 150, 0); g.lineTo(-150, 0);
+  g.quadraticCurveTo(-210, 0, -180, -60); g.quadraticCurveTo(-40, -330, 0, -330);
+  g.fill(); g.stroke();
+  g.fillStyle = '#1F3B2D';
+  g.fillRect(-80, -120, 160, 120);
+  g.fillStyle = '#2B2233';
+  const eh = blink ? 4 : 30;
+  g.beginPath(); g.ellipse(-55, -190, 15, eh / 2 + 2, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(55, -190, 15, eh / 2 + 2, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#FF9A8B';
+  g.beginPath(); g.ellipse(-100, -150, 24, 14, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(100, -150, 24, 14, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function subtitle(text, alpha) {
+  if (alpha <= 0) return;
+  g.save();
+  g.globalAlpha = alpha;
+  g.font = '900 88px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  g.textAlign = 'center';
+  g.lineWidth = 16; g.strokeStyle = '#2B2233'; g.lineJoin = 'round';
+  g.strokeText(text, W / 2, 520);                                         // 字幕放在顶部 180 px 以下，避开平台按钮
+  g.fillStyle = '#FFFFFF';
+  g.fillText(text, W / 2, 520);
+  g.restore();
+}
+
+window.renderFrame = function (t) {
+  sky(t);
+  // 0–1.2 秒从半空落下，1.2 秒落地压扁，之后每 0.8 秒跳一下
+  let y, sq = 0;
+  if (t < 1.2) {
+    const k = t / 1.2;
+    y = 760 + (1380 - 760) * k * k;                                        // 下落：位移和 t² 成正比（第 0 帧角色就在画面里，不从黑场或画外开始）
+  } else {
+    const p = ((t - 1.2) % 0.8) / 0.8;
+    y = 1380 - 260 * 4 * p * (1 - p);                                      // 抛物线小跳
+    const land = Math.min(t - 1.2, ((t - 1.2) % 0.8));
+    sq = 0.25 * Math.max(0, 1 - land / 0.12);                              // 落地那 0.12 秒压扁
+  }
+  const lift = (1380 - y) / 600;                                          // 离地越高，地上的影子越小越淡
+  g.fillStyle = `rgba(0,0,0,${0.22 * (1 - 0.6 * lift)})`;
+  g.beginPath(); g.ellipse(W / 2, 1392, 230 * (1 - 0.4 * lift), 34, 0, 0, Math.PI * 2); g.fill();
+  const blink = (t > 2.4 && t < 2.5) || (t > 4.1 && t < 4.2);
+  riceBall(W / 2, y, sq, blink);
+  subtitle('你好，我是饭团', seg(t, 1.3, 1.8));
+  if (!Number.isFinite(y)) throw new Error('第 ' + t + ' 秒的 y 不是数字');
+};
+
+// ---------- 下面只在浏览器里预览时用；导出时（网址带 ?render=1）不运行 ----------
+if (location.search.includes('render=1')) {
+  document.body.className = 'render';
+} else {
+  document.body.className = 'preview';
+  const slider = document.getElementById('time'), label = document.getElementById('label');
+  slider.max = String(META.duration);
+  let playing = false, start = 0;
+  const show = t => { window.renderFrame(t); slider.value = String(t); label.textContent = t.toFixed(2) + ' s'; };
+  slider.addEventListener('input', () => { playing = false; show(+slider.value); });
+  document.getElementById('play').addEventListener('click', () => {
+    playing = !playing;
+    start = performance.now() - (+slider.value) * 1000;
+    const tick = now => {
+      if (!playing) return;
+      show(((now - start) / 1000) % META.duration);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  show(0);
+}
+</script>
+</body>
+</html>

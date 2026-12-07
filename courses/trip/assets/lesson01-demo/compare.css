@@ -1,0 +1,21 @@
+/* 反面对照页：3 张 AI 直接画字的地图 + 逐张说明 */
+.cmp { max-width: 1200px; margin: 0 auto; padding: 18px 16px 48px; }
+.cmp-head h1 { font-size: 26px; color: var(--main); line-height: 1.35; margin-bottom: 8px; }
+.cmp-head p { font-size: 15px; color: var(--muted); margin-bottom: 8px; max-width: 860px; }
+.cmp-head .key { background: #fff; border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 14px; color: var(--ink); }
+.cmp-head .key b { color: #C24F3B; }
+.cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #EADBC4; }
+.card figcaption { padding: 12px 14px 14px; }
+.card h2 { font-size: 16px; color: var(--main); margin-bottom: 6px; line-height: 1.4; }
+.card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.card li { font-size: 14px; padding-left: 22px; position: relative; color: var(--muted); }
+.card li::before { position: absolute; left: 0; top: 0; font-weight: 900; }
+.card li.ok::before { content: "✓"; color: #4F8A6B; }
+.card li.bad::before { content: "!"; color: #C24F3B; left: 5px; }
+.cmp-foot { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
+.cmp-foot h2 { font-size: 18px; color: var(--main); margin-bottom: 6px; }
+.cmp-foot ol { padding-left: 20px; font-size: 15px; }
+.back { display: inline-block; margin-top: 10px; font-weight: 800; color: var(--main); }
+@media (max-width: 860px) { .cmp-grid { grid-template-columns: 1fr; } .cmp-head h1 { font-size: 22px; } }

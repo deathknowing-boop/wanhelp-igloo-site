@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 01 节｜表格体检：先查出毛病，再动手改</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：同一张表，两个合计">
+        <div class="s-top">
+          <span class="s-tag">第 01 节 · 免费 · 约 10 分钟</span>
+          <span class="s-lesson">一句话让 AI 把表格活干完</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">同一张流水表，加出来<span class="accent">两个合计</span>：<br>差了 4,286 元</h1>
+        <p class="s-sub">这是一家虚构面包房 4 周的销售流水。直接加和先清洗再加，结果不一样。差的那部分，藏在你看不出来的写法里。</p>
+        <div class="s-body">
+          <div class="vs-box big">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 拿到表就让 AI 汇总</span>
+              <div class="big-num muted-num">22,166</div>
+              <ul>
+                <li>• 「168元」「２３４」这类格子不是数字，被跳过</li>
+                <li>• 同一笔流水录了两遍，算了两次</li>
+                <li>• 「面包类」「麵包」被当成三个品类</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 先体检，再清洗，再汇总</span>
+              <div class="big-num">26,452</div>
+              <ul>
+                <li>• 7 类毛病列出行号，一处一处改</li>
+                <li>• 清洗后另存一份新表，原表一个字不动</li>
+                <li>• 拿不准的 2 行不删，留给你自己核</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>左边是「只把纯数字格子加起来」的结果；示范数据，虚构</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 本节成品 -->
+      <section class="slide" data-title="本节成品：一份体检报告 + 一张干净的新表">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上那张乱表多出两样东西</h2>
+        <p class="s-sub">一份体检报告（每类毛病几处、在第几行），和一张清洗后另存的新表。原表留着，随时能对照。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l1_check.jpg" alt="表格体检：149 行数据，查出 7 类毛病，2 行要你核"></div><div class="phone-cap">体检：每类几处、第几行</div></div>
+              <div><div class="phone"><img src="assets/l1_clean.jpg" alt="清洗后的表：改过的格子标蓝，要你核的行标黄"></div><div class="phone-cap">清洗：改过的格子标出来</div></div>
+            </div>
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>体检报告</b><span>7 类毛病，每类写数量和行号</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>清洗后的新表</b><span>另存为「原文件名-clean.csv」，原表不动</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>要你核的几行</b><span>拿不准的不删，列出来由你决定</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>一个合计</b><span>清洗后金额合计，第 02 节出周报时拿来对</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>截图是课程附带的「表格体检」示范页；你用自己的表时，把提示词交给 AI 就行</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 七类毛病 -->
+      <section class="slide" data-title="核心原理 ①：乱表最常见的 7 类毛病">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">乱表的毛病，翻来覆去就这 7 类</h2>
+        <p class="s-sub">每一类在示范表里都能找到。它们有个共同点：用眼睛看几乎发现不了，一汇总就出错。</p>
+        <div class="s-body">
+          <table class="tbl roomy">
+            <tr><th style="width: 15%;">毛病</th><th style="width: 34%;">原表里长这样（示范表原样）</th><th style="width: 33%;">统一成</th><th>示范表里</th></tr>
+            <tr><td><b>标题行</b></td><td>第 1 行写着「青石巷面包房 销售流水…」</td><td>删掉，第 1 行就是表头</td><td>1 行</td></tr>
+            <tr><td><b>重复行</b></td><td>第 74、75 行：<code>416</code> 和 <code>416元</code></td><td>统一写法后一样的，只留第一行</td><td>8 行</td></tr>
+            <tr><td><b>首尾空格</b></td><td>第 13 行「 牛角包」、第 37 行「曲奇礼盒 」、第 92 行带全角空格的「牛角包　」</td><td>去掉前后空格</td><td>25 行 26 格</td></tr>
+            <tr><td><b>日期写法不一</b></td><td><code>2026/10/26</code>、<code>10月27日</code></td><td><code>2026-10-26</code>，没写年份按 2026</td><td>58 行</td></tr>
+            <tr><td><b>数字存成文字</b></td><td><code>168元</code>、<code>２３４</code>、<code>7个</code></td><td>只留数字</td><td>33 行 36 格</td></tr>
+            <tr><td><b>品类写法不一</b></td><td><code>面包类</code>、<code>麵包</code>、<code>西點</code></td><td>面包／蛋糕／饮品／西点 四个</td><td>15 行</td></tr>
+            <tr><td><b>品类空着</b></td><td>原表合并了单元格，拆开后只有第一格有字</td><td>按同一品名在别的行里的品类补</td><td>7 行</td></tr>
+          </table>
+        </div>
+        <div class="s-foot">
+          <span>csv 里没有合并单元格；xlsx 里合并过的格子另存成 csv 或拆开后，就是这样的空格</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 三步 -->
+      <section class="slide" data-title="核心原理 ②：先体检、再清洗、最后你核">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">先体检、再清洗、最后你核：顺序不能反</h2>
+        <p class="s-sub">AI 改表很快，改错了你却很难发现。所以第一步只让它看、不让它改；改的时候另存新表；拿不准的留给你。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 16px 22px;">
+            <svg viewBox="0 0 1120 236" role="img" aria-label="三步：体检只看不改，清洗另存新表，你核拿不准的行">
+              <defs>
+                <marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9A4A2B"/></marker>
+              </defs>
+              <rect x="10" y="20" width="250" height="130" rx="22" fill="#F5E6DE" stroke="#9A4A2B" stroke-width="2"/>
+              <text x="135" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#94827A">原表</text>
+              <text x="135" y="96" text-anchor="middle" font-size="24" font-weight="900" fill="#9A4A2B">只读，不改</text>
+              <text x="135" y="126" text-anchor="middle" font-size="15" fill="#5E4C43">149 行数据</text>
+              <rect x="300" y="20" width="250" height="130" rx="22" fill="#9A4A2B"/>
+              <text x="425" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#F5E6DE">第 1 步</text>
+              <text x="425" y="96" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">体检</text>
+              <text x="425" y="126" text-anchor="middle" font-size="15" fill="#F5E6DE">7 类毛病 · 数量 · 行号</text>
+              <rect x="590" y="20" width="250" height="130" rx="22" fill="#2F80C0"/>
+              <text x="715" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#E3EFF9">第 2 步</text>
+              <text x="715" y="96" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">清洗，另存新表</text>
+              <text x="715" y="126" text-anchor="middle" font-size="15" fill="#E3EFF9">141 行 · 改了 131 格</text>
+              <rect x="880" y="20" width="230" height="130" rx="22" fill="#FBF0D2" stroke="#9A6A00" stroke-width="2"/>
+              <text x="995" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#9A6A00">第 3 步</text>
+              <text x="995" y="96" text-anchor="middle" font-size="24" font-weight="900" fill="#7A5300">你核</text>
+              <text x="995" y="126" text-anchor="middle" font-size="15" fill="#7A5300">2 行拿不准 · 对合计</text>
+              <line x1="262" y1="85" x2="294" y2="85" stroke="#9A4A2B" stroke-width="3" marker-end="url(#ar1)"/>
+              <line x1="552" y1="85" x2="584" y2="85" stroke="#9A4A2B" stroke-width="3" marker-end="url(#ar1)"/>
+              <line x1="842" y1="85" x2="874" y2="85" stroke="#9A4A2B" stroke-width="3" marker-end="url(#ar1)"/>
+              <text x="560" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="#5E4C43">第 1、2 步交给 AI，第 3 步一直是你的</text>
+            </svg>
+          </div>
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card accent-top"><h3>先统一写法，再找重复</h3><p>示范表原样比，只找到 3 行一模一样；统一写法以后找到 8 行。第 74、75 行就差一个「元」字。</p></div>
+            <div class="card mint-top"><h3>拿不准的不删</h3><p>第 137、139 行：同一天、同一样蛋挞，数量一个 12 一个 18。可能真卖了两次，也可能录错了。AI 只标出来，不替你选。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>原表永远留着：清洗错了，回到原表重来就行</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 五个槽 -->
+      <section class="slide" data-title="核心原理 ③：让 AI 处理表，一句话填 5 个槽">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">「帮我整理一下这张表」不够：一句话要填满 5 个槽</h2>
+        <p class="s-sub">只说「整理一下」，AI 会自己决定删什么、改什么，你也说不清它改对了没有。5 个槽填满，每一步都能核。</p>
+        <div class="s-body">
+          <div class="slot-grid big">
+            <div class="slot"><span class="n">槽 1</span><h3>这是什么表</h3><p>几列、每列什么意思、一行代表什么。</p><div class="eg">4 周销售流水，一天一个品名一行</div></div>
+            <div class="slot"><span class="n">槽 2</span><h3>先查什么</h3><p>让它先列问题，不许动手。</p><div class="eg">7 类毛病，每类写数量和行号</div></div>
+            <div class="slot"><span class="n">槽 3</span><h3>按什么规则改</h3><p>每类毛病怎么改，你说了算。</p><div class="eg">日期统一成 2026-11-02，没写年份按 2026</div></div>
+            <div class="slot"><span class="n">槽 4</span><h3>出什么文件</h3><p>另存新文件，原表不动。</p><div class="eg">原文件名-clean.csv，UTF-8 带 BOM</div></div>
+            <div class="slot"><span class="n">槽 5</span><h3>怎么算完成</h3><p>它要交回哪些数，你拿来核。</p><div class="eg">删几行、改几格、要你核哪几行、合计多少</div></div>
+          </div>
+          <p class="note" style="margin-top: 16px; font-size: 14px;">后面每一节都用这 5 个槽：出周报、对账、做看板，只是槽里填的东西不同。槽 5 最容易漏，漏了你就只能相信 AI 说的「已经整理好了」。</p>
+        </div>
+        <div class="s-foot">
+          <span>5 个槽 = 什么表 · 先查什么 · 按什么改 · 出什么文件 · 怎么算完成</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤 ①：复制这条提示词">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ①</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">复制这条，连同你的表一起交给 AI</h2>
+        <p class="s-sub">先拿示范表原样跑一遍，对一下数字；再换成你自己的表，改黄色的几处。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 15.6px; line-height: 1.72;">
+            <span class="prompt-label">第 01 节提示词 · 可直接复制</span>
+            <div><span class="hl">附件是我店里 4 周的销售流水（面包店流水-示范.csv），一天一个品名一行。</span>先体检，不要改原文件：按这几类列出每类的行号和数量——表头上面多出来的标题行、重复行、首尾空格、日期写法不一、数字存成文字（带「元」「个」、全角数字）、<span class="hl">品类写法不一、品类空着</span>、同一天同一品名出现两次但数字不一样。再按这些规则出一份清洗后的表，另存为「原文件名-clean.csv」（UTF-8 带 BOM）：去掉标题行；去掉首尾空格；<span class="hl">日期统一成 2026-11-02 这种写法，没写年份的按 2026 年；数量、金额只留数字；品类统一成面包／蛋糕／饮品／西点四个；品类空着的，用同一品名在别的行里的品类补上；</span>先统一写法再找重复，完全一样的只留第一行；同一天同一品名但数字不一样的不删，列出来让我自己核。<span class="hl2">最后告诉我：原来几行数据、删了几行、改了几格、要我核的是哪几行，清洗后金额合计多少。行号按 WPS 里左边显示的行号。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">黄色 = 你的表才有的</h3><p style="font-size: 14px;">表的说明、你的列名、你的规则，换成自己的。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">绿色 = 槽 5</h3><p style="font-size: 14px;">它要交回来的数，原样保留。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">白色 = 通用规矩</h3><p style="font-size: 14px;">只看不改、另存新表、拿不准的不删。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这条提示词也单独放在免费提示词文件里，不买课也能用</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 怎么交给 AI -->
+      <section class="slide" data-title="操作步骤 ②：表怎么交给 AI">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ②</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">表怎么交给 AI：3 种办法，选你手边有的</h2>
+        <p class="s-sub">能让 AI 自己读文件、自己跑代码的，结果最好核；只能粘贴的，先粘一部分试。</p>
+        <div class="s-body">
+          <div class="where-grid big">
+            <div class="where"><span class="k">最推荐</span><h3>能读写文件的编程 Agent</h3><p>告诉它文件在哪个文件夹。它写一段代码去读、去改、另存新文件，代码和结果都留在你电脑上，下次换一张表还能用。</p></div>
+            <div class="where"><span class="k">也可以</span><h3>能上传文件的 AI 对话</h3><p>把 csv 或 xlsx 传上去，再发提示词。注意看它是真跑了代码，还是只「看了一眼」就报数字；后者的行号常常对不上。</p></div>
+            <div class="where"><span class="k">只能粘贴时</span><h3>先粘前 50 行体检</h3><p>行数多了容易被截断。先粘一部分，把规则定下来；整张表的清洗，换成能跑代码的办法做。</p></div>
+          </div>
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card berry-top"><h3>交出去之前：先脱敏</h3><p>客人姓名、电话、地址、身份证号，换成编号或删掉这几列再交。第 07 节专门讲怎么脱敏；这节先记住：AI 处理表用不到这些。</p></div>
+            <div class="card main-top"><h3>我们自己的规矩：csv 存成 UTF-8 带 BOM</h3><p>我们前几门课资料包里的 csv 模板，开头都带 BOM（文件最前面 3 个看不见的字节）。不带的话，有的表格软件打开中文会变乱码。所以提示词里写明了编码。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>用哪家 AI 都行，课里不绑定某一款；能跑代码的，数字最好核</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测 -->
+      <section class="slide" data-title="实测记录：我们按这条提示词跑了一遍">
+        <div class="s-top">
+          <span class="s-tag main">实测记录</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">我们按这条提示词跑了一遍，两边结果一字不差</h2>
+        <p class="s-sub">把提示词当需求写了一段 Python 清洗脚本，又做了一个离线的「表格体检」网页。两边各跑一次，逐行对照。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l1_issues.jpg" alt="体检结果：每类毛病的行号" style="height: 400px;"></div></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-row">
+                <div class="test-ok"><b>原表 151 行 → 数据 149 行</b>标题行 1 行、表头 1 行</div>
+                <div class="test-ok"><b>清洗后 141 行，改了 131 格</b>删了 8 行重复</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>7 类毛病的行号，两边逐个相同</b>网页和 Python 各算一遍</div>
+                <div class="test-ok"><b>清洗后的 csv，两边一字不差</b>142 行（含表头）</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>清洗后金额合计 26,452</b>只加纯数字格子是 22,166</div>
+                <div class="test-ok"><b>要你核 2 行：第 137、139 行</b>同一天的蛋挞，12 个和 18 个</div>
+              </div>
+              <div class="card" style="padding: 13px 18px; margin-top: 2px;"><p style="font-size: 14.5px;"><b style="color: var(--main);">值得注意：</b>这 2 行我们没有替你选，清洗后的表里两行都在。第 02 节出周报时，第 4 周的西点里就含着它们。核完再交，是你的事。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范表、脚本和结果都在课程文件夹 assets/lesson01-demo/；数字是虚构数据算出来的</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 常见坑 -->
+      <section class="slide" data-title="常见坑：让 AI 洗表最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">让 AI 洗表，最容易踩的 4 个坑</h2>
+        <p class="s-sub">都不是 AI 不够聪明，是你没说清楚，它就自己做了决定。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>让它直接改原表</h3></div><p>改坏了没有底稿对照，你连哪里被改过都说不清。</p><div class="pit-fix">改法：提示词里写「不要改原文件，另存为 -clean」。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>没说年份</h3></div><p>「11月2日」没有年份，AI 可能按今年、去年，或者干脆留成文字。</p><div class="pit-fix">改法：写明「没写年份的按 2026 年」。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>重复行一刀切</h3></div><p>同一天同一品名、数字不一样的也删了，真卖出去的那笔就没了。</p><div class="pit-fix">改法：完全一样的才删；数字不一样的列出来，你核。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>只听它说「整理好了」</h3></div><p>没要它报数，你就没法知道它删了几行、改了哪里。</p><div class="pit-fix">改法：要它报原来几行、删几行、改几格、合计多少。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>判断一张表洗没洗对，看数，不看 AI 的语气</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">结果不对，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">每一步右边都是你可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">打开新表，中文是乱码？</div><div class="debug-a">说：「清洗后的 csv 用 WPS 打开是乱码，请改成 UTF-8 带 BOM 重新另存」。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">它报的行号和 WPS 对不上？</div><div class="debug-a">说：「行号请按 WPS 左边显示的行号，标题行算第 1 行」。常见原因是它从 0 开始数，或者没算表头。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">合计和你手算的差很多？</div><div class="debug-a">说：「请列出金额列里不是纯数字的格子，和被删掉的行，各自金额多少」。差额一般就在这两处。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">有一类毛病它没查出来？</div><div class="debug-a">挑一个例子发给它：「第 75 行的 416元 也是数字存成文字，请重新检查这一类」。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">同一个问题改了 3 轮还在？</div><div class="debug-a"><b>别再叠补丁。</b>开一个新对话，把第 06 页的完整提示词和原表重新发一次。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>描述问题的句式：我做了什么 → 看到了什么 → 我想要什么</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：先体检，再动手；原表一个字都不改">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">先<span class="hl">体检</span>，再动手；<br>原表一个字都不改</div>
+            <p class="quote-sub">AI 洗表很快，快到你来不及看它改了什么。让它先把毛病一条条列给你，改的时候另存一份，拿不准的留给你。表洗干净了，后面的汇总才算得对。</p>
+            <span class="quote-chip">只看不改 · 另存新表 · 拿不准的你来核</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话让 AI 把表格活干完</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：把你手上一张乱表洗干净">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 20 分钟</span>
+          <span class="s-lesson">第 01 节 · 表格体检</span>
+        </div>
+        <h2 class="s-title">作业：拿你手上一张真在用的表，洗一遍</h2>
+        <p class="s-sub">先用示范表原样跑一遍，对上 141 行、26,452 这两个数；再换成你自己的表。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>示范表对上数</strong><p>清洗后 141 行、删 8 行、合计 26,452，要你核第 137、139 行。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>你的表有一份体检报告</strong><p>每类毛病写了数量和行号，你在 WPS 里抽查 3 个行号都对。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>另存了 -clean 新表，原表没动</strong><p>两个文件都在，原表的修改时间没变。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>要你核的行，你核过了</strong><p>每一行写下你的决定：留、删，还是改成多少。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节 · 第 02 节：一句话出周报</strong>
+              <span>带上你洗干净的表：按周、按类汇总，顶部一句话结论，再配一张柱状图，出一份能直接交给老板的 xlsx。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 02 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>交给 AI 之前，先把姓名、电话这类列删掉或换成编号</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 02 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 01 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

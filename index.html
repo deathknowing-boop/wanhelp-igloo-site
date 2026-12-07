@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wanhelp · 香港家居服务</title>
-<link rel="stylesheet" href="./style.css?v=67">
+<link rel="stylesheet" href="./style.css?v=68">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.js",
@@ -45,6 +45,7 @@
   <h1 id="title">Wanhelp</h1>
   <p id="desc" class="mono"></p>
   <a class="cta" id="cta" href="#">在 App 发需求<span>→</span></a>
+  <br><a class="cta2 mono" id="cta2" href="./tools/quote/" hidden>先估个价 →</a>
 </section>
 
 <nav class="carousel mono" id="carousel"></nav>
@@ -69,10 +70,18 @@
 <section id="shelf" aria-label="全部服务">
   <div class="sh-bar">
     <div class="sh-brand"><b>Wanhelp</b><span class="mono">全部服务</span></div>
-    <div class="sh-act"><button class="sh-back mono" id="shBack">← 回到展台</button><a class="sh-cta" href="#">在 App 发需求</a></div>
+    <div class="sh-act"><button class="sh-back mono" id="shBack">← 回到展台</button><a class="sh-cta" href="#" data-app>在 App 发需求</a></div>
   </div>
   <p class="sh-sub mono">香港家居服务，加三种在家接的副业。<br>点一张封面，看它怎么做；往下滚，还有鱼塘。</p>
   <div class="sh-wall" id="shWall"></div>
+  <section class="sh-sec" aria-label="免费小工具">
+    <div class="sh-h"><h3>先估价，再测身价</h3><span class="mono">免费 · 免注册 · 30 秒出结果</span></div>
+    <div class="sh-tools" id="shTools"></div>
+  </section>
+  <section class="sh-sec" aria-label="免费课">
+    <div class="sh-h"><h3>学一门在家接单的手艺</h3><a class="mono" href="./courses/" data-ev="course_all_top">全部课程 · 第 01、02 节免费 →</a></div>
+    <div class="sh-courses" id="shCourses"></div>
+  </section>
   <section class="sh-pond" aria-label="Wanhelp 鱼塘">
     <div class="pd-water"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pd-fish"><img src="./fish/assets/dafeiyu-hi.webp" alt="Q 版大肥鱼"></div>
@@ -87,6 +96,8 @@
   <div class="sh-foot mono"><span>© 2026 Wanhelp · Hong Kong</span><span>向上滚动，回到展台 ↑</span></div>
 </section>
 
-<script type="module" src="./main.js?v=153"></script>
+<script src="./courses/data.js?v=1"></script>
+<script src="./hooks.js?v=1"></script>
+<script type="module" src="./main.js?v=154"></script>
 </body>
 </html>

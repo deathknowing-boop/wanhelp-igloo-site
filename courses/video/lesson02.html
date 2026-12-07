@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 2 节（免费）｜把百万赞的视频丢进去，自动吐出一张拆解表</title>
+  <style>
+    :root {
+      --stage-bg: #10261D;
+      --slide-bg: #FDF8F2;
+      --slide-soft: #F6EDE2;
+      --surface: #FFFFFF;
+      --green: #163A2C;
+      --green-mid: #245441;
+      --green-soft: #E6EFE9;
+      --coral: #E85D35;
+      --coral-soft: #FCECE5;
+      --ink: #1B2D25;
+      --ink-muted: #52665D;
+      --ink-light: #7B8E85;
+      --border: rgba(22, 58, 44, 0.11);
+      --shadow: 0 12px 30px rgba(22, 58, 44, 0.08);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      font-family: var(--font);
+      color: var(--ink);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .viewport {
+      width: 100vw;
+      height: calc(100vh - 54px);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-frame {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      background: var(--slide-bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 44px 60px 40px;
+      background: var(--slide-bg);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(26px);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.dark {
+      background: radial-gradient(circle at 82% 22%, rgba(232, 93, 53, 0.24), transparent 46%),
+                  radial-gradient(circle at 14% 82%, rgba(140, 196, 168, 0.14), transparent 45%),
+                  #163A2C;
+      color: #FDF8F2;
+    }
+
+    .s-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .s-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .s-tag.green { background: var(--green-soft); color: var(--green); }
+    .slide.dark .s-tag { background: rgba(232, 93, 53, 0.24); color: #FFB299; }
+
+    .s-lesson { font-size: 14px; font-weight: 700; color: var(--ink-light); }
+    .slide.dark .s-lesson { color: rgba(253, 248, 242, 0.62); }
+
+    .s-title {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-title { color: #FFFFFF; }
+
+    .s-sub {
+      font-size: 17.5px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+      flex-shrink: 0;
+      line-height: 1.48;
+    }
+
+    .s-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-light);
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-foot { color: rgba(253, 248, 242, 0.55); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.green-top { border-top: 5px solid var(--green); }
+    .card.coral-top { border-top: 5px solid var(--coral); }
+
+    .card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .img-card {
+      background: #101714;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .accent { color: var(--coral); }
+
+    /* VS Box */
+    .vs-box { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .vs-card { border-radius: 22px; padding: 26px 28px; border: 1.5px solid var(--border); }
+    .vs-card.bad { background: #FBF1EB; border-color: rgba(232, 93, 53, 0.25); }
+    .vs-card.good { background: #EDF5F0; border-color: rgba(22, 58, 44, 0.22); }
+
+    .vs-badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .vs-card.bad .vs-badge { background: rgba(232, 93, 53, 0.16); color: #B8401E; }
+    .vs-card.good .vs-badge { background: var(--green); color: #FFFFFF; }
+    .vs-card h3 { font-size: 22px; font-weight: 900; margin-bottom: 14px; color: var(--green); }
+    .vs-card.bad h3 { color: #9E381B; }
+
+    /* Breakdown Table (Slide 05) */
+    .shot-table-wrap {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    table.shot-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.shot-table th {
+      background: var(--green);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+
+    table.shot-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: middle;
+      line-height: 1.42;
+    }
+
+    table.shot-table tr:last-child td { border-bottom: none; }
+    table.shot-table tr:nth-child(even) td { background: #FAF5EE; }
+
+    .pill-beat {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill-beat.hook { background: var(--coral-soft); color: #B8401E; }
+    .pill-beat.build { background: var(--green-soft); color: var(--green); }
+    .pill-beat.peak { background: var(--coral); color: #FFFFFF; }
+    .pill-beat.end { background: #163A2C; color: #FFFFFF; }
+
+    /* Prompt Box */
+    .prompt-box {
+      background: #143327;
+      color: #F4EFE8;
+      border-radius: 20px;
+      padding: 20px 26px;
+      font-size: 15px;
+      line-height: 1.7;
+      box-shadow: var(--shadow);
+      user-select: text;
+    }
+
+    .prompt-label {
+      display: inline-block;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-box .hl { color: #FFB092; font-weight: 700; }
+
+    /* Pitfalls */
+    .pit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .pit-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 17px 21px; box-shadow: var(--shadow); }
+    .pit-top { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+    .pit-num { padding: 3px 10px; border-radius: 9px; background: var(--coral-soft); color: var(--coral); font-weight: 900; font-size: 13px; }
+    .pit-card h3 { font-size: 17px; color: #9E381B; margin: 0; }
+    .pit-card p { font-size: 14px; color: var(--ink-muted); line-height: 1.55; }
+    .pit-fix { margin-top: 8px; padding: 8px 12px; border-radius: 11px; background: var(--green-soft); color: var(--green); font-size: 13.5px; font-weight: 700; }
+
+    /* Quote Slide */
+    .quote-center { text-align: center; max-width: 940px; margin: auto; }
+    .quote-main { font-size: 62px; font-weight: 900; color: #FFFFFF; line-height: 1.25; margin-bottom: 24px; letter-spacing: -0.01em; }
+    .quote-main .hl { color: #FF9673; }
+    .quote-sub { font-size: 21px; color: rgba(253, 248, 242, 0.84); line-height: 1.65; max-width: 780px; margin: 0 auto 28px; }
+    .quote-chip { display: inline-block; padding: 10px 26px; border-radius: 999px; background: rgba(232, 93, 53, 0.25); border: 1.5px solid rgba(255, 165, 133, 0.45); color: #FFD2C2; font-size: 16.5px; font-weight: 800; }
+
+    /* Homework */
+    .check-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 12px 0 18px; }
+    .check-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 15px 18px; display: flex; align-items: flex-start; gap: 12px; }
+    .check-box { width: 26px; height: 26px; border-radius: 8px; background: var(--green); color: #FFFFFF; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; }
+    .next-banner { background: var(--green); color: #FFFFFF; border-radius: 20px; padding: 18px 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .next-banner strong { font-size: 19px; display: block; margin-bottom: 4px; }
+    .next-banner span { font-size: 14px; color: rgba(255, 255, 255, 0.82); }
+    .cta-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--coral); color: #FFFFFF; text-decoration: none; font-weight: 800; font-size: 15px; padding: 11px 22px; border-radius: 999px; flex-shrink: 0; }
+
+    /* HUD */
+    .hud { height: 54px; background: #0B1D16; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; color: rgba(253, 248, 242, 0.85); font-size: 13.5px; gap: 16px; }
+    .hud-left, .hud-center, .hud-right { display: flex; align-items: center; gap: 10px; }
+    .hud a, .hud button { background: rgba(255, 255, 255, 0.08); color: #FDF8F2; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 6px 14px; font-family: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease; }
+    .hud a:hover, .hud button:hover { background: rgba(232, 93, 53, 0.88); border-color: transparent; }
+    .progress-wrap { width: 220px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--coral); width: 9%; transition: width 0.25s ease; }
+    .counter { font-variant-numeric: tabular-nums; font-weight: 800; min-width: 58px; text-align: center; }
+
+    .edge-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 20; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(16, 38, 29, 0.65); color: #FFFFFF; display: grid; place-items: center; cursor: pointer; transition: background 0.2s ease, opacity 0.2s ease; }
+    .edge-nav:hover { background: var(--coral); }
+    .edge-nav.prev { left: 16px; }
+    .edge-nav.next { right: 16px; }
+    .edge-nav:disabled { opacity: 0.22; cursor: default; pointer-events: none; }
+
+    .overview { position: fixed; inset: 0; background: rgba(11, 29, 22, 0.94); z-index: 100; display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview.open { display: flex; }
+    .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; color: #FFFFFF; }
+    .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .ov-item { background: #FDF8F2; border-radius: 14px; padding: 18px; cursor: pointer; border: 3px solid transparent; text-align: left; font-family: inherit; }
+    .ov-item:hover, .ov-item.current { border-color: var(--coral); background: #FFF4EE; }
+    .ov-item .ov-n { font-size: 12px; font-weight: 800; color: var(--coral); margin-bottom: 6px; }
+    .ov-item .ov-t { font-size: 15.5px; font-weight: 800; color: var(--green); line-height: 1.4; }
+
+    @media (max-width: 720px) {
+      .progress-wrap, .hud-hint { display: none; }
+      .edge-nav { width: 36px; height: 36px; }
+    }
+  
+    /* 避免孤字成行 */
+    p, li, h1, h2, h3, blockquote { text-wrap: pretty; }
+    li, .quote-sub { text-wrap: balance; }
+    .quote-sub .ql { display: block; text-wrap: balance; }
+  </style>
+</head>
+<body>
+
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- SLIDE 01: 开场钩子页 -->
+      <section class="slide active" data-title="开场钩子：刷到百万赞视频，普通人看热闹，高手看什么">
+        <div class="s-top">
+          <span class="s-tag">第 2 节（免费）· 拆解 · 8–12 分钟</span>
+          <span class="s-lesson">一句话，复刻一条爆款视频</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">把百万赞的视频丢进去，<span class="accent">自动吐出一张拆解表</span></h1>
+        <p class="s-sub">刷到一条爆款萌宠或奇观视频，普通人只感叹「这只猫真可爱」；真正能稳定出爆款的人，第一时间把它拆成一张表。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 普通人看爆款</span>
+              <h3>盯住表面元素，越抄越不像</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 16px; color: #753A26;">
+                <li>• 觉得火是因为「猫可爱」或「画面炫酷」，自己盲目生成一堆同款猫</li>
+                <li>• 靠肉眼拉进度条手记分镜，一条 20 秒视频拆半小时还漏掉节奏</li>
+                <li>• 做完发出去发现完全不是那个味——因为把最核心的节拍丢了</li>
+              </ul>
+            </div>
+
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 用开源工具自动拆解</span>
+              <h3>剥掉表皮，只拿走能复用的骨架</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 16px; color: var(--green-mid);">
+                <li>• PySceneDetect 自动切出每个镜头起止秒数与关键帧</li>
+                <li>• Whisper 自动转出台词和精确时间戳</li>
+                <li>• 多模态模型一次性填出「时长、景别、运动、台词、节拍」拆解表</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>四步法第一步「拆解」：先看懂人家为什么火，后面三步才能精准复刻</span>
+          <span>01 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: 本节成品页 -->
+      <section class="slide" data-title="本节成品：一张逐镜头拆解表（6 大核心字段）">
+        <div class="s-top">
+          <span class="s-tag green">本节成品 · 第 2 节交付物</span>
+          <span class="s-lesson">工具：PySceneDetect + Whisper + 多模态模型</span>
+        </div>
+        <h2 class="s-title">学完这 10 分钟，你会拿到一张「逐镜头拆解表」</h2>
+        <p class="s-sub">以后看到任何值得学习的公开爆款，不再凭感觉模仿，而是直接跑出一张可复用、可交给第 3 节反推的结构表。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.1fr 0.9fr; align-items: center;">
+            <div class="img-card" style="height: auto;">
+              <img style="height: auto; object-fit: contain;" src="assets/b2_auto_breakdown.jpg" alt="自动拆解流程：视频丢进机器吐出镜头、时长、景别、运动拆解表">
+            </div>
+            <div class="card green-top" style="padding: 20px 24px;">
+              <h3>一张合格的拆解表必含 6 列</h3>
+              <ul style="margin-top: 8px; gap: 10px;">
+                <li>• <strong>① 镜号：</strong>整条片一共切了几镜（比如 4 镜还是 6 镜）。</li>
+                <li>• <strong>② 起止与时长：</strong>每镜占几秒，直接决定观众节奏紧不紧。</li>
+                <li>• <strong>③ 景别：</strong>极远景 / 远景 / 中景 / 近景 / 特写如何切换。</li>
+                <li>• <strong>④ 画面与镜头运动：</strong>固定、缓推、仰拍、俯拍还是拉远。</li>
+                <li>• <strong>⑤ 台词 / 声音：</strong>哪一秒进字幕、哪一秒给风声或音效。</li>
+                <li>• <strong>⑥ 节拍作用：</strong>这一镜是钩子、铺垫、反转还是收尾。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>有这张表在手，第 3 节的「反推提示词」才能照着节奏一镜一镜生成</span>
+          <span>02 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: 核心讲解 ① 开源自动拆解链路（SVG） -->
+      <section class="slide" data-title="核心讲解 ①：3 个工具串起的自动拆解流水线">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ① · 自动化链路</span>
+          <span class="s-lesson">第 2 节 · 开源工具分工配合</span>
+        </div>
+        <h2 class="s-title">不用肉眼数秒：三条开源工具链自动把视频「照 X 光」</h2>
+        <p class="s-sub">把公开参考视频喂进去，视觉和听觉两条线并行处理，最后汇总给多模态模型一次性填表。</p>
+        <div class="s-body">
+          <svg viewBox="0 0 1160 355" width="100%" height="355">
+            <!-- Input -->
+            <rect x="8" y="102" width="190" height="150" rx="20" fill="#163A2C"/>
+            <text x="103" y="148" text-anchor="middle" fill="#FFB093" font-size="13.5" font-weight="800">INPUT</text>
+            <text x="103" y="182" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="900">公开爆款视频</text>
+            <text x="103" y="212" text-anchor="middle" fill="#D4E6DC" font-size="13.5">15–30 秒竖屏为佳</text>
+            <text x="103" y="234" text-anchor="middle" fill="#D4E6DC" font-size="12.5">只拆结构，不搬素材</text>
+
+            <!-- Split Arrows -->
+            <path d="M198 155 C235 155, 235 90, 272 90" fill="none" stroke="#E85D35" stroke-width="3.8"/>
+            <polygon points="270,82 284,90 270,98" fill="#E85D35"/>
+            <path d="M198 198 C235 198, 235 262, 272 262" fill="none" stroke="#163A2C" stroke-width="3.8"/>
+            <polygon points="270,254 284,262 270,270" fill="#163A2C"/>
+
+            <!-- Branch A: PySceneDetect -->
+            <rect x="288" y="16" width="320" height="148" rx="20" fill="#FFFFFF" stroke="#E85D35" stroke-width="2.2"/>
+            <rect x="288" y="16" width="320" height="44" rx="20" fill="#E85D35"/>
+            <rect x="288" y="42" width="320" height="18" fill="#E85D35"/>
+            <text x="448" y="45" text-anchor="middle" fill="#FFFFFF" font-size="16.5" font-weight="800">视觉线：PySceneDetect（开源）</text>
+            <text x="310" y="90" fill="#163A2C" font-size="15.5" font-weight="800">自动检测镜头切点 + 抽关键帧</text>
+            <text x="310" y="118" fill="#52665D" font-size="13.5">• 精确算出每一镜的开始秒、结束秒、时长</text>
+            <text x="310" y="142" fill="#52665D" font-size="13.5">• 自动保存每镜首帧 / 中帧 JPG 图像</text>
+
+            <!-- Branch B: Whisper -->
+            <rect x="288" y="190" width="320" height="148" rx="20" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="288" y="190" width="320" height="44" rx="20" fill="#163A2C"/>
+            <rect x="288" y="216" width="320" height="18" fill="#163A2C"/>
+            <text x="448" y="219" text-anchor="middle" fill="#FFFFFF" font-size="16.5" font-weight="800">听觉线：Whisper（开源）</text>
+            <text x="310" y="264" fill="#163A2C" font-size="15.5" font-weight="800">自动转台词 + 对齐时间轴</text>
+            <text x="310" y="292" fill="#52665D" font-size="13.5">• 口播视频输出逐句台词与起止时间戳</text>
+            <text x="310" y="316" fill="#52665D" font-size="13.5">• 纯音乐/氛围类标出无台词与音效节点</text>
+
+            <!-- Merge Arrows -->
+            <path d="M608 90 C645 90, 645 155, 682 155" fill="none" stroke="#E85D35" stroke-width="3.8"/>
+            <polygon points="680,147 694,155 680,163" fill="#E85D35"/>
+            <path d="M608 262 C645 262, 645 198, 682 198" fill="none" stroke="#163A2C" stroke-width="3.8"/>
+            <polygon points="680,190 694,198 680,206" fill="#163A2C"/>
+
+            <!-- Multimodal -->
+            <rect x="698" y="64" width="222" height="226" rx="20" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <text x="809" y="102" text-anchor="middle" fill="#E85D35" font-size="13.5" font-weight="800">STEP 3 · 汇总分析</text>
+            <text x="809" y="136" text-anchor="middle" fill="#163A2C" font-size="20" font-weight="900">多模态模型</text>
+            <text x="809" y="168" text-anchor="middle" fill="#52665D" font-size="13.5">同时看懂关键帧图片</text>
+            <text x="809" y="192" text-anchor="middle" fill="#52665D" font-size="13.5">与时间轴台词</text>
+            <rect x="720" y="214" width="178" height="54" rx="12" fill="#E6EFE9"/>
+            <text x="809" y="237" text-anchor="middle" fill="#163A2C" font-size="13" font-weight="800">判断景别、运镜、</text>
+            <text x="809" y="257" text-anchor="middle" fill="#163A2C" font-size="13" font-weight="800">配色与节拍作用</text>
+
+            <!-- Final Arrow -->
+            <path d="M926 177 L954 177" stroke="#E85D35" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="952,169 966,177 952,185" fill="#E85D35"/>
+
+            <!-- Output -->
+            <rect x="970" y="64" width="182" height="226" rx="20" fill="#FCECE5" stroke="#E85D35" stroke-width="2.2"/>
+            <text x="1061" y="104" text-anchor="middle" fill="#B8401E" font-size="13.5" font-weight="800">OUTPUT</text>
+            <text x="1061" y="138" text-anchor="middle" fill="#163A2C" font-size="20" font-weight="900">逐镜头拆解表</text>
+            <text x="1061" y="174" text-anchor="middle" fill="#753A26" font-size="13.5">• 时长与占比</text>
+            <text x="1061" y="198" text-anchor="middle" fill="#753A26" font-size="13.5">• 景别与运动</text>
+            <text x="1061" y="222" text-anchor="middle" fill="#753A26" font-size="13.5">• 台词与声音</text>
+            <text x="1061" y="246" text-anchor="middle" fill="#753A26" font-size="13.5">• 四段节拍标注</text>
+          </svg>
+        </div>
+        <div class="s-foot">
+          <span>PySceneDetect 和 Whisper 均为开源项目，本地免费运行；你只管核对结果，不用手抄时间轴</span>
+          <span>03 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: 核心讲解 ② 四段节拍结构与时长占比（SVG） -->
+      <section class="slide" data-title="核心讲解 ②：爆款的四段节拍结构与时长占比">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ② · 节拍骨架</span>
+          <span class="s-lesson">第 2 节 · 钩子 / 铺垫 / 反转 / 收尾</span>
+        </div>
+        <h2 class="s-title">拆多了你会发现：爆款几乎都踩在同一条四段节拍线上</h2>
+        <p class="s-sub">不管主角是猫、巨构建筑还是人物故事，15–30 秒短视频的注意力分配很相似（经验示意，不是统计结论）：</p>
+        <div class="s-body">
+          <svg viewBox="0 0 1160 220" width="100%" height="220" style="margin-bottom: 16px;">
+            <!-- Bar 1: Hook 15% -->
+            <rect x="8" y="16" width="196" height="186" rx="18" fill="#E85D35"/>
+            <text x="106" y="54" text-anchor="middle" fill="#FFE2D6" font-size="13.5" font-weight="800">第 1 段 · 很短</text>
+            <text x="106" y="88" text-anchor="middle" fill="#FFFFFF" font-size="25" font-weight="900">钩子</text>
+            <text x="106" y="116" text-anchor="middle" fill="#FFF2EC" font-size="14" font-weight="700">黄金前 3–4 秒</text>
+            <text x="106" y="148" text-anchor="middle" fill="#FFF2EC" font-size="13">极强比例尺反差、</text>
+            <text x="106" y="170" text-anchor="middle" fill="#FFF2EC" font-size="13">悬念字幕或异常动作</text>
+
+            <!-- Bar 2: Buildup 40% -->
+            <rect x="216" y="16" width="424" height="186" rx="18" fill="#163A2C"/>
+            <text x="428" y="54" text-anchor="middle" fill="#9DE0BE" font-size="13.5" font-weight="800">第 2 段 · 篇幅最长</text>
+            <text x="428" y="88" text-anchor="middle" fill="#FFFFFF" font-size="25" font-weight="900">铺垫与推进</text>
+            <text x="428" y="116" text-anchor="middle" fill="#D4E6DC" font-size="14" font-weight="700">每镜 3–5 秒稳步递进，绝不原地踏步</text>
+            <text x="428" y="148" text-anchor="middle" fill="#D4E6DC" font-size="13.5">通过景别切换（极远 → 远 → 俯拍）和持续动作，把观众拉进主线</text>
+            <text x="428" y="172" text-anchor="middle" fill="#9DE0BE" font-size="13">如《天阙》过圆门、登长阶，或《萌宠》两只猫齐步跳舞蓄力</text>
+
+            <!-- Bar 3: Peak/Twist 30% -->
+            <rect x="652" y="16" width="312" height="186" rx="18" fill="#245441"/>
+            <text x="808" y="54" text-anchor="middle" fill="#FFB093" font-size="13.5" font-weight="800">第 3 段 · 给足时间</text>
+            <text x="808" y="88" text-anchor="middle" fill="#FFFFFF" font-size="25" font-weight="900">反转 / 视觉高潮</text>
+            <text x="808" y="116" text-anchor="middle" fill="#D4E6DC" font-size="14" font-weight="700">整条片最值得截图的一刻</text>
+            <text x="808" y="148" text-anchor="middle" fill="#D4E6DC" font-size="13">石灯一盏盏亮起、暖光破门，</text>
+            <text x="808" y="170" text-anchor="middle" fill="#D4E6DC" font-size="13">或胖猫突然冲到镜头前怼脸</text>
+
+            <!-- Bar 4: Ending 15% -->
+            <rect x="976" y="16" width="176" height="186" rx="18" fill="#FBF5EC" stroke="#163A2C" stroke-width="2.2"/>
+            <text x="1064" y="54" text-anchor="middle" fill="#E85D35" font-size="13.5" font-weight="800">第 4 段 · 短</text>
+            <text x="1064" y="88" text-anchor="middle" fill="#163A2C" font-size="25" font-weight="900">收尾</text>
+            <text x="1064" y="116" text-anchor="middle" fill="#52665D" font-size="13.5" font-weight="700">回味 / 闭环</text>
+            <text x="1064" y="148" text-anchor="middle" fill="#52665D" font-size="13">反向比例尺拉远、</text>
+            <text x="1064" y="170" text-anchor="middle" fill="#52665D" font-size="13">或首尾接回循环</text>
+          </svg>
+
+          <div class="grid-2">
+            <div class="card green-top" style="padding: 15px 20px;">
+              <h3 style="font-size: 16.5px;">奇观 / 氛围类怎么用四段节拍？</h3>
+              <p style="font-size: 14px;">靠<strong>「比例尺 + 光影变化」</strong>推节拍：开场冷色调米粒小人（钩子）→ 穿门登阶（铺垫）→ 灯火次第亮起（高潮）→ 极远景缩成光河（收尾）。</p>
+            </div>
+            <div class="card coral-top" style="padding: 15px 20px;">
+              <h3 style="font-size: 16.5px;">萌宠 / 剧情类怎么用四段节拍？</h3>
+              <p style="font-size: 14px;">靠<strong>「预期 + 打破预期」</strong>推节拍：固定全身两猫站立跳舞（钩子+铺垫）→ 一只猫突然冲向镜头怼脸抢镜（反转）→ 表情定格留白（收尾）。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>拆解时一定先算清 4 段的秒数占比——比例对了，换任何主角观众都愿意看完</span>
+          <span>04 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: 示范拆解表：《天阙 · 一灯》6 镜头完整表 -->
+      <section class="slide" data-title="示范拆解表：《天阙 · 一灯》6 镜头完整拆解">
+        <div class="s-top">
+          <span class="s-tag green">实战示范表 · 复刻 + 创新案例</span>
+          <span class="s-lesson">《天阙 · 一灯》26 秒 · 6 镜头 · 180 积分零重试</span>
+        </div>
+        <h2 class="s-title" style="font-size: 32px;">拆解表长什么样？直接看《天阙 · 一灯》6 镜示范</h2>
+        <div class="s-body" style="justify-content: flex-start; gap: 12px;">
+          <div class="img-card" style="height: 118px; padding: 6px;">
+            <img src="assets/case_tianque_frames.jpg" alt="《天阙 · 一灯》第 1 至第 6 镜首帧图顺序排列" style="object-fit: cover;">
+          </div>
+
+          <div class="shot-table-wrap">
+            <table class="shot-table">
+              <thead>
+                <tr>
+                  <th style="width: 58px;">镜号</th>
+                  <th style="width: 126px;">时间 / 时长</th>
+                  <th style="width: 102px;">景别与视角（示例）</th>
+                  <th>画面与镜头运动（冷银蓝 + 朱红 + 暖光）</th>
+                  <th style="width: 215px;">台词 / 声音</th>
+                  <th style="width: 102px;">节拍作用</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>镜 1</strong></td>
+                  <td>0–4 秒（4s）</td>
+                  <td>极远景仰拍</td>
+                  <td>镜头缓推，海边礁石米粒大白衣人提灯仰望云端朱红城墙</td>
+                  <td>字幕「有人提着一盏灯 / 走上了天阙」+ 风声</td>
+                  <td><span class="pill-beat hook">钩子</span></td>
+                </tr>
+                <tr>
+                  <td><strong>镜 2</strong></td>
+                  <td>4–8 秒（4s）</td>
+                  <td>远景平视</td>
+                  <td>镜头缓推跟随，白衣人穿过云海白玉圆拱门，踏上通天石阶</td>
+                  <td>无台词，持续风声</td>
+                  <td><span class="pill-beat build">铺垫 ①</span></td>
+                </tr>
+                <tr>
+                  <td><strong>镜 3</strong></td>
+                  <td>8–12.5 秒（4.5s）</td>
+                  <td>高空俯拍</td>
+                  <td>沿云海白玉长阶极缓前飞，白衣人所过之处石灯一盏盏亮起</td>
+                  <td>无台词，风声渐显层次</td>
+                  <td><span class="pill-beat peak">记忆点 ①</span></td>
+                </tr>
+                <tr>
+                  <td><strong>镜 4</strong></td>
+                  <td>12.5–17 秒（4.5s）</td>
+                  <td>远景仰拍</td>
+                  <td>沿悬空飞檐与云桥缓移，整片宫殿檐下灯笼逐层点亮</td>
+                  <td>无台词，远方隐约钟声</td>
+                  <td><span class="pill-beat peak">记忆点 ②</span></td>
+                </tr>
+                <tr>
+                  <td><strong>镜 5</strong></td>
+                  <td>17–21 秒（4s）</td>
+                  <td>中景仰拍</td>
+                  <td>明月之下，白衣人立于最高飞檐，亲手将暖灯挂上檐角</td>
+                  <td>无台词，清越钟声响起</td>
+                  <td><span class="pill-beat build">主线闭环</span></td>
+                </tr>
+                <tr>
+                  <td><strong>镜 6</strong></td>
+                  <td>21–26 秒（5s）</td>
+                  <td>极远景拉远</td>
+                  <td>高空俯瞰反向比例尺：整座天宫在云海中缩成一条璀璨光河</td>
+                  <td>无台词，钟声余韵 + 风声</td>
+                  <td><span class="pill-beat end">收尾</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>保留原片镜头语言、配色、米粒比例尺与风声钟声；创新：横改竖、提灯主线、字幕钩子、反向比例尺（积分以平台当前规则为准）</span>
+          <span>05 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: 真实案例自查对照（巨构 + 萌宠抽帧图） -->
+      <section class="slide" data-title="真实复盘：用逐秒抽帧检查「像在哪」与「差在哪」">
+        <div class="s-top">
+          <span class="s-tag">真实案例对照 · 拆解的价值</span>
+          <span class="s-lesson">第 2 节 · 为什么必须拆镜和自查</span>
+        </div>
+        <h2 class="s-title">好拆解能救命：看看另外两条实测的逐秒抽帧教训</h2>
+        <div class="s-body">
+          <div class="grid-2">
+            <!-- Left: Mega -->
+            <div class="card green-top" style="padding: 16px 20px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">《巨构 · 雪原光门》18 秒 · 4 镜 · 120 积分</h3>
+                <span class="s-tag green" style="font-size:11.5px; padding:3px 9px;">零重试</span>
+              </div>
+              <div class="img-card" style="padding: 5px;">
+                <img src="assets/case_mega_check_2x10.jpg" alt="《巨构 · 雪原光门》逐秒抽帧检查图" style="width: 100%; height: auto; object-fit: contain;">
+              </div>
+              <p style="font-size:13.5px;"><strong>✓ 像在哪：</strong>米粒人影/驯鹿比例尺、冷雾低饱和、结尾暖光。</p>
+              <p style="font-size:13.5px; color:#9E381B;"><strong>△ 抽帧抓出的差距：</strong>第 2 镜上摇后底部小人出画，比例尺丢了；原作首尾循环两遍，我们是顺序播；4 段环境声响度差 7 dB。</p>
+              <p style="font-size:13.5px; color:var(--green); font-weight:700;">→ 改法：第 2 镜写「镜头不动」+ 结尾接回第 1 镜循环 + 统一氛围音轨。</p>
+            </div>
+
+            <!-- Right: Pet -->
+            <div class="card coral-top" style="padding: 16px 20px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">《萌宠 · 今天跳舞》15 秒 · 1 镜 · 90 积分</h3>
+                <span class="s-tag" style="font-size:11.5px; padding:3px 9px;">反面案例</span>
+              </div>
+              <div class="img-card" style="padding: 5px;">
+                <img src="assets/case_pet_check_strip.jpg" alt="《萌宠 · 今天跳舞》逐秒抽帧检查图" style="width: 100%; height: auto; object-fit: contain;">
+              </div>
+              <p style="font-size:13.5px;"><strong>✓ 像在哪：</strong>固定全身机位、两只猫站立跳舞、胖猫冲向镜头怼脸。</p>
+              <p style="font-size:13.5px; color:#9E381B;"><strong>△ 一镜塞太满的代价：</strong>站立跳舞只有前 5 秒；「用屁股顶一下」没生成出来；12 秒处突然发生明显跳切（下排第 5 帧）。</p>
+              <p style="font-size:13.5px; color:var(--green); font-weight:700;">→ 改法：拆成 2 镜（0–8s 跳舞 + 8–15s 抢镜），用第 1 镜尾帧做第 2 镜首帧。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>核心教训：拆解表里一定要定好「几镜」和「镜头动不动」，单镜别硬塞超过 5–8 秒的复杂动作</span>
+          <span>06 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: 操作步骤 ① PySceneDetect + Whisper -->
+      <section class="slide" data-title="操作步骤 ①：用 PySceneDetect 切镜头 + Whisper 转台词">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ① · 前 5 分钟</span>
+          <span class="s-lesson">第 2 节 · 自动切帧与转文字</span>
+        </div>
+        <h2 class="s-title">实操第 1–2 步：自动导出「镜头时间表 + 关键帧 + 台词」</h2>
+        <div class="s-body">
+          <div class="grid-2" style="margin-bottom: 16px;">
+            <div class="card green-top">
+              <span class="s-tag green" style="margin-bottom: 10px;">第 1 步 · PySceneDetect 切镜头</span>
+              <h3>把原视频切成一镜一图</h3>
+              <ul style="margin-top: 6px;">
+                <li>• 作用：自动识别画面切换点，生成镜头起止时间 CSV 表格。</li>
+                <li>• 同时把每个镜头的首帧 / 中帧导出成 JPG（比如 6 个镜头导出 6–12 张图）。</li>
+                <li>• <strong>小技巧：</strong>如果是缓慢渐变转场，适当调低灵敏度阈值，避免把 1 个镜头切碎。</li>
+              </ul>
+            </div>
+
+            <div class="card coral-top">
+              <span class="s-tag" style="margin-bottom: 10px;">第 2 步 · Whisper 转台词</span>
+              <h3>提取每一秒在说什么</h3>
+              <ul style="margin-top: 6px;">
+                <li>• 作用：把视频里的口播人声自动转成带精确时间戳的 SRT / TXT 文本。</li>
+                <li>• 即使是没有口播的氛围视频（如巨构类），跑一遍也能确认「全片无口播，靠音效推节奏」。</li>
+                <li>• <strong>零代码捷径：</strong>不会敲命令？直接把视频放进文件夹，让编程 Agent 替你调这两个工具。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="prompt-box" style="padding: 15px 22px;">
+            <span class="prompt-label">发给编程 Agent 的一句实操指令（不用自己背参数）</span>
+            <p>
+              「请帮我用 <span class="hl">PySceneDetect</span> 检测当前目录里 <span class="hl">ref.mp4</span> 的所有镜头切点，输出时间表并给每个镜头保存 2 张关键帧；再用 <span class="hl">Whisper</span> 提取带时间戳的台词保存为 transcript.srt。」
+            </p>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>注意：所有分析仅用于学习公开视频的结构与节奏，绝不复用原片素材</span>
+          <span>07 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: 操作步骤 ② 多模态模型一键吐表 -->
+      <section class="slide" data-title="操作步骤 ②：把关键帧和台词喂给多模态模型吐拆解表">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ② · 后 5 分钟</span>
+          <span class="s-lesson">第 2 节 · 可直接复制的拆解提示词</span>
+        </div>
+        <h2 class="s-title">实操第 3 步：把关键帧 + 台词贴进这段提示词，直接吐表</h2>
+        <div class="s-body">
+          <div class="prompt-box">
+            <span class="prompt-label">可直接复制 · 爆款结构拆解提示词模板</span>
+            <p>
+              你是一位资深短视频导演。我上传了某个公开短视频的<span class="hl">逐镜头关键帧图片</span>，以及对应的<span class="hl">镜头时间表和 Whisper 台词</span>：<br>
+              <span class="hl">[粘贴镜头起止时间表 + 带时间戳的台词或音效备注]</span><br><br>
+              请你帮我输出两样东西：<br>
+              1. 一张 <strong>Markdown 逐镜头拆解表</strong>，包含 6 列：<span class="hl">镜号｜起止与时长｜景别与视角｜画面构图与镜头运动｜台词/声音｜节拍作用（钩子/铺垫/反转高潮/收尾）</span>；<br>
+              2. 在表格下方做 3 点结构总结：<span class="hl">① 四段节拍的时长占比；② 前 3 秒靠什么留住人（如比例尺/反差/字幕钩子）；③ 如果我要换上全新原创主角重拍，哪 2 个结构要素必须保留、哪些画面细节可以大胆替换。</span><br>
+              注意：只提炼可复用的镜头语言与节奏结构，不照搬原有角色和具体文案。
+            </p>
+          </div>
+
+          <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
+            <div class="card" style="padding: 13px 18px; border-radius: 14px;">
+              <strong style="color: var(--coral); font-size: 13px;">核对点 1 · 镜数对不对</strong>
+              <p style="font-size: 13.5px; margin-top: 3px;">对照关键帧确认没漏镜、没把 1 镜拆碎。</p>
+            </div>
+            <div class="card" style="padding: 13px 18px; border-radius: 14px;">
+              <strong style="color: var(--coral); font-size: 13px;">核对点 2 · 运动写清没</strong>
+              <p style="font-size: 13.5px; margin-top: 3px;">是「镜头不动」「缓推」还是「上摇」，决定后续是否穿帮。</p>
+            </div>
+            <div class="card" style="padding: 13px 18px; border-radius: 14px;">
+              <strong style="color: var(--coral); font-size: 13px;">核对点 3 · 比例尺标出没</strong>
+              <p style="font-size: 13.5px; margin-top: 3px;">如果有米粒小人/前景参照物，务必单独标出来。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这份拆解表请存成 Markdown 文件——第 3 节我们直接拿它一键反推分镜提示词包</span>
+          <span>08 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: 常见坑（含复刻合规边界） -->
+      <section class="slide" data-title="常见坑：拆解与复刻前期最容易踩的 4 个雷">
+        <div class="s-top">
+          <span class="s-tag">常见坑 · 避雷与合规红线</span>
+          <span class="s-lesson">第 2 节 · 守住质量与边界</span>
+        </div>
+        <h2 class="s-title">动手拆解前，先牢记这 4 个高频大坑与红线</h2>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 1</span>
+                <h3>越过「复刻边界」去抄角色或搬素材</h3>
+              </div>
+              <p>直接剪原片片段、克隆原作者声音、用名人肖像或已有影视动漫游戏角色，既不安全也做不成自己的号。</p>
+              <div class="pit-fix">✓ 复刻红线：只拆公开结构与节奏；画面/角色/声音全部自己生成；发布标注 AI 生成。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 2</span>
+                <h3>忽略拆镜，想靠「一镜到底」省事</h3>
+              </div>
+              <p>《萌宠 · 今天跳舞》一镜塞 15 秒结果 5 秒后不跳、12 秒跳切——复杂动作超过 5–8 秒极易失控。</p>
+              <div class="pit-fix">✓ 正确做法：按动作转折点拆成多镜，每镜专注 1 个动作，用尾帧接首帧保连续。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 3</span>
+                <h3>只记录画面，不记录声音与静音留白</h3>
+              </div>
+              <p>很多爆款靠「全程无台词 + 风声钟声」或「前 3 秒强音效」留人；漏记声音，后面剪完像没魂的默片。</p>
+              <div class="pit-fix">✓ 正确做法：拆解表必留「台词/声音」列，记清哪一秒进声、有没有响度落差。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 4</span>
+                <h3>首帧图与实操细节没规范，后续频频出错</h3>
+              </div>
+              <p>实测踩坑：即梦网页粘贴首帧图时剪贴板容易被别的程序覆盖；连续下载多镜成片还会被浏览器拦截。</p>
+              <div class="pit-fix">✓ 提前养成习惯：放图后立刻粘贴并看一眼缩略图再提交；多段成片打包一次下载。</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>守住合规边界，避开拆镜与实操小坑，你从第 3 节开始就能稳稳零重试出片</span>
+          <span>09 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 金句页 -->
+      <section class="slide dark" data-title="金句页：火的是结构，不是那只猫">
+        <div class="s-top">
+          <span class="s-tag">第 2 节金句</span>
+          <span class="s-lesson">四步法 ① · 拆解心法</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <p class="quote-main">火的是结构，<br><span class="hl">不是那只猫</span></p>
+            <p class="quote-sub">
+              <span class="ql">观众爱看的是前 3 秒的期待、中段的层层推进、突如其来的反差和意犹未尽的收尾。</span>
+              <span class="ql">把结构装进拆解表里，猫可以换成任何你的原创主角，雪原巨构也可以长出属于你的《天阙 · 一灯》。</span>
+            </p>
+            <span class="quote-chip">爆款骨架（经验示意，因片而异）= 钩子（很短）+ 铺垫（最长）+ 反转高潮（给足）+ 收尾（短）</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话，复刻一条爆款视频 · 第 2 节（免费）</span>
+          <span>10 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 课后作业页 -->
+      <section class="slide" data-title="课后作业：产出你的第一张爆款逐镜头拆解表">
+        <div class="s-top">
+          <span class="s-tag green">课后作业 · 15 分钟动手</span>
+          <span class="s-lesson">第 2 节 → 第 3 节（反推）</span>
+        </div>
+        <h2 class="s-title">关掉视频前，亲手拆出你的第一张逐镜头拆解表</h2>
+        <p class="s-sub">拿出你在第 1 节收藏的那条 15–30 秒公开爆款视频，跑通今天三步链路并逐条打勾自检：</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item">
+              <span class="check-box">1</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">6 列字段完整：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">镜号、起止与时长、景别、画面与运动、台词/声音、节拍作用一个不缺。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">2</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">算清四段占比：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">标出钩子、铺垫、反转/高潮、收尾分别占几秒，写明前 3 秒靠什么抓人。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">3</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">标出关键细节：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">特别标出「镜头动还是不动」「有没有比例尺参照物」「单镜是否过长」。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">4</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">守住复刻边界：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">确认只保留镜头安排与节拍骨架，准备好把主角、场景全部换成原创设定。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="next-banner">
+            <div>
+              <strong>下一节预告 · 第 3 节（反推）：每个镜头，自动反推成能直接用的提示词</strong>
+              <span>带着你刚做好的拆解表，我们用「画面、运动、时长」三句式，一键生成整套分镜提示词包。</span>
+            </div>
+            <a href="index.html#syllabus" class="cta-btn">查看完整 7 节目录 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>两节免费试看课已学完｜拿着拆解表，进入正课把你自己的爆款结构视频拍出来</span>
+          <span>11 / 11</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson01.html">← 第 1 节</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 11</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint" style="color: rgba(253,248,242,0.5); font-size: 12px;">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2 style="font-size: 22px; font-weight: 800;">第 2 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" style="background: var(--coral); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-weight: 800; cursor: pointer;">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const deck = document.getElementById("deck");
+      const viewport = document.getElementById("viewport");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnPrevEdge = document.getElementById("btnPrevEdge");
+      const btnNextEdge = document.getElementById("btnNextEdge");
+      const overview = document.getElementById("overview");
+      const ovGrid = document.getElementById("ovGrid");
+
+      let current = 0;
+      const total = slides.length;
+
+      function fitDeck() {
+        const vw = viewport.clientWidth - 40;
+        const vh = viewport.clientHeight - 28;
+        const scale = Math.min(vw / 1280, vh / 720, 1.35);
+        deck.style.transform = "scale(" + Math.max(scale, 0.2) + ")";
+      }
+
+      function pad(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderOverview() {
+        ovGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "ov-item" + (i === current ? " current" : "");
+          item.innerHTML = '<div class="ov-n">第 ' + pad(i + 1) + ' 页</div><div class="ov-t">' + (s.dataset.title || "幻灯片 " + (i + 1)) + "</div>";
+          item.addEventListener("click", () => {
+            go(i);
+            toggleOverview(false);
+          });
+          ovGrid.appendChild(item);
+        });
+      }
+
+      function go(idx) {
+        if (idx < 0 || idx >= total) return;
+        slides[current].classList.remove("active");
+        current = idx;
+        slides[current].classList.add("active");
+        counter.textContent = pad(current + 1) + " / " + pad(total);
+        progressFill.style.width = (((current + 1) / total) * 100) + "%";
+        btnPrevEdge.disabled = current === 0;
+        btnNextEdge.disabled = current === total - 1;
+        window.location.hash = "slide-" + (current + 1);
+      }
+
+      function toggleOverview(force) {
+        const willOpen = typeof force === "boolean" ? force : !overview.classList.contains("open");
+        if (willOpen) {
+          renderOverview();
+          overview.classList.add("open");
+          overview.setAttribute("aria-hidden", "false");
+        } else {
+          overview.classList.remove("open");
+          overview.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      }
+
+      btnPrev.addEventListener("click", () => go(current - 1));
+      btnNext.addEventListener("click", () => go(current + 1));
+      btnPrevEdge.addEventListener("click", () => go(current - 1));
+      btnNextEdge.addEventListener("click", () => go(current + 1));
+      document.getElementById("btnOverview").addEventListener("click", () => toggleOverview());
+      document.getElementById("btnCloseOv").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("btnFull").addEventListener("click", toggleFullscreen);
+
+      deck.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, .prompt-box, table")) return;
+        const rect = deck.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX > 0.35) go(current + 1);
+        else go(current - 1);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overview.classList.contains("open")) {
+          toggleOverview(false);
+          return;
+        }
+        if (overview.classList.contains("open")) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          go(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          go(current - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(total - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          toggleOverview();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        }
+      });
+
+      let touchX = 0;
+      viewport.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      viewport.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) go(current + 1);
+          else go(current - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", fitDeck);
+      fitDeck();
+
+      const m = window.location.hash.match(/^#slide-(\d+)$/);
+      if (m) {
+        const n = parseInt(m[1], 10) - 1;
+        if (n >= 0 && n < total) {
+          slides.forEach((s) => { s.style.transition = "none"; });
+          go(n);
+          void deck.offsetWidth;
+          slides.forEach((s) => { s.style.transition = ""; });
+        }
+      } else {
+        go(0);
+      }
+    })();
+  </script>
+</body>
+</html>

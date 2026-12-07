@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>阿禾的 2026｜年度数据卡（第 02 节示范）</title>
+  <link rel="stylesheet" href="../lesson01-demo/demo.css">
+  <link rel="stylesheet" href="stats.css">
+</head>
+<body>
+  <header class="dh">
+    <div class="wrap">
+      <p class="dh-tag">第 02 节示范 · 双击就开 · 断网能用 · 示范数据</p>
+      <h1>阿禾的 2026 · 年度数据卡</h1>
+      <p class="dh-sub">每月读了几本书、走了多少步、心情几分、去了哪座城市：12 行数字，网页自己画成 4 个图表，排成一张 1080 × 1440 的数据卡。改一个数字，图表和大数字跟着变。</p>
+      <div class="dh-actions">
+        <button type="button" id="btnPng" class="btn main">导出数据卡 PNG</button>
+        <button type="button" id="btnReset" class="btn">恢复示范数据</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="save-note" id="saveNote">改过的数字只存在这台设备的这个浏览器里，不会上传。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="make">
+      <h2>改数字 → 图表跟着变</h2>
+      <div class="make-grid">
+        <div>
+          <div class="tbl-wrap">
+            <table class="dt">
+              <thead><tr><th>月</th><th>读书（本）</th><th>步数（万步）</th><th>心情</th><th>去的城市</th></tr></thead>
+              <tbody id="dataRows"></tbody>
+            </table>
+          </div>
+          <dl class="sum" id="sum">
+            <div><dt>读书合计</dt><dd id="sumBooks"></dd></div>
+            <div><dt>读得最多</dt><dd id="maxBooks"></dd></div>
+            <div><dt>步数合计</dt><dd id="sumSteps"></dd></div>
+            <div><dt>走得最多</dt><dd id="maxSteps"></dd></div>
+            <div><dt>去过的城市</dt><dd id="cityList"></dd></div>
+            <div><dt>心情最好</dt><dd id="bestMood"></dd></div>
+          </dl>
+          <p class="hint">城市同一座去两次只算一座；一个月去了两座，用顿号隔开。数字空着或写成负数，会按 0 画并标红。</p>
+        </div>
+        <div class="preview">
+          <canvas id="card" role="img" aria-label="阿禾的 2026 年度数据卡"></canvas>
+          <button type="button" id="btnPng2" class="btn main wide">导出这张数据卡 PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">示范数据：阿禾是虚构人物，这些数字是我们为示范写的，不是任何真人的记录，也没有和任何「平均数」比较。图表是网页按数字画的，没有用外部图表库。不保证你的一年都值得发出去，挑你愿意的就行。</p>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="card.js"></script>
+  <script src="stats.js"></script>
+</body>
+</html>

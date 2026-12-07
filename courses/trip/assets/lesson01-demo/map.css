@@ -1,0 +1,42 @@
+:root { --main: #2C6E8F; --accent: #E46F5A; --sand: #F7EFE2; --ink: #1B2A33; --muted: #4A5A64; --line: rgba(44, 110, 143, 0.18); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--sand); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.bar { position: sticky; top: 0; z-index: 5; background: rgba(247, 239, 226, 0.94); border-bottom: 1px solid var(--line); }
+.bar-in { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bar-in b { color: var(--main); font-size: 15px; }
+.bar-btns { display: flex; gap: 8px; }
+.bar-btns button, .bar-btns a { font: inherit; font-size: 14px; font-weight: 800; border-radius: 999px; padding: 7px 14px; cursor: pointer; text-decoration: none; }
+.bar-btns button { background: var(--accent); color: #1B2A33; border: none; }
+.bar-btns a { background: #fff; color: var(--main); border: 1.5px solid var(--main); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 18px 16px 40px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.poster { width: 100%; aspect-ratio: 1000 / 1414; background: #EADBC4; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 36px rgba(44, 110, 143, 0.16); }
+.poster svg { display: block; width: 100%; height: 100%; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+.panel h2 { font-size: 18px; color: var(--main); margin: 14px 0 4px; }
+.panel h2:first-child { margin-top: 0; }
+.hint { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { background: var(--main); color: #fff; text-align: left; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.tbl td { border-top: 1px solid var(--line); padding: 6px 8px; vertical-align: top; color: var(--muted); }
+.tbl td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; color: #C24F3B; font-weight: 700; }
+.tbl td.b { color: var(--ink); font-weight: 800; white-space: nowrap; }
+.checks { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; padding: 6px 4px; border-top: 1px dashed var(--line); cursor: pointer; }
+.checks input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--main); flex-shrink: 0; }
+.score { margin-top: 6px; font-weight: 900; color: var(--main); }
+.how { padding-left: 20px; font-size: 14.5px; color: var(--muted); }
+.how b { color: var(--accent); }
+.mono { font-family: "SF Mono", Menlo, monospace; font-size: 13px; background: #DDECF3; padding: 0 4px; border-radius: 4px; }
+.note { margin-top: 12px; font-size: 13px; color: var(--muted); background: var(--sand); border-radius: 10px; padding: 8px 12px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+
+/* A3 竖版一页：只打海报 */
+@page { size: A3 portrait; margin: 0; }
+@media print {
+  html, body { background: #fff; }
+  .bar, .panel { display: none !important; }
+  .wrap { display: block; max-width: none; padding: 0; margin: 0; }
+  .poster { width: 297mm; height: 420mm; aspect-ratio: auto; border-radius: 0; box-shadow: none; page-break-inside: avoid; break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

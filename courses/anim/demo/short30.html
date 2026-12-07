@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>30 秒片：饭团摘星星（第 1 条）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #111; }
+  canvas { display: block; }
+  body.preview { padding: 16px; color: #eee; font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body.preview canvas { height: 78vh; width: auto; border-radius: 12px; }
+  .bar { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+  .bar input { width: 360px; }
+  #report { white-space: pre-wrap; margin-top: 8px; color: #cfe; }
+  body.render .bar, body.render #report { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="bar"><button id="play" type="button">播放 / 暂停</button><input id="time" type="range" min="0" max="30" step="0.0333" value="0"><span id="label">0.00 s</span></div>
+<div id="report">体检中……</div>
+<!-- 三个文件：角色卡（每条片共用）、拍点表（每条片一张）、画面代码（每条片共用） -->
+<script src="char.js"></script>
+<script src="beats30.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

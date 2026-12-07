@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>反面对照：让 AI 直接画带字的地图（第 01 节示范）</title>
+  <link rel="stylesheet" href="map.css">
+  <link rel="stylesheet" href="compare.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-in">
+      <b>第 01 节示范 · 反面对照</b>
+      <div class="bar-btns"><a href="index.html">回到地图海报</a></div>
+    </div>
+  </header>
+
+  <main class="cmp">
+    <section class="cmp-head">
+      <h1>让 AI 直接画一张带字的地图，会怎样？</h1>
+      <p>同一个盐灯镇、同样 7 站，我们没有先出底图，而是把站名、时间直接写进提示词，让出图工具连字一起画。一共出了 3 张，每张都逐字对过。</p>
+      <p class="key">结论：这 3 张的字<b>这次都写对了</b>（写错 0 个字）。问题出在别处：没要的字和招牌会自己冒出来；站点摆在哪里由 AI 决定；改一个站名只能整张重画，重画出来的小镇已经换了样子。</p>
+    </section>
+
+    <section class="cmp-grid">
+      <figure class="card">
+        <img src="img/bad.jpg" alt="AI 直接画的带字地图：标题加 7 个站名和时间" loading="lazy">
+        <figcaption>
+          <h2>A · 标题＋7 个站名＋时间</h2>
+          <ul>
+            <li class="ok">标题和站名共 31 个字，全对；7 个时间全对。</li>
+            <li class="bad">多画了一块「旧邮局」招牌和一块小黑板，黑板上是看不清的涂写。</li>
+            <li class="bad">旧邮局被放在左边中间，路线 5→6 要往回绕：站点位置是 AI 定的，不是行程表定的。</li>
+          </ul>
+        </figcaption>
+      </figure>
+      <figure class="card">
+        <img src="img/bad2.jpg" alt="AI 直接画的带字地图：加上 7 句感受" loading="lazy">
+        <figcaption>
+          <h2>B · 再加 7 句感受</h2>
+          <ul>
+            <li class="ok">标题和 7 句感受也都写对了。</li>
+            <li class="bad">自己加了「渔港」「潮声小馆」「旧邮局」3 块招牌。</li>
+            <li class="bad">邮筒上画了一个很像真实邮政标志的符号：用到了别人的标志，这张不能直接用。</li>
+          </ul>
+        </figcaption>
+      </figure>
+      <figure class="card">
+        <img src="img/bad3.jpg" alt="和 A 一样的提示词，只把一个站名改了" loading="lazy">
+        <figcaption>
+          <h2>C · 和 A 一样，只把「潮声小馆」改成「海风小馆」</h2>
+          <ul>
+            <li class="ok">新站名写对了。</li>
+            <li class="bad">只改了 2 个字，整张图跟着重画：旧邮局从左边搬到中间，渔港、房子、海岸都换了画法，路线改成一路绕到右边。</li>
+            <li class="bad">左下角多了一张 3 行字的清单便签，写的话不是我们给的；指北针换成了英文字母。</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="cmp-foot">
+      <h2>所以第 01 节这样做</h2>
+      <ol>
+        <li>先写行程表、核对过：时间从早到晚，按序号连线不打结。</li>
+        <li>底图只要画，不要字；地标按行程表的方位摆。</li>
+        <li>站名、时间、感受、路线用网页叠上去：改一个字只改表格，底图不动。</li>
+      </ol>
+      <p class="note">3 张都是 AI 生成的示范图，地名虚构，仅作对照，不能当导航用。用时和提示词记在课程目录的 frames/frames.jsonl。</p>
+      <p><a class="back" href="index.html">回到我们的地图海报 →</a></p>
+    </section>
+  </main>
+</body>
+</html>

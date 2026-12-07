@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>接星星 · 第二版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #171a3f; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #wrap { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+  canvas { display: block; }
+  .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; text-align: center; background: rgba(15, 17, 45, 0.74); padding: 24px; }
+  .panel[hidden] { display: none; }
+  .panel h1 { font-size: 40px; letter-spacing: 2px; }
+  .panel p { font-size: 16px; color: #d9dbff; line-height: 1.6; }
+  .panel .big { font-size: 56px; font-weight: 900; color: #ffd45c; }
+  .panel .reason { font-size: 15px; color: #ffb3a1; background: rgba(255, 110, 80, 0.14); border-radius: 12px; padding: 8px 14px; }
+  .panel button.main { margin-top: 8px; font: inherit; font-size: 20px; font-weight: 800; color: #24215a; background: #ffd45c; border: none; border-radius: 999px; padding: 14px 40px; cursor: pointer; box-shadow: 0 6px 0 #c99a1e; }
+  .panel button.main:active { transform: translateY(3px); box-shadow: 0 3px 0 #c99a1e; }
+  #soundBtn { position: absolute; right: 12px; bottom: 12px; z-index: 5; font: inherit; font-size: 14px; color: #fff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <button id="soundBtn" type="button">音效：关</button>
+  <div class="panel" id="startPanel">
+    <h1>接星星</h1>
+    <p>左右拖动（或按 ← →）移动小篮子<br>连续接住不漏，分数会翻倍</p>
+    <button class="main" id="startBtn" type="button">开始</button>
+  </div>
+  <div class="panel" id="overPanel" hidden>
+    <p>本局得分</p>
+    <div class="big" id="finalScore">0</div>
+    <p id="bestText">最高分 0</p>
+    <p class="reason" id="reasonText"></p>
+    <button class="main" id="againBtn" type="button">再来一局</button>
+  </div>
+</div>
+<script>
+  // ===== 手感数值：只在这里改 =====
+  const TUNE = {
+    basketWidth: 84,        // 篮子宽度
+    keySpeed: 360,          // 键盘移动速度（每秒像素）
+    fallSpeedStart: 150,    // 开局下落速度
+    fallSpeedUpPerSec: 6,   // 每秒加快多少
+    spawnGapStart: 1.1,     // 开局出星间隔（秒）
+    spawnGapMin: 0.45,      // 最快出星间隔（秒）
+    popupTime: 0.6,         // 「+1」飘字停留（秒）
+    particles: 8,           // 接到时迸出的小星点数量
+    shakeTime: 0.25,        // 漏掉时屏幕抖动时长（秒）
+    shakePx: 6,             // 抖动幅度（像素）
+    comboStep: 5,           // 连续接住几颗升一档倍数
+    comboMax: 3             // 倍数上限
+  };
+
+  const W = 360, H = 640;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  function fit() {
+    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const dpr = window.devicePixelRatio || 1;
+    cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', fit); fit();
+
+  function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+
+  // ===== 音效：默认关，现场合成，不用音频文件 =====
+  let soundOn = load('catch-stars-sound', '0') === '1';
+  let actx = null;
+  function beep(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+  const soundBtn = document.getElementById('soundBtn');
+  function renderSound() { soundBtn.textContent = '音效：' + (soundOn ? '开' : '关'); }
+  soundBtn.addEventListener('click', () => { soundOn = !soundOn; save('catch-stars-sound', soundOn ? 1 : 0); renderSound(); beep(660, 0.08); });
+  renderSound();
+
+  let state = 'start';
+  let score = 0, lives = 3, best = parseInt(load('catch-stars-best', '0'), 10) || 0;
+  let stars = [], pops = [], sparks = [], flashes = [];
+  let spawnTimer = 0, elapsed = 0, streak = 0, maxStreak = 0, shake = 0, squash = 0, lastMissX = 0;
+  const basket = { x: W / 2, y: H - 70, w: TUNE.basketWidth, h: 22 };
+  const keys = { left: false, right: false };
+
+  function mult() { return Math.min(TUNE.comboMax, 1 + Math.floor(streak / TUNE.comboStep)); }
+  function reset() {
+    score = 0; lives = 3; stars = []; pops = []; sparks = []; flashes = [];
+    spawnTimer = 0; elapsed = 0; streak = 0; maxStreak = 0; shake = 0; squash = 0;
+    basket.x = W / 2;
+  }
+  function startGame() {
+    reset(); state = 'playing';
+    document.getElementById('startPanel').hidden = true;
+    document.getElementById('overPanel').hidden = true;
+  }
+  function endGame() {
+    state = 'over';
+    const isBest = score > best;
+    if (isBest) { best = score; save('catch-stars-best', best); }
+    const side = lastMissX < W / 3 ? '左边' : (lastMissX > W * 2 / 3 ? '右边' : '中间');
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('bestText').textContent = isBest ? '新纪录！最高分 ' + best : '最高分 ' + best + '，还差 ' + (best - score + 1) + ' 分破纪录';
+    document.getElementById('reasonText').textContent = '第 3 颗从' + side + '漏掉了 · 本局最长连续 ' + maxStreak + ' 颗';
+    document.getElementById('overPanel').hidden = false;
+    beep(196, 0.4, 'triangle', 0.1);
+  }
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+
+  function toWorldX(clientX) { const r = cv.getBoundingClientRect(); return (clientX - r.left) / r.width * W; }
+  cv.addEventListener('pointerdown', e => { basket.x = toWorldX(e.clientX); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'mouse') basket.x = toWorldX(e.clientX); });
+  window.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') keys.left = true; if (e.key === 'ArrowRight') keys.right = true; });
+  window.addEventListener('keyup', e => { if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
+
+  function onCatch(s) {
+    streak += 1; if (streak > maxStreak) maxStreak = streak;
+    const m = mult(), gain = m;
+    score += gain;
+    pops.push({ x: s.x, y: basket.y - 14, t: TUNE.popupTime, text: '+' + gain + (m > 1 ? ' ×' + m : '') });
+    for (let i = 0; i < TUNE.particles; i++) {
+      const a = Math.PI + Math.random() * Math.PI;
+      sparks.push({ x: s.x, y: basket.y, vx: Math.cos(a) * 140, vy: Math.sin(a) * 160, t: 0.4 });
+    }
+    squash = 0.15;
+    beep(520 + m * 120, 0.09, 'sine', 0.07);
+  }
+  function onMiss(s) {
+    streak = 0; lives -= 1; lastMissX = s.x;
+    shake = TUNE.shakeTime;
+    flashes.push({ x: s.x, t: 0.5 });
+    beep(150, 0.18, 'square', 0.05);
+  }
+
+  function update(dt) {
+    for (const p of pops) { p.t -= dt; p.y -= 40 * dt; }
+    pops = pops.filter(p => p.t > 0);
+    for (const k of sparks) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 500 * dt; }
+    sparks = sparks.filter(k => k.t > 0);
+    for (const f of flashes) f.t -= dt;
+    flashes = flashes.filter(f => f.t > 0);
+    if (shake > 0) shake -= dt;
+    if (squash > 0) squash -= dt;
+    if (state !== 'playing') return;
+    elapsed += dt;
+    if (keys.left) basket.x -= TUNE.keySpeed * dt;
+    if (keys.right) basket.x += TUNE.keySpeed * dt;
+    basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, basket.x));
+    const speed = TUNE.fallSpeedStart + elapsed * TUNE.fallSpeedUpPerSec;
+    const gap = Math.max(TUNE.spawnGapMin, TUNE.spawnGapStart - elapsed * 0.012);
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) { stars.push({ x: 24 + Math.random() * (W - 48), y: -20, r: 13 }); spawnTimer = gap; }
+    for (const s of stars) s.y += speed * dt;
+    for (const s of stars) {
+      const hitY = s.y + s.r >= basket.y && s.y - s.r <= basket.y + basket.h;
+      const hitX = Math.abs(s.x - basket.x) <= basket.w / 2 + s.r * 0.4;
+      if (!s.done && hitY && hitX) { s.done = true; onCatch(s); }
+      else if (!s.done && s.y - s.r > H - 40) { s.done = true; onMiss(s); }
+    }
+    stars = stars.filter(s => !s.done);
+    if (lives <= 0) endGame();
+  }
+
+  function drawStar(x, y, r, color) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 === 0 ? r : r * 0.45;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath(); ctx.fillStyle = color || '#ffd45c'; ctx.fill();
+  }
+  function draw() {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 2 * TUNE.shakePx, (Math.random() - 0.5) * 2 * TUNE.shakePx);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1f2460'); g.addColorStop(0.7, '#3a2f78'); g.addColorStop(1, '#5b3f86');
+    ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, H + 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 30; i++) ctx.fillRect((i * 97) % W, (i * 53) % (H - 120), 2, 2);
+    ctx.fillStyle = '#2b2160'; ctx.fillRect(0, H - 40, W, 40);
+    // 漏掉的位置：地面闪红
+    for (const f of flashes) { ctx.fillStyle = 'rgba(255, 90, 70,' + (f.t / 0.5) * 0.8 + ')'; ctx.fillRect(f.x - 30, H - 40, 60, 40); }
+    for (const s of stars) drawStar(s.x, s.y, s.r);
+    for (const k of sparks) drawStar(k.x, k.y, 4, 'rgba(255, 228, 140,' + (k.t / 0.4) + ')');
+    // 篮子：接到时压扁一下
+    const sq = squash > 0 ? squash / 0.15 : 0;
+    const bw = basket.w * (1 + 0.18 * sq), bh = basket.h * (1 - 0.3 * sq);
+    ctx.fillStyle = mult() > 1 ? '#ffb13d' : '#ff8a3d';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(basket.x - bw / 2, basket.y + (basket.h - bh), bw, bh, 8); else ctx.rect(basket.x - bw / 2, basket.y + (basket.h - bh), bw, bh);
+    ctx.fill();
+    ctx.textAlign = 'center'; ctx.font = 'bold 22px sans-serif';
+    for (const p of pops) { ctx.fillStyle = 'rgba(255, 240, 180,' + Math.min(1, p.t / 0.3) + ')'; ctx.fillText(p.text, p.x, p.y); }
+    ctx.restore();
+    // 顶部信息不跟着抖
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('分数 ' + score, 16, 34);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = lives === 1 && state === 'playing' ? '#ff8a73' : '#fff';
+    ctx.fillText('机会 ' + '●'.repeat(Math.max(0, lives)) + '○'.repeat(3 - Math.max(0, lives)), W - 16, 34);
+    if (state === 'playing') {
+      ctx.textAlign = 'left'; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffd45c';
+      if (streak >= 2) ctx.fillText('连续 ' + streak + ' 颗 · 倍数 ×' + mult(), 16, 60);
+      if (lives === 1) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff8a73'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('最后 1 次机会！', W / 2, 96); }
+    }
+  }
+  let last = performance.now();
+  function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

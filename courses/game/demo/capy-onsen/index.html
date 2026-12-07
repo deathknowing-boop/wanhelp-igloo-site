@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>水豚温泉</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="hud">
+      <div class="score-box">
+        <small>得分</small>
+        <b id="score">0</b>
+      </div>
+      <div class="best-box">
+        <small>最高</small>
+        <b id="best">0</b>
+      </div>
+      <div class="next-box">
+        <small>下一个</small>
+        <span class="next-pic" id="nextPic"></span>
+      </div>
+      <button class="icon-btn" id="btnSound" type="button" aria-label="音效">🔇</button>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="game"></canvas>
+      <div class="combo" id="combo" hidden></div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+
+    <footer class="chain" id="chain"></footer>
+
+    <!-- 开始页 -->
+    <section class="overlay" id="vHome">
+      <div class="sheet">
+        <div class="tag">点一下就停不下来 · 一局 3 分钟</div>
+        <h1>水豚温泉</h1>
+        <p class="sub">把小动物丢进温泉，两只一样的碰在一起，就会泡成更大的那只。<br />能泡出 <b>水豚大王</b> 吗？</p>
+        <div class="home-chain" id="homeChain"></div>
+        <ul class="rules">
+          <li>👆 左右滑动瞄准，松手放下</li>
+          <li>🫧 一样的碰在一起就合成，连着合成有连击加分</li>
+          <li>🥚 偶尔会掉下金色温泉蛋，碰到谁谁就升一级</li>
+          <li>⚠️ 堆过红线太久，这局就结束啦</li>
+        </ul>
+        <button class="primary big" id="btnStart" type="button">开始泡澡</button>
+        <div class="home-stat" id="homeStat"></div>
+      </div>
+    </section>
+
+    <!-- 结算页 -->
+    <section class="overlay" id="vOver" hidden>
+      <div class="sheet result">
+        <canvas id="card" width="1080" height="1440"></canvas>
+        <div class="tip">截图保存战绩卡，晒到评论区比比谁泡得大 👀</div>
+        <div class="row">
+          <button class="ghost" id="btnAgain" type="button">再泡一局</button>
+          <button class="primary" id="btnFull" type="button">全屏看战绩卡</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="viewer" id="viewer" hidden>
+    <canvas id="viewerCanvas" width="1080" height="1440"></canvas>
+    <div class="viewer-tip">截图就能保存到相册 · 点任意处返回</div>
+  </div>
+
+  <script src="./assets/data.js"></script>
+  <script src="./assets/sound.js"></script>
+  <script src="./assets/card.js"></script>
+  <script src="./assets/game.js"></script>
+</body>
+</html>

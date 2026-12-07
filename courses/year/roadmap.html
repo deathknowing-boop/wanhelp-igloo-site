@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练清单｜一句话把这一年做成一张年度回顾长图</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #FFFFFF; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="3" fill="#FAF7F0"/><circle cx="9.5" cy="8.5" r="2.2" fill="#C9A227"/><rect x="13" y="7" width="3.5" height="3" rx="1" fill="#E8A9A0"/><rect x="7.5" y="13" width="9" height="1.8" rx=".9" fill="#1F2A44"/><rect x="7.5" y="16.2" width="6" height="1.8" rx=".9" fill="#1F2A44"/></svg></span>
+        <span>一句话把这一年做成一张年度回顾长图</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练清单</h1>
+      <p>每节做完一项就勾一项。第 01、02 节现在就能做；第 03 节起按周上新，上新后这里会补上跟练项。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 口述变成 12 格年度回顾长图</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样打开一遍示范长图页</b><span>改一格的字、改一个数字、导出一张 PNG</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-oral"><div><b>口述你的这一年</b><span>像跟朋友聊天那样说一遍，想不起来就翻相册日期</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-rows"><div><b>确认含糊数字表，存成 12 行</b><span>每个数字都是你自己记的或翻记录确认过的</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-img"><div><b>用同一句锁定句出 12 张小插画</b><span>逐张看：同一画风、图里没有字、没有人脸特写；记下几张一次过</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-edit"><div><b>排成长图，改一次字</b><span>插画不重出，刷新后改的还在</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-export"><div><b>导出 1 张 PNG</b><span>宽 1080；发出去之前删掉不想让人知道的</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 年度数据卡</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>原样打开一遍示范数据卡页</b><span>改一个数字，看柱子和大数字跟着变</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-data"><div><b>整理你自己的 12 行数字</b><span>读书、步数、心情、城市；没记的空着，不编</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-chart"><div><b>画出 3–4 个简单图表</b><span>轴从 0 开始，最多的月份标金色</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-check"><div><b>验收脚本全部对上</b><span>合计、最大月份、每根柱子高度；改一个数字再比一次</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-export"><div><b>导出 1080 × 1440 数据卡</b><span>卡上写着「自己记的」，没有和别人比的数字</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 换成你自己的一年</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 换一种画风</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 三种版式</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 从手机记录里整理数字</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 我们家这一年</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+      <section class="rm-lesson" data-lesson="8">
+        <div class="rm-lhead"><h2>第 08 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话把这一年做成一张年度回顾长图</strong> · 跟练清单 · 不保证你的一年都值得发出去，挑你愿意的就行</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

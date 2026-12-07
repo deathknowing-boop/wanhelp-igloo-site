@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>报价小助手</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>报价小助手</h1>
+        <p class="sub" id="shopLine"></p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab on" id="tabQuote" role="tab" aria-selected="true">报价</button>
+        <button type="button" class="tab" id="tabBoard" role="tab" aria-selected="false">价目牌</button>
+      </div>
+    </header>
+
+    <main id="viewQuote">
+      <section class="panel">
+        <h2>客人要做什么</h2>
+        <div class="lines" id="lines"></div>
+        <button type="button" class="ghost" id="btnAdd">＋ 再加一项</button>
+        <h2 class="mt">附加情况</h2>
+        <div class="extras" id="extras"></div>
+      </section>
+
+      <section class="result" id="result" aria-live="polite">
+        <span class="r-lab">参考价区间</span>
+        <div class="r-range" id="range"></div>
+        <ul class="r-detail" id="detail"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="head-row">
+          <h2>回复客人的话</h2>
+          <button type="button" class="ghost" id="btnSelect">全选</button>
+        </div>
+        <textarea id="reply" rows="6" readonly></textarea>
+        <p class="hint">发不发、怎么改，由你决定。小助手只按价目表算，不替你拍板。</p>
+      </section>
+    </main>
+
+    <main id="viewBoard" hidden>
+      <section class="board" id="board"></section>
+      <p class="hint center">和报价用的是同一张 PRICE 表：表里改一个数，这里跟着变。截图就能发给客人。</p>
+    </main>
+
+    <footer class="foot">示例店铺和价目全部虚构 · 数据只存在这台设备的浏览器里</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

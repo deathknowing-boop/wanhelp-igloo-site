@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分镜板｜第 02 节示范</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">第 02 节示范 · 分镜板</p>
+      <h1>一张图拆成 6 个镜头</h1>
+      <p class="fake">半山果酱铺是虚构店铺；6 张分镜图都是 AI 生成的示范图，用的是第 01 节定稿的「窗边晨光」前缀。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card play">
+      <video id="vid" src="storyboard-15s.mp4" poster="shots/s1.jpg" controls muted playsinline preload="metadata" aria-label="15 秒动态分镜，无声"></video>
+      <div class="play-body">
+        <h2>15 秒动态分镜</h2>
+        <p class="muted">6 张静图用 FFmpeg 推近、拉远、左右移，拼成 1080×1920、无声。不花视频积分，先看节奏对不对。</p>
+        <ul class="facts">
+          <li><b>15.0 秒</b>6 镜，硬切</li>
+          <li><b>3.6 MB</b>1080×1920 · 30 帧</li>
+          <li><b>约 6 秒</b>本机出片（不含出图）</li>
+        </ul>
+        <p class="muted small">改了下面的时长或运动，要重新跑一次文件夹里的 <code>make_storyboard.sh</code>，视频才会跟着变。</p>
+        <p class="vid-note" id="vidNote"></p>
+      </div>
+    </section>
+
+    <section class="total ok" id="total" aria-live="polite">
+      <div class="total-row"><span>合计</span><b id="totalNum">15.0 秒</b><em id="totalHint">正好 15 秒</em></div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <section class="grid" id="grid"></section>
+
+    <section class="card">
+      <div class="row-head"><h2>文字版分镜表</h2>
+        <div class="btns"><button type="button" class="btn" id="btnReset">恢复示范值</button><button type="button" class="btn main" id="btnText">生成文字版</button></div>
+      </div>
+      <p class="muted small">第 03 节图生视频时，每镜的运动和时长照这张表写。</p>
+      <textarea id="outText" rows="14" readonly hidden></textarea>
+    </section>
+
+    <p class="save-note" id="saveNote"></p>
+  </main>
+
+  <div class="big" id="big" hidden role="dialog" aria-modal="true" aria-labelledby="bigTitle">
+    <div class="big-inner">
+      <img id="bigImg" src="shots/s1.jpg" alt="大图">
+      <div class="big-body">
+        <div class="row-head"><h2 id="bigTitle">镜 1</h2><button type="button" class="btn" id="btnClose">关闭</button></div>
+        <p class="muted" id="bigWhat"></p>
+        <p class="lab">这一镜的生图提示词 = 风格前缀 + 主体锁定 + 本镜内容</p>
+        <pre class="code" id="bigPrompt"></pre>
+        <p class="lock-note" id="bigLock"></p>
+        <button type="button" class="btn main" id="btnCopyPrompt">复制提示词</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>讲稿计时器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>讲稿计时器</h1>
+      <p class="sub">讲稿按「## 第 N 页」分段，按你每分钟讲多少字，算出每页要讲多久</p>
+    </header>
+
+    <section class="panel">
+      <h2>设置</h2>
+      <div class="set-grid">
+        <label>每分钟讲多少字
+          <input id="inWpm" type="number" min="80" max="600" step="10" value="260">
+        </label>
+        <label>每页最多几秒
+          <input id="inLimit" type="number" min="10" max="900" step="5" value="60">
+        </label>
+        <label>总时长目标（分钟）
+          <input id="inTarget" type="number" min="1" max="120" step="1" value="8">
+        </label>
+      </div>
+      <p class="muted small">每分钟字数先用 260 估；读一页掐个表，换成你自己的数更准。</p>
+    </section>
+
+    <section class="panel">
+      <div class="row-head">
+        <h2>讲稿</h2>
+        <div class="btns">
+          <button type="button" class="ghost" id="btnSample">用示例讲稿</button>
+          <label class="ghost file-btn">载入 .md<input id="inFile" type="file" accept=".md,.txt,text/plain,text/markdown"></label>
+          <button type="button" class="ghost" id="btnClear">清空</button>
+        </div>
+      </div>
+      <textarea id="inText" rows="9" spellcheck="false" placeholder="把讲稿粘贴到这里。每页前面单独一行写：## 第 1 页｜这页的标题"></textarea>
+      <p class="muted small">以「&gt;」开头的行当作给自己看的提示，不计时；第一个「## 第 N 页」之前的内容也不计时。</p>
+    </section>
+
+    <section class="summary" id="summary" aria-live="polite"></section>
+
+    <section class="panel">
+      <div class="row-head">
+        <h2>每页时长</h2>
+        <button type="button" class="primary" id="btnPrompter">提词模式</button>
+      </div>
+      <ol class="pages" id="pages"></ol>
+    </section>
+
+    <p class="muted small save" id="saveNote">设置和讲稿只存在这台设备的这个浏览器里，不会上传。</p>
+    <footer class="foot">课程示范 · 字数口径：汉字、数字各算 1 字，一串英文字母算 1 字，标点和空格不算</footer>
+  </div>
+
+  <div class="prompter" id="prompter" aria-hidden="true">
+    <div class="p-top">
+      <span class="p-page" id="pPage">第 1 / 12 页</span>
+      <span class="p-est" id="pEst">预计 0:45</span>
+      <span class="p-clock" id="pClock">0:00</span>
+      <button type="button" id="pStart">开始计时</button>
+    </div>
+    <div class="p-body" id="pBody"></div>
+    <div class="p-bottom">
+      <button type="button" id="pPrev">← 上一页</button>
+      <div class="p-size"><button type="button" id="pSmaller" aria-label="字小一点">A−</button><button type="button" id="pBigger" aria-label="字大一点">A＋</button></div>
+      <button type="button" id="pNext">下一页 →</button>
+      <button type="button" class="p-close" id="pClose">退出 (Esc)</button>
+    </div>
+  </div>
+
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

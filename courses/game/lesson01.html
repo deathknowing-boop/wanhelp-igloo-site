@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 01 节｜一句话做出第一个能玩的版本</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <style>
+    .min-list { display: flex; flex-direction: column; gap: 12px; }
+    .min-item { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 16px; }
+    .min-item b { display: block; font-size: 16px; color: var(--main); margin-bottom: 2px; }
+    .min-item span { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
+    .min-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+    .slot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .slot { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px 16px; box-shadow: var(--shadow); border-top: 5px solid var(--main); }
+    .slot:nth-child(2n) { border-top-color: var(--accent); }
+    .slot .n { font-size: 13px; font-weight: 900; color: var(--accent-ink); }
+    .slot h3 { font-size: 19px; color: var(--main); margin: 4px 0 8px; }
+    .slot p { font-size: 14px; color: var(--ink-muted); line-height: 1.55; }
+    .slot .eg { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border); font-size: 13.5px; color: var(--main-mid); font-weight: 700; line-height: 1.5; }
+    .test-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .test-ok { background: var(--mint-soft); border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #145C4C; line-height: 1.5; }
+    .test-ok b { display: block; font-size: 15px; color: #0F4A3D; }
+  </style>
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：做游戏不用先学引擎">
+        <div class="s-top">
+          <span class="s-tag">第 01 节 · 免费 · 约 10 分钟</span>
+          <span class="s-lesson">一句话做个能玩的网页小游戏</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">做游戏不用先学引擎：<br>第一版只要<span class="accent">一句话</span></h1>
+        <p class="s-sub">大多数人的游戏梦，死在「先学会工具」这一步。我们反过来：先拿到一个能玩完一局的东西，再谈好不好玩。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 先学工具</span>
+              <h3>装引擎、看教程、跟着敲</h3>
+              <ul>
+                <li>• 装软件、配环境就是一个晚上</li>
+                <li>• 跟教程做到一半，忘了自己想做什么</li>
+                <li>• 几周过去，手上还没有一个能发给朋友的东西</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 先要一个最小能玩版</span>
+              <h3>一句话 → 双击打开 → 玩完一局</h3>
+              <ul>
+                <li>• 浏览器就是游戏机，不用装任何东西</li>
+                <li>• 一句话写清「怎么玩、怎么输、怎么算完成」</li>
+                <li>• 顺利的话十来分钟，你就能自己点上「再来一局」</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节的唯一目标：交出一个能从头玩到结束、还能重开的网页小游戏</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 本节成品 -->
+      <section class="slide" data-title="本节成品：一个能玩完一局的单文件游戏">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上有一个能玩完一局的 index.html</h2>
+        <p class="s-sub">下面是我们按本节那条提示词做出来的《接星星》，一个文件，双击就开，断网也能玩。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l1_1-start.jpg" alt="接星星开始画面"></div><div class="phone-cap">开始画面</div></div>
+              <div><div class="phone"><img src="assets/l1_2-playing.jpg" alt="接星星进行中，分数 12"></div><div class="phone-cap">进行中 · 分数 12</div></div>
+              <div><div class="phone"><img src="assets/l1_3-over.jpg" alt="接星星结束画面，本局 13 分"></div><div class="phone-cap">结束 · 再来一局</div></div>
+            </div>
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>有开始</b><span>一个开始画面和按钮，玩家知道怎么玩</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>有得分</b><span>做对一次，分数马上变</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>会输</b><span>有明确的结束条件，一局会停下来</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>能重开</b><span>点「再来一局」，一切回到起点</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>四样齐了才叫「能玩」；好不好玩是第 02 节的事</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 主循环 -->
+      <section class="slide" data-title="核心原理 ①：游戏主循环">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">游戏和普通网页最大的不同：它自己会动</h2>
+        <p class="s-sub">普通网页等你点；游戏每秒大约转 60 圈「读输入 → 更新 → 画出来」，这一圈就叫主循环。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.1fr 1fr; align-items: center;">
+            <div class="svg-card">
+              <svg viewBox="0 0 640 330" role="img" aria-label="游戏主循环示意：读输入、更新、画出来，循环往复">
+                <defs>
+                  <marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#262A6E"/></marker>
+                </defs>
+                <circle cx="320" cy="160" r="92" fill="none" stroke="#E9EAF8" stroke-width="22"/>
+                <path d="M 368 82 A 92 92 0 0 1 410 140" fill="none" stroke="#262A6E" stroke-width="4" marker-end="url(#ar1)"/>
+                <path d="M 395 215 A 92 92 0 0 1 300 250" fill="none" stroke="#262A6E" stroke-width="4" marker-end="url(#ar1)"/>
+                <path d="M 236 198 A 92 92 0 0 1 262 92" fill="none" stroke="#262A6E" stroke-width="4" marker-end="url(#ar1)"/>
+                <rect x="235" y="14" width="170" height="54" rx="16" fill="#262A6E"/>
+                <text x="320" y="38" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">① 读输入</text>
+                <text x="320" y="58" text-anchor="middle" font-size="12.5" fill="#C9CBF2">手指拖到哪 / 按了哪个键</text>
+                <rect x="440" y="134" width="190" height="56" rx="16" fill="#F07B1D"/>
+                <text x="535" y="158" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">② 更新</text>
+                <text x="535" y="178" text-anchor="middle" font-size="12.5" fill="#FFE6D1">星星往下掉、判断接没接到</text>
+                <rect x="10" y="134" width="190" height="56" rx="16" fill="#1F9C80"/>
+                <text x="105" y="158" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">③ 画出来</text>
+                <text x="105" y="178" text-anchor="middle" font-size="12.5" fill="#D6F3EC">清屏，按新位置重画</text>
+                <text x="320" y="158" text-anchor="middle" font-size="28" font-weight="900" fill="#262A6E">每秒约</text>
+                <text x="320" y="190" text-anchor="middle" font-size="28" font-weight="900" fill="#F07B1D">60 圈</text>
+                <text x="320" y="292" text-anchor="middle" font-size="13" fill="#545778">浏览器用 requestAnimationFrame 每帧叫一次这个循环</text>
+                <text x="320" y="314" text-anchor="middle" font-size="13" fill="#85879F">两圈之间隔多久（dt）也要算进去，速度才不会因为电脑快慢而变</text>
+              </svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="card main-top"><h3>你不用写，但要看得懂</h3><p>AI 写出来的小游戏，大多长这样：一个 <span class="mono">loop()</span> 函数里先 <span class="mono">update()</span> 再 <span class="mono">draw()</span>，最后请浏览器下一帧再叫它。</p></div>
+              <div class="card accent-top"><h3>看懂它有什么用</h3><p>游戏「卡住不动」，多半是循环停了；「越玩越快」或「手机上慢半拍」，多半是 dt 没算对。排错时你能说准是哪一圈出的问题。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>记住一句：网页等你点，游戏自己转</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 一局的四个画面 -->
+      <section class="slide" data-title="核心原理 ②：一局的 4 个画面">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">一局游戏只有 4 个画面，缺一个就不算能玩</h2>
+        <p class="s-sub">主循环管「每一帧」，这张图管「一整局」。提示词里把 4 个画面都点名，AI 就不会漏。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 18px 22px;">
+            <svg viewBox="0 0 1120 300" role="img" aria-label="开始画面、进行中、结束画面、再来一局四个状态的流转图">
+              <defs>
+                <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#262A6E"/></marker>
+              </defs>
+              <rect x="10" y="60" width="220" height="120" rx="22" fill="#E9EAF8" stroke="#262A6E" stroke-width="2"/>
+              <text x="120" y="108" text-anchor="middle" font-size="24" font-weight="900" fill="#262A6E">开始画面</text>
+              <text x="120" y="138" text-anchor="middle" font-size="15" fill="#545778">游戏名 · 一句玩法 · 开始按钮</text>
+              <rect x="310" y="60" width="240" height="120" rx="22" fill="#262A6E"/>
+              <text x="430" y="108" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">进行中</text>
+              <text x="430" y="138" text-anchor="middle" font-size="15" fill="#C9CBF2">主循环在转 · 分数 · 剩余机会</text>
+              <rect x="630" y="60" width="220" height="120" rx="22" fill="#FDEEDF" stroke="#F07B1D" stroke-width="2"/>
+              <text x="740" y="108" text-anchor="middle" font-size="24" font-weight="900" fill="#B9520A">结束画面</text>
+              <text x="740" y="138" text-anchor="middle" font-size="15" fill="#7A4A22">本局分数 · 最高分</text>
+              <rect x="930" y="60" width="180" height="120" rx="22" fill="#1F9C80"/>
+              <text x="1020" y="108" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">再来一局</text>
+              <text x="1020" y="138" text-anchor="middle" font-size="15" fill="#D6F3EC">全部清零</text>
+              <line x1="232" y1="120" x2="304" y2="120" stroke="#262A6E" stroke-width="3" marker-end="url(#ar2)"/>
+              <text x="268" y="108" text-anchor="middle" font-size="13" fill="#545778">点开始</text>
+              <line x1="552" y1="120" x2="624" y2="120" stroke="#262A6E" stroke-width="3" marker-end="url(#ar2)"/>
+              <text x="588" y="108" text-anchor="middle" font-size="13" fill="#545778">输了</text>
+              <line x1="852" y1="120" x2="924" y2="120" stroke="#262A6E" stroke-width="3" marker-end="url(#ar2)"/>
+              <text x="888" y="108" text-anchor="middle" font-size="13" fill="#545778">点按钮</text>
+              <path d="M 1020 184 C 1020 250, 430 250, 430 188" fill="none" stroke="#1F9C80" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#ar2)"/>
+              <text x="725" y="288" text-anchor="middle" font-size="15" font-weight="700" fill="#1F9C80">直接回到「进行中」，不用再看一遍开始画面</text>
+            </svg>
+          </div>
+          <div class="grid-3" style="margin-top: 16px;">
+            <div class="card"><h3>最常漏的是「输」</h3><p>不写怎么输，AI 很容易做成一个永远玩不完的东西，玩家不知道什么时候该停。</p></div>
+            <div class="card"><h3>第二常漏的是「清零」</h3><p>再来一局时分数、星星、速度要全部回到起点，不然第二局一开场就乱了。</p></div>
+            <div class="card"><h3>最高分是送你的第一个钩子</h3><p>结束画面多一行「最高分」，玩家就有了想再来一局的理由。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>开始 → 进行中 → 结束 → 再来一局，这四步是所有小游戏的骨架</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 五个槽 -->
+      <section class="slide" data-title="核心原理 ③：一句话提示词的 5 个槽">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">一句话要填满 5 个槽，AI 才不会自由发挥</h2>
+        <p class="s-sub">「帮我做个好玩的游戏」等于把所有决定都交给 AI。把下面 5 个槽填上，第一版就会是你想要的那个。</p>
+        <div class="s-body">
+          <div class="slot-grid">
+            <div class="slot"><span class="n">槽 1</span><h3>怎么操作</h3><p>玩家用手指 / 鼠标 / 键盘做什么，只要一个动作。</p><div class="eg">左右拖动，移动底部的小篮子</div></div>
+            <div class="slot"><span class="n">槽 2</span><h3>怎么得分</h3><p>做对一次加几分，分数显示在哪。</p><div class="eg">接到一颗星星 +1 分</div></div>
+            <div class="slot"><span class="n">槽 3</span><h3>怎么输</h3><p>什么情况这局结束，越玩越难的方向。</p><div class="eg">漏掉 3 颗结束，星星越掉越快</div></div>
+            <div class="slot"><span class="n">槽 4</span><h3>要哪几个画面</h3><p>把上一页 4 个画面点名。</p><div class="eg">开始画面、实时分数、结束画面、再来一局</div></div>
+            <div class="slot"><span class="n">槽 5</span><h3>怎么算完成</h3><p>你打开以后要能验证的事 + 边界。</p><div class="eg">单个 index.html、不联网、双击能玩完一局并重开</div></div>
+          </div>
+          <p class="note" style="margin-top: 16px; font-size: 14px;">边界写在槽 5 里：只用一个文件、不引用任何外部文件和图片、画面全部用 canvas 画。这样断网也能打开，发给朋友也不会缺东西。</p>
+        </div>
+        <div class="s-foot">
+          <span>5 个槽 = 操作 · 得分 · 输 · 画面 · 完成标准</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤 ①：复制这条提示词">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ①</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">复制这条，交给你手边的编程 Agent</h2>
+        <p class="s-sub">先原样跑一遍《接星星》，确认流程通了，再把 5 个槽换成你自己的玩法。</p>
+        <div class="s-body">
+          <div class="prompt-box">
+            <span class="prompt-label">第 01 节提示词 · 可直接复制</span>
+            <div>帮我做一个网页小游戏，只用一个 index.html 文件。<span class="hl">玩法：</span>玩家左右拖动手指（电脑上用鼠标或 ← → 键）移动底部的小篮子，接住从天上掉下来的星星，<span class="hl">接到一颗加 1 分，漏掉 3 颗这局结束，星星越掉越快</span>。<span class="hl">要有：</span>开始画面和「开始」按钮、屏幕上方实时显示分数和剩余机会、结束画面显示本局分数和最高分、一个「再来一局」按钮（点了分数清零重新开始），最高分刷新后还在。手机竖屏和电脑都能玩。<span class="hl2">不联网，不引用任何外部文件、图片和字体，画面全部用 canvas 画。怎么算完成：我双击打开就能玩完一局，点「再来一局」能马上重开，控制台没有报错。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 16px;">
+            <div class="card" style="padding: 16px 20px;"><h3 style="font-size: 17px;">橙色 = 槽 1–4</h3><p style="font-size: 14px;">换玩法时只改这几处。</p></div>
+            <div class="card" style="padding: 16px 20px;"><h3 style="font-size: 17px;">绿色 = 槽 5</h3><p style="font-size: 14px;">完成标准和边界，换什么玩法都原样保留。</p></div>
+            <div class="card" style="padding: 16px 20px;"><h3 style="font-size: 17px;">用哪个编程 Agent 都行</h3><p style="font-size: 14px;">能读写文件的编程助手都可以，课里不绑定某一款。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这条提示词也单独放在免费提示词文件里，不买课也能用</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 验收 -->
+      <section class="slide" data-title="操作步骤 ②：60 秒验收 5 步">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ②</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">拿到文件别急着改，先花 60 秒按这 5 步验收</h2>
+        <p class="s-sub">每一步对应提示词里的一句话。哪一步不过，就把那一步原样告诉 AI。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">双击 index.html，能打开</div><div class="debug-a">看到开始画面和按钮。白屏就跳到第 10 页排错。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">认真玩，分数会涨</div><div class="debug-a">接到星星分数 +1，上方的「机会」显示正确。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">故意不动，这局会结束</div><div class="debug-a">漏 3 颗后出现结束画面，显示本局分数和最高分。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">点「再来一局」，一切清零</div><div class="debug-a">分数归 0、机会回满、星星重新从慢开始。<b>这一步最常出问题。</b></div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">切手机视图 + 断网刷新</div><div class="debug-a">浏览器按 F12 切到手机尺寸能拖动；关掉网络再刷新，照样能玩，最高分还在。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>验收是你的活，写代码是 AI 的活</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测 -->
+      <section class="slide" data-title="实测记录：我们按这条提示词做出来的样子">
+        <div class="s-top">
+          <span class="s-tag main">实测记录</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">我们自己按这条提示词做了一遍，结果是这样</h2>
+        <p class="s-sub">做出来的文件放在课程文件夹 <span class="mono">assets/lesson01-demo/</span>，用无头浏览器按 390×844 手机尺寸跑完 5 步验收。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l1_2-playing.jpg" alt="接星星进行中截图" style="height: 400px;"></div></div>
+              <div><div class="phone"><img src="assets/l1_3-over.jpg" alt="接星星结束画面截图" style="height: 400px;"></div></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-row">
+                <div class="test-ok"><b>控制台报错 0 条</b>打开、玩、结束、重开全程</div>
+                <div class="test-ok"><b>外部请求 0 个</b>一个文件，断网能玩</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>认真接 12 秒：12 分</b>3 次机会一次没丢</div>
+                <div class="test-ok"><b>不动等结束：本局 13 分</b>结束画面正常弹出</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>再来一局：分数 0、机会 3</b>清零正常</div>
+                <div class="test-ok"><b>刷新后最高分还是 13</b>本地保存正常</div>
+              </div>
+              <div class="card" style="padding: 14px 18px; margin-top: 4px;"><p style="font-size: 14.5px;"><b style="color: var(--main);">老实说：</b>它能玩，但还不好玩。接到星星只是数字 +1，漏掉没有任何感觉，输的那一下很突然。这正是第 02 节要解决的事。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>先能玩，才有东西可以调</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 常见坑 -->
+      <section class="slide" data-title="常见坑：第一版最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">第一版最容易踩的 4 个坑</h2>
+        <p class="s-sub">都不是技术问题，是一开始那句话没说清。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>一上来就要「完整的大游戏」</h3></div><p>剧情、背包、十个关卡一起要，第一版就会半成品。</p><div class="pit-fix">改法：第一版只要一局 30 秒到 2 分钟能结束的玩法，其余放进后面几节。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>没写「怎么输」</h3></div><p>游戏永远不结束，玩家玩一会儿就关掉，也就没有「再来一局」。</p><div class="pit-fix">改法：槽 3 写清楚结束条件，并且写「越玩越难」的方向。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>引用了网上的图片、字体或库</h3></div><p>在 AI 那边能跑，你断网一开就白屏，发给朋友也缺东西。</p><div class="pit-fix">改法：槽 5 写「不联网、不引用任何外部文件，画面用 canvas 画」。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>借别人的游戏名和角色</h3></div><p>「做个某某游戏」最省事，但名字、角色、美术都是别人的，做得再好也不能拿出去。</p><div class="pit-fix">改法：只描述玩法动作，名字和角色自己起。这门课所有示范都是原创的。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>第一版的标准是「能玩完一局」，不是「什么都有」</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">卡住了，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">每一步右边都是你可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">打开是白屏？</div><div class="debug-a">按 F12 打开「控制台」，把红字原样复制给 AI：「打开是白屏，控制台报错如下：……」</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">画面出来了，但不会动？</div><div class="debug-a">先确认点过「开始」。还不动就说：「点开始后画面静止，主循环好像没有跑起来」。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">手机上拖不动、页面跟着滚？</div><div class="debug-a">说：「手机上拖动时页面在滚，篮子不跟手，请禁止页面滚动并用指针事件」。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">一局不会结束，或重开有残留？</div><div class="debug-a">说：「漏掉 3 颗必须结束；点再来一局时，分数、机会、星星、速度全部回到开局」。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">同一个问题改了 3 轮还在？</div><div class="debug-a"><b>别再叠补丁。</b>把第 06 页的完整提示词重新发一次，让它从头整份重写。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>描述问题的句式：我做了什么 → 看到了什么 → 我想要什么</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：先能玩，再好玩">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">先<span class="hl">能玩</span>，再好玩</div>
+            <p class="quote-sub">一个能从头玩到结束、还能重开的丑版本，比一个永远在脑子里的完美游戏有用得多。所有的手感、关卡、美术，都是往这个骨架上加东西。</p>
+            <span class="quote-chip">开始 · 得分 · 会输 · 能重开</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话做个能玩的网页小游戏</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：交出你的最小能玩版">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 20 分钟</span>
+          <span class="s-lesson">第 01 节 · 最小能玩版</span>
+        </div>
+        <h2 class="s-title">作业：交出一个你自己的最小能玩版</h2>
+        <p class="s-sub">先原样跑通《接星星》，再换一个玩法：躲开掉下来的雨滴、限时点泡泡、按住蓄力跳远，都可以，名字和角色自己起。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>5 个槽都填了</strong><p>操作、得分、输、4 个画面、完成标准，一个不少。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>5 步验收都过了</strong><p>打开、会涨分、会结束、重开清零、手机和断网都能玩。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>一局在 30 秒到 2 分钟之间</strong><p>太短来不及爽，太长第一版撑不住。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>全部原创</strong><p>游戏名、角色、画面都是你自己的，不借已有游戏和动画。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节 · 第 02 节：能玩了，为什么还是不好玩？</strong>
+              <span>带上你的最小能玩版，我们给它装上手感三件套：跟手、有回响、输得明白。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 02 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>把你的游戏发给一个朋友，看他会不会主动点第二次「再来一局」</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 02 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 01 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

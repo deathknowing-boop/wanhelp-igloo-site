@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 00 节（免费）｜我用一天做了个小工具，晚上它已经在小红书上被人玩了</title>
+  <style>
+    :root {
+      --stage-bg: #10261D;
+      --slide-bg: #FDF8F2;
+      --slide-soft: #F6EDE2;
+      --surface: #FFFFFF;
+      --green: #163A2C;
+      --green-mid: #245441;
+      --green-soft: #E6EFE9;
+      --coral: #E85D35;
+      --coral-soft: #FCECE5;
+      --ink: #1B2D25;
+      --ink-muted: #52665D;
+      --ink-light: #7B8E85;
+      --border: rgba(22, 58, 44, 0.11);
+      --shadow: 0 12px 30px rgba(22, 58, 44, 0.08);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      font-family: var(--font);
+      color: var(--ink);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Viewport & 16:9 Scaling Stage */
+    .viewport {
+      width: 100vw;
+      height: calc(100vh - 54px);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-frame {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      background: var(--slide-bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 50px 64px 48px;
+      background: var(--slide-bg);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(26px);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.dark {
+      background: radial-gradient(circle at 85% 20%, rgba(232, 93, 53, 0.22), transparent 46%),
+                  radial-gradient(circle at 12% 85%, rgba(140, 196, 168, 0.14), transparent 45%),
+                  #163A2C;
+      color: #FDF8F2;
+    }
+
+    /* Slide Header & Footer Chrome */
+    .s-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .s-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .s-tag.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .slide.dark .s-tag {
+      background: rgba(232, 93, 53, 0.24);
+      color: #FFB299;
+    }
+
+    .s-lesson {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-light);
+    }
+
+    .slide.dark .s-lesson {
+      color: rgba(253, 248, 242, 0.6);
+    }
+
+    .s-title {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-title { color: #FFFFFF; }
+
+    .s-sub {
+      font-size: 19px;
+      color: var(--ink-muted);
+      margin-bottom: 26px;
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-sub { color: rgba(253, 248, 242, 0.8); }
+
+    .s-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-light);
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-foot { color: rgba(253, 248, 242, 0.55); }
+
+    /* Shared Layout Primitives */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 34px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.soft {
+      background: var(--slide-soft);
+      box-shadow: none;
+    }
+
+    .card.green-top { border-top: 5px solid var(--green); }
+    .card.coral-top { border-top: 5px solid var(--coral); }
+
+    .card h3 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+
+    .card p, .card li {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .img-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+    }
+
+    .accent { color: var(--coral); }
+    .strong-green { color: var(--green); font-weight: 800; }
+
+    /* Slide-Specific Styles */
+    /* Slide 1: Hook */
+    .hook-headline {
+      font-size: 48px;
+      line-height: 1.18;
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 18px;
+    }
+
+    .hook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 22px 0 26px;
+    }
+
+    .hook-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 6px 18px rgba(22, 58, 44, 0.05);
+    }
+
+    .hook-badge {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .hook-badge.coral { background: var(--coral); }
+
+    .hook-item div {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .hook-item span {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .cover-wrap {
+      height: 555px;
+      width: 420px;
+      margin: 0 auto;
+    }
+
+    /* Slide 2: Deliverables */
+    .num-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .num-circle.coral { background: var(--coral); }
+
+    /* Slide 3: Facts & Offline Boundary */
+    .fact-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .fact-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .fact-pill strong {
+      display: block;
+      font-size: 13px;
+      color: var(--coral);
+      margin-bottom: 4px;
+    }
+
+    .fact-pill span {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .compare-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .cmp-col {
+      border-radius: 20px;
+      padding: 20px 24px;
+      border: 1.5px solid var(--border);
+    }
+
+    .cmp-col.ok { background: #EEF6F1; border-color: rgba(22, 58, 44, 0.2); }
+    .cmp-col.no { background: #FDF0EB; border-color: rgba(232, 93, 53, 0.24); }
+
+    .cmp-col h4 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cmp-col.ok h4 { color: var(--green); }
+    .cmp-col.no h4 { color: #B8401E; }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .cmp-col.no .chip { color: #9E381B; border-color: rgba(232, 93, 53, 0.25); }
+
+    /* Slide 5: Timeline */
+    .tl-dots {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      position: relative;
+      height: 20px;
+      margin-top: 12px;
+    }
+    .tl-dots::before {
+      content: "";
+      position: absolute;
+      left: calc((100% - 60px) / 14);
+      right: calc((100% - 60px) / 14);
+      top: 50%;
+      height: 3px;
+      margin-top: -1.5px;
+      background: var(--green);
+      border-radius: 2px;
+    }
+    .tl-dots i {
+      justify-self: center;
+      align-self: center;
+      width: 18px;
+      height: 18px;
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: #F08A63;
+      border: 3px solid var(--green);
+      position: relative;
+    }
+
+    .mini-steps {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .mini-step {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .mini-step .t {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--coral);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+    }
+
+    .mini-step .n {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 3px;
+    }
+
+    .mini-step .o {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Slide 9: Pitfalls */
+    .pitfall-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pitfall-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 36px 1.15fr;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+    }
+
+    .pf-idx {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .pf-bad { font-size: 16px; font-weight: 700; color: #8F3920; }
+    .pf-arrow { text-align: center; color: var(--ink-light); font-weight: 900; font-size: 18px; }
+    .pf-good { font-size: 16px; font-weight: 700; color: var(--green); }
+
+    /* Slide 10: Quote */
+    .quote-center {
+      text-align: center;
+      max-width: 960px;
+      margin: auto;
+    }
+
+    .quote-mark {
+      font-size: 84px;
+      line-height: 0.6;
+      color: var(--coral);
+      font-family: Georgia, serif;
+      margin-bottom: 24px;
+    }
+
+    .quote-main {
+      font-size: 46px;
+      line-height: 1.38;
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      margin-bottom: 34px;
+    }
+
+    .quote-main .hl {
+      color: #FF9470;
+    }
+
+    .quote-pill {
+      display: inline-block;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      font-size: 22px;
+      font-weight: 800;
+      color: #FDF8F2;
+    }
+
+    /* Slide 11: Homework */
+    .hw-cta {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px 28px;
+    }
+
+    .hw-cta strong { font-size: 20px; display: block; margin-bottom: 4px; }
+    .hw-cta span { font-size: 14.5px; color: rgba(255, 255, 255, 0.8); }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--coral);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .cta-btn:hover { background: #D44D26; transform: translateY(-1px); }
+
+    /* Bottom Control Bar */
+    .hud {
+      height: 54px;
+      background: #0B1D16;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: rgba(253, 248, 242, 0.85);
+      font-size: 13.5px;
+      gap: 16px;
+    }
+
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud a, .hud button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FDF8F2;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud a:hover, .hud button:hover {
+      background: rgba(232, 93, 53, 0.88);
+      border-color: transparent;
+    }
+
+    .progress-wrap {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--coral);
+      width: 9%;
+      transition: width 0.25s ease;
+    }
+
+    .counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    /* Side Click Arrows */
+    .edge-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 38, 29, 0.65);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .edge-nav:hover { background: var(--coral); }
+    .edge-nav.prev { left: 16px; }
+    .edge-nav.next { right: 16px; }
+    .edge-nav:disabled { opacity: 0.22; cursor: default; pointer-events: none; }
+
+    /* Overview Modal */
+    .overview {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 29, 22, 0.94);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview.open { display: flex; }
+
+    .ov-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      color: #FFFFFF;
+    }
+
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .ov-item {
+      background: #FDF8F2;
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ov-item:hover { transform: translateY(-2px); border-color: var(--coral); }
+    .ov-item.current { border-color: var(--coral); background: #FFF4EE; }
+
+    .ov-item .ov-n {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--coral);
+      margin-bottom: 6px;
+    }
+
+    .ov-item .ov-t {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 720px) {
+      .progress-wrap, .hud-hint { display: none; }
+      .edge-nav { width: 36px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- SLIDE 01: 开场钩子页 -->
+      <section class="slide active" data-title="开场钩子：晚上 21:00 的最终结果">
+        <div class="s-top">
+          <span class="s-tag">第 00 节 · 免费完整演示（40–60 分钟）</span>
+          <span class="s-lesson">1 天做一个能赚钱的小工具</span>
+        </div>
+        <div class="s-body">
+          <div class="grid-2-wide">
+            <div>
+              <h1 class="hook-headline">先别急着学，<br>先看<span class="accent">晚上 21:00</span> 的结果</h1>
+              <p style="font-size: 20px; color: var(--ink-muted); line-height: 1.65;">
+                今天早上 10:00 我还只有一张白纸；现在它已经挂在小红书笔记下方被人点开即玩，同一份代码也已经做好了能收钱的付费版方案。
+              </p>
+              <div class="hook-list">
+                <div class="hook-item">
+                  <span class="hook-badge coral">19:00 已上线</span>
+                  <div>挂在小红书笔记下方的小工具<span>不写代码、纯前端离线可跑、玩完自动生成晒图结果卡</span></div>
+                </div>
+                <div class="hook-item">
+                  <span class="hook-badge">21:00 可收钱</span>
+                  <div>同一份代码延展微信小程序付费版<span>免费版负责带流量，工具类付费版负责收钱</span></div>
+                </div>
+                <div class="hook-item">
+                  <span class="hook-badge">全程零门槛</span>
+                  <div>现在倒带回早上 10:00，从零演示给你看<span>先亲眼看到全流程，再决定要不要跟着做</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="img-card cover-wrap">
+              <img src="assets/t0_cover.jpg" alt="1 天做一个能赚钱的小工具封面">
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>操作提示：按键盘 ← / → 方向键或点击画面左右翻页</span>
+          <span>01 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: 本节成品页 -->
+      <section class="slide" data-title="本节成品：一镜到底带你看齐 3 项结业成果">
+        <div class="s-top">
+          <span class="s-tag green">本节成品与结业成果</span>
+          <span class="s-lesson">第 00 节 · 全流程演示</span>
+        </div>
+        <h2 class="s-title">看完今天这 40–60 分钟，你会亲眼看到 3 样成品诞生</h2>
+        <p class="s-sub">本节以原创小工具《水豚温泉》为例，把早到晚的 3 份交付物完整跑一遍。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.05fr 0.95fr;">
+            <div class="img-card" style="height: 410px; background: #FDF8F2; padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: center;">
+              <div style="text-align: center;">
+                <img src="assets/capy_home.jpg" alt="《水豚温泉》开始页" style="height: 350px; width: auto; margin: 0 auto; object-fit: contain; border-radius: 14px; border: 1px solid var(--border);">
+                <div style="font-size: 12px; font-weight: 800; color: var(--green); margin-top: 6px;">开始页</div>
+              </div>
+              <div style="text-align: center;">
+                <img src="assets/capy_playing.jpg" alt="《水豚温泉》合成游玩中" style="height: 350px; width: auto; margin: 0 auto; object-fit: contain; border-radius: 14px; border: 1px solid var(--border);">
+                <div style="font-size: 12px; font-weight: 800; color: var(--green); margin-top: 6px;">瞄准合成</div>
+              </div>
+              <div style="text-align: center;">
+                <img src="assets/capy_result.jpg" alt="《水豚温泉》温泉战绩卡" style="height: 350px; width: auto; margin: 0 auto; object-fit: contain; border-radius: 14px; border: 1px solid var(--border);">
+                <div style="font-size: 12px; font-weight: 800; color: var(--coral); margin-top: 6px;">温泉战绩卡</div>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="card green-top" style="padding: 18px 22px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div class="num-circle" style="margin: 0;">1</div>
+                  <div>
+                    <h3 style="margin-bottom: 4px; font-size: 19px;">一个上架小红书「小工具」的作品</h3>
+                    <p style="font-size: 15px;">单文件纯前端 HTML 打包 zip，含循环玩法、原创美术与结果卡。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card coral-top" style="padding: 18px 22px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div class="num-circle coral" style="margin: 0;">2</div>
+                  <div>
+                    <h3 style="margin-bottom: 4px; font-size: 19px;">一篇配套引流笔记</h3>
+                    <p style="font-size: 15px;">用「我用一句话做了…」结构 + 结果卡晒图，合规挂载，零粉也能起步。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card green-top" style="padding: 18px 22px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div class="num-circle" style="margin: 0;">3</div>
+                  <div>
+                    <h3 style="margin-bottom: 4px; font-size: 19px;">一份微信小程序付费版上线清单</h3>
+                    <p style="font-size: 15px;">同一套前端代码承接变现：工具类小程序付费版、定制报价、模板售卖。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>所有示例均为原创：水豚温泉 / 测测你是哪种 AI 时代打工人 / 小红书封面生成器</span>
+          <span>02 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: 核心讲解 1 - 小红书小工具事实与边界 -->
+      <section class="slide" data-title="核心讲解 ①：小红书「小工具」是什么、能做什么">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ① · 平台事实</span>
+          <span class="s-lesson">第 00 节 · 先看懂规则再动手</span>
+        </div>
+        <h2 class="s-title">小红书「小工具」：挂在笔记下方的纯前端小应用</h2>
+        <p class="s-sub">2026 年 7 月小范围测试，8 月中旬全量上线——用户刷到笔记，点开即用，无需下载安装。</p>
+        <div class="s-body">
+          <div class="fact-pills">
+            <div class="fact-pill">
+              <strong>发布者资格</strong>
+              <span>粉丝超过 1000 · 注册满 6 个月 · 实名认证</span>
+            </div>
+            <div class="fact-pill">
+              <strong>传播入口</strong>
+              <span>笔记可挂载用过的别人小工具，点击可进作者主页</span>
+            </div>
+            <div class="fact-pill">
+              <strong>当前商业定位</strong>
+              <span>目前本身无商业化收入，专注涨粉与引流</span>
+            </div>
+          </div>
+
+          <div class="compare-box">
+            <div class="cmp-col ok">
+              <h4>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>适合做：纯前端离线也能用</span>
+              </h4>
+              <p style="font-size: 15px; color: var(--ink-muted);">断网双击 HTML 依然丝滑运行，加载快、零服务器成本、一次过审率高。</p>
+              <div class="tag-cloud">
+                <span class="chip">上头小游戏（水豚温泉）</span>
+                <span class="chip">整活测试（AI 时代打工人测试）</span>
+                <span class="chip">刚需生成器（小红书封面生成器）</span>
+                <span class="chip">本地计算 / 抽签 / 打卡工具</span>
+              </div>
+            </div>
+
+            <div class="cmp-col no">
+              <h4>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                <span>不适合做：强依赖联网与后端</span>
+              </h4>
+              <p style="font-size: 15px; color: #7A4230;">下面 6 类能力会卡死在离线环境或审核阶段，今天一律避开：</p>
+              <div class="tag-cloud">
+                <span class="chip">依赖 AI 实时接口</span>
+                <span class="chip">实时外部数据</span>
+                <span class="chip">账号登录体系</span>
+                <span class="chip">全服排行榜</span>
+                <span class="chip">云端存档同步</span>
+                <span class="chip">多人实时互动</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>注：小红书小工具发布资格与支持能力会随平台更新调整，规则以平台后台为准。</span>
+          <span>03 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: 核心讲解 2 - 商业闭环 -->
+      <section class="slide" data-title="核心讲解 ②：为什么「小游戏引流，工具收钱」">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ② · 商业闭环</span>
+          <span class="s-lesson">第 00 节 · 钱从哪儿来</span>
+        </div>
+        <h2 class="s-title">做产品 → 带流量 → 再收钱：双平台分工闭环</h2>
+        <p class="s-sub">小红书小工具本身目前不直接收钱，真正能收钱的关键在「免费版引流 + 付费版承接」。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.05fr 0.95fr;">
+            <div class="img-card" style="height: 415px;">
+              <img src="assets/t3_loop.jpg" alt="做产品带流量再收钱闭环图" style="object-fit: contain; background: #FDF8F2;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="card" style="padding: 18px 22px;">
+                <h3 style="font-size: 18px; margin-bottom: 6px;">① 小红书小工具：只干一件事——涨粉和引流</h3>
+                <p style="font-size: 14.5px;">挂在笔记下方点开即玩，靠结果卡让用户主动分享，并从小工具页面点进作者主页沉淀关注。</p>
+              </div>
+              <div class="card" style="padding: 18px 22px; background: #FFF8F5; border-color: rgba(232, 93, 53, 0.22);">
+                <h3 style="font-size: 18px; margin-bottom: 6px; color: #B8401E;">② 微信小游戏：只适合引流或广告，别碰内购</h3>
+                <p style="font-size: 14.5px;">微信小游戏如果有内购，需要申请游戏版号，<strong>个人主体申请不了</strong>；只靠广告变现则不需要版号。</p>
+              </div>
+              <div class="card green-top" style="padding: 18px 22px;">
+                <h3 style="font-size: 18px; margin-bottom: 6px;">③ 个人工具类微信小程序：负责收钱</h3>
+                <p style="font-size: 14.5px;">据 2026 年 8 月底报道，个人主体工具类小程序完成<strong>认证和备案</strong>、服务类目包含<strong>工具</strong>，即可开通虚拟支付（月收款限额约 10 万元）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>核心策略：小游戏负责引流，工具负责收钱｜平台能力与限额规则以平台后台为准</span>
+          <span>04 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: 一天时间表总览 -->
+      <section class="slide" data-title="全天路线图：10:00 到 21:00 的 7 个节点">
+        <div class="s-top">
+          <span class="s-tag green">全天路线图</span>
+          <span class="s-lesson">第 00 节 · 10:00 — 21:00</span>
+        </div>
+        <h2 class="s-title">接下来 40 分钟，我们按真实的一天顺着跑完 7 步</h2>
+        <div class="s-body" style="justify-content: flex-start; padding-top: 12px;">
+          <div class="img-card" style="height: 280px;">
+            <img src="assets/t1_timeline.jpg" alt="一天的时间表" style="object-fit: cover; object-position: 50% 42.6%;">
+          </div>
+          <div class="tl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="mini-steps" style="margin-top: 10px;">
+            <div class="mini-step">
+              <span class="t">10:00</span>
+              <div class="n">01 选题</div>
+              <div class="o">榜单差评出选题卡</div>
+            </div>
+            <div class="mini-step">
+              <span class="t">11:00</span>
+              <div class="n">02 第一版</div>
+              <div class="o">一句话出离线 HTML</div>
+            </div>
+            <div class="mini-step">
+              <span class="t">14:00</span>
+              <div class="n">03 做上头</div>
+              <div class="o">循环 + 掉落 + 结果卡</div>
+            </div>
+            <div class="mini-step">
+              <span class="t">15:00</span>
+              <div class="n">04 美术</div>
+              <div class="o">AI 统一画风本地打包</div>
+            </div>
+            <div class="mini-step">
+              <span class="t">16:00</span>
+              <div class="n">05 上架</div>
+              <div class="o">官方口令校验打 zip</div>
+            </div>
+            <div class="mini-step">
+              <span class="t">19:00</span>
+              <div class="n">06 引流</div>
+              <div class="o">一篇笔记 + 晒结果卡</div>
+            </div>
+            <div class="mini-step">
+              <span class="t">21:00</span>
+              <div class="n">07 付费版</div>
+              <div class="o">工具小程序 + 接单报价</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不求一步完美，每个整点只交付一件看得见的小成品</span>
+          <span>05 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: 操作步骤 1（上午 10:00-12:00） -->
+      <section class="slide" data-title="实操阶段 ①（上午）：10:00 选题 + 11:00 离线第一版">
+        <div class="s-top">
+          <span class="s-tag">操作步骤 ① · 上午 10:00 — 12:00</span>
+          <span class="s-lesson">从点子到双击能打开的真网页</span>
+        </div>
+        <h2 class="s-title">上午只做两件事：定选题、跑出离线第一版</h2>
+        <div class="s-body">
+          <div class="grid-2">
+            <!-- Left: 10:00 -->
+            <div class="card green-top" style="height: 100%; display: flex; flex-direction: column;">
+              <span class="s-tag green" style="align-self: flex-start; margin-bottom: 12px;">10:00 · 选题卡</span>
+              <h3>别拍脑门：让 AI 读榜单和差评</h3>
+              <ul style="margin-top: 8px; flex: 1;">
+                <li>• <strong>选准三类高传播形态：</strong>上头小游戏 / 整活测试 / 刚需生成器</li>
+                <li>• <strong>找需求痛点：</strong>把热门笔记评论区里的「求一个」「要是有…就好了」贴给 AI 提炼</li>
+                <li>• <strong>过离线筛子：</strong>确认不需要联网、登录、AI 接口</li>
+                <li>• <strong>今天示范选题：</strong>《水豚温泉》——借鉴爆款合成小游戏的玩法类型，瞄准、松手、两只一样合成更大一只，生成温泉战绩卡</li>
+              </ul>
+              <div style="margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--green-soft); font-size: 14.5px; font-weight: 800; color: var(--green);">
+                金句：点子不用新，要有人搜
+              </div>
+            </div>
+
+            <!-- Right: 11:00 with inline SVG -->
+            <div class="card coral-top" style="height: 100%; display: flex; flex-direction: column;">
+              <span class="s-tag" style="align-self: flex-start; margin-bottom: 12px;">11:00 · 一句话做出第一版</span>
+              <h3>给编程 Agent 的「一句话结构」</h3>
+              <svg viewBox="0 0 500 220" width="100%" style="margin: 10px 0 12px; flex-shrink: 0;">
+                <rect x="6" y="14" width="148" height="104" rx="16" fill="#E6EFE9" stroke="#163A2C" stroke-width="2"/>
+                <text x="80" y="48" text-anchor="middle" fill="#163A2C" font-size="16" font-weight="800">① 给谁用</text>
+                <text x="80" y="75" text-anchor="middle" fill="#52665D" font-size="13">小红书用户</text>
+                <text x="80" y="96" text-anchor="middle" fill="#52665D" font-size="13">手机竖屏单手玩</text>
+
+                <path d="M158 66 L174 66" stroke="#E85D35" stroke-width="3" stroke-linecap="round"/>
+
+                <rect x="176" y="14" width="148" height="104" rx="16" fill="#FCECE5" stroke="#E85D35" stroke-width="2"/>
+                <text x="250" y="48" text-anchor="middle" fill="#B8401E" font-size="16" font-weight="800">② 做什么</text>
+                <text x="250" y="75" text-anchor="middle" fill="#52665D" font-size="13">水豚温泉合成</text>
+                <text x="250" y="96" text-anchor="middle" fill="#52665D" font-size="13">瞄准松手碰合成</text>
+
+                <path d="M328 66 L344 66" stroke="#E85D35" stroke-width="3" stroke-linecap="round"/>
+
+                <rect x="346" y="14" width="148" height="104" rx="16" fill="#163A2C"/>
+                <text x="420" y="48" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">③ 怎么算完成</text>
+                <text x="420" y="75" text-anchor="middle" fill="#DCEBE2" font-size="13">单文件 HTML</text>
+                <text x="420" y="96" text-anchor="middle" fill="#DCEBE2" font-size="13">断网可玩 + 无报错</text>
+
+                <rect x="36" y="144" width="428" height="62" rx="14" fill="#FDF8F2" stroke="#163A2C" stroke-dasharray="6 4" stroke-width="1.8"/>
+                <text x="250" y="172" text-anchor="middle" fill="#163A2C" font-size="15" font-weight="800">验收动作：直接把 index.html 拖进浏览器（断网测试）</text>
+                <text x="250" y="194" text-anchor="middle" fill="#E85D35" font-size="13.5" font-weight="700">按钮能点、分数会涨、一局能结束 = 上午完工！</text>
+              </svg>
+              <div style="margin-top: auto; padding: 12px 16px; border-radius: 12px; background: var(--coral-soft); font-size: 14.5px; font-weight: 800; color: #B8401E;">
+                金句：一句话说清「怎么算完成」，AI 就一次做对
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>上午节奏：不纠结配色和美术，先让核心玩法完整跑通</span>
+          <span>06 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: 操作步骤 2（下午 14:00-16:00） -->
+      <section class="slide" data-title="实操阶段 ②（下午）：做上头 + AI 美术 + 五分钟上架">
+        <div class="s-top">
+          <span class="s-tag">操作步骤 ② · 下午 14:00 — 16:00</span>
+          <span class="s-lesson">从「能玩」升级成「想晒 + 能过审」</span>
+        </div>
+        <h2 class="s-title">下午三连击：做上头、换皮肤、五分钟过审上架</h2>
+        <div class="s-body">
+          <div class="grid-3">
+            <div class="card green-top" style="display: flex; flex-direction: column;">
+              <span class="s-tag green" style="align-self: flex-start; margin-bottom: 12px;">14:00 · 上头三件套</span>
+              <h3>让用户点开就不想关</h3>
+              <ul style="margin-top: 8px; flex: 1;">
+                <li>• <strong>重复动作循环：</strong>瞄准 → 松手 → 等合成，0.7 秒内连合算连击（最高 ×5）</li>
+                <li>• <strong>稀有奖励与收集：</strong>第 12 次后约 4% 掉金色「温泉蛋」升一级 + 11 格本地温泉图鉴</li>
+                <li>• <strong>值得晒的结果卡：</strong>按最高合成给称号与调侃，点「全屏看战绩卡」直接截图保存</li>
+              </ul>
+              <p style="margin-top: 14px; font-weight: 800; color: var(--coral); font-size: 14.5px;">上头不靠复杂，靠一个动作重复做</p>
+            </div>
+
+            <div class="card coral-top" style="display: flex; flex-direction: column;">
+              <span class="s-tag" style="align-self: flex-start; margin-bottom: 12px;">15:00 · AI 统一美术</span>
+              <h3>不会画画也有精致质感</h3>
+              <ul style="margin-top: 8px; flex: 1;">
+                <li>• <strong>固定风格锚点：</strong>先试 2 张定画风，再批量生成 12 张原创贴纸（11 只动物 + 温泉蛋）</li>
+                <li>• <strong>全部本地打包：</strong>压缩成 webp 放进本地目录，整包实测约 139KB，不挂外部图床链接</li>
+                <li>• <strong>严守原创底线：</strong>绝不使用他人品牌标志、动漫影视或游戏角色</li>
+              </ul>
+              <p style="margin-top: 14px; font-weight: 800; color: var(--coral); font-size: 14.5px;">美术是第一眼的信任</p>
+            </div>
+
+            <div class="card green-top" style="display: flex; flex-direction: column;">
+              <span class="s-tag green" style="align-self: flex-start; margin-bottom: 12px;">16:00 · 规范上架</span>
+              <h3>五分钟打包，一次过审</h3>
+              <ul style="margin-top: 8px; flex: 1;">
+                <li>• <strong>调用官方校验口令：</strong>把小红书官方校验口令发给编程 Agent，自动排查外链与格式</li>
+                <li>• <strong>打包 zip 上传：</strong>核对入口文件、封面图、简介说明与资源大小</li>
+                <li>• <strong>版本管理：</strong>保留 v1.0 备份，过审后按玩家评论快速发 v1.1</li>
+              </ul>
+              <p style="margin-top: 14px; font-weight: 800; color: var(--coral); font-size: 14.5px;">按规范做就一次过</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>上架前务必核对：粉丝 > 1000、注册满 6 个月、实名认证（规则以平台后台为准）</span>
+          <span>07 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: 操作步骤 3（晚上 19:00-21:00） -->
+      <section class="slide" data-title="实操阶段 ③（晚上）：19:00 笔记引流 + 21:00 付费版变现">
+        <div class="s-top">
+          <span class="s-tag">操作步骤 ③ · 晚上 19:00 — 21:00</span>
+          <span class="s-lesson">流量接进来，付费版接得住</span>
+        </div>
+        <h2 class="s-title">晚上把闭环接上：发笔记带流量，同一份代码做付费版</h2>
+        <div class="s-body" style="padding-top: 16px;">
+          <div class="grid-2">
+            <div class="card coral-top" style="height: 100%; display: flex; flex-direction: column;">
+              <span class="s-tag" style="align-self: flex-start; margin-bottom: 12px;">19:00 · 零粉丝也能引流</span>
+              <h3>一篇笔记 + 一张结果卡</h3>
+              <ul style="margin-top: 10px; flex: 1;">
+                <li>• <strong>标题句式：</strong>「我用一句话做了个水豚温泉小游戏，结果自己泡到停不下来」</li>
+                <li>• <strong>首图放结果卡：</strong>结果卡自带好奇心，引导评论区晒出各自截到的称号</li>
+                <li>• <strong>多号联动挂载：</strong>主账号负责发布小工具，其他账号在笔记里挂载联动，把流量汇入主页</li>
+                <li>• <strong>合规红线：</strong>不写引导站外联系方式的话术，老老实实用平台自带小工具入口</li>
+              </ul>
+              <div style="margin-top: 12px; padding: 11px 16px; border-radius: 12px; background: var(--coral-soft); font-size: 14.5px; font-weight: 800; color: #B8401E;">
+                金句：结果卡是小工具自己长出来的广告
+              </div>
+            </div>
+
+            <div class="card green-top" style="height: 100%; display: flex; flex-direction: column;">
+              <span class="s-tag green" style="align-self: flex-start; margin-bottom: 12px;">21:00 · 同一份代码收钱</span>
+              <h3>三条清清楚楚的收钱路径</h3>
+              <div style="display: flex; flex-direction: column; gap: 11px; margin-top: 10px; flex: 1;">
+                <div style="padding: 13px 16px; border-radius: 14px; background: var(--slide-bg); border: 1px solid var(--border);">
+                  <strong style="color: var(--green); font-size: 16px;">路径 A：工具类微信小程序付费版</strong>
+                  <p style="font-size: 14px; margin-top: 3px;">个人主体认证备案、选工具类目、开通虚拟支付（月收款限额约 10 万元，以平台后台为准）。如封面生成器进阶模板包。</p>
+                </div>
+                <div style="padding: 13px 16px; border-radius: 14px; background: var(--slide-bg); border: 1px solid var(--border);">
+                  <strong style="color: var(--green); font-size: 16px;">路径 B：给商家做定制互动版</strong>
+                  <p style="font-size: 14px; margin-top: 3px;">把 11 只小动物换成宠物店的猫狗或甜品店的自家甜点，称号和结果卡换成商家话术，交付标准报价单。</p>
+                </div>
+                <div style="padding: 13px 16px; border-radius: 14px; background: var(--slide-bg); border: 1px solid var(--border);">
+                  <strong style="color: var(--green); font-size: 16px;">路径 C：卖可复用源码模板</strong>
+                  <p style="font-size: 14px; margin-top: 3px;">把验证过的测试/生成器结构做成配置化模板，帮同行省去摸索时间。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不画大饼、不报收入数字：先跑通一条真实在线上能收钱的路径</span>
+          <span>08 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: 常见坑 -->
+      <section class="slide" data-title="常见坑：新手一天实操最容易踩的 5 个雷">
+        <div class="s-top">
+          <span class="s-tag">常见坑 · 提前排雷</span>
+          <span class="s-lesson">第 00 节 · 少走大部分弯路</span>
+        </div>
+        <h2 class="s-title">提前记住这 5 个坑，你的一天就不会卡壳</h2>
+        <div class="s-body">
+          <div class="pitfall-list">
+            <div class="pitfall-row">
+              <span class="pf-idx">坑 1</span>
+              <span class="pf-bad">一上来就想做「大而全」的复杂 App</span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-good">只留一个核心动作，1 小时能跑通第一版才合格</span>
+            </div>
+            <div class="pitfall-row">
+              <span class="pf-idx">坑 2</span>
+              <span class="pf-bad">偷偷加了 AI 实时接口、登录或全服排行榜</span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-good">严守「断网能跑」红线，数据全部在本地浏览器计算</span>
+            </div>
+            <div class="pitfall-row">
+              <span class="pf-idx">坑 3</span>
+              <span class="pf-bad">拿热门动漫角色、明星或品牌 Logo 当素材</span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-good">用 AI 生成全套原创画风素材，并打包进本地目录</span>
+            </div>
+            <div class="pitfall-row">
+              <span class="pf-idx">坑 4</span>
+              <span class="pf-bad">想靠个人微信小游戏直接开内购收费</span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-good">小游戏内购需版号（个人办不了）；小游戏引流，工具类小程序收钱</span>
+            </div>
+            <div class="pitfall-row">
+              <span class="pf-idx">坑 5</span>
+              <span class="pf-bad">在笔记里写违规导流文案，账号直接限流</span>
+              <span class="pf-arrow">→</span>
+              <span class="pf-good">靠结果卡引发互动，让用户自然从小工具进入作者主页</span>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜合规和安全永远排在速度前面</span>
+          <span>09 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 金句页 -->
+      <section class="slide dark" data-title="金句页：整门课最核心的一句话">
+        <div class="s-top">
+          <span class="s-tag">全课心法</span>
+          <span class="s-lesson">第 00 节 · 免费完整演示</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-mark">“</div>
+            <p class="quote-main">
+              你不需要先学会写代码，<br>
+              也不需要一个惊天动地的点子。<br>
+              <span class="hl">做出能打开的免费版带流量，<br>再用同一份代码做付费版收钱。</span>
+            </p>
+            <div class="quote-pill">免费版带流量，付费版收钱</div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>1 天做一个能赚钱的小工具 · 不写代码 · 做完就上架</span>
+          <span>10 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 课后作业页 -->
+      <section class="slide" data-title="课后作业：进入第 01 节前的 15 分钟热身">
+        <div class="s-top">
+          <span class="s-tag green">课后作业 · 15 分钟启动</span>
+          <span class="s-lesson">第 00 节 → 第 01 节</span>
+        </div>
+        <h2 class="s-title">看完演示想动手了？先花 15 分钟完成这 3 件事</h2>
+        <div class="s-body">
+          <div class="grid-3">
+            <div class="card green-top">
+              <div class="num-circle">1</div>
+              <h3>刷 3 个小红书小工具</h3>
+              <p>亲手点开玩完一局，把你最想截图发朋友圈的那张「结果卡」存进相册，感受什么叫「愿意晒」。</p>
+            </div>
+            <div class="card coral-top">
+              <div class="num-circle coral">2</div>
+              <h3>核对一次自己的账号</h3>
+              <p>查看小红书粉丝数、注册是否满 6 个月、是否已实名认证。未满 1000 粉也没关系，记下走挂载练手或双号合作方案。</p>
+            </div>
+            <div class="card green-top">
+              <div class="num-circle">3</div>
+              <h3>圈定 1 个意向方向</h3>
+              <p>在「上头小游戏」「整活测试」「刚需生成器」里先挑 1 个最让你兴奋的方向，带着它进入第 01 节出选题卡。</p>
+            </div>
+          </div>
+
+          <div class="hw-cta">
+            <div>
+              <strong>准备好开始早上 10:00 的第一步了吗？</strong>
+              <span>下一节（第 01 节）：别拍脑门了——从榜单和差评里找一个有人搜的点子</span>
+            </div>
+            <a href="lesson01.html" class="cta-btn">进入第 01 节讲义 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>规则以平台后台为准｜点击左下角可随时返回课程主页</span>
+          <span>11 / 11</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <!-- Bottom HUD -->
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson01.html">第 01 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 11</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint" style="color: rgba(253,248,242,0.5); font-size: 12px;">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2 style="font-size: 22px; font-weight: 800;">第 00 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" style="background: var(--coral); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-weight: 800; cursor: pointer;">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const deck = document.getElementById("deck");
+      const viewport = document.getElementById("viewport");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnPrevEdge = document.getElementById("btnPrevEdge");
+      const btnNextEdge = document.getElementById("btnNextEdge");
+      const overview = document.getElementById("overview");
+      const ovGrid = document.getElementById("ovGrid");
+
+      let current = 0;
+      const total = slides.length;
+
+      function fitDeck() {
+        const vw = viewport.clientWidth - 40;
+        const vh = viewport.clientHeight - 28;
+        const scale = Math.min(vw / 1280, vh / 720, 1.35);
+        deck.style.transform = "scale(" + Math.max(scale, 0.2) + ")";
+      }
+
+      function pad(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderOverview() {
+        ovGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "ov-item" + (i === current ? " current" : "");
+          item.innerHTML = '<div class="ov-n">第 ' + pad(i + 1) + ' 页</div><div class="ov-t">' + (s.dataset.title || "幻灯片 " + (i + 1)) + "</div>";
+          item.addEventListener("click", () => {
+            go(i);
+            toggleOverview(false);
+          });
+          ovGrid.appendChild(item);
+        });
+      }
+
+      function go(idx) {
+        if (idx < 0 || idx >= total) return;
+        slides[current].classList.remove("active");
+        current = idx;
+        slides[current].classList.add("active");
+        counter.textContent = pad(current + 1) + " / " + pad(total);
+        progressFill.style.width = (((current + 1) / total) * 100) + "%";
+        btnPrevEdge.disabled = current === 0;
+        btnNextEdge.disabled = current === total - 1;
+        window.location.hash = "slide-" + (current + 1);
+      }
+
+      function toggleOverview(force) {
+        const willOpen = typeof force === "boolean" ? force : !overview.classList.contains("open");
+        if (willOpen) {
+          renderOverview();
+          overview.classList.add("open");
+          overview.setAttribute("aria-hidden", "false");
+        } else {
+          overview.classList.remove("open");
+          overview.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      }
+
+      btnPrev.addEventListener("click", () => go(current - 1));
+      btnNext.addEventListener("click", () => go(current + 1));
+      btnPrevEdge.addEventListener("click", () => go(current - 1));
+      btnNextEdge.addEventListener("click", () => go(current + 1));
+      document.getElementById("btnOverview").addEventListener("click", () => toggleOverview());
+      document.getElementById("btnCloseOv").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("btnFull").addEventListener("click", toggleFullscreen);
+
+      // Click slide left/right half to navigate
+      deck.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        const rect = deck.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX > 0.35) go(current + 1);
+        else go(current - 1);
+      });
+
+      // Keyboard navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overview.classList.contains("open")) {
+          toggleOverview(false);
+          return;
+        }
+        if (overview.classList.contains("open")) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          go(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          go(current - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(total - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          toggleOverview();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        }
+      });
+
+      // Touch swipe
+      let touchX = 0;
+      viewport.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      viewport.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) go(current + 1);
+          else go(current - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", fitDeck);
+      fitDeck();
+
+      // Restore hash slide if present
+      const m = window.location.hash.match(/^#slide-(\d+)$/);
+      if (m) {
+        const n = parseInt(m[1], 10) - 1;
+        if (n >= 0 && n < total) go(n);
+      } else {
+        go(0);
+      }
+    })();
+  </script>
+</body>
+</html>

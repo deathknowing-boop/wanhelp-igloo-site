@@ -1,0 +1,2 @@
+// 由 ai-run/weekly.py 生成：用 openpyxl 把 周报-示范.xlsx 读回来的结果
+window.SHEET_READBACK = {"file": "周报-示范-v3.xlsx", "sheets": ["周报", "按周×品类", "明细"], "line2": {"周报": "一句话：第 4 周（11/16–11/22）卖了 7,034 元，比第 3 周多 1,616 元（+29.8%）；涨得最多的是蛋糕（+1,260 元），跌得最多的是饮品（−188 元）。", "按周×品类": "一句话：4 周每周每类卖了多少，下面一块是环比；想核对「周报」里的数字，就看这一页。", "明细": "一句话：141 行清洗后的流水，加了一列「周」；一般不用细看，核数字时再来。"}, "charts": 1, "detail_rows": 141, "detail_total": 26452, "matrix_total": 26452, "cat_sum_ok": true, "report_latest_total": 7034, "matrix_latest_total": 7034, "ok": true};

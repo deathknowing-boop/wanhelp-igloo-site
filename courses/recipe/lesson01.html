@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 01 节｜一段口述变成 8 张菜谱卡，改步骤不重出图</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：让 AI 直接画一张菜谱卡">
+        <div class="s-top">
+          <span class="s-tag">第 01 节 · 免费 · 约 10 分钟</span>
+          <span class="s-lesson">一句话把家常菜做成一套菜谱卡</span>
+        </div>
+        <h1 class="s-title" style="font-size: 40px;">让 AI 直接画一张「番茄炒蛋」菜谱卡<br>字很清楚，<span class="accent">可写的是它自己编的菜谱</span></h1>
+        <p class="s-sub">我们家是 4 个鸡蛋、油 2 汤匙、不放生抽。它写的是 3 个鸡蛋、油「适量」、多了一勺生抽。想改一个字，只能整张重出。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <img class="pic" style="width: auto; height: 380px;" src="assets/l1_bad1.jpg" alt="AI 直接画的番茄炒蛋菜谱卡，文字是它自己编的">
+            <div class="vs-box" style="grid-template-columns: 1fr;">
+              <div class="vs-card bad" style="padding: 18px 24px;">
+                <span class="vs-badge">× 让 AI 连图带字一起画</span>
+                <ul>
+                  <li>• 用量、步骤是它猜的，不是你家的</li>
+                  <li>• 改一个字要整张重出，图也跟着变</li>
+                  <li>• 每张画风、版式都不一样，凑不成一套</li>
+                </ul>
+              </div>
+              <div class="vs-card good" style="padding: 18px 24px;">
+                <span class="vs-badge">✓ 这节的做法</span>
+                <ul>
+                  <li>• 你说一遍怎么做，先整理成结构化菜谱</li>
+                  <li>• AI 只画菜，8 张用同一句画风锁定句</li>
+                  <li>• 字由网页排版，改步骤不用重出图</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节的唯一目标：8 张同一画风的 3:4 菜谱卡。不保证照着做就和图上一样好看</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 成品 -->
+      <section class="slide" data-title="本节成品：8 张菜谱卡 + 单张 PNG + A4 打印">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上有 8 张自己家的菜谱卡</h2>
+        <p class="s-sub">一个双击就开的网页：8 张 3:4 卡，上半张水彩插画，下半张食材和步骤；能改步骤、导出单张 PNG、A4 每页 2×2 打印。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 26px; align-items: center;">
+            <img class="pic" src="assets/l1_cards8.jpg" alt="8 张菜谱卡排在一起">
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>8 份结构化菜谱</b><span>食材、用量、步骤、时间、几人份，存成一个数据文件</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>8 张同画风插画</b><span>手绘水彩、白色素盘、45 度，图里没有字</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>可改的菜谱卡页</b><span>改步骤马上重排，插画一张不动</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>PNG 和打印</b><span>单张 900 × 1200 PNG；A4 每页 4 张，8 张 2 页</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范是一个虚构三口之家的 8 道家常菜，插画是 AI 生成的示范图；用量按你家口味改</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 原理① 口述变结构 -->
+      <section class="slide" data-title="核心原理 ①：先把口述整理成结构化菜谱">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">先不出图：把你说的话整理成一份「数据菜谱」</h2>
+        <p class="s-sub">像跟家里人讲怎么做那样说一遍就行。AI 把它拆成菜名、几人份、时间、食材（名字＋数量＋单位）、步骤；说得含糊的地方单独列出来让你确认。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1fr 0.95fr; gap: 22px; align-items: start;">
+            <div>
+              <div class="oral" style="font-size: 14.5px; line-height: 1.65;">番茄炒蛋我一般这么做：西红柿两个，顶上划个十字，开水里<b>烫一下</b>，皮就好剥了，切小块。鸡蛋打四个，放<b>一小撮盐</b>打散。锅里<b>油多放点</b>，油热了倒蛋，鼓起来差不多凝住就先盛出来。再倒点油炒西红柿，<b>炒到出汤</b>，放<b>一勺糖</b>，再撒点盐，把鸡蛋倒回去翻两下，撒<b>把葱花</b>就能出锅了。够我们三个人吃，前后十几分钟。</div>
+              <table class="tbl" style="margin-top: 12px; font-size: 14px;">
+                <thead><tr><th>口述里的说法</th><th>整理成</th></tr></thead>
+                <tbody>
+                  <tr><td>一小撮盐＋撒点盐</td><td>盐 3 克（1＋2）</td></tr>
+                  <tr><td>油多放点＋再倒点油</td><td>油 2 汤匙（1＋1）</td></tr>
+                  <tr><td>烫一下 / 炒到出汤</td><td>30 秒 / 约 2 分钟</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="json-mini">{
+  <span class="k">"name"</span>: <span class="s">"番茄炒蛋"</span>, <span class="k">"serves"</span>: <span class="n">3</span>, <span class="k">"minutes"</span>: <span class="n">15</span>,
+  <span class="k">"ingredients"</span>: [
+    { <span class="k">"name"</span>: <span class="s">"西红柿"</span>, <span class="k">"qty"</span>: <span class="n">2</span>, <span class="k">"unit"</span>: <span class="s">"个"</span> },
+    { <span class="k">"name"</span>: <span class="s">"鸡蛋"</span>, <span class="k">"qty"</span>: <span class="n">4</span>, <span class="k">"unit"</span>: <span class="s">"个"</span> },
+    { <span class="k">"name"</span>: <span class="s">"小葱"</span>, <span class="k">"qty"</span>: <span class="n">1</span>, <span class="k">"unit"</span>: <span class="s">"根"</span> },
+    { <span class="k">"name"</span>: <span class="s">"盐"</span>, <span class="k">"qty"</span>: <span class="n">3</span>, <span class="k">"unit"</span>: <span class="s">"克"</span> },
+    { <span class="k">"name"</span>: <span class="s">"糖"</span>, <span class="k">"qty"</span>: <span class="n">5</span>, <span class="k">"unit"</span>: <span class="s">"克"</span> },
+    { <span class="k">"name"</span>: <span class="s">"油"</span>, <span class="k">"qty"</span>: <span class="n">2</span>, <span class="k">"unit"</span>: <span class="s">"汤匙"</span> }
+  ],
+  <span class="k">"steps"</span>: [
+    <span class="s">"西红柿顶上划十字，开水烫 30 秒剥皮…"</span>,
+    <span class="s">"鸡蛋加 1 克盐打散；小葱切葱花。"</span>,
+    <span class="s">"锅里放 1 汤匙油烧热，倒蛋液…"</span>,
+    <span class="s">"再放 1 汤匙油，下西红柿炒 2 分钟…"</span>,
+    <span class="s">"鸡蛋倒回去翻匀，撒葱花出锅。"</span>
+  ]
+}</div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这份数据第 02 节还要用：买菜清单就是从这里算出来的，所以数量一定要是数字、单位一定要写</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 原理② 画风锁定句 -->
+      <section class="slide" data-title="核心原理 ②：一句画风锁定句，8 张一字不改">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">每条出图提示词 = 画风锁定句 + 这道菜长什么样</h2>
+        <p class="s-sub">第一段 8 次一字不改，只换第二段。锁定句里把画法、盘子、角度、底色写死，再把「不要什么」一条条写出来。</p>
+        <div class="s-body">
+          <div class="slot-grid" style="grid-template-columns: 1.15fr 1.15fr 1fr;">
+            <div class="slot"><span class="n">第 1 段 · 不改</span><h3>画风</h3><p>手绘水彩、冷压纸纹理、暖棕细线；左上方柔光，盘子下一小块浅影。<b>8 张同一种画法、同一个纸色。</b></p><div class="eg">为什么：只说「好看的菜」，AI 默认出照片风</div></div>
+            <div class="slot"><span class="n">第 1 段 · 不改</span><h3>构图和不要的东西</h3><p>一只<b>白色素面</b>盘或碗、45 度、居中、四周留空；暖白纸底。<b>不要字、数字、包装、瓶罐、品牌、餐具、手和人、桌布。</b></p><div class="eg">为什么：字要留给网页；瓶罐一出来就容易带商标</div></div>
+            <div class="slot"><span class="n">第 2 段 · 每张换</span><h3>这道菜</h3><p>写看得见的东西：番茄炒蛋＝大块嫩黄炒蛋、红色番茄块带汁、撒葱花。不写味道。</p><div class="eg">为什么：「香」「下饭」画不出来，颜色和形状画得出来</div></div>
+          </div>
+          <div class="code-mini" style="margin-top: 14px; font-size: 12.5px; line-height: 1.55;"><span class="c">Hand-drawn watercolor food illustration in a cozy home-cookbook style …</span> served in <span class="a">one plain white ceramic plate or bowl with no pattern, seen from a 45-degree angle</span> … <span class="b">No text, no letters, no numbers, no labels, no packaging, no bottles, no jars, no brand, no logo</span> … Same painting style, same paper color, same plate style and same camera angle in every image. <span class="a">The dish: tomato and scrambled egg stir-fry …</span></div>
+        </div>
+        <div class="s-foot">
+          <span>完整锁定句在 free-prompt.md；菜的描述用英文写，出图更稳，中文菜名不进提示词也行</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 原理③ 网页排字 -->
+      <section class="slide" data-title="核心原理 ③：字不让 AI 画，网页来排">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">图只画菜，字交给网页：改步骤不用重出图</h2>
+        <p class="s-sub">出图工具只负责 8 张没有字的插画。菜名、食材、步骤全由网页用 canvas 排到卡上，导出 PNG 和打印也是网页在你电脑上做。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 18px 22px;">
+            <svg viewBox="0 0 1120 220" role="img" aria-label="数据菜谱和插画一起由网页排成卡片，再导出 PNG 和打印">
+              <rect x="10" y="10" width="230" height="70" rx="18" fill="#FFFFFF" stroke="#D9503F" stroke-width="2"/>
+              <text x="125" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="#D9503F">数据菜谱</text>
+              <text x="125" y="66" text-anchor="middle" font-size="15" fill="#5E544C">食材 · 用量 · 步骤</text>
+              <rect x="10" y="104" width="230" height="70" rx="18" fill="#FFFFFF" stroke="#D9503F" stroke-width="2"/>
+              <text x="125" y="134" text-anchor="middle" font-size="21" font-weight="900" fill="#D9503F">8 张插画</text>
+              <text x="125" y="160" text-anchor="middle" font-size="15" fill="#5E544C">AI 画，图里没有字</text>
+              <text x="268" y="102" text-anchor="middle" font-size="34" font-weight="900" fill="#D9503F">→</text>
+              <rect x="296" y="24" width="260" height="140" rx="22" fill="#D9503F"/>
+              <text x="426" y="82" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">网页 canvas 排卡</text>
+              <text x="426" y="116" text-anchor="middle" font-size="16" fill="#FBE3DE">3:4 · 字多了自动缩小</text>
+              <text x="584" y="102" text-anchor="middle" font-size="34" font-weight="900" fill="#D9503F">→</text>
+              <rect x="612" y="10" width="236" height="70" rx="18" fill="#E7EED9" stroke="#6E8B3D" stroke-width="2"/>
+              <text x="730" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="#4E6629">单张 PNG</text>
+              <text x="730" y="66" text-anchor="middle" font-size="15" fill="#4E6629">900 × 1200</text>
+              <rect x="612" y="104" width="236" height="70" rx="18" fill="#F6E8C9" stroke="#C98A2B" stroke-width="2"/>
+              <text x="730" y="134" text-anchor="middle" font-size="21" font-weight="900" fill="#8A4F10">A4 打印</text>
+              <text x="730" y="160" text-anchor="middle" font-size="15" fill="#8A4F10">每页 2×2，8 张 2 页</text>
+              <rect x="876" y="24" width="234" height="140" rx="22" fill="#FFFFFF" stroke="#E8DCCB" stroke-width="2" stroke-dasharray="6 5"/>
+              <text x="993" y="72" text-anchor="middle" font-size="20" font-weight="900" fill="#2E2622">点「改步骤」</text>
+              <text x="993" y="104" text-anchor="middle" font-size="16" fill="#5E544C">文字框里改一行</text>
+              <text x="993" y="132" text-anchor="middle" font-size="16" fill="#5E544C">卡片马上重排</text>
+              <text x="560" y="206" text-anchor="middle" font-size="17" font-weight="700" fill="#5E544C">红烧肉多加一步「出锅前撒一把葱花」：插画像素一点没变，只是字重新排了一遍</text>
+            </svg>
+          </div>
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card mint-top" style="padding: 16px 22px;"><h3>为什么不让 AI 直接画字</h3><p>画出来的字改不了，用量也不一定是你说的。字留在网页里，你家口味变了、换了锅，改一行字就行。</p></div>
+            <div class="card accent-top" style="padding: 16px 22px;"><h3>为什么插画要塞进数据脚本</h3><p>双击打开的网页里，canvas 直接读本地图片会被浏览器拦着导出。图片写进一个 data 脚本，导出和打印就都能用。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>菜谱交给数据，画交给 AI，排版交给网页</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤：复制提示词，先整理菜谱">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">新建一个文件夹，复制这条交给编程 Agent</h2>
+        <p class="s-sub">它先整理菜谱，你确认了模糊的说法再写出图提示词；你出好图放进去，它做卡片页。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 14.6px; line-height: 1.66;">
+            <span class="prompt-label">第 01 节提示词 · 可直接复制</span>
+            <div>做一套家常菜菜谱卡，放在新文件夹 recipe/。第一步只整理菜谱，先不出图：下面是我口头讲的［番茄炒蛋］怎么做，整理成 JSON：菜名、几人份、总分钟数、食材（名字、数字数量、单位）、步骤（每步一句）；口述里含糊的说法（一小撮、适量、炒到出汤）列一张表，写你换成了什么，等我确认。［另外 7 道］同样整理，8 道存进 recipes.js。我说「可以」再往下。第二步：写一句英文画风锁定句，<span class="hl">手绘水彩、一只白色素面盘、45 度、暖白纸底、四周留空；不要字和数字、不要包装瓶罐和品牌、不要餐具、手和人</span>；8 道每道一条出图提示词＝锁定句＋这道菜看得见的样子，我出好放进 img/。第三步：做 index.html，脚本单独放 js 文件，插画写进一个 data 脚本；每道用 canvas 排一张 900×1200 的卡：上面插画，下面菜名、几人份和时间、食材、步骤，字放不下自动缩小；每张能改步骤（存 localStorage，读写都包 try/catch）、能导出单张 PNG；A4 打印每页 2×2。<span class="hl2">怎么算完成：双击能开、断网能用；8 张同一画风、图里没有字；改步骤不用重出图；导出 PNG 是 900×1200；8 张打印 2 页；手机竖屏能看；控制台没有报错。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">［ ］换成你的</h3><p style="font-size: 14px;">你家的菜，你自己的口述。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">浅绿色 = 出图规则</h3><p style="font-size: 14px;">画风、白盘、不画字，别删。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">黄色 = 完成标准</h3><p style="font-size: 14px;">原样保留，打开后逐条验。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这条提示词在免费提示词文件 free-prompt.md 里，附槽位表和 2 分钟检查</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 实测① 8 张插画 -->
+      <section class="slide" data-title="实测记录 ①：8 张插画逐张对锁定句">
+        <div class="s-top">
+          <span class="s-tag main">实测记录 ①</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">8 张插画 8 张一次过，没有重出；有 1 张构图偏左</h2>
+        <p class="s-sub">按锁定句一张一张出，每张 14–19 秒，没有超时。逐张对：水彩画法、白色素盘、45 度、暖白纸底、图里没有字和包装。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: center;">
+            <img class="pic" src="assets/l1_raw8.jpg" alt="8 张原始插画，第 7 张用黄框标出">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-ok"><b>画风：8 张对得上锁定句</b>同一种水彩、同一个纸色、同一种白盘；没有一张出现字、瓶子、筷子或人</div>
+              <div class="test-ok"><b>菜认得出来</b>番茄牛腩里画了洋葱丝，清蒸鲈鱼上是葱丝姜丝，都和菜谱里写的对得上</div>
+              <div class="test-warn"><b>第 7 张清蒸鲈鱼：鱼盘偏左</b>长盘子太长，左边几乎贴边。裁成卡片上半张以后还能看，留用，记一笔</div>
+              <div class="test-row">
+                <div class="test-ok"><b>8 张一共出了 8 次</b>每张 14–19 秒</div>
+                <div class="test-ok"><b>反例另出 3 张</b>14–26 秒，下一页看</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>每一张的提示词、用时、是否重出，都记在 frames/frames.jsonl；8 张一次过是这一次的结果，换菜换工具不一定</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测② 反例与改步骤 -->
+      <section class="slide" data-title="实测记录 ②：不写锁定句会怎样，改步骤和导出">
+        <div class="s-top">
+          <span class="s-tag main">实测记录 ②</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">只说菜名，出来的是照片；排进卡里以后，改字不碰图</h2>
+        <p class="s-sub">左边是对照：提示词只写「一盘番茄炒蛋」「一碗红烧肉」，没带锁定句。右边是卡片页上实测的几件事。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 0.78fr 1fr; gap: 24px; align-items: center;">
+            <img class="pic" src="assets/l1_bad23.jpg" alt="只写菜名出的两张图，都是照片风，带木桌和花布" style="max-height: 440px; width: auto; max-width: 100%; justify-self: center;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-warn"><b>只写菜名：两张都是照片风</b>一张深色木桌加格子布，一张青花碗加蓝布；和水彩卡片放不到一套里</div>
+              <div class="test-ok"><b>改步骤：插画像素逐个比对完全一样</b>红烧肉加一步，卡片重排成 6 步；刷新页面，改过的还在</div>
+              <div class="test-ok"><b>导出单张 PNG：900 × 1200</b>每张约 1.1–1.2 MB；禁用浏览器存储时也能导出</div>
+              <div class="test-row">
+                <div class="test-ok"><b>A4 打印：8 张正好 2 页</b>每页 2×2，带虚线好裁</div>
+                <div class="test-ok"><b>8 张字都放得下</b>步骤字号自动落在 23–29 像素</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范页在 assets/lesson01-demo/，双击 index.html 就能打开；反例 3 张也放在页面最下面</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 坑 -->
+      <section class="slide" data-title="常见坑：做菜谱卡最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">做一套菜谱卡时，最容易踩的 4 个坑</h2>
+        <p class="s-sub">前三个是我们这次真碰到的；第 4 个和别人的东西有关。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>含糊的说法被悄悄换掉</h3></div><p>「一勺糖」AI 写成 5 克，「油多放点」写成 1 汤匙。不让它列出来，你根本不知道它替你做了决定。</p><div class="pit-fix">改法：要求把每一处含糊说法列成表，「原话 → 整理成」，你确认了再存。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>数量写成「适量」「少许」</h3></div><p>卡上写「适量」看着没事，到第 02 节算买菜清单，加不起来。我们让 AI 直接画卡时，它就写了「食用油 适量」。</p><div class="pit-fix">改法：数据里数量只能是数字；真说不准就写个约数，卡上照样能改。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>只写菜名，画风每张一个样</h3></div><p>「一盘番茄炒蛋」出来是照片风，还自带木桌、花布、青花碗。8 张放一起像从 8 个地方拼来的。</p><div class="pit-fix">改法：锁定句写死画法、盘子、角度、底色，8 次一字不改。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>照着别人的菜谱书、品牌包装画</h3></div><p>拍下别人书里的卡片让 AI「照这个做」，或者画面里出现某个牌子的酱油瓶：都是别人的东西。</p><div class="pit-fix">改法：菜谱用你自己口述的；锁定句里写死不要瓶罐、包装和商标。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不对，先改数据或锁定句再重出，别靠多抽几次碰运气</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">卡住了，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">右边是可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">页面打开是白屏，或者卡片是空的？</div><div class="debug-a">按 F12 打开「控制台」，把红字原样复制给 AI；再确认 img/ 里的图片文件名和数据里对得上。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">某张插画画风不对、出现了字或瓶子？</div><div class="debug-a">对着锁定句找丢的是哪一条，在那张提示词末尾点名不要什么，只重出这一张。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">步骤太多，字挤出卡片下沿？</div><div class="debug-a">说：「步骤字号从 29 往下缩，最小 16；还放不下就在卡片上标黄，提醒我删字」。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">点导出没反应，或者控制台说画布被污染？</div><div class="debug-a">说：「插画写进一个 data 脚本再画进 canvas，导出用 toBlob 存成 PNG」。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">打印出来是空白，或者一页只有一张？</div><div class="debug-a">说：「打印时只显示一个打印区，每页 4 张图片，每张 92×122.7 毫米，每页后面分页」。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>同一个问题改了 3 轮还在：把第 06 页的完整提示词重新发一次，让它整份重写</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：图只画菜，字交给网页">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">图只画菜，<br><span class="hl">字交给网页</span></div>
+            <p class="quote-sub">让 AI 连图带字一起画，它会替你编用量，改一个字还得整张重出。先把你说的话整理成数据，插画用一句锁定句出 8 张，字由网页排：改步骤、换口味，都不用再赌一次图。</p>
+            <span class="quote-chip">口述整理成数据 · 一句锁定句出 8 张 · 网页排字</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话把家常菜做成一套菜谱卡</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：你自己家的 8 张菜谱卡">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 60 分钟</span>
+          <span class="s-lesson">第 01 节 · 口述变菜谱卡</span>
+        </div>
+        <h2 class="s-title">作业：做出你自己家的 8 张菜谱卡</h2>
+        <p class="s-sub">先原样打开一遍示范：改一张的步骤、导出一张 PNG、打印预览看一眼；再换成你家的菜和你自己的口述。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>8 份数据菜谱</strong><p>数量都是数字，含糊说法表你确认过。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>8 张插画</strong><p>同一画风、没有字；记下几张一次过。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>改一次步骤</strong><p>插画不重出，刷新后还在。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>PNG 和打印</strong><p>导出 1 张 900×1200；打印预览 2 页。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节：一周 5 顿晚饭，买菜清单自己算</strong>
+              <span>从这 8 道里排 5 顿，同样的东西加在一起、单位换成一种，换菜改份数当场重算。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 02 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>验收标准在 homework/验收标准.md，对照着自查</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 02 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 01 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

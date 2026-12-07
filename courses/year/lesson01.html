@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 01 节｜一段口述变成 12 格年度回顾长图，改字不重出图</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：让出图工具直接画一张年度总结图">
+        <div class="s-top">
+          <span class="s-tag">第 01 节 · 免费 · 约 10 分钟</span>
+          <span class="s-lesson">一句话把这一年做成一张年度回顾长图</span>
+        </div>
+        <h1 class="s-title" style="font-size: 38px;">把 12 件事和数字都写进提示词，让它直接画<br>字写对了，<span class="accent">可它没法替你核对，也改不了</span></h1>
+        <p class="s-sub">这张 12 行字都照提示词写对了。可 8 月的「2.1 公斤」是我们写提示词时顺手抄错的（记录里是 1.1），它照样画了进去；还多画了一块刻着「1340 级」的石碑和一个「福」字。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <img class="pic" style="width: auto; height: 380px;" src="assets/l1_bad1.jpg" alt="出图工具直接画的年度回顾海报，字写在图里">
+            <div class="vs-box" style="grid-template-columns: 1fr;">
+              <div class="vs-card bad" style="padding: 18px 24px;">
+                <span class="vs-badge">× 连图带字一起画</span>
+                <ul>
+                  <li>• 你写错一个数字，它照画，不会提醒你</li>
+                  <li>• 改一个字要整张重出，下一张不一定还写对</li>
+                  <li>• 每格都画了正脸，连阿禾是男是女都是它定的</li>
+                </ul>
+              </div>
+              <div class="vs-card good" style="padding: 18px 24px;">
+                <span class="vs-badge">✓ 这节的做法</span>
+                <ul>
+                  <li>• 先把口述整理成 12 行，数字你确认过</li>
+                  <li>• AI 只画 12 张没有字的小画，同一句锁定句</li>
+                  <li>• 字和数字由网页排，改字不用重出图</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节的唯一目标：一张 1080 宽、12 个月同一画风的年度回顾长图。不保证你的一年都值得发出去，挑你愿意的就行</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 成品 -->
+      <section class="slide" data-title="本节成品：12 格年度回顾长图 + PNG">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上有一张自己这一年的长图</h2>
+        <p class="s-sub">一个双击就开的网页：左边改字，右边马上重排成 1080 × 4668 的长图；标题、12 格（插画、月份、数字、一件事、一句感受）、结尾一句；一键导出 PNG。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <img class="pic" style="width: auto; height: 420px;" src="assets/l1_poster_top.jpg" alt="年度回顾长图的上半部分：标题和前 4 个月">
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>12 行数据</b><span>月份、一件事、一句感受、一个数字（数字和单位分开）</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>12 张同画风小插画</b><span>水粉加彩铅、暖白纸、淡金色圆，图里没有字</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>能改字的长图页</b><span>改一件事、一个数字，插画一张不动</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>一键导出 PNG</b><span>1080 × 4668，约 4.7 MB；字放不下会提醒你</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范人物「阿禾」是虚构的，12 件事和数字是我们写的示范；插画是 AI 生成的示范图</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 原理① 口述变 12 行 -->
+      <section class="slide" data-title="核心原理 ①：先把口述整理成 12 行">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">先不出图：把你说的一年整理成 12 行</h2>
+        <p class="s-sub">像跟朋友聊天那样说一遍。AI 拆成月份、一件事、一句感受、一个数字；口述里含糊的数字单独列表，不许它自己补。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1fr 0.95fr; gap: 22px; align-items: start;">
+            <div>
+              <div class="oral" style="font-size: 14px; line-height: 1.62;">一月报了个游泳班，上了<b>十来节</b>，总算在水里不慌了。过年回老家，跟外婆包饺子，那天一共包了<b>八十多个</b>。……八月领养了一只小橘猫，叫年糕，刚来<b>两斤多</b>。……十月和朋友爬山看日出，台阶<b>一千多级</b>，腿都软了。</div>
+              <table class="tbl" style="margin-top: 12px; font-size: 14px;">
+                <thead><tr><th>口述里的说法</th><th>本人确认后</th></tr></thead>
+                <tbody>
+                  <tr><td>上了十来节</td><td>12 节课（翻了课程卡）</td></tr>
+                  <tr><td>刚来两斤多</td><td>1.1 公斤（宠物医院称的）</td></tr>
+                  <tr><td>一千多级</td><td>1340 级台阶（山门牌子上写的）</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="json-mini">{
+  <span class="k">"title"</span>: <span class="s">"阿禾的 2026"</span>,
+  <span class="k">"subtitle"</span>: <span class="s">"十二件小事"</span>,
+  <span class="k">"months"</span>: [
+    { <span class="k">"m"</span>: <span class="n">1</span>, <span class="k">"event"</span>: <span class="s">"报了游泳班"</span>,
+      <span class="k">"feel"</span>: <span class="s">"第一次在水里不慌了"</span>,
+      <span class="k">"num"</span>: <span class="s">"12"</span>, <span class="k">"unit"</span>: <span class="s">"节课"</span> },
+    { <span class="k">"m"</span>: <span class="n">2</span>, <span class="k">"event"</span>: <span class="s">"回老家和外婆包饺子"</span>,
+      <span class="k">"feel"</span>: <span class="s">"她包得比我快多了"</span>,
+      <span class="k">"num"</span>: <span class="s">"86"</span>, <span class="k">"unit"</span>: <span class="s">"个饺子"</span> },
+    { <span class="k">"m"</span>: <span class="n">8</span>, <span class="k">"event"</span>: <span class="s">"领养了小橘猫年糕"</span>,
+      <span class="k">"num"</span>: <span class="s">"1.1"</span>, <span class="k">"unit"</span>: <span class="s">"公斤"</span> },
+    …
+  ],
+  <span class="k">"ending"</span>: <span class="s">"普通的一年，也一格一格地过完了。"</span>
+}</div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范口述里有 9 处含糊数字，全部列表确认；哪个月没说到，就空着问你，不许它编一件事填上</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 原理② 画风锁定句 -->
+      <section class="slide" data-title="核心原理 ②：一句画风锁定句，12 次一字不改">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">每条出图提示词 = 画风锁定句 + 这个月看得见的一样东西</h2>
+        <p class="s-sub">第一段 12 次一字不改，只换第二段。锁定句把画法、配色、纸、构图写死，再把「不要什么」一条条写出来。</p>
+        <div class="s-body">
+          <div class="slot-grid" style="grid-template-columns: 1.15fr 1.15fr 1fr;">
+            <div class="slot"><span class="n">第 1 段 · 不改</span><h3>画风和配色</h3><p>水粉加一点彩铅纹理、暖白纸、深夜蓝细线；<b>只用深夜蓝、暖白、金、雾粉</b>，一点点浅绿。</p><div class="eg">为什么：配色写死，12 张拼在一起才像一套</div></div>
+            <div class="slot"><span class="n">第 1 段 · 不改</span><h3>构图和不要的东西</h3><p>主体居中、四周留空、背后一个淡金色圆。<b>不要字、数字、日历、招牌、品牌；不画人脸，要人只画远处一个背影。</b></p><div class="eg">为什么：字留给网页；不画脸，发出去不用担心像谁</div></div>
+            <div class="slot"><span class="n">第 2 段 · 每张换</span><h3>这个月的一样东西</h3><p>写看得见的：1 月＝泳道、玫瑰色泳帽和泳镜；8 月＝小橘猫睡在毛线毯上。不写心情。</p><div class="eg">为什么：「心里很空」画不出来，海边的自行车画得出来</div></div>
+          </div>
+          <div class="code-mini" style="margin-top: 14px; font-size: 12.5px; line-height: 1.55;"><span class="c">Small square vignette illustration for a personal year-in-review scrapbook, painted in soft gouache with a light colored-pencil texture on warm off-white paper …</span> <span class="a">Limited palette only: deep navy blue, warm cream, muted gold ochre and dusty rose pink</span> … <span class="b">No text, no letters, no numbers, no calendar, no signs, no labels, no brand, no logo</span> … <span class="b">No faces</span> … Same painting style, same palette, same paper and same framing in every image. <span class="a">The subject: a bicycle on a seaside path …</span></div>
+        </div>
+        <div class="s-foot">
+          <span>完整锁定句在 free-prompt.md；第 2 段别写「夜里」「深蓝的天」这种会把整张压暗的词，第 07 页有实测</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 原理③ 网页排字 -->
+      <section class="slide" data-title="核心原理 ③：字和数字不让 AI 画，网页来排">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">图只画小画，字和数字交给网页：改字不用重出图</h2>
+        <p class="s-sub">出图工具只负责 12 张没有字的小插画。标题、月份、数字、一件事、一句感受全由网页用 canvas 排到长图上，导出 PNG 也是网页在你电脑上做。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 18px 22px;">
+            <svg viewBox="0 0 1120 220" role="img" aria-label="12 行数据和 12 张插画一起由网页排成长图，再导出 PNG">
+              <rect x="10" y="10" width="230" height="70" rx="18" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2"/>
+              <text x="125" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="#1F2A44">12 行数据</text>
+              <text x="125" y="66" text-anchor="middle" font-size="15" fill="#46557A">一件事 · 感受 · 数字</text>
+              <rect x="10" y="104" width="230" height="70" rx="18" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2"/>
+              <text x="125" y="134" text-anchor="middle" font-size="21" font-weight="900" fill="#1F2A44">12 张小插画</text>
+              <text x="125" y="160" text-anchor="middle" font-size="15" fill="#46557A">AI 画，图里没有字</text>
+              <text x="268" y="102" text-anchor="middle" font-size="34" font-weight="900" fill="#1F2A44">→</text>
+              <rect x="296" y="24" width="260" height="140" rx="22" fill="#1F2A44"/>
+              <text x="426" y="82" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">网页 canvas 排版</text>
+              <text x="426" y="116" text-anchor="middle" font-size="16" fill="#F5ECCB">1080 宽 · 字多了自动缩小</text>
+              <text x="584" y="102" text-anchor="middle" font-size="34" font-weight="900" fill="#1F2A44">→</text>
+              <rect x="612" y="10" width="236" height="70" rx="18" fill="#F5ECCB" stroke="#C9A227" stroke-width="2"/>
+              <text x="730" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="#7A5F0C">长图 PNG</text>
+              <text x="730" y="66" text-anchor="middle" font-size="15" fill="#7A5F0C">1080 × 4668</text>
+              <rect x="612" y="104" width="236" height="70" rx="18" fill="#F8E3DF" stroke="#B5655A" stroke-width="2"/>
+              <text x="730" y="134" text-anchor="middle" font-size="21" font-weight="900" fill="#8E4A41">放不下就提醒</text>
+              <text x="730" y="160" text-anchor="middle" font-size="15" fill="#8E4A41">告诉你是哪个月</text>
+              <rect x="876" y="24" width="234" height="140" rx="22" fill="#FFFFFF" stroke="#D9D2C2" stroke-width="2" stroke-dasharray="6 5"/>
+              <text x="993" y="72" text-anchor="middle" font-size="20" font-weight="900" fill="#1F2A44">左边改一个字</text>
+              <text x="993" y="104" text-anchor="middle" font-size="16" fill="#46557A">右边马上重排</text>
+              <text x="993" y="132" text-anchor="middle" font-size="16" fill="#46557A">插画不重出</text>
+              <text x="560" y="206" text-anchor="middle" font-size="17" font-weight="700" fill="#46557A">4 月改成「骑车去海边看日落」「45 公里」：插画像素一点没变，只是字重新排了一遍</text>
+            </svg>
+          </div>
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card mint-top" style="padding: 16px 22px;"><h3>为什么不让 AI 直接写字</h3><p>画出来的字改不了，写错了它也不会提醒你。字和数字留在数据里，记错了、想换个说法，改一格就行。</p></div>
+            <div class="card accent-top" style="padding: 16px 22px;"><h3>为什么插画要塞进数据脚本</h3><p>双击打开的网页里，canvas 直接读本地图片会被浏览器拦着导出。图片写进一个 data 脚本，导出 PNG 才能用。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>画交给 AI，字和数字留给自己</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤：复制提示词，先整理 12 行">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">新建一个文件夹，复制这条交给编程 Agent</h2>
+        <p class="s-sub">它先整理 12 行，你确认了含糊的数字再写出图提示词；你出好图放进去，它做长图页。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 13.4px; line-height: 1.6;">
+            <span class="prompt-label">第 01 节提示词 · 可直接复制</span>
+            <div>做一张我的年度回顾长图，放在新文件夹 year/。第一步只整理，先不出图：下面是我口头讲的［这一年］，整理成 12 行：月份、一件事（12 字以内）、一句感受（16 字以内）、一个数字（数字和单位分开）；口述里含糊的数字（十来节、八十多个）列一张表，不许自己补，等我确认；哪个月没说到就空着问我。存进 year.js。我说「可以」再往下。第二步：写一句英文画风锁定句，<span class="hl">水粉加彩铅、暖白纸底、深夜蓝细线、只用深夜蓝/暖白/金/雾粉、主体居中四周留空、背后一个淡金色圆；不要字和数字、不要品牌和标志、不画人脸，要人只画远处一个背影</span>；12 个月每月一条出图提示词＝锁定句＋这个月看得见的一样东西，我出好放进 img/。第三步：做 index.html，脚本单独放 js 文件，插画写进一个 data 脚本；用 canvas 排一张 1080 宽的长图：上面标题和副标题，中间 12 格两列（插画、月份、数字、一件事、一句感受），最下面结尾一句；字放不下自动缩小，还放不下就提示我；左边能改所有字（存 localStorage，读写都包 try/catch），右边马上重排；一键导出 PNG。<span class="hl2">怎么算完成：双击能开、断网能用；12 张同一画风、图里没有字；改字不用重出图；导出 PNG 宽 1080；手机竖屏能看；控制台没有报错。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">［ ］换成你的</h3><p style="font-size: 14px;">你自己说的这一年。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">浅绿色 = 出图规则</h3><p style="font-size: 14px;">画风、配色、不画字和脸，别删。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">黄色 = 完成标准</h3><p style="font-size: 14px;">原样保留，打开后逐条验。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这条提示词在免费提示词文件 free-prompt.md 里，附槽位表和 2 分钟检查</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 实测① 12 张插画 -->
+      <section class="slide" data-title="实测记录 ①：12 张插画逐张对锁定句">
+        <div class="s-top">
+          <span class="s-tag main">实测记录 ①</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">12 张里 11 张一次过；6 月萤火虫整张偏暗，重出 1 次</h2>
+        <p class="s-sub">按锁定句一张一张出，大多 17–23 秒；9 月那张第一次请求超时，自动重试后出图，前后 263 秒。逐张对：画法、配色、淡金色圆、图里没有字、没有人脸。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; align-items: center;">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <img class="pic" src="assets/l1_raw12.jpg" alt="最终用的 12 张插画，6 月用金框标出">
+              <img class="pic" src="assets/l1_m06fix.jpg" alt="5 月、6 月第一次、6 月重出的三张对比" style="width: 78%;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-warn"><b>6 月第一次：深夜蓝天空铺满整个圆</b>原因在我们自己：第 2 段写了「deep-navy evening sky」，压过了锁定句里的暖白纸</div>
+              <div class="test-ok"><b>只改第 2 段重出：亮回来了</b>写成「傍晚、天空就是淡金色圆、四周保持暖白」；代价是萤火虫几乎看不见，「30 只」由网页写</div>
+              <div class="test-row">
+                <div class="test-ok"><b>12 张一共出了 13 次</b>另有 1 次请求超时、自动重试</div>
+                <div class="test-ok"><b>反面对照另出 2 张</b>32–49 秒</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>每一张的提示词、用时、是否重出都记在 frames/frames.jsonl；11 张一次过是这一次的结果，换题材换工具不一定</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测② 改字与导出 -->
+      <section class="slide" data-title="实测记录 ②：改字不碰图，导出和溢出提醒">
+        <div class="s-top">
+          <span class="s-tag main">实测记录 ②</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">改 4 月的字和数字：插画像素一样，字重新排</h2>
+        <p class="s-sub">左边是 4 月那一格改字前后（「一个人骑车去海边 42 公里」→「一个人骑车去海边看日落 45 公里」）。右边是在长图页上实测的几件事。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 0.85fr 1fr; gap: 24px; align-items: center;">
+            <img class="pic" src="assets/l1_edit4.jpg" alt="4 月那一格改字前后对比" style="max-height: 420px; width: auto; max-width: 100%; justify-self: center;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-ok"><b>改字：插画区域逐像素比对一样，文字区域变了</b>刷新页面，改过的字还在；点「恢复示范」回到原样</div>
+              <div class="test-ok"><b>导出 PNG：1080 × 4668，约 4.7 MB</b>文件名带标题；禁用浏览器存储时也能导出</div>
+              <div class="test-warn"><b>故意把 10 月的感受写成一长段</b>字号缩到最小还放不下，页面上方直接提示「10 月」，不会悄悄截断</div>
+              <div class="test-row">
+                <div class="test-ok"><b>手机竖屏 390 宽</b>没有横向滚动</div>
+                <div class="test-ok"><b>控制台</b>没有报错，没有外部请求</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范页在 assets/lesson01-demo/，双击 index.html 就能打开；反面对照两张放在页面最下面</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 坑 -->
+      <section class="slide" data-title="常见坑：做年度回顾最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">做年度回顾长图时，最容易踩的 4 个坑</h2>
+        <p class="s-sub">前三个是我们这次真碰到的；第 4 个和隐私、和别人的东西有关。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>含糊的数字被悄悄补上</h3></div><p>「两斤多」到底是多少？我们自己写反面提示词时就顺手写成了 2.1 公斤，斤和公斤混了，出图工具照画不误。</p><div class="pit-fix">改法：含糊数字列成表「原话 → 确认后」，翻记录确认了再存。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>第 2 段写了夜色，整张压暗</h3></div><p>6 月写了「深夜蓝的天空」，那张整个圆变成夜景，和另外 11 张放不到一套。</p><div class="pit-fix">改法：夜景、室内月份写「傍晚、天空就是淡金色圆、四周保持暖白」，只重出那一张。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>让它连字一起画</h3></div><p>反面对照那张：多出石碑上的「1340 级」、书封面上的假字、一个「福」字，每格还画了正脸。</p><div class="pit-fix">改法：锁定句写死不要字、数字、人脸；字全部由网页排。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>照着某个 App 的年度报告做</h3></div><p>拿别人家年度报告的版式、配色、标志让 AI「照这个做」，那是别人的东西；放进真名、住址、家人照片，发出去收不回来。</p><div class="pit-fix">改法：版式用课里这套；只放插画，发之前删掉不想让人知道的。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不对，先改数据或第 2 段再重出，别靠多抽几次碰运气</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">卡住了，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">右边是可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">页面打开是白屏，或者格子里没有插画？</div><div class="debug-a">按 F12 打开「控制台」，把红字原样复制给 AI；再确认 img/ 里的文件名和 year.js 里对得上。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">某张画风不对、偏暗、出现了字或人脸？</div><div class="debug-a">对着锁定句找丢的是哪一条，只改这张的第 2 段，末尾点名不要什么，只重出这一张。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">一句感受太长，字挤出格子？</div><div class="debug-a">说：「感受字号从 25 往下缩，最小 18，最多两行；还放不下就在页面上提示是哪个月」。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">点导出没反应，或者控制台说画布被污染？</div><div class="debug-a">说：「插画写进一个 data 脚本再画进 canvas，导出用 toBlob 存成 PNG」。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">插画圆被裁掉一块？</div><div class="debug-a">说：「插画区高度改成和宽度差不多，用居中裁切，别把淡金色圆裁掉」。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>同一个问题改了 3 轮还在：把第 06 页的完整提示词重新发一次，让它整份重写</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：画交给 AI，字和数字留给自己">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">画交给 AI，<br><span class="hl">字和数字留给自己</span></div>
+            <p class="quote-sub">让它连图带字一起画，你写错一个数字它照画，改一个字还得整张重出。先把你说的一年整理成 12 行、数字自己确认，插画用一句锁定句出 12 张，字由网页排：记错了、想换个说法，改一格就行。</p>
+            <span class="quote-chip">口述整理成 12 行 · 一句锁定句出 12 张 · 网页排字</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话把这一年做成一张年度回顾长图</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：先跑通示范，再换成你自己的一年">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 60 分钟</span>
+          <span class="s-lesson">第 01 节 · 口述变长图</span>
+        </div>
+        <h2 class="s-title">作业：做出你自己这一年的长图</h2>
+        <p class="s-sub">先原样打开一遍示范：改一格的字、导出一张 PNG；再换成你自己说的一年。哪个月想不起来，就写「平平常常的一个月」。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>12 行数据</strong><p>含糊数字表你确认过，没有一个是 AI 补的。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>12 张插画</strong><p>同一画风、没有字和人脸；记下几张一次过。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>改一次字</strong><p>插画不重出，刷新后还在。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>导出 PNG</strong><p>宽 1080；发之前删掉不想让人知道的。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节：一份小数据画成年度数据卡</strong>
+              <span>每月读书、步数、心情、去过的城市，网页手画 4 个图，改一个数字图表跟着变，验收脚本逐根核对柱子。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 02 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>验收标准在 homework/验收标准.md，对照着自查</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 02 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 01 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

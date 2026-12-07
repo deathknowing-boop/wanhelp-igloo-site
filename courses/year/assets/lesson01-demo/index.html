@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>阿禾的 2026｜年度回顾长图（第 01 节示范）</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="dh">
+    <div class="wrap">
+      <p class="dh-tag">第 01 节示范 · 双击就开 · 断网能用</p>
+      <h1>阿禾的 2026 · 年度回顾长图</h1>
+      <p class="dh-sub">一段口述整理成 12 行（月份、一件事、一句感受、一个数字），12 张同一画风的小插画，字和数字由网页排成一张 1080 宽的长图。改字只重排，插画一张不用重出。</p>
+      <div class="dh-actions">
+        <button type="button" id="btnPng" class="btn main">导出长图 PNG</button>
+        <button type="button" id="btnReset" class="btn">字都恢复默认</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="save-note" id="saveNote">改过的字只存在这台设备的这个浏览器里，不会上传。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="oral-sec">
+      <h2>第一步：一段口述 → 12 行数据</h2>
+      <div class="oral-grid">
+        <div>
+          <h3>口述原话（阿禾说的「我这一年」）</h3>
+          <p class="oral" id="oral"></p>
+          <h3>含糊的数字，换成了什么（本人确认过）</h3>
+          <table class="gt"><thead><tr><th>原话</th><th>确认成</th></tr></thead><tbody id="guesses"></tbody></table>
+        </div>
+        <div>
+          <h3>整理出的 12 行（长图上的字都读这张表）</h3>
+          <table class="gt rows"><thead><tr><th>月</th><th>一件事</th><th>一句感受</th><th>数字</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="make">
+      <h2>第二步：改字 → 长图马上重排</h2>
+      <div class="make-grid">
+        <form class="editor" id="editor" autocomplete="off"></form>
+        <div class="preview">
+          <canvas id="poster" role="img" aria-label="阿禾的 2026 年度回顾长图"></canvas>
+          <button type="button" id="btnPng2" class="btn main wide">导出这张长图 PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bad-sec" id="bad">
+      <h2>反面对照：让出图工具直接画「带字和数字的年度总结图」</h2>
+      <div class="bad-grid">
+        <figure><img src="img/bad1.jpg" alt="把 12 件事和数字都写进提示词，让出图工具直接画整张年度回顾图"><figcaption id="cap1"><b>① 12 件事和数字都写进提示词</b>这一张 12 行字都照提示词写对了，看上去很好。但：8 月的「2.1 公斤」是我们写提示词时自己抄错的（数据里是 1.1），它照着画进去了，它没法替你核对；10 月多画了一块刻着「1340 级」的石碑，9 月书封面上是一串认不出的假字，12 月自己加了一个「福」字；每格都画了正脸，连阿禾是个女孩也是它定的。最要紧的是整张是一张图：改一个字就得整张重出，下一张不一定还写对。</figcaption></figure>
+        <figure><img src="img/bad2.jpg" alt="只说做一张带图表和大数字的年度总结图，不给数据"><figcaption id="cap2"><b>② 只说「做一张带图表的年度总结」，不给数据</b>读书 42 本、6,832,560 步、12 座城市、「最开心是 10 月」、书按类型分了五份还配了百分比，全是它编的。按纵轴量一下柱子，12 个月加起来约 769 万步，和顶上的 6,832,560 步对不上（差约 85 万）。城市配的是照片风的地标图，人物也是照片风。好看，但没有一个数字是你的。</figcaption></figure>
+      </div>
+    </section>
+
+    <p class="foot">阿禾是虚构的示范人物，这一年的 12 件事和数字都是我们写的示范；插画都是 AI 生成的示范图，没有真人照片，也没有任何品牌和 App 的样式。不保证你的一年都值得发出去，挑你愿意的就行。</p>
+  </main>
+
+  <script src="year.js"></script>
+  <script src="year.img.js"></script>
+  <script src="poster.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+:root { --main: #9A4A2B; --soft: #F5E6DE; --accent: #2F80C0; --accent-ink: #1D5F97; --accent-soft: #E3EFF9; --green: #3A8E5C; --green-soft: #E4F2E8; --red: #B03A2E; --red-soft: #F9E4E1; --ink: #2B1E18; --muted: #5E4C43; --light: #94827A; --bg: #FAF6F1; --line: rgba(154, 74, 43, 0.16); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.app { max-width: 720px; margin: 0 auto; padding: 18px 16px 30px; display: flex; flex-direction: column; gap: 12px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h1 { font-size: 26px; color: var(--main); line-height: 1.25; }
+h2 { font-size: 16px; color: var(--main); }
+.sub { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.tag { flex-shrink: 0; font-size: 12px; font-weight: 800; color: #9A6A00; background: #FBF0D2; border-radius: 999px; padding: 4px 10px; margin-top: 4px; }
+.muted { color: var(--light); font-weight: 600; font-size: 12.5px; }
+.small { font-size: 12.5px; margin: 2px 0 8px; }
+.weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.weeks button { font: inherit; border: none; background: none; border-radius: 999px; padding: 7px 0; font-size: 13.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.weeks button.on { background: var(--main); color: #fff; }
+.one { background: var(--accent-soft); border: 1.5px solid rgba(47, 128, 192, 0.35); border-radius: 16px; padding: 12px 14px; }
+.one-k { display: inline-block; font-size: 11.5px; font-weight: 900; color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 9px; margin-bottom: 4px; }
+.one p { font-size: 15.5px; font-weight: 800; color: var(--accent-ink); line-height: 1.55; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.kpi b { display: block; font-size: 17px; color: var(--ink); line-height: 1.25; }
+.kpi span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.kpi.main b { color: var(--main); }
+.kpi.up b { color: var(--green); }
+.kpi.down b { color: var(--red); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.row-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.tbl-wrap { overflow-x: auto; }
+.tbl { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.tbl th { background: var(--main); color: #fff; padding: 6px 8px; text-align: right; font-weight: 800; font-size: 12.5px; }
+.tbl th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+.tbl th:last-child { border-radius: 0 8px 0 0; }
+.tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl td.up { color: var(--green); font-weight: 700; }
+.tbl td.down { color: var(--red); font-weight: 700; }
+.tbl tr.sum td { font-weight: 900; background: var(--soft); }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.lg { display: inline-flex; align-items: center; gap: 5px; }
+.lg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.chart svg { display: block; width: 100%; height: auto; }
+.ok-badge { font-size: 12px; font-weight: 900; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.ok-badge.bad { color: var(--red); background: var(--red-soft); }
+.rb { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.rb li { border-left: 4px solid var(--accent); background: #F8FBFE; border-radius: 8px; padding: 7px 10px; }
+.rb li.chk { border-left-color: var(--green); background: #F4FAF6; }
+.rb b { display: block; font-size: 12.5px; color: var(--main); }
+.rb span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.foot { text-align: center; }

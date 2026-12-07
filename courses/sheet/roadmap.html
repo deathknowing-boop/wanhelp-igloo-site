@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练打卡清单｜一句话让 AI 把表格活干完</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #FFFFFF; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#FFFFFF"/><path d="M4 10h16M10 10v10" stroke="#2F80C0" stroke-width="2.2"/></svg></span>
+        <span>一句话让 AI 把表格活干完</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练打卡清单</h1>
+      <p>每节做完一项就勾一项。第 01、02 节现在就能做；第 03–08 节按周上新，上新后讲义链接会出现在这里。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 表格体检</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>示范表原样跑一遍</b><span>清洗后 141 行、删 8 行、合计 26,452，要你核第 137、139 行</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-report"><div><b>你的表有一份体检报告</b><span>每类毛病写了数量和行号，在 WPS 里抽查 3 个行号都对</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-clean"><div><b>另存了 -clean 新表</b><span>原表还在，修改时间没变</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-decide"><div><b>要你核的行都有决定</b><span>每行写下：留、删，还是改成多少</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 一句话出周报</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>示范表对上数</b><span>第 4 周 7,034 元，比上周 +1,616（+29.8%）</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-line2"><div><b>每个 sheet 第 2 行都有「一句话：」</b><span>3 个 sheet 逐个点开看</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-trace"><div><b>结论里挑一个数找到出处</b><span>在「按周×品类」里指出来，再从明细里加一遍</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-v2"><div><b>改一次，得到 -v2</b><span>旧文件还在，新文件是 -v2</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 两张表对账</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l3-key"><div><b>定下用哪一列对</b><span>写清两张表里各叫什么</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-diff"><div><b>出一张对账结果表</b><span>只在 A、只在 B、两边数字不同，各几行</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-sum"><div><b>差额能加回去</b><span>差额合计 = 两表合计之差</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 图表和看板</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l4-chart"><div><b>每张图下面一句话</b><span>说清这张图看什么</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l4-board"><div><b>一页看板</b><span>打开就能看，不用翻</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 每周自动更新</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l5-rerun"><div><b>换一周数据再跑一次</b><span>格式不变，出新的 -v 版本</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-readback"><div><b>跑完自动读回</b><span>几行、合计、对不对得上</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 公式讲清楚</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l6-explain"><div><b>一份公式说明书</b><span>每个公式算什么、引用哪几格</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l6-hand"><div><b>挑一个数手算验证</b><span>和公式结果一样</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 先脱敏再给 AI</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l7-mask"><div><b>脱敏后的表</b><span>姓名、电话换成编号</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-map"><div><b>对照表只留在本机</b><span>处理完能换回来</span></div></label>
+      </section>
+      <section class="rm-lesson" data-lesson="8">
+        <div class="rm-lhead"><h2>第 08 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l8-table"><div><b>填复盘表</b><span>每张交给 AI 的表一行</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l8-errors"><div><b>记下核出来的错</b><span>至少 3 条，每条写怎么发现的</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l8-next"><div><b>定下一张要交出去的表</b><span>用 5 个槽写成一句话</span></div></label>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话让 AI 把表格活干完</strong> · 跟练打卡清单 · 不保证替你做决定，数字要你自己核</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

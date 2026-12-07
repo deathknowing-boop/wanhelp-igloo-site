@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>表格体检｜第 01 节示范</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>表格体检</h1>
+        <p class="sub">先查出毛病，再出一份干净的表。原表一个字都不改。</p>
+      </div>
+      <span class="tag">示范数据，虚构</span>
+    </header>
+
+    <section class="panel" id="inPanel">
+      <div class="row-head">
+        <h2>① 放进一张表</h2>
+        <span class="muted" id="inInfo"></span>
+      </div>
+      <p class="muted small">把 csv 的内容粘进来，或者选一个 csv 文件。示范页只认「日期、品类、品名、数量、金额」这几列表头。</p>
+      <textarea id="inText" rows="6" spellcheck="false" placeholder="日期,品类,品名,数量,金额&#10;2026-11-02,面包,牛角包,12,144"></textarea>
+      <div class="btns">
+        <button type="button" class="ghost" id="btnSample">载入示例乱表</button>
+        <label class="ghost file">选 csv 文件<input type="file" id="inFile" accept=".csv,text/csv,text/plain"></label>
+        <button type="button" class="primary" id="btnCheck">开始体检</button>
+      </div>
+      <p class="muted small" id="lastNote"></p>
+    </section>
+
+    <section class="summary" id="summary" aria-live="polite"></section>
+
+    <section class="panel" id="issuePanel" hidden>
+      <div class="row-head">
+        <h2>② 体检结果</h2>
+        <span class="muted" id="issueCount"></span>
+      </div>
+      <p class="muted small">行号就是用 WPS 打开时左边那一列的数字（标题行算第 1 行）。</p>
+      <ol class="issues" id="issues"></ol>
+    </section>
+
+    <section class="panel" id="cleanPanel" hidden>
+      <div class="row-head">
+        <h2>③ 清洗后的表</h2>
+        <button type="button" class="primary sm" id="btnClean">一键生成</button>
+      </div>
+      <div id="cleanOut" hidden>
+        <div class="totals" id="totals"></div>
+        <p class="muted small">前 10 行和要你核的行，「行」是原表行号。蓝底是改过的格子；<b class="chk">黄底</b>是要你自己核的行（没有删）。</p>
+        <div class="tbl-wrap"><table class="tbl" id="preview"></table></div>
+        <div class="row-head mt">
+          <h3>完整 csv 文本</h3>
+          <button type="button" class="ghost sm" id="btnCopy">复制</button>
+        </div>
+        <textarea id="outText" rows="7" readonly spellcheck="false"></textarea>
+        <p class="muted small" id="copyNote">复制后粘进记事本，另存为「原文件名-clean.csv」。原表不要覆盖。</p>
+      </div>
+    </section>
+
+    <p class="foot muted small" id="saveNote">上次的体检结果只存在这台设备的这个浏览器里，不会上传。</p>
+  </div>
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

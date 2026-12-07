@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排班和会员登记</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>排班和会员登记</h1>
+        <p class="sub" id="shopLine"></p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab on" id="tabShift" role="tab" aria-selected="true">排班</button>
+        <button type="button" class="tab" id="tabMember" role="tab" aria-selected="false">会员</button>
+      </div>
+    </header>
+    <p class="fake">示范数据，虚构：店名、店员、会员都是编的</p>
+
+    <main id="viewShift">
+      <section class="panel">
+        <div class="head-row">
+          <h2>这周的班表</h2>
+          <button type="button" class="primary" id="btnAuto">按规则排一周</button>
+        </div>
+        <p class="hint">排完点任意一格换人。违反规则的格子会标红，你决定改不改。</p>
+        <div class="week" id="week"></div>
+      </section>
+      <section class="panel">
+        <h2>每人这周几班</h2>
+        <ul class="counts" id="counts"></ul>
+      </section>
+      <section class="warn-box" id="warnBox" aria-live="polite">
+        <h2 id="warnTitle"></h2>
+        <ul id="warnList"></ul>
+      </section>
+      <section class="panel">
+        <h2>规则表（在 app.js 最上面改）</h2>
+        <ul class="rules" id="rulesList"></ul>
+      </section>
+    </main>
+
+    <main id="viewMember" hidden>
+      <section class="panel">
+        <h2>新登记一位</h2>
+        <form id="addForm" class="add-form">
+          <input id="inCall" type="text" maxlength="16" placeholder="称呼，比如：常点柠檬茶的阿姨" aria-label="称呼" required>
+          <input id="inNote" type="text" maxlength="30" placeholder="备注，比如：少冰" aria-label="备注">
+          <button type="submit" class="primary">登记</button>
+        </form>
+        <p class="hint">只记会员号、称呼、积点、备注。不收电话，不收住址。</p>
+      </section>
+      <section class="panel">
+        <div class="head-row">
+          <h2>会员 <span id="memCount"></span></h2>
+          <input id="inSearch" class="search" type="search" placeholder="搜称呼或备注" aria-label="搜索会员">
+        </div>
+        <div class="members" id="members"></div>
+      </section>
+      <section class="panel">
+        <div class="head-row">
+          <h2>备份</h2>
+          <div class="btns">
+            <button type="button" class="ghost" id="btnExport">导出</button>
+            <button type="button" class="ghost" id="btnImport">从下面恢复</button>
+          </div>
+        </div>
+        <textarea id="backup" rows="5" placeholder="点「导出」，这里会出现一段文字。复制存到你自己的地方；换手机时贴回来，点「从下面恢复」。" aria-label="备份文字"></textarea>
+        <p class="hint" id="backupNote">资料只存在这台设备的这个浏览器里。清浏览器数据会一起清掉，所以定期导出一份。</p>
+      </section>
+    </main>
+
+    <footer class="foot" id="foot">示范数据，虚构 · 数据只存在这台设备的浏览器里</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

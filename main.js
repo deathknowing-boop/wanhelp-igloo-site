@@ -38,6 +38,14 @@ const SLIDES = [
     desc: '在 App 写下要做什么，\n师傅报价，\n你拣人、约时间。' },
 ];
 // 转到对应角度会定格并出现解析：a = 从物体哪一侧看（弧度，0 = 正面），p = 指向的部位
+// 站外链接（v154）：发需求进 App，副业接单进师傅登记页；同即时估价页、身价鉴定机用的是同一组地址
+const APP_URL = 'https://www.wanhelp.com/app.html?utm_source=igloo_site&utm_medium=cta&utm_campaign=app_acquisition';
+const JOIN_URL = 'https://www.wanhelp.com/service-provider?utm_source=igloo_site';
+// 展品第二按钮：带一句示例需求跳到即时估价页（估价页读 #q= 预填）
+// 每句都在估价页实测过能对上正确项目；家电维修估价页还没有对应价目，先不放
+const QUOTE_Q = { sofa: '装一张双人床同一个衣柜', wrench: '换一把门锁', drop: '厨房去水渠塞咗', lamp: '装 3 盏吸顶灯',
+  aircon: '洗冷气 2 部', spray: '500 呎单位开荒清洁' };
+document.querySelectorAll('[data-app]').forEach(a => { a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; });
 const AZ0 = -0.5;   // 所有解析角整体偏一点，默认停在 3/4 侧视而不是正面
 const NOTES = {
   logo:   [[0, [0, 0.75, 0.35], '一个平台', '维修、安装、清洁、副业接单，\n都在 Wanhelp 一个 App 里。'],
@@ -1467,6 +1475,12 @@ function typeText(el, txt) {
 function renderUI(i) {
   track.style.transform = `translateX(${-100 - i * 200}px)`;
   $('cta').firstChild.textContent = SLIDES[i].cta || '在 App 发需求';
+  { const s = SLIDES[i], c = $('cta'), c2 = $('cta2');
+    c.href = s.cta ? JOIN_URL : APP_URL; c.target = '_blank'; c.rel = 'noopener';
+    const q = QUOTE_Q[s.key];
+    if (q) { c2.href = './tools/quote/#q=' + encodeURIComponent(q); c2.textContent = '先估个价：' + q + ' →'; c2.dataset.ev = 'cta2_quote_' + s.key; c2.hidden = false; }
+    else if (s.cta) { c2.href = './tools/worth/'; c2.textContent = '先测下你的身价 →'; c2.dataset.ev = 'cta2_worth_' + s.key; c2.hidden = false; }
+    else c2.hidden = true; }
   car.querySelectorAll('.item').forEach((el, k) => el.classList.toggle('on', k === i));
   $('idx').textContent = String(i + 1).padStart(2, '0');
   const info = document.querySelector('.info');

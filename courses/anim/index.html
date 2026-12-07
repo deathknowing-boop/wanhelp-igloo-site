@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一句话让 AI 写代码，做一条不露脸的动画短片</title>
+  <meta name="description" content="不画画、不露脸、不剪辑：一句话让 AI 写出会动的网页，一条命令逐帧导出成 MP4。前两节跟完，交出一条自己角色的 15 秒竖版动画。">
+  <style>
+    :root {
+      --bg: #FBF8F1; --bg-soft: #F3EFE6; --surface: #FFFFFF; --night: #16132C;
+      --main: #2E2A5C; --main-mid: #4A4390; --main-soft: #ECEAF7;
+      --accent: #E8692E; --accent-dark: #C9531D; --accent-soft: #FDEDE3;
+      --ink: #22203A; --muted: #58556E; --light: #86839A;
+      --border: rgba(46, 42, 92, 0.12); --shadow: 0 14px 36px rgba(46, 42, 92, 0.10);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; }
+    img, video { display: block; max-width: 100%; }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 720px) { .container { padding: 0 28px; } }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(251, 248, 241, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .topbar .container { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+    .brand { font-weight: 900; color: var(--main); font-size: 15px; white-space: nowrap; }
+    .brand small { font-weight: 700; color: var(--light); margin-left: 6px; }
+    .nav { display: flex; gap: 18px; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .nav a { text-decoration: none; }
+    .nav a:hover { color: var(--accent); }
+    @media (max-width: 880px) { .nav { display: none; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 16px; padding: 13px 24px; border-radius: 999px; text-decoration: none; transition: background 0.2s ease, transform 0.2s ease; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn-ghost { background: var(--surface); color: var(--main); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--main); }
+
+    /* Hero */
+    .hero { padding: 44px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+    @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 56px; } .hero { padding: 64px 0 76px; } }
+    .eyebrow { display: inline-block; font-size: 13px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 5px 13px; border-radius: 999px; margin-bottom: 16px; }
+    h1 { font-size: clamp(30px, 6.4vw, 52px); line-height: 1.18; font-weight: 900; color: var(--main); letter-spacing: -0.02em; }
+    h1 .hl { color: var(--accent); }
+    .promise { margin-top: 20px; background: var(--main); color: #fff; border-radius: 18px; padding: 16px 20px; font-size: clamp(16px, 2.3vw, 19px); font-weight: 800; line-height: 1.55; }
+    .promise small { display: block; font-size: 13.5px; font-weight: 600; color: #C9C5F0; margin-top: 6px; }
+    .hero-lead { margin-top: 16px; font-size: 16.5px; color: var(--muted); }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-size: 13.5px; color: var(--light); font-weight: 700; }
+    .phone { width: min(300px, 74vw); margin: 0 auto; border-radius: 34px; padding: 10px; background: #0F0D22; box-shadow: 0 30px 70px rgba(22, 19, 44, 0.35); }
+    .phone video { width: 100%; aspect-ratio: 9 / 16; border-radius: 26px; background: #121026; object-fit: cover; }
+    .phone-cap { text-align: center; font-size: 13px; color: var(--light); margin-top: 12px; }
+    @media (max-width: 899px) { .hero-visual { order: -1; } .phone { width: min(210px, 54vw); border-radius: 26px; padding: 7px; } .phone video { border-radius: 20px; } .hero { padding-top: 24px; } }
+
+    /* Sections */
+    section.block { padding: 56px 0; }
+    section.alt { background: var(--bg-soft); }
+    section.dark { background: var(--night); color: #F3F1FF; }
+    .sec-head { max-width: 760px; margin-bottom: 28px; }
+    .sec-kicker { font-size: 13px; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 6px; }
+    h2 { font-size: clamp(24px, 4.2vw, 34px); line-height: 1.3; color: var(--main); font-weight: 900; }
+    section.dark h2 { color: #fff; }
+    .sec-sub { margin-top: 10px; color: var(--muted); font-size: 16px; }
+    section.dark .sec-sub { color: #C9C5F0; }
+
+    .reel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (min-width: 900px) { .reel { grid-template-columns: 1fr 1fr 1.6fr; gap: 20px; align-items: start; } }
+    .reel figure { background: #0F0D22; border-radius: 20px; padding: 8px; }
+    .reel video { width: 100%; border-radius: 14px; background: #121026; }
+    .reel .v9 video { aspect-ratio: 9 / 16; object-fit: cover; }
+    .reel .v16 { grid-column: 1 / -1; }
+    @media (min-width: 900px) { .reel .v16 { grid-column: auto; } }
+    .reel .v16 video { aspect-ratio: 16 / 9; object-fit: cover; }
+    .reel figcaption { font-size: 13.5px; color: #C9C5F0; padding: 8px 6px 4px; line-height: 1.5; }
+    .reel figcaption b { color: #fff; }
+    .strip { margin-top: 20px; background: #0F0D22; border-radius: 20px; padding: 8px; }
+    .strip img { width: 100%; border-radius: 14px; }
+    .strip p { font-size: 13.5px; color: #C9C5F0; padding: 8px 6px 4px; }
+
+    .method { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 760px) { .method { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+    .m-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
+    .m-card .n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--main); color: #fff; font-weight: 900; margin-bottom: 10px; }
+    .m-card h3 { font-size: 18px; color: var(--main); margin-bottom: 6px; }
+    .m-card p { font-size: 15px; color: var(--muted); }
+    .m-card code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; background: var(--main-soft); color: var(--main); padding: 1px 6px; border-radius: 6px; }
+
+    .table-wrap { overflow-x: auto; border-radius: 18px; border: 1.5px solid var(--border); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 14.5px; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--main-soft); color: var(--main); font-weight: 800; font-size: 13.5px; }
+    tr:last-child td { border-bottom: none; }
+    td b { color: var(--main); }
+    .src { font-size: 13px; color: var(--light); margin-top: 10px; }
+
+    .lessons { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .lessons { grid-template-columns: 1fr 1fr; gap: 16px; } }
+    .l-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px 20px; display: grid; grid-template-columns: 46px 1fr; gap: 14px; }
+    .l-card.free { border-color: rgba(232, 105, 46, 0.45); }
+    .l-num { width: 42px; height: 42px; border-radius: 12px; background: var(--main-soft); color: var(--main); font-weight: 900; display: grid; place-items: center; font-size: 17px; }
+    .l-card.free .l-num { background: var(--accent); color: #fff; }
+    .l-card h3 { font-size: 16.5px; color: var(--main); line-height: 1.45; }
+    .l-card .out { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .l-card .out b { color: var(--ink); }
+    .l-card .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-top: 8px; }
+    .tag.on { background: var(--accent-soft); color: var(--accent-dark); }
+    .tag.off { background: var(--main-soft); color: var(--muted); }
+    .l-card a.go { font-size: 14px; font-weight: 800; color: var(--accent); text-decoration: none; margin-left: 8px; }
+    .road-cta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .road-cta span { font-size: 14px; color: var(--muted); }
+
+    .kit { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .kit { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+    .k-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px 18px; }
+    .k-item h3 { font-size: 16px; color: var(--main); display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .k-item h3 span { font-size: 12px; font-weight: 800; color: var(--accent-dark); background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; }
+    .k-item h3 span.later { color: var(--muted); background: var(--main-soft); }
+    .k-item p { font-size: 14.5px; color: var(--muted); margin-top: 4px; }
+
+    .fit { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 760px) { .fit { grid-template-columns: 1fr 1fr; } }
+    .fit-card { border-radius: 20px; padding: 22px; border: 1.5px solid var(--border); }
+    .fit-card.yes { background: #EEEDF8; }
+    .fit-card.no { background: #FBF1EB; border-color: rgba(232, 105, 46, 0.25); }
+    .fit-card h3 { font-size: 18px; margin-bottom: 8px; color: var(--main); }
+    .fit-card.no h3 { color: var(--accent-dark); }
+    .fit-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--muted); }
+
+    .faq { display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
+    .faq-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; background: none; border: none; font-family: inherit; font-size: 16px; font-weight: 800; color: var(--main); padding: 16px 48px 16px 18px; cursor: pointer; position: relative; line-height: 1.5; }
+    .faq-q::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--accent); }
+    .faq-item.open .faq-q::after { content: "−"; }
+    .faq-a { display: none; padding: 0 18px 16px; font-size: 15px; color: var(--muted); }
+    .faq-item.open .faq-a { display: block; }
+
+    .final { text-align: center; }
+    .final h2 { color: #fff; }
+    .final p { color: #C9C5F0; margin: 12px auto 22px; max-width: 620px; }
+    .final .hero-cta { justify-content: center; }
+    footer { padding: 26px 0 40px; font-size: 13px; color: var(--light); text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="container">
+      <span class="brand">一句话系列<small>动画线</small></span>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#reel">先看成片</a>
+        <a href="#we-did">我们做过的</a>
+        <a href="#per-lesson">每节交付</a>
+        <a href="#kit">配套包</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a class="btn btn-primary" href="lesson01.html" style="padding: 8px 16px; font-size: 14px;">免费看第 1 节</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">不画画 · 不露脸 · 不开剪辑软件</span>
+        <h1>一句话让 AI 写代码，<br>做一条<span class="hl">不露脸的动画短片</span></h1>
+        <div class="promise">
+          前两节跟完，你手里有一条自己的 15 秒竖版动画 MP4：一个你定的角色，出场、做一个招牌动作、说一句话。
+          <small>前两节免费。我们在自己的 Mac 上导出这样一条 15 秒片用了 26.9 秒；零基础从装环境到出片要多久，我们还在实测，测完写在这里。</small>
+        </div>
+        <p class="hero-lead">旁边这条片是我们自己做的《技能树》。它是一个网页：给它一个时间，它画出那一刻；一帧一帧截下来，拼成视频。你要做的，是用一句话让 AI 写出这个网页。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="lesson01.html">免费看第 1 节 →</a>
+          <a class="btn btn-ghost" href="lesson02.html">第 2 节：15 秒出场片</a>
+        </div>
+        <div class="hero-meta"><span>7 节 · 每节约 10 分钟</span><span>第 1、2 节免费</span><span>不保证涨粉或收入</span></div>
+      </div>
+      <div class="hero-visual">
+        <div class="phone">
+          <video src="assets/hero_tree.mp4" poster="assets/poster_tree.jpg" muted autoplay loop playsinline aria-label="《技能树》片段，竖版动画"></video>
+        </div>
+        <p class="phone-cap">《技能树》片段 · 1080×1920 · 全片 35 秒 / 1050 帧</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="block dark" id="reel">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">先看成片</div>
+        <h2>这些都是同一套做法做出来的</h2>
+        <p class="sec-sub">主角是我们自己的原创角色豆仔。没有一张手绘图，没有一次剪辑，每一帧都是代码算出来的。</p>
+      </div>
+      <div class="reel">
+        <figure class="v9"><video src="assets/case_yaya.mp4" poster="assets/poster_yaya.jpg" muted autoplay loop playsinline aria-label="《芽芽上楼》片段"></video><figcaption><b>《芽芽上楼》</b>竖版 39 秒</figcaption></figure>
+        <figure class="v9"><video src="assets/demo_char15.mp4" poster="assets/poster_char15.jpg" muted autoplay loop playsinline aria-label="课程示例：饭团 15 秒出场片"></video><figcaption><b>第 2 节示例</b>饭团 15 秒出场片</figcaption></figure>
+        <figure class="v16"><video src="assets/case_rhythm.mp4" poster="assets/poster_rhythm.jpg" muted autoplay loop playsinline aria-label="《下班节奏》片段"></video><figcaption><b>《下班节奏》</b>横版 40 秒。画面和音效由同一份谱面驱动，音画误差在 5 毫秒以内。</figcaption></figure>
+      </div>
+      <div class="strip">
+        <img src="assets/riemann_staircase.jpg" alt="黎曼猜想科普长片中的三帧：零点从 1 个叠到 1000 个，叠出素数阶梯" loading="lazy">
+        <p>同一个思路换成 Python，我们还做过一条 8 分钟的黎曼猜想科普长片。上面三帧：零点从 1 个叠到 1000 个，叠出了素数的阶梯。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">原理只有三步</div>
+        <h2>一条片 = 一个网页 + 一条导出命令</h2>
+      </div>
+      <div class="method">
+        <div class="m-card"><span class="n">1</span><h3>画面只看时间</h3><p>网页里写一个 <code>renderFrame(t)</code>：给它第 t 秒，它画出那一刻。不用随机数，不读系统时间，所以每次导出都一样。</p></div>
+        <div class="m-card"><span class="n">2</span><h3>先体检，再开渲</h3><p>导出前先把每一帧跑一遍不截图。哪一秒坐标算错、字幕出界，当场报出来，不白跑。</p></div>
+        <div class="m-card"><span class="n">3</span><h3>逐帧截图拼成 MP4</h3><p>电脑里的 Chrome 在后台一帧一帧截图，ffmpeg 按顺序拼起来。帧数一帧不差，不会像录屏那样掉帧。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="we-did">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">我们自己做过的</div>
+        <h2>课里讲的，都是我们做过的</h2>
+        <p class="sec-sub">下表每个数字都能在我们的项目文件里查到；查不到的我们就不写。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>作品</th><th>规格</th><th>时长</th><th>做法和记录</th></tr></thead>
+          <tbody>
+            <tr><td><b>《技能树》</b></td><td>竖版 1080×1920</td><td>35 秒 / 1050 帧</td><td>豆仔游戏厅系列，同一张角色卡</td></tr>
+            <tr><td><b>《芽芽上楼》</b></td><td>竖版 1080×1920</td><td>39 秒</td><td>豆仔游戏厅系列</td></tr>
+            <tr><td><b>《下班节奏》</b></td><td>横版 1920×1080</td><td>40 秒</td><td>谱面同时驱动画面和配乐，音画误差 5 毫秒以内</td></tr>
+            <tr><td><b>《勇者豆仔》《神装豆仔》</b></td><td>横版 1920×1080</td><td>44.4 秒 / 49.9 秒</td><td>豆仔游戏厅系列</td></tr>
+            <tr><td><b>《编钟弹珠》《一条规则》</b></td><td>竖版 1080p</td><td>375 帧 / 420 帧</td><td>2 个进程并行导出，用时 23 秒 / 约 30 秒</td></tr>
+            <tr><td><b>黎曼猜想科普长片</b></td><td>1080p</td><td>8 分钟</td><td>同一思路的 Python 版：逐帧画、多进程渲染</td></tr>
+            <tr><td><b>本课示例 · 饭团</b></td><td>竖版 1080×1920</td><td>5 秒 / 15 秒</td><td>课件包里的导出脚本，本机实测 8.6 秒 / 26.9 秒</td></tr>
+            <tr><td><b>踩坑本</b></td><td>文本</td><td>419 行</td><td>每做完一条补一条教训，下一条开工前先读；第 7 节教你记自己的</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">用时都是在一台 16 GB 内存的 Mac 上测的。这些是我们的制作记录，不是播放量或收入；我们不保证你的片子涨粉或带来收入。</p>
+    </div>
+  </section>
+
+  <section class="block" id="per-lesson">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">每节交付什么</div>
+        <h2>7 节课，每节都交出一个能打开的文件</h2>
+        <p class="sec-sub">先放第 1、2 节；之后每周放一节，放出日期写在这一页。最后一节是复盘课。</p>
+      </div>
+      <div class="lessons">
+        <div class="l-card free"><span class="l-num">1</span><div><h3>一条动画片，其实就是一个网页</h3><p class="out">交出：<b>anim.html + 5 秒 MP4</b></p><span class="tag on">免费 · 已放出</span><a class="go" href="lesson01.html">去看 →</a></div></div>
+        <div class="l-card free"><span class="l-num">2</span><div><h3>一句话定角色，拍出 15 秒出场片</h3><p class="out">交出：<b>角色卡 + 15 秒竖版 MP4</b></p><span class="tag on">免费 · 已放出</span><a class="go" href="lesson02.html">去看 →</a></div></div>
+        <div class="l-card"><span class="l-num">3</span><div><h3>30 秒拍点表：一句话写出整条片的节奏</h3><p class="out">交出：<b>一张 30 秒拍点表</b></p><span class="tag off">待放出</span></div></div>
+        <div class="l-card"><span class="l-num">4</span><div><h3>让 AI 把拍点表写成动画，渲染前先自己体检</h3><p class="out">交出：<b>30 秒动画网页，带逐帧检查</b></p><span class="tag off">待放出</span></div></div>
+        <div class="l-card"><span class="l-num">5</span><div><h3>逐帧导出：从能看到能发</h3><p class="out">交出：<b>一条 1080p 成片</b></p><span class="tag off">待放出</span></div></div>
+        <div class="l-card"><span class="l-num">6</span><div><h3>声音：画面喊一声，音效就到</h3><p class="out">交出：<b>带配乐和音效的成片</b></p><span class="tag off">待放出</span></div></div>
+        <div class="l-card"><span class="l-num">7</span><div><h3>复盘：做完几条以后，我们改了什么</h3><p class="out">交出：<b>自己的踩坑本 + 同一角色第 2 条片</b></p><span class="tag off">待放出 · 复盘课</span></div></div>
+      </div>
+      <div class="road-cta">
+        <a class="btn btn-ghost" href="roadmap.html">打开跟练清单 →</a>
+        <span>做完一项勾一项，进度存在你自己的浏览器里。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="kit">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">配套包</div>
+        <h2>跟着课拿到的文件</h2>
+        <p class="sec-sub">标「已有」的随第 1、2 节一起给；其余随对应那一节放出。</p>
+      </div>
+      <div class="kit">
+        <div class="k-item"><h3>render.mjs 导出脚本 <span>已有</span></h3><p>一条命令把动画网页导出成 MP4。不用装 npm 包，只要 Node、Chrome、ffmpeg。</p></div>
+        <div class="k-item"><h3>anim.html · character.html <span>已有</span></h3><p>第 1、2 节的示例网页，带预览滑块；character.html 加 ?card=1 就是角色卡。</p></div>
+        <div class="k-item"><h3>两段提示词 <span>已有</span></h3><p>写动画网页、写角色卡和拍点表，规矩部分已经写好，换掉方括号就能用。</p></div>
+        <div class="k-item"><h3>「卡住了按这个顺序查」两页 <span>已有</span></h3><p>环境、角色、动作各自从哪一步开始查，报错原文对照。</p></div>
+        <div class="k-item"><h3>渲染前体检清单 <span class="later">随第 4 节</span></h3><p>把「画面只看时间、第 0 帧有画面、字幕安全区、能不能重渲」写成 7 项自动体检和几项自己看的，每次开渲前过一遍。</p></div>
+        <div class="k-item"><h3>踩坑本模板 <span class="later">随第 7 节</span></h3><p>照我们自己那份的格式：现象、原因、改法，四块分区，附每条片的验收记录表。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="audience">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">适合谁</div>
+        <h2>先看看合不合适</h2>
+      </div>
+      <div class="fit">
+        <div class="fit-card yes"><h3>适合</h3><ul>
+          <li>• 想做原创动画账号，但不会画画、不想出镜</li>
+          <li>• 能照着复制粘贴命令，愿意看一眼代码</li>
+          <li>• 想要同一个角色一条一条做下去</li>
+        </ul></div>
+        <div class="fit-card no"><h3>不太适合</h3><ul>
+          <li>• 只想点一下按钮就出片，完全不碰代码</li>
+          <li>• 想做写实画面（生成视频那条线更合适）</li>
+          <li>• 想用现成的动画角色或品牌形象</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">常见问题</div>
+        <h2>开始之前常被问到的</h2>
+      </div>
+      <div class="faq">
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">AI 写代码的工具换得这么快，课会不会过时？</button><div class="faq-a">工具会换，课里教的东西不绑定某一个工具：画面只看时间、先体检再导出、角色卡和拍点表、导出后数帧。提示词任何一个会写代码的 AI 都能用；导出脚本只依赖 Node、Chrome、ffmpeg。工具换代后哪一步有变化，我们更新那一页。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">完全不会写代码，能学吗？</button><div class="faq-a">代码由 AI 写，你要做的是复制提示词、在浏览器里拖滑块看对不对、把报错发回给 AI。但你得愿意打开终端、看一眼代码。零基础从装环境到导出第一条 MP4 要多久，我们还在找人实测，测完写在首页。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Windows 能用吗？</button><div class="faq-a">导出脚本写了 Windows 上 Chrome 的默认路径，但我们只在 Mac 上实测过。Windows 上遇到问题，先看第 1 节「卡住了按这个顺序查」那一页。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">电脑配置要多高？</button><div class="faq-a">我们用的是 16 GB 内存的 Mac。课件包的导出脚本一次只开一个后台 Chrome；第 5 节讲并行导出时，我们自己最多开 2 个进程。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">可以用现成的动画角色或者品牌吉祥物吗？</button><div class="faq-a">不建议，课里也不教。别人的角色有版权，发出去有风险。课里的示例角色饭团是为这门课新画的，案例只用我们自己的角色豆仔。你的作业请做你自己的原创角色。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">学完能涨粉、能赚钱吗？</button><div class="faq-a">不保证涨粉或收入。这门课教的是：怎么把片子做出来，哪一帧出了问题怎么改。我们自己的记录在「我们自己做过的」那一节，都是制作记录，不是播放量或收入。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">和《一句话，复刻一条爆款视频》是什么关系？</button><div class="faq-a">同一个系列的两条视频线。那门课走生成式模型，素材是生成或剪出来的，快、写实；这门课走代码，画面是写出来的，可控、能重渲、同一角色能批量做。两门可以单独学。</div></div>
+        <div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">后面几节什么时候放？</button><div class="faq-a">先放第 1、2 节，之后每周放一节。每一节的放出日期定下来后写在这一页的「每节交付什么」里。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block dark final">
+    <div class="container">
+      <h2>先用 10 分钟，导出你的第一条 5 秒 MP4</h2>
+      <p>第 1 节免费。装好三样东西，复制一段话，运行一条命令。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="lesson01.html">免费看第 1 节 →</a>
+        <a class="btn btn-ghost" href="roadmap.html">看跟练清单</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">一句话系列 · 动画线　|　案例角色均为原创　|　不保证涨粉或收入</div>
+  </footer>
+
+  <script src="index.js"></script>
+</body>
+</html>

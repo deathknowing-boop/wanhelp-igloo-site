@@ -1,0 +1,110 @@
+/* 第 01–02 节讲义用到的补充样式（共用 deck.css 的颜色变量） */
+.big-num { font-size: 56px; font-weight: 900; color: var(--main); line-height: 1.1; margin: 2px 0 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.big-num.muted-num { color: #1D5F97; }
+.big-num small { font-size: 20px; font-weight: 800; margin-left: 4px; }
+.card.berry-top { border-top: 5px solid var(--berry); }
+.card.check-top { border-top: 5px solid var(--check); }
+
+.min-list { display: flex; flex-direction: column; gap: 12px; }
+.min-item { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 18px; box-shadow: var(--shadow); }
+.min-dot { width: 30px; height: 30px; border-radius: 10px; background: var(--main); color: #fff; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; font-size: 15px; }
+.min-item b { display: block; font-size: 17px; color: var(--main); margin-bottom: 2px; }
+.min-item div > span { font-size: 14.5px; color: var(--ink-muted); line-height: 1.5; }
+
+.tbl.compact { font-size: 14px; }
+.tbl.compact th { padding: 9px 14px; font-size: 13.5px; }
+.tbl.compact td { padding: 8px 14px; line-height: 1.45; }
+.tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl tr.sum td { background: var(--main-soft); color: var(--main); font-weight: 800; }
+.tbl td .up { color: #2E7D4F; font-weight: 800; }
+.tbl td .down { color: var(--berry); font-weight: 800; }
+
+.slot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.slot { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px 16px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.slot .n { display: inline-block; align-self: flex-start; font-size: 12.5px; font-weight: 900; color: #fff; background: var(--main); border-radius: 999px; padding: 3px 11px; margin-bottom: 10px; }
+.slot h3 { font-size: 18px; color: var(--main); margin-bottom: 6px; }
+.slot p { font-size: 14px; color: var(--ink-muted); line-height: 1.55; flex: 1; }
+.slot .eg { margin-top: 10px; padding: 8px 11px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 700; line-height: 1.45; }
+
+.where-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.where { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px 20px; box-shadow: var(--shadow); }
+.where .k { display: inline-block; font-size: 12px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+.where h3 { font-size: 17.5px; color: var(--main); margin-bottom: 6px; }
+.where p { font-size: 14px; color: var(--ink-muted); line-height: 1.58; }
+
+.test-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.test-ok { background: var(--surface); border: 1.5px solid var(--border); border-left: 5px solid var(--mint); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; color: var(--ink-muted); line-height: 1.45; }
+.test-ok b { display: block; font-size: 15.5px; color: var(--main); margin-bottom: 2px; }
+.test-ok.warn { border-left-color: var(--check); }
+
+.layer-list { display: flex; flex-direction: column; gap: 10px; }
+.layer { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px 18px; box-shadow: var(--shadow); }
+.layer .lv { font-size: 13px; font-weight: 900; color: #fff; background: var(--main); border-radius: 10px; padding: 6px 10px; text-align: center; }
+.layer.l2 .lv { background: var(--main-mid); }
+.layer.l3 .lv { background: var(--accent); }
+.layer.l4 .lv { background: #5E4C43; }
+.layer b { color: var(--main); font-size: 16px; }
+.layer span { display: block; font-size: 14px; color: var(--ink-muted); line-height: 1.5; margin-top: 2px; }
+
+.sentence { background: #33221A; color: #F7EFE9; border-radius: 18px; padding: 18px 24px; font-size: 19px; line-height: 1.7; font-weight: 700; }
+.sentence .n1 { color: #8EC5EE; }
+.sentence .n2 { color: #9FD6A9; }
+.sentence .n3 { color: #F3B9A0; }
+.trace { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.trace div { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 14px; font-size: 13.5px; color: var(--ink-muted); line-height: 1.5; }
+.trace b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.trace .t1 b { color: #1D5F97; }
+.trace .t2 b { color: #2E7D4F; }
+.trace .t3 b { color: #A2482A; }
+
+.file-row { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.file-chip { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); font-weight: 700; box-shadow: var(--shadow); text-align: center; }
+.file-chip small { display: block; font-size: 12.5px; color: var(--ink-light); font-weight: 600; margin-top: 2px; }
+.file-chip.new { border-color: var(--accent); background: var(--accent-soft); }
+.file-arrow { color: var(--main); font-weight: 900; font-size: 22px; }
+/* 内容少的页面放大，避免上下大片留白 */
+.tbl.roomy { font-size: 16.5px; }
+.tbl.roomy th { padding: 13px 18px; font-size: 15px; }
+.tbl.roomy td { padding: 12px 18px; }
+.tbl.roomy td code { font-size: 15px; }
+.slot-grid.big .slot { padding: 22px 20px 20px; min-height: 290px; }
+.slot-grid.big .slot h3 { font-size: 21px; margin-bottom: 8px; }
+.slot-grid.big .slot p { font-size: 15.5px; }
+.slot-grid.big .slot .eg { font-size: 14.5px; padding: 10px 12px; }
+.where-grid.big .where { padding: 20px 22px; }
+.where-grid.big .where h3 { font-size: 19px; }
+.where-grid.big .where p { font-size: 15.5px; line-height: 1.62; }
+.where-grid.big + .grid-2 .card p { font-size: 15.5px; }
+.vs-box.big .vs-card { padding: 28px 32px; }
+.vs-box.big .big-num { font-size: 76px; }
+.vs-box.big ul { font-size: 17.5px; gap: 12px; }
+/* 本课的坑、排错、作业、实测内容都不多：整体放大一档，填满 16:9 */
+.pit-grid { gap: 20px; }
+.pit-card { padding: 24px 26px; }
+.pit-card h3 { font-size: 20px; }
+.pit-card p { font-size: 16px; line-height: 1.65; min-height: 52px; }
+.pit-fix { font-size: 15.5px; padding: 11px 16px; margin-top: 12px; }
+.debug-list { gap: 12px; }
+.debug-step { padding: 15px 20px; grid-template-columns: 54px 1fr 1.35fr; }
+.debug-q { font-size: 17.5px; }
+.debug-a { font-size: 15px; }
+.check-list { gap: 16px; margin-bottom: 22px; }
+.check-item { padding: 20px 22px; }
+.check-item strong { font-size: 18px; }
+.check-item p { font-size: 15.5px; }
+.next-banner { padding: 22px 28px; }
+.next-banner strong { font-size: 20px; }
+.next-banner span { font-size: 15.5px; }
+.test-ok { padding: 12px 16px; font-size: 14.5px; }
+.test-ok b { font-size: 16.5px; }
+.layer-list { gap: 12px; }
+.layer { padding: 16px 20px; }
+.layer b { font-size: 18px; }
+.layer span { font-size: 15.5px; }
+.sentence { font-size: 22px; padding: 22px 28px; }
+.trace { gap: 14px; margin-top: 14px; }
+.trace div { font-size: 15px; padding: 14px 16px; }
+.trace b { font-size: 17px; }
+.min-item { padding: 15px 20px; }
+.file-chip { font-size: 16px; padding: 14px 20px; }
+.card p, .card li { font-size: 15.5px; }

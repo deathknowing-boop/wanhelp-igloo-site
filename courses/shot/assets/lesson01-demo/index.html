@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>风格参考板｜第 01 节示范</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="kicker">第 01 节示范 · 风格参考板</p>
+      <h1 id="shopName">半山果酱铺（虚构店铺）</h1>
+      <p class="fake">原图是 AI 生成的示范图，店铺是虚构的。你做的时候换成你自己拍的图。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card orig">
+      <img src="img/original.jpg" alt="示范原图：木桌上一罐手作草莓果酱，牛皮纸盖、白棉绳" data-zoom>
+      <div>
+        <h2>原图</h2>
+        <p class="muted">一罐手作草莓果酱，窗边旧木桌，背景是有点乱的厨房。主角清楚、光线干净，可以当原图。</p>
+        <p class="lab">原图取色（5 色）</p>
+        <div class="swatches" id="origColors"></div>
+      </div>
+    </section>
+
+    <div class="pick-banner empty" id="pickBanner" aria-live="polite">还没定稿</div>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="画风方案"></nav>
+
+    <section class="card style">
+      <div class="trial">
+        <img id="trialImg" src="img/trial-A.jpg" alt="试样图" data-zoom>
+        <span class="trial-tag">试样：风格前缀 + 主体锁定 + 原图当参考</span>
+      </div>
+      <div class="style-body">
+        <h2 id="styleName">方案 A</h2>
+        <p class="fit" id="styleFit"></p>
+        <div class="five" id="five"></div>
+        <p class="lab">这套的色卡（从试样图取色，点一下复制）</p>
+        <div class="swatches" id="styleColors"></div>
+        <p class="lab">试样验收</p>
+        <ul class="check" id="check"></ul>
+        <label class="pick">
+          <input type="checkbox" id="pickBox">
+          <span id="pickLabel">定这套</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-head"><h2>风格前缀</h2><button type="button" class="btn" id="btnPrefix">复制前缀</button></div>
+      <p class="muted small">每张生图提示词都贴在最前面，6 个镜头一字不改。</p>
+      <pre class="code" id="prefix"></pre>
+      <div class="row-head"><h2>主体锁定</h2><button type="button" class="btn" id="btnLock">复制锁定句</button></div>
+      <p class="muted small">把主角的形状、颜色、包装写死。三套方案共用这一句。</p>
+      <pre class="code" id="lock"></pre>
+    </section>
+
+    <section class="card">
+      <div class="row-head"><h2>文字版</h2><button type="button" class="btn main" id="btnText">生成文字版</button></div>
+      <p class="muted small">定稿后生成，存一份。第 02 节拆镜头时整段贴给 AI。</p>
+      <textarea id="outText" rows="12" readonly hidden></textarea>
+      <button type="button" class="btn" id="btnCopyText" hidden>复制文字版</button>
+    </section>
+
+    <p class="save-note" id="saveNote"></p>
+  </main>
+
+  <div class="zoom" id="zoom" hidden><img id="zoomImg" src="img/original.jpg" alt="放大查看"></div>
+  <script src="app.js"></script>
+</body>
+</html>

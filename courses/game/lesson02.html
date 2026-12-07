@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 02 节｜能玩了，为什么还是不好玩：手感三件套</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <style>
+    .chg-list { display: flex; flex-direction: column; gap: 11px; }
+    .chg { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px 16px; border-left: 6px solid var(--main); }
+    .chg:nth-child(2) { border-left-color: var(--accent); }
+    .chg:nth-child(3) { border-left-color: var(--mint); }
+    .chg b { display: block; font-size: 16px; color: var(--main); margin-bottom: 3px; }
+    .chg span { font-size: 14px; color: var(--ink-muted); line-height: 1.55; }
+    .rv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .rv-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .rv-card .lab { font-size: 12px; font-weight: 900; color: var(--accent-ink); }
+    .rv-card h3 { font-size: 17.5px; color: var(--main); line-height: 1.4; }
+    .rv-card .saw { font-size: 14px; color: #7A4A22; background: #FBF0E8; border-radius: 12px; padding: 9px 12px; line-height: 1.55; }
+    .rv-card .fix { font-size: 14px; color: var(--main); background: var(--main-soft); border-radius: 12px; padding: 9px 12px; line-height: 1.55; font-weight: 600; }
+    .code-box { background: #14163A; color: #E6E4F5; border-radius: 18px; padding: 16px 20px; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; white-space: pre; box-shadow: var(--shadow); user-select: text; }
+    .code-box .c { color: #8C8FB8; }
+    .code-box .n { color: #FFC08A; }
+  </style>
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：能玩不等于好玩">
+        <div class="s-top">
+          <span class="s-tag">第 02 节 · 免费 · 约 11 分钟</span>
+          <span class="s-lesson">一句话做个能玩的网页小游戏</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">能玩了，为什么朋友玩 10 秒就关？<br>差的不是功能，是<span class="accent">手感</span></h1>
+        <p class="s-sub">同一个《接星星》，规则一个字没改。第一版只会让数字 +1；第二版每接一颗、每漏一颗，屏幕都会回你一句话。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">第一版 · 能玩</span>
+              <h3>接到了，只有数字在变</h3>
+              <ul>
+                <li>• 接到星星：左上角 +1，别的什么都没发生</li>
+                <li>• 漏掉星星：机会少一个圈，玩家可能根本没注意</li>
+                <li>• 输了：画面突然盖上，不知道是怎么输的</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">第二版 · 好玩一点</span>
+              <h3>每个动作都有回应</h3>
+              <ul>
+                <li>• 接到：飘字、迸星点、篮子压一下，连续接还会翻倍</li>
+                <li>• 漏掉：落点闪红、屏幕抖一下，最后一次机会有提醒</li>
+                <li>• 输了：告诉你从哪漏的、离纪录还差几分</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节只做一件事：给你的第一版装上手感三件套</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 本节成品 -->
+      <section class="slide" data-title="本节成品：装好手感的第二版 + 一张调参表">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">学完这节：第二版游戏 + 一张你自己的调参表</h2>
+        <p class="s-sub">下面是我们按本节提示词改出来的《接星星》第二版，同样一个文件、断网能玩。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l2_1-combo.jpg" alt="第二版：连续 11 颗，倍数乘 3，飘字和星点"></div><div class="phone-cap">连续接住 · 倍数 ×3</div></div>
+              <div><div class="phone"><img src="assets/l2_2-lastlife.jpg" alt="第二版：漏掉处地面闪红，最后 1 次机会提醒"></div><div class="phone-cap">漏掉闪红 · 最后机会</div></div>
+              <div><div class="phone"><img src="assets/l2_3-over.jpg" alt="第二版：结束画面写出输的原因和最长连续"></div><div class="phone-cap">输得明白</div></div>
+            </div>
+            <div class="chg-list">
+              <div class="chg"><b>跟手</b><span>篮子按下就到位，接到时压扁一下，手指和画面是连着的。</span></div>
+              <div class="chg"><b>有回响</b><span>「+3 ×3」飘字、8 个小星点、可开关的短音效，连续接住倍数往上走。</span></div>
+              <div class="chg"><b>输得明白</b><span>漏掉处闪红、屏幕抖 0.25 秒、结束时写出「第 3 颗从哪漏掉」和最长连续。</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>文件在课程文件夹 assets/lesson02-demo/，可以和第一版对着玩</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 三要素 -->
+      <section class="slide" data-title="核心原理 ①：手感三要素">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">手感不是玄学，拆开就是 3 件事</h2>
+        <p class="s-sub">玩家说「手感好」，意思是：我一动它就动，我做对了它会夸我，我输了我知道为什么。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1fr 1.05fr; align-items: center;">
+            <div class="svg-card">
+              <svg viewBox="0 0 480 360" role="img" aria-label="手感三要素：跟手、有回响、输得明白，三者合起来是想再来一局">
+                <circle cx="170" cy="130" r="98" fill="#262A6E" fill-opacity="0.13" stroke="#262A6E" stroke-width="2.5"/>
+                <circle cx="310" cy="130" r="98" fill="#F07B1D" fill-opacity="0.13" stroke="#F07B1D" stroke-width="2.5"/>
+                <circle cx="240" cy="240" r="98" fill="#1F9C80" fill-opacity="0.13" stroke="#1F9C80" stroke-width="2.5"/>
+                <text x="130" y="112" text-anchor="middle" font-size="24" font-weight="900" fill="#262A6E">跟手</text>
+                <text x="130" y="138" text-anchor="middle" font-size="13.5" fill="#545778">一按就动</text>
+                <text x="350" y="112" text-anchor="middle" font-size="24" font-weight="900" fill="#B9520A">有回响</text>
+                <text x="350" y="138" text-anchor="middle" font-size="13.5" fill="#545778">做对了有表扬</text>
+                <text x="240" y="292" text-anchor="middle" font-size="24" font-weight="900" fill="#1F9C80">输得明白</text>
+                <text x="240" y="318" text-anchor="middle" font-size="13.5" fill="#545778">知道怎么输、怎么救</text>
+                <rect x="196" y="150" width="88" height="54" rx="14" fill="#FFFFFF" stroke="#1D1F3B" stroke-width="1.5"/>
+                <text x="240" y="172" text-anchor="middle" font-size="17" font-weight="900" fill="#1D1F3B">想再来</text>
+                <text x="240" y="194" text-anchor="middle" font-size="17" font-weight="900" fill="#1D1F3B">一局</text>
+              </svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="card main-top" style="padding: 16px 20px;"><h3>跟手：输入到画面之间不拖泥带水</h3><p>拖到哪就在哪；手机上页面不跟着滚；按键松开立刻停。</p></div>
+              <div class="card accent-top" style="padding: 16px 20px;"><h3>有回响：动作越大，回应越大</h3><p>小事给小反馈（飘字），大事给大反馈（满屏粒子 + 抖屏 + 音效）。</p></div>
+              <div class="card mint-top" style="padding: 16px 20px;"><h3>输得明白：失败也是一种反馈</h3><p>快输时提醒，输了说原因。看不懂怎么输，就没有重开的理由。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>三件事少一件，玩家都会说「说不上来，就是不想玩了」</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 反馈时间线 -->
+      <section class="slide" data-title="核心原理 ②：一次「接到」的反馈分几层">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">一次「接到」，第二版同一瞬间回你好几句话</h2>
+        <p class="s-sub">反馈不是一个特效，是几层同时开始、长短不一的小回应。下面是第二版代码里的真实时长。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 16px 20px;">
+            <svg viewBox="0 0 1120 372" role="img" aria-label="接到和漏掉两条反馈时间线：所有反馈同一瞬间开始，持续时间不同">
+              <text x="100" y="22" font-size="16" font-weight="900" fill="#262A6E">接到一颗（三层同时开始，各自在不同时间结束）</text>
+              <rect x="100" y="36" width="190" height="30" rx="8" fill="#262A6E"/><text x="300" y="57" font-size="14" font-weight="800" fill="#262A6E">篮子压扁再弹回 · 0.15 秒</text>
+              <rect x="100" y="74" width="507" height="30" rx="8" fill="#3D4294"/><text x="617" y="95" font-size="14" font-weight="800" fill="#3D4294">8 个小星点迸开、下落 · 0.4 秒</text>
+              <rect x="100" y="112" width="760" height="30" rx="8" fill="#5A5FB8"/><text x="480" y="133" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">「+3 ×3」飘字上浮 · 0.6 秒</text>
+              <line x1="100" y1="156" x2="1080" y2="156" stroke="#262A6E" stroke-width="2.5"/>
+              <circle cx="100" cy="156" r="8" fill="#F07B1D"/>
+              <g font-size="13" fill="#85879F" text-anchor="middle"><text x="100" y="176">0 秒</text><text x="290" y="176">0.15</text><text x="607" y="176">0.4</text><text x="860" y="176">0.6 秒</text></g>
+              <text x="880" y="122" font-size="13.5" fill="#545778">0 秒同一帧：分数变、</text>
+              <text x="880" y="140" font-size="13.5" fill="#545778">连续数 +1、「叮」一声</text>
+              <text x="100" y="214" font-size="16" font-weight="900" fill="#B9520A">漏掉一颗</text>
+              <rect x="100" y="228" width="317" height="30" rx="8" fill="#F07B1D"/><text x="427" y="249" font-size="14" font-weight="800" fill="#B9520A">屏幕抖 6 像素 · 0.25 秒</text>
+              <rect x="100" y="266" width="633" height="30" rx="8" fill="#E0613A"/><text x="416" y="287" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">落点地面闪红、渐隐 · 0.5 秒</text>
+              <line x1="100" y1="310" x2="1080" y2="310" stroke="#F07B1D" stroke-width="2.5"/>
+              <circle cx="100" cy="310" r="8" fill="#F07B1D"/>
+              <g font-size="13" fill="#85879F" text-anchor="middle"><text x="100" y="330">0 秒</text><text x="417" y="330">0.25</text><text x="733" y="330">0.5 秒</text></g>
+              <text x="760" y="268" font-size="13.5" fill="#545778">0 秒同一帧：连续数清零、机会 -1、</text>
+              <text x="760" y="286" font-size="13.5" fill="#545778">低沉短音；剩 1 次时顶部变红提醒</text>
+              <text x="560" y="362" text-anchor="middle" font-size="13.5" fill="#85879F">全部在动作发生的那一帧同时开始；都很短：要「被感觉到」，但不能挡住下一颗星星</text>
+            </svg>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>好的反馈 = 立刻开始 + 分几层 + 很快结束</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 水豚温泉参数 -->
+      <section class="slide" data-title="真实素材 ①：《水豚温泉》里的手感数值">
+        <div class="s-top">
+          <span class="s-tag main">我们自己做过的</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">《水豚温泉》的手感数值：反馈大小跟着事件大小走</h2>
+        <p class="s-sub">这是我们自己的原创合成小游戏。下面每个数都能在它的源码里找到，可以直接当你的起步值。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; align-items: center;">
+            <table class="tbl">
+              <tr><th style="width: 30%;">手感项</th><th>真实数值</th><th style="width: 28%;">属于哪一件</th></tr>
+              <tr><td><b>两次投放的冷却</b></td><td>0.45 秒</td><td>跟手</td></tr>
+              <tr><td><b>连击窗口</b></td><td>0.7 秒内再合成算连击，倍数最多 ×5，≥2 连弹「连击 ×N」</td><td>有回响</td></tr>
+              <tr><td><b>普通合成粒子</b></td><td>10 + 等级 × 2 个，等级越高越多</td><td>有回响</td></tr>
+              <tr><td><b>抖屏</b></td><td>第 7 级以上才抖，幅度 4 + 等级；合出水豚大王抖 14、40 个粒子、+200 分</td><td>有回响</td></tr>
+              <tr><td><b>音效</b></td><td>现场合成，默认静音，右上角开关会被记住</td><td>有回响</td></tr>
+              <tr><td><b>结束条件</b></td><td>动物堆过池口红线累计 2.5 秒才结束</td><td>输得明白</td></tr>
+            </table>
+            <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+              <div class="phone"><img src="assets/capy_playing.jpg" alt="《水豚温泉》游玩画面" style="height: 330px;"></div>
+              <p class="note" style="text-align: center;">《水豚温泉》游玩画面（原创）</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>小合成小反馈，大合成大反馈：玩家一眼就知道「刚才那下很厉害」</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 体验验收 -->
+      <section class="slide" data-title="真实素材 ②：体验验收挑出的 3 个手感问题">
+        <div class="s-top">
+          <span class="s-tag main">我们自己踩过的</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">数值都对，玩家还是说「看不懂」：3 个真实问题</h2>
+        <p class="s-sub">《水豚温泉》做完后，我们让另一个 AI 只看实机截图、当第一次玩的人挑刺。下面 3 条都和手感有关，正在按这些改。</p>
+        <div class="s-body">
+          <div class="rv-grid">
+            <div class="rv-card">
+              <span class="lab">输得明白 · 问题 1</span>
+              <h3>越过红线时，看不出还能不能救</h3>
+              <div class="saw">池口的警戒线是很淡的虚线，结算卡上也没写结束原因。</div>
+              <div class="fix">改法：越线时线变红、高亮那只动物，显示 2.5 秒倒计时；结算写出「动物连续越过警戒线」。</div>
+            </div>
+            <div class="rv-card">
+              <span class="lab">有回响 · 问题 2</span>
+              <h3>温泉蛋的惊喜，画面里只剩数字变化</h3>
+              <div class="saw">前后两张截图最明显的区别是 974 分变成了 1074 分，看不出蛋碰到了谁。</div>
+              <div class="fix">改法：蛋加一圈金边，命中后在目标上方停 1.2 秒写出「柴犬 → 企鹅宝宝」。</div>
+            </div>
+            <div class="rv-card">
+              <span class="lab">有回响 · 问题 3</span>
+              <h3>刚连了 ×6 很爽，却不知道下一步瞄谁</h3>
+              <div class="saw">第 40 投时 514 分、「连击 ×6」，图鉴只有一排头像。</div>
+              <div class="fix">改法：图鉴上方加一行「下一只 小熊猫」，必要时高亮 1.5 秒提示可合成的两只。</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>手感问题，自己玩久了是看不出来的：让「第一次玩的人」来看</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 提示词 -->
+      <section class="slide" data-title="操作步骤 ①：加手感三件套的提示词">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ①</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">复制这条，让 AI 在第一版上加手感，并把数值收进一张表</h2>
+        <p class="s-sub">关键是最后一句：所有数值集中到最上面的 TUNE 里。以后调手感只改这一处，不用在代码里到处找。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: stretch;">
+            <div class="prompt-box" style="font-size: 14.5px;">
+              <span class="prompt-label">第 02 节提示词 · 可直接复制</span>
+              <div>在现在这个游戏上加手感，规则和玩法不要改。<span class="hl">跟手：</span>拖动时篮子立刻到位，手机上页面不能跟着滚，接到时篮子压扁一下再弹回。<span class="hl">有回响：</span>接到时飘一个「+分数」、迸出几个小星点；连续接住不漏会让倍数上升（每 5 颗升一档，最多 ×3），并在左上角显示连续数；加一个默认关闭的音效开关，音效用代码现场合成，开关状态要记住。<span class="hl">输得明白：</span>漏掉时落点闪红、屏幕轻轻抖一下；只剩 1 次机会时顶部变红提醒；结束画面写出最后一颗从哪边漏掉、本局最长连续几颗、离最高分还差几分。<span class="hl2">把所有手感数值集中放在代码最上面一个叫 TUNE 的对象里，每个数值后面用中文注释写清是什么。改完后我双击打开，玩完一局和重开都没有报错。</span></div>
+            </div>
+            <div class="code-box"><span class="c">// 第二版里真实的 TUNE（节选）</span>
+const TUNE = {
+  basketWidth: <span class="n">84</span>,   <span class="c">// 篮子宽度</span>
+  popupTime: <span class="n">0.6</span>,    <span class="c">// 飘字停留秒数</span>
+  particles: <span class="n">8</span>,      <span class="c">// 接到时的星点</span>
+  shakeTime: <span class="n">0.25</span>,   <span class="c">// 漏掉时抖动秒数</span>
+  shakePx: <span class="n">6</span>,        <span class="c">// 抖动幅度</span>
+  comboStep: <span class="n">5</span>,      <span class="c">// 连续几颗升一档</span>
+  comboMax: <span class="n">3</span>        <span class="c">// 倍数上限</span>
+};</div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>我们的原创项目《御龙云海》也这样做：手感和计分数值统一放进一个调参文件</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 调参 -->
+      <section class="slide" data-title="操作步骤 ②：一次只改一个数的调参表">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ②</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">调参的规矩：一次只改一个数，玩 3 局，写一行</h2>
+        <p class="s-sub">同时改三个数，变好变坏都不知道是谁的功劳。照下面这张表填，填满 3 行就是你本节的调参表。</p>
+        <div class="s-body">
+          <table class="tbl">
+            <tr><th style="width: 16%;">改哪个数</th><th style="width: 13%;">原来</th><th style="width: 13%;">改成</th><th>为什么改（玩时的感受）</th><th style="width: 26%;">玩 3 局后的结论</th></tr>
+            <tr><td><b>shakePx</b></td><td>6</td><td>你来填</td><td>例：漏掉时几乎没感觉 / 抖得头晕</td><td>留下 / 改回 / 再试一个数</td></tr>
+            <tr><td><b>comboStep</b></td><td>5</td><td>你来填</td><td>例：倍数来得太晚，前 20 秒没体会到</td><td>留下 / 改回 / 再试一个数</td></tr>
+            <tr><td><b>popupTime</b></td><td>0.6</td><td>你来填</td><td>例：飘字挡住了下一颗星星</td><td>留下 / 改回 / 再试一个数</td></tr>
+          </table>
+          <div class="grid-3" style="margin-top: 16px;">
+            <div class="card" style="padding: 15px 18px;"><h3 style="font-size: 16.5px;">怎么改最快</h3><p style="font-size: 14px;">直接对 AI 说「把 TUNE 里的 shakePx 改成 3」，或者自己打开文件改那一个数字。</p></div>
+            <div class="card" style="padding: 15px 18px;"><h3 style="font-size: 16.5px;">每次改多少</h3><p style="font-size: 14px;">往一个方向改一大步（比如减半），感受明显了再往回找。</p></div>
+            <div class="card" style="padding: 15px 18px;"><h3 style="font-size: 16.5px;">找谁来试</h3><p style="font-size: 14px;">最后一轮找没玩过的人，只看不说，记下他第一次皱眉的地方。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>调参表也是你以后复盘的原始记录，别删</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 坑 -->
+      <section class="slide" data-title="常见坑：加手感时最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">加手感时最容易踩的 4 个坑</h2>
+        <p class="s-sub">手感加过头，和没有手感一样难受。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>特效越堆越多，看不清星星</h3></div><p>每个动作都满屏粒子，真正要看的东西反而被挡住。</p><div class="pit-fix">改法：反馈大小跟着事件大小走，普通接到只给小反馈，大事才给大的。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>音效默认开着</h3></div><p>朋友在地铁上点开，突然一声响，第一反应是关掉。</p><div class="pit-fix">改法：默认静音，给一个看得见的开关，并记住玩家的选择。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>改规则冒充调手感</h3></div><p>让 AI「改得好玩点」，它顺手把得分规则也改了，你分不清是哪里变好的。</p><div class="pit-fix">改法：提示词第一句写「规则和玩法不要改」，只加反馈。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>数值散落在代码各处</h3></div><p>想把抖动调小一点，要在几百行里找三个地方。</p><div class="pit-fix">改法：所有手感数值收进 TUNE，一个数值一行，带中文注释。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>手感是「刚刚好」，不是「越多越好」</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">加完手感出问题，从上往下查</h2>
+        <p class="s-sub">每一步右边是可以原样发给 AI 的话。改坏了也不怕：动手前先把第一版另存一份。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">改完打不开或白屏？</div><div class="debug-a">F12 看控制台红字，原样发回：「加手感后白屏，报错如下：……只修这个错，别的不要动」。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">打开音效没声音？</div><div class="debug-a">浏览器要求先点一下页面才能出声。说：「音效要在玩家第一次点击后再初始化」。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">抖屏时分数也跟着抖、看不清？</div><div class="debug-a">说：「抖动只作用在游戏画面，分数和机会这些文字不要跟着抖」。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">手机上变卡？</div><div class="debug-a">说：「粒子数量减半，飘字和粒子到时间就从数组里删掉」。先在 TUNE 里把 particles 调小试试。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">越改越乱？</div><div class="debug-a"><b>回到第一版那份备份</b>，把第 07 页提示词完整再发一次，比在乱掉的版本上修更快。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>每次大改前留一份能玩的备份，是做游戏最便宜的保险</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：每个动作，都要有回应">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">每个动作，<br>都要有<span class="hl">回应</span></div>
+            <p class="quote-sub">玩家按下去，屏幕要接住；玩家做对了，屏幕要夸他；玩家输了，屏幕要告诉他为什么。手感就是这三句回应。</p>
+            <span class="quote-chip">跟手 · 有回响 · 输得明白</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话做个能玩的网页小游戏</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：第二版 + 调参表">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 30 分钟</span>
+          <span class="s-lesson">第 02 节 · 手感三件套</span>
+        </div>
+        <h2 class="s-title">作业：给你的游戏装上手感，交一张调参表</h2>
+        <p class="s-sub">先把第一版另存一份，再用第 07 页提示词改（把「篮子」「星星」换成你游戏里的东西）。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>三件套各有至少一处</strong><p>跟手、有回响、输得明白，每件能指出画面上是哪一处。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>数值都在 TUNE 里</strong><p>打开文件最上面就能看到，每行有中文注释。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>调参表填满 3 行</strong><p>每行只改一个数，写清感受和结论。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>第一版的 5 步验收仍然全过</strong><p>加了手感，不能把「会结束、能重开、断网能玩」弄坏。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节 · 第 03 节：第 1 分钟和第 3 分钟，应该是两个游戏</strong>
+              <span>手感解决「这一下爽不爽」，难度曲线和关卡解决「玩久了还想不想玩」。</span>
+            </div>
+            <a href="index.html#syllabus" class="cta-btn">看完整课程目录 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>把第一版和第二版都发给同一个朋友，问他更想再玩哪个</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson01.html">← 第 01 节</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 02 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

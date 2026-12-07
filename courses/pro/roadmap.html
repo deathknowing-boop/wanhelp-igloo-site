@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练打卡清单｜一句话给你的工作装一个 AI 小助手</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #17262B; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="3" fill="#FFFFFF"/><path d="m8 12 3 3 5-6" stroke="#E3A21A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>一句话给你的工作装一个 AI 小助手</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练打卡清单</h1>
+      <p>每节做完一项就勾一项。不用 8 节都做：和你职业对得上的那几节做完，再做第 06–08 节。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 找出重复的事</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样做出「重复事清单」</b><span>复制第 06 页提示词，双击打开，加一件事能马上重排</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-list"><div><b>填满 8 件你自己的事</b><span>每件写清每周几次、每次几分钟</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-verdict"><div><b>每件都有结论</b><span>交给小助手 / AI 起草我确认 / 先留着</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-pick"><div><b>写下第一件的一句话</b><span>「我想让小助手帮我＿＿，它要按＿＿算」</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 报价和价目牌</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>原样做出示范店的报价小助手</b><span>算出区间、写出回复、价目牌和报价一致</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-table"><div><b>换成你自己的三张表</b><span>价目至少 5 项，附加项至少 1 个</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-test"><div><b>测 3 种问法</b><span>单项、多项＋附加项、表里没有的项目，用计算器对一遍</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-send"><div><b>回复草稿你愿意直接发</b><span>发之前你看一眼，这一步不交出去</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 需求表单和改稿记录</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l3-form"><div><b>必填项换成你自己的</b><span>至少 6 项，一定要有「不要什么」；只收称呼，不收电话和地址</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-rounds"><div><b>约定轮数写进 ROUNDS</b><span>你平时含几轮就写几；需求单最后一行跟着变</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-log"><div><b>一单虚构的活走一遍</b><span>填一张需求单，记到超出约定的那一轮，确认那一行变红</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l3-say"><div><b>想好标红时你怎么说</b><span>写一句你自己会对客户说的话</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 卡片批量出图</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l4-style"><div><b>定一套你自己的卡片样式</b><span>在 STYLE 里加一行，底色、标题色、正文色都写在这一处</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l4-batch"><div><b>用你最近要发的一段文字出一组</b><span>用 # 写小标题，想换张的地方加一行 ---</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l4-check"><div><b>每张都不出界</b><span>没有只剩一行的卡片，没有黄色、红色提醒</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l4-review"><div><b>发之前自己翻一遍</b><span>看错字、标点、页码；发不发，由你决定</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 排班和会员登记</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l5-shift"><div><b>规则表写满，排一周</b><span>几个班、每班几人、每人最多几班、谁哪天不能上、怎么轮流</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-fix"><div><b>故意排错一格，再亲手改一次</b><span>确认它标红，再改成能发的版本</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-member"><div><b>会员本走一遍备份</b><span>3 位虚构熟客：导出、删掉一位、贴回恢复；不存电话</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l5-staff"><div><b>给一个店员看规则表</b><span>问他「哪条不公平」，改表后重排一次</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 每天自动跑一次</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l6-run"><div><b>写下 5 个答案</b><span>谁叫醒它、读什么、输出放哪、哪步要你看、怎么一键停</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l6-alert"><div><b>亲手弄坏 2 次</b><span>模拟失败一次、模拟停了两天，看着灯变红，截图留底</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l6-pause"><div><b>暂停再恢复一次</b><span>暂停后不跑，恢复后补跑，记录对得上</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l6-watch"><div><b>连续 3 天看灯</b><span>写下每天几点、在哪里看，记下每天的颜色</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 交给同事或客户用</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l7-hand"><div><b>交给一个人用一次</b><span>你只看不说，记下他卡在哪，至少 3 条</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-fix"><div><b>按卡点改一版</b><span>版本号加一，更新记录里一句话写清改了什么</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-guide"><div><b>配一页使用说明</b><span>这是什么、怎么用 3 步、数据存在哪、出错了找谁</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l7-pack"><div><b>打一个包，或一条链接</b><span>解压到别处能双击打开；不公开发布也算完成</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="8">
+        <div class="rm-lhead"><h2>第 08 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+        <label class="rm-item"><input type="checkbox" data-id="l8-review"><div><b>填复盘表</b><span>每个小助手一行，8 个栏目，不知道的写「没记」</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l8-pits"><div><b>踩坑本至少 5 条</b><span>每条都有现象、原因、改法</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l8-stop"><div><b>每个停用的都有下一步</b><span>改表、定人定时间、收回来，三选一</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l8-next"><div><b>定下一件要交出去的事</b><span>从第 01 节清单里挑，用 5 个槽写成一句话</span></div></label>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话给你的工作装一个 AI 小助手</strong> · 跟练打卡清单</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

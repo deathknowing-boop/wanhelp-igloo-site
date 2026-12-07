@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 02 节｜一张图拆成 6 个镜头</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <style>
+    .min-list { display: flex; flex-direction: column; gap: 12px; }
+    .min-item { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 15px 18px; }
+    .min-item b { display: block; font-size: 17.5px; color: var(--main); margin-bottom: 2px; }
+    .min-item span { font-size: 15px; color: var(--ink-muted); line-height: 1.5; }
+    .min-item .min-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--main); color: #fff; font-size: 15px; line-height: 1; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+    .pic { display: block; width: 100%; border-radius: 16px; box-shadow: var(--shadow); }
+    .role-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
+    .role { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 11px 12px; border-top: 4px solid var(--main); }
+    .role:nth-child(2n) { border-top-color: var(--accent); }
+    .role b { display: block; font-size: 17px; color: var(--main); }
+    .role span { font-size: 13.5px; color: var(--ink-muted); line-height: 1.45; display: block; margin-top: 2px; }
+    .tbl.shot td, .tbl.shot th { padding: 9px 14px; font-size: 15.5px; }
+    .tbl.shot tr.sum td { background: var(--main-soft); color: var(--main); font-weight: 800; }
+    .rule-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .rule-chip { background: var(--accent-soft); border-radius: 14px; padding: 11px 16px; font-size: 15px; color: #6B4E1A; line-height: 1.5; }
+    .rule-chip b { display: block; font-size: 16px; color: #7A4A00; }
+    .test-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .test-ok { background: var(--mint-soft); border-radius: 14px; padding: 10px 14px; font-size: 14.5px; color: #23603C; line-height: 1.5; }
+    .test-ok b { display: block; font-size: 15.5px; color: #1A4A2E; }
+    .test-warn { background: var(--accent-soft); border-radius: 14px; padding: 10px 14px; font-size: 14.5px; color: #6B4E1A; line-height: 1.5; }
+    .test-warn b { display: block; font-size: 15.5px; color: #7A4A00; }
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 18px; }
+    .step .n { width: 32px; height: 32px; border-radius: 10px; background: var(--main); color: #fff; font-weight: 900; display: grid; place-items: center; }
+    .step b { font-size: 17px; color: var(--main); display: block; }
+    .step span { font-size: 15px; color: var(--ink-muted); line-height: 1.55; }
+    .step code { font-family: var(--mono); font-size: 13.5px; background: var(--main-soft); color: var(--main); padding: 1px 6px; border-radius: 6px; }
+    .bill { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .bill .card { padding: 16px 22px; }
+    .bill .card h3 { font-size: 18px; }
+    .bill .card p { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：别拿一张图直接生成 15 秒">
+        <div class="s-top">
+          <span class="s-tag">第 02 节 · 免费 · 约 12 分钟</span>
+          <span class="s-lesson">一张图，做出一组宣传镜头和一条 15 秒短片</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">一张图直接生成 15 秒视频，<br>多半只有<span class="accent">前几秒</span>能用</h1>
+        <p class="s-sub">我们自己复刻短片时试过：一个镜头写满 15 秒的动作，生成出来只做了前一段，后面在原地晃。这节课先拆镜头，再决定钱花在哪。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 一张图，一次生成 15 秒</span>
+              <h3>写一大段动作，交给图生视频</h3>
+              <ul>
+                <li>• 动作只做了前一段，后面的没出现</li>
+                <li>• 中间突然跳一下，剪不掉</li>
+                <li>• 想改一处，整条重新生成、重新花积分</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 拆成 6 个镜头，先看节奏</span>
+              <h3>6 张分镜图 + 一条不花积分的动态分镜</h3>
+              <ul>
+                <li>• 每个镜头 2 到 3 秒，只做一件事</li>
+                <li>• 静图推拉一下拼成 15 秒，先看顺不顺</li>
+                <li>• 第 03 节只给看过、确定要的镜头花积分</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节的唯一目标：6 张分镜图 + 一条 15 秒动态分镜，全程不花视频积分</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 本节成品 -->
+      <section class="slide" data-title="本节成品：分镜板 + 15 秒动态分镜">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上有一块分镜板和一条 15 秒动态分镜</h2>
+        <p class="s-sub">分镜板是一个双击就开的网页：6 格分镜、秒数自动合计，上面直接播放拼好的动态分镜。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l2_board.jpg" alt="分镜板顶部：15 秒动态分镜播放器和三个数字"></div><div class="phone-cap">动态分镜 · 能直接播</div></div>
+              <div><div class="phone"><img src="assets/l2_grid.jpg" alt="分镜板：合计 15.0 秒的时间条和 6 格分镜"></div><div class="phone-cap">6 格分镜 · 合计 15 秒</div></div>
+            </div>
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>6 张统一画风的分镜图</b><span>每张都用第 01 节定稿的前缀和锁定句</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>一张分镜表</b><span>每镜写清景别、运动、秒数、字幕，合计正好 15 秒</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>一条 15 秒动态分镜</b><span>静图推拉移拼成竖屏视频，本机几秒出片</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>一份改动记录</b><span>看 3 遍，写下哪一镜想改，第 03 节照着生成</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范是虚构的「半山果酱铺」，6 张分镜图都是 AI 生成的示范图</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 6 镜顺序 -->
+      <section class="slide" data-title="核心原理 ①：6 个镜头按这个顺序排">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">15 秒宣传短片，6 个镜头按这个顺序排</h2>
+        <p class="s-sub">先交代在哪，再让主角出场，然后给细节、给用法、给来历，最后留一块空地方放店名。</p>
+        <div class="s-body">
+          <img class="pic" style="width: auto; height: 300px; margin: 0 auto;" src="assets/l2_six.jpg" alt="示范的 6 张分镜图：全景、特写、微距、中景、俯拍、收尾">
+          <div class="role-row">
+            <div class="role"><b>1 交代环境</b><span>在哪、什么氛围，主角小小的</span></div>
+            <div class="role"><b>2 主角特写</b><span>产品占满画面，看清长相</span></div>
+            <div class="role"><b>3 细节质感</b><span>凑到最近，看材质和做工</span></div>
+            <div class="role"><b>4 使用场景</b><span>它被用起来是什么样</span></div>
+            <div class="role"><b>5 原料来历</b><span>用了什么、从哪来</span></div>
+            <div class="role"><b>6 收尾留白</b><span>正面一张，上方留给店名</span></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>换行业时顺序不变，只换每一格拍什么：第 06 节会换一个行业重做</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 分镜表 -->
+      <section class="slide" data-title="核心原理 ②：每镜写清 4 件事，合计 15 秒">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">每个镜头写清 4 件事：景别、运动、秒数、字幕</h2>
+        <p class="s-sub">下面是示范的分镜表。秒数加起来必须正好 15 秒，差 0.5 秒都会在分镜板上标红。</p>
+        <div class="s-body">
+          <table class="tbl shot">
+            <thead><tr><th>镜</th><th>作用</th><th>景别</th><th>运动</th><th>秒数</th><th>字幕（12 字以内）</th></tr></thead>
+            <tbody>
+              <tr><td><b>1</b></td><td>交代环境</td><td>全景</td><td>推近</td><td>3.0</td><td>每周四，熬一小锅</td></tr>
+              <tr><td><b>2</b></td><td>主角特写</td><td>特写</td><td>拉远</td><td>2.5</td><td>只用当季草莓</td></tr>
+              <tr><td><b>3</b></td><td>细节质感</td><td>微距</td><td>左移</td><td>2.5</td><td>果肉看得见</td></tr>
+              <tr><td><b>4</b></td><td>使用场景</td><td>中景</td><td>右移</td><td>2.5</td><td>抹在早餐的吐司上</td></tr>
+              <tr><td><b>5</b></td><td>原料来历</td><td>俯拍</td><td>推近</td><td>2.0</td><td>原料就这几样</td></tr>
+              <tr><td><b>6</b></td><td>收尾留白</td><td>中近景</td><td>不动</td><td>2.5</td><td>半山果酱铺，每周四见</td></tr>
+              <tr class="sum"><td colspan="4">合计</td><td>15.0</td><td>6 句字幕，最长 10 个字</td></tr>
+            </tbody>
+          </table>
+          <div class="rule-chips">
+            <div class="rule-chip"><b>景别轮换</b>相邻两镜别用同一个景别，不然看着像没切。</div>
+            <div class="rule-chip"><b>运动 5 选 1</b>推近、拉远、左移、右移、不动；一镜只动一种。</div>
+            <div class="rule-chip"><b>字幕 12 字以内</b>2 秒的镜头，观众读完 12 个字已经很赶。</div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>收尾镜「不动」：给观众留时间看店名</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 动态分镜 -->
+      <section class="slide" data-title="核心原理 ③：先让静图动起来看节奏">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">花积分之前，先用静图拼一条「动态分镜」看节奏</h2>
+        <p class="s-sub">把 6 张静图按表里的运动推一推、移一移，拼成 15 秒。节奏不对，在这一步改，不花一分视频积分。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: center;">
+            <div>
+              <img class="pic" src="assets/real_pet_check.jpg" alt="我们复刻的一条萌宠短片逐秒截图：前几秒在跳舞，之后走向镜头，中间有一处跳切">
+              <p class="note" style="margin-top: 8px; font-size: 13.5px;">我们复刻的一条萌宠短片，一镜直接生成 15 秒，逐秒抽帧（每行最后一格未放）。</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="card accent-top" style="padding: 16px 20px;"><h3 style="font-size: 18px;">一镜 15 秒：花了 90 积分</h3><p style="font-size: 15px;">只有前几秒在跳舞；提示词里写的关键动作没生成；第 12 秒左右还跳切了一下。事后复盘：应该拆成 2 镜。</p></div>
+              <div class="card mint-top" style="padding: 16px 20px;"><h3 style="font-size: 18px;">拆成 6 镜：每镜 30 积分</h3><p style="font-size: 15px;">另一条 26 秒的复刻，先定好 6 张图和每镜动作，6 镜共 180 积分，一次都没重来。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>积分数是我们当时在即梦用 720P 生成的记录，以平台当时的规则为准；第 03 节细讲</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤 ①：复制提示词，做出分镜板">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ①</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">复制这条，连同第 01 节的前缀和锁定句，交给编程 Agent</h2>
+        <p class="s-sub">它会写好 6 镜分镜表和每镜的出图提示词，再写一个拼动态分镜的小脚本。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 15px; line-height: 1.75;">
+            <span class="prompt-label">第 02 节提示词 · 可直接复制</span>
+            <div>帮我做一个网页小工具，叫「分镜板」，放在当前文件夹：index.html，脚本和样式放在单独的 js、css 文件里。<span class="hl">画风：</span>沿用我第 01 节定稿的英文风格前缀和主体锁定句（贴在最后）。<span class="hl">6 个镜头按这个顺序：</span>交代环境、主角特写、细节质感、使用场景、原料来历、收尾留白；每镜写清景别、运动（推近／拉远／左移／右移／不动）、秒数、一行字幕（12 字以内），再写一段英文「本镜内容」，景别和角度写在最前面；6 镜秒数合计正好 15 秒。<span class="hl">页面要能：</span>改秒数自动合计，不等于 15 秒就标红；字幕超 12 字提示；点开每镜看大图和完整提示词（前缀 + 锁定句 + 本镜内容）并一键复制；生成文字版分镜表。<span class="hl">再写一个 make_storyboard.sh：</span>用 FFmpeg 把 shots 里的 6 张图按表里的运动和秒数做推拉移，拼成 1080×1920、无声的 15 秒 mp4，在页面上播放。<span class="hl2">怎么算完成：双击打开就能用；刷新后改动还在；本地存储读写都包 try/catch；不联网、不引用外部文件；手机竖屏也能用；控制台没有报错。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="card" style="padding: 14px 20px;"><h3 style="font-size: 17px;">最后贴上你的前缀和锁定句</h3><p style="font-size: 14px;">就是第 01 节参考板里定稿的那两段。</p></div>
+            <div class="card" style="padding: 14px 20px;"><h3 style="font-size: 17px;">黄色 = 6 镜的规则</h3><p style="font-size: 14px;">换行业时顺序不变，只换每镜拍什么。</p></div>
+            <div class="card" style="padding: 14px 20px;"><h3 style="font-size: 17px;">粉色 = 完成标准</h3><p style="font-size: 14px;">打开后逐条验，哪条不过就报哪条。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>需要电脑上装好 FFmpeg，装法见开课前准备；这条提示词也放在免费提示词文件里</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 出图 + 拼片 -->
+      <section class="slide" data-title="操作步骤 ②：出 6 张图，跑一次脚本">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ②</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">出 6 张分镜图，再跑一次脚本，动态分镜就出来了</h2>
+        <p class="s-sub">出图还是上传原图当参考图；每镜的提示词从分镜板里点开直接复制。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 34px; align-items: center;">
+            <div class="step-list">
+              <div class="step"><span class="n">1</span><div><b>点开一格，复制完整提示词</b><span>前缀 + 锁定句 + 本镜内容已经拼好，粘进出图工具，带上原图。</span></div></div>
+              <div class="step"><span class="n">2</span><div><b>盖子打开的那一镜，换锁定句</b><span>原锁定句写着「盖子包牛皮纸」，和「揭开盖子」打架；换成「盖子放在一边」的版本。</span></div></div>
+              <div class="step"><span class="n">3</span><div><b>收尾镜可以直接用第 01 节的试样</b><span>示范的镜 6 就是方案 A 的试样图，少出一张。</span></div></div>
+              <div class="step"><span class="n">4</span><div><b>6 张图放进 shots，跑脚本</b><span>在这个文件夹打开终端，输入 <code>bash make_storyboard.sh</code>，刷新分镜板就能播。</span></div></div>
+            </div>
+            <div class="phone"><img src="assets/l2_big.jpg" alt="分镜板点开镜 3：大图、完整提示词和锁定句提醒" style="height: 420px;"></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>出图会花你所用工具的额度，以平台当时的规则为准；动态分镜在本机做，不花积分</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测 -->
+      <section class="slide" data-title="实测记录：15 秒动态分镜逐秒截图">
+        <div class="s-top">
+          <span class="s-tag main">实测记录</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">我们按这条流程做了一遍：动态分镜逐秒截图</h2>
+        <p class="s-sub">每秒截一帧，从左到右、从上到下。分镜板在 <span class="mono">assets/lesson02-demo/</span>，按手机尺寸逐项点测。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: center;">
+            <img class="pic" src="assets/l2_check.jpg" alt="15 秒动态分镜每秒一帧的截图，6 个镜头依次出现，字幕在画面下方">
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div class="test-row">
+                <div class="test-ok"><b>15.0 秒</b>1080×1920 · 30 帧 · 无声</div>
+                <div class="test-ok"><b>本机约 6 秒出片</b>文件 3.6 MB</div>
+              </div>
+              <div class="test-ok"><b>5 张新图，每张约 20 秒</b>6 张盖子、绳结、罐子形状都一致</div>
+              <div class="test-ok"><b>改镜 1 为 4 秒 → 合计 16 秒标红</b>字幕写 18 字马上提示超 12 字</div>
+              <div class="test-warn"><b>镜 5 的角度没对齐</b>碗是从正上方看的，罐子却是侧面，像两张图拼的；2 秒快切看不太出，但第 03 节要重出。</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>点测全程控制台报错 0 条、外部请求 0 个；禁用本地存储也能改，只是刷新后回到示范值</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 常见坑 -->
+      <section class="slide" data-title="常见坑：拆镜头最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">拆镜头时，最容易踩的 4 个坑</h2>
+        <p class="s-sub">第 2、3 个坑是我们实测时碰到的。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>6 镜都是同一个距离</h3></div><p>6 张都是「罐子在桌上」的中景，剪起来像一张图在晃。</p><div class="pit-fix">改法：景别轮换：全景、特写、微距、中景、俯拍、中近景。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>锁定句和本镜内容打架</h3></div><p>锁定句写「盖子包着」，本镜写「揭开盖子」，出图会两头都想顾。</p><div class="pit-fix">改法：这一镜单独换一句锁定句，其他不动。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>俯拍只写了「俯拍」</h3></div><p>镜 5 碗是俯视、罐子是侧面，前缀里的「桌面高度平视」把罐子拉了回去。</p><div class="pit-fix">改法：本镜内容写「所有东西都从正上方看」。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>字幕当文案写</h3></div><p>一句 20 个字的卖点，2 秒的镜头根本读不完。</p><div class="pit-fix">改法：一镜一句，12 字以内；长的话放到笔记正文里。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>动态分镜看 3 遍：第一遍看顺不顺，第二遍看字幕，第三遍看画风有没有跳</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">卡住了，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">右边是可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">跑脚本提示找不到 ffmpeg？</div><div class="debug-a">FFmpeg 没装好。终端输入 <span class="mono">ffmpeg -version</span>，能出版本号再跑；装法见开课前准备。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">出来的视频不是 15 秒？</div><div class="debug-a">先看分镜板合计是不是 15.0；是的话说：「每镜按帧数截断，总长必须正好 15 秒」。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">推近的时候画面一抖一抖？</div><div class="debug-a">说：「推拉之前先把图放大到 2 倍再缩放，避免抖动」。示范就是先放大到 2160×3840 再推。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">某一张分镜图画风跳了？</div><div class="debug-a">对照分镜板里的完整提示词，看前缀是不是漏粘、被改了一个词；前缀必须一字不改。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">同一个问题改了 3 轮还在？</div><div class="debug-a"><b>别再叠补丁。</b>把第 06 页的完整提示词重新发一次，让它从头整份重写。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>描述问题的句式：我做了什么 → 看到了什么 → 我想要什么</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：先让静图动起来看节奏">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">先让静图<span class="hl">动起来</span>看节奏，<br>再花积分让它真动</div>
+            <p class="quote-sub">一条动态分镜几秒就能拼好，改十遍也不花钱。节奏顺了、每一镜都确定要了，再去生成视频。</p>
+            <span class="quote-chip">交代 · 特写 · 细节 · 使用 · 原料 · 收尾</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一张图，做出一组宣传镜头和一条 15 秒短片</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：6 张分镜图和一条动态分镜">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 40 分钟</span>
+          <span class="s-lesson">第 02 节 · 一张图拆成 6 个镜头</span>
+        </div>
+        <h2 class="s-title">作业：交出 6 张分镜图和一条 15 秒动态分镜</h2>
+        <p class="s-sub">用你第 01 节定稿的前缀和锁定句，示范的果酱换成你的产品。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>6 张分镜图，放在一起像一家店</strong><p>产品长相 6 张一致，景别轮换。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>分镜表合计正好 15.0 秒</strong><p>每句字幕 12 字以内。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>一条 15 秒动态分镜</strong><p>竖屏 1080×1920，能在分镜板上播放。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>看 3 遍，写下想改的镜头</strong><p>哪一镜、为什么、打算怎么改，第 03 节要用。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>第 03 节起按周上新：让 6 张图真的动起来</strong>
+              <span>图生视频、积分怎么花才不浪费、剪成 15 秒、配上音乐。先回大纲看看后面每节交什么。</span>
+            </div>
+            <a href="index.html#syllabus" class="cta-btn">回课程大纲 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>验收标准在 homework/验收标准.md，对照着自查</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson01.html">← 第 01 节</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 02 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

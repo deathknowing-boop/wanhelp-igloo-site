@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我家的 8 道家常菜｜菜谱卡（第 01 节示范）</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="dh">
+    <div class="wrap">
+      <p class="dh-tag">第 01 节示范 · 双击就开 · 断网能用</p>
+      <h1>我家的 8 道家常菜</h1>
+      <p class="dh-sub">一段口述整理成结构化菜谱，8 张同一画风的水彩插画，字由网页排。改步骤只重排字，插画一张不用重出。</p>
+      <div class="dh-actions">
+        <button type="button" id="btnPrint" class="btn main">A4 打印（每页 2×2）</button>
+        <button type="button" id="btnReset" class="btn">8 张都恢复默认步骤</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="save-note" id="saveNote">改过的步骤只存在这台设备的这个浏览器里，不会上传。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="oral-sec">
+      <h2>第一步：一段口述 → 一份结构化菜谱</h2>
+      <div class="oral-grid">
+        <div>
+          <h3>口述原话（番茄炒蛋）</h3>
+          <p class="oral" id="oral"></p>
+          <h3>模糊说法换成了什么（要你确认）</h3>
+          <table class="gt"><thead><tr><th>原话</th><th>整理成</th></tr></thead><tbody id="guesses"></tbody></table>
+        </div>
+        <div>
+          <h3>整理出的菜谱（JSON，卡片和买菜清单都读它）</h3>
+          <pre class="json" id="json"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>8 张菜谱卡（3:4，导出 900 × 1200 PNG）</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="bad-sec" id="bad">
+      <h2>反面对照：同一道菜，换两种问法</h2>
+      <div class="bad-grid">
+        <figure><img src="img/bad1.jpg" alt="让出图工具直接画整张菜谱卡：字画清楚了，但内容是它自己编的"><figcaption><b>直接让它画「带字的菜谱卡」</b>字这次画得清楚，可写的是它自己编的菜谱：鸡蛋 3 个、油「适量」、多了生抽，和我家那段口述对不上；想改一个字，只能整张重出。</figcaption></figure>
+        <figure><img src="img/bad2.jpg" alt="只写一盘番茄炒蛋，没有画风锁定句"><figcaption><b>只写「一盘番茄炒蛋」</b>没有画风锁定句，出来是照片风，深色木桌、格子布，和 8 张水彩那套对不上。</figcaption></figure>
+        <figure><img src="img/bad3.jpg" alt="只写一碗红烧肉，没有画风锁定句"><figcaption><b>只写「一碗红烧肉」</b>同样没有锁定句：青花碗、蓝布垫，也是照片风；和上一张放一起都不像一套。</figcaption></figure>
+      </div>
+    </section>
+
+    <p class="foot">插画都是 AI 生成的示范图，菜名和用量是一个虚构的三口之家的写法，按自家口味调。图里没有字、没有包装、没有品牌。不保证照着做就和图上一样好看。</p>
+  </main>
+
+  <div id="printArea" aria-hidden="true"></div>
+
+  <script src="recipes.js"></script>
+  <script src="recipes.img.js"></script>
+  <script src="card.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

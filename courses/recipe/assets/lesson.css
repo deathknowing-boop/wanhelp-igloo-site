@@ -1,0 +1,104 @@
+/* 两节讲义共用的页面元素（从内联样式挪出来） */
+.min-list { display: flex; flex-direction: column; gap: 12px; }
+.min-item { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 15px 18px; }
+.min-item b { display: block; font-size: 17.5px; color: var(--main); margin-bottom: 2px; }
+.min-item span { font-size: 15px; color: var(--ink-muted); line-height: 1.5; }
+.min-item .min-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--main); color: #fff; font-size: 15px; line-height: 1; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+.slot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.slot { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 24px 18px; box-shadow: var(--shadow); border-top: 5px solid var(--main); }
+.slot:nth-child(2n) { border-top-color: var(--accent); }
+.slot.avoid { border-top-color: #9A5A12; background: #FDF4EF; }
+.slot .n { font-size: 13px; font-weight: 900; color: var(--accent-ink); }
+.slot h3 { font-size: 25px; color: var(--main); margin: 4px 0 8px; }
+.slot p { font-size: 15.5px; color: var(--ink-muted); line-height: 1.55; }
+.slot .eg { margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--border); font-size: 15.5px; color: var(--main-mid); font-weight: 700; line-height: 1.5; }
+.test-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.test-ok { background: var(--mint-soft); border-radius: 14px; padding: 11px 15px; font-size: 15px; color: #33441A; line-height: 1.5; }
+.test-ok b { display: block; font-size: 16px; color: #2C3B14; }
+.test-warn { background: var(--accent-soft); border-radius: 14px; padding: 11px 15px; font-size: 15px; color: #7A3F33; line-height: 1.5; }
+.test-warn b { display: block; font-size: 16px; color: #973A28; }
+.pic { display: block; width: 100%; border-radius: 16px; box-shadow: var(--shadow); }
+.orig-row { display: grid; grid-template-columns: 300px 1fr; gap: 30px; align-items: center; }
+.orig-row img { width: 300px; border-radius: 18px; box-shadow: var(--shadow); display: block; }
+.rule-list { display: flex; flex-direction: column; gap: 12px; }
+.rule { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px 24px; box-shadow: var(--shadow); }
+.rule h3 { font-size: 20px; color: var(--main); margin-bottom: 4px; }
+.rule p { font-size: 16px; color: var(--ink-muted); line-height: 1.55; }
+.rule.no h3 { color: #9A5A12; }
+.sw-row { display: flex; gap: 6px; margin-top: 8px; }
+.sw-row i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); display: block; }
+.step-list { display: flex; flex-direction: column; gap: 10px; }
+.step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 15px 18px; }
+.step .n { width: 32px; height: 32px; border-radius: 10px; background: var(--main); color: #fff; font-weight: 900; display: grid; place-items: center; }
+.step b { font-size: 17.5px; color: var(--main); display: block; }
+.step span { font-size: 15px; color: var(--ink-muted); line-height: 1.55; }
+.code-mini { font-family: var(--mono); font-size: 14px; line-height: 1.65; background: #2E2622; color: #FBF6EE; border-radius: 14px; padding: 12px 16px; user-select: text; }
+.code-mini .a { color: #B9D58A; } .code-mini .b { color: #DCEBC4; } .code-mini .c { color: #F2D19A; }
+.role-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
+.role { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 11px 12px; border-top: 4px solid var(--main); }
+.role:nth-child(2n) { border-top-color: var(--accent); }
+.role b { display: block; font-size: 17px; color: var(--main); }
+.role span { font-size: 13.5px; color: var(--ink-muted); line-height: 1.45; display: block; margin-top: 2px; }
+.tbl.shot td, .tbl.shot th { padding: 9px 14px; font-size: 15.5px; }
+.tbl.shot tr.sum td { background: var(--main-soft); color: var(--main); font-weight: 800; }
+.rule-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.rule-chip { background: var(--accent-soft); border-radius: 14px; padding: 11px 16px; font-size: 15px; color: #7A3F33; line-height: 1.5; }
+.rule-chip b { display: block; font-size: 16px; color: #973A28; }
+.step code { font-family: var(--mono); font-size: 13.5px; background: var(--main-soft); color: var(--main); padding: 1px 6px; border-radius: 6px; }
+.bill { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.bill .card { padding: 16px 22px; }
+.bill .card h3 { font-size: 18px; }
+.bill .card p { font-size: 15px; }
+
+/* 本课：绿色勾验用主色浅底，蓝色当辅助 */
+.test-ok { background: var(--main-soft); }
+.grid-pages { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.grid-pages figure { position: relative; }
+.grid-pages img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; display: block; }
+.grid-pages figcaption { font-size: 12px; color: var(--ink-muted); text-align: center; margin-top: 2px; }
+.grid-pages figure.bad img { outline: 3px solid #9A5A12; outline-offset: -3px; }
+.grid-pages figure.bad figcaption { color: #9A5A12; font-weight: 800; }
+.arc { display: grid; grid-template-columns: 3fr 1fr 4fr 2fr 2fr; gap: 8px; }
+.arc div { background: var(--surface); border: 1.5px solid var(--border); border-top: 5px solid var(--main); border-radius: 14px; padding: 12px 14px; }
+.arc div:nth-child(2n) { border-top-color: var(--accent); }
+.arc b { display: block; color: var(--main); font-size: 17px; }
+.arc .pg { font-size: 12.5px; font-weight: 900; color: var(--accent-ink); }
+.arc span { display: block; font-size: 14px; color: var(--ink-muted); line-height: 1.5; margin-top: 2px; }
+.fix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fix-row figure { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 10px; }
+.fix-row img { width: 100%; border-radius: 10px; display: block; }
+.fix-row figcaption { font-size: 14px; color: var(--ink-muted); margin-top: 6px; line-height: 1.5; }
+.fix-row figcaption b { color: var(--main); }
+.fix-row figure.before figcaption b { color: #9A5A12; }
+
+/* 本课（旅行地图）新增 */
+.nine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nine .nc { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 11px 16px; border-left: 6px solid var(--main); }
+.nine .nc.near { border-left-color: var(--accent); }
+.nine .nc.mid { border-left-color: var(--mint); }
+.nine .nc.last { background: var(--main-soft); }
+.nine .t { display: block; font-size: 13.5px; font-weight: 800; color: var(--accent-ink); }
+.nine b { font-size: 19px; color: var(--main); }
+.trip-tbl td, .trip-tbl th { padding: 7px 14px; font-size: 15px; }
+.trip-tbl td.tm { color: #C0432F; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trip-tbl td.nm { color: var(--ink); font-weight: 800; white-space: nowrap; }
+.pic-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pic-pair figure { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 8px; }
+.pic-pair img { width: 100%; display: block; border-radius: 10px; }
+.pic-pair figcaption { font-size: 13.5px; color: var(--ink-muted); margin-top: 5px; line-height: 1.45; }
+.pic-pair figcaption b { color: var(--main); }
+.pic-pair figure.before figcaption b { color: #9A5A12; }
+
+/* 本课（菜谱卡）：「通过」用橄榄绿浅底，「要注意」用芥末黄浅底 */
+.test-ok { background: var(--accent-soft); color: #33441A; }
+.test-ok b { color: #2C3B14; }
+.test-warn { background: var(--mint-soft); color: #6B4513; }
+.test-warn b { color: #8A4F10; }
+.rule-chip { background: var(--mint-soft); color: #6B4513; }
+.rule-chip b { color: #8A4F10; }
+.card-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.card-strip img { width: 100%; border-radius: 10px; box-shadow: var(--shadow); display: block; }
+.json-mini { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; background: #2E2622; color: #FBF6EE; border-radius: 14px; padding: 12px 16px; white-space: pre; overflow: hidden; user-select: text; }
+.json-mini .k { color: #F2D19A; } .json-mini .s { color: #B9D58A; } .json-mini .n { color: #F3A597; }
+.oral { background: var(--surface); border: 1.5px dashed var(--main); border-radius: 16px; padding: 14px 18px; font-size: 15.5px; line-height: 1.7; color: var(--ink); }
+.oral b { color: var(--main); }

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小栗的纸船｜12 页原创绘本</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>小栗的纸船</h1>
+    <div class="bar-actions">
+      <a href="storyboard.html" class="bar-btn">故事板</a>
+      <button type="button" class="bar-btn" id="btnPrint">打印 / 存 PDF</button>
+    </div>
+  </header>
+
+  <main class="reader" id="reader">
+    <button type="button" class="nav prev" id="btnPrev" aria-label="上一页">‹</button>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <button type="button" class="nav next" id="btnNext" aria-label="下一页">›</button>
+  </main>
+
+  <footer class="pager">
+    <div class="dots" id="dots"></div>
+    <span class="count" id="count">1 / 12</span>
+    <button type="button" class="again" id="btnAgain" hidden>再读一遍</button>
+    <p class="tip">← / → 键翻页 · 手机左右滑 · 图为 AI 生成的原创示范<span id="saveNote"></span></p>
+  </footer>
+
+  <div class="print-book" id="printBook" aria-hidden="true"></div>
+  <script src="book.data.js"></script>
+  <script src="book.js"></script>
+</body>
+</html>

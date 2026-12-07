@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>人格测试合集</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 首页：测试合集 -->
+    <section class="view" id="vHome">
+      <div class="hero">
+        <div class="hero-tag">6 个测试 · 30 秒一个 · 测完就想晒</div>
+        <h1>今天你测了吗？<br /><span>人格测试合集</span></h1>
+        <p>恋爱脑、前世、天选工作、发疯人格……总有一个说中你</p>
+      </div>
+      <div class="rank-head"><b>🏆 今日最多人测</b><small>热度为推荐指数 · 每日更新</small></div>
+      <div class="tests" id="tests"></div>
+      <div class="tested" id="tested"></div>
+      <div class="gallery-head" id="galleryHead"></div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- 答题 -->
+    <section class="view" id="vQuiz" hidden>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="pair-hint" id="pairHint" hidden></div>
+      <div class="qhead"><span class="qtitle" id="qTitle"></span><span class="qno" id="qno"></span></div>
+      <h2 class="q" id="qText"></h2>
+      <div class="opts" id="opts"></div>
+      <button class="ghost back" id="btnBack" type="button">← 上一题</button>
+    </section>
+
+    <!-- 结果 -->
+    <section class="view" id="vResult" hidden>
+      <div class="analyzing" id="analyzing">
+        <div class="spinner"></div>
+        <div id="anaText">正在分析…</div>
+      </div>
+      <div class="result" id="result" hidden>
+        <div class="pair-banner" id="pairBanner" hidden></div>
+        <canvas id="card" width="1080" height="1440"></canvas>
+        <div class="tip">截图保存结果卡，晒到评论区看看谁和你一样 👀</div>
+        <div class="row">
+          <button class="ghost" id="btnAgain" type="button">测别的</button>
+          <button class="primary" id="btnFull" type="button">全屏看结果卡</button>
+        </div>
+        <button class="pair-btn" id="btnPair" type="button">💞 换 TA 来测 · 看看你们配不配</button>
+        <div class="more-head">再测一个 👇</div>
+        <div class="tests small" id="moreTests"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="viewer" id="viewer" hidden>
+    <canvas id="viewerCanvas" width="1080" height="1440"></canvas>
+    <div class="viewer-tip">截图就能保存到相册 · 点任意处返回</div>
+  </div>
+
+  <script src="./assets/data.js"></script>
+  <script src="./assets/card.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

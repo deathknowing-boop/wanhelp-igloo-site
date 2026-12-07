@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练打卡清单｜一张图，做出一组宣传镜头和一条 15 秒短片</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #24161A; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="13" height="12" rx="2.5" fill="#FFFFFF"/><path d="m16 10 5-3v10l-5-3z" fill="#C9973B"/></svg></span>
+        <span>一张图，做出一组宣传镜头和一条 15 秒短片</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练打卡清单</h1>
+      <p>每节做完一项就勾一项。第 01、02 节现在就能做；第 03 节起按周上新，上新后这里会补上打卡项。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 选原图、定画风</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样跑一遍示范参考板</b><span>双击打开，切换 3 个方案，勾一个定稿后刷新还在</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-orig"><div><b>选好你自己的原图</b><span>主体清楚、光线干净、没有别人的标志和真人脸</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-board"><div><b>做出你的风格参考板</b><span>3 个方案，5 个要素都写满，「避免」至少 4 项</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-trial"><div><b>每个方案出 1 张试样图</b><span>同一个试样镜头，只换前缀</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-save"><div><b>定稿并另存前缀和锁定句</b><span>存成文字文件，第 02 节要粘贴</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 一张图拆成 6 个镜头</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>原样跑一遍示范分镜板</b><span>改秒数看合计标红，点开一格复制提示词</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-table"><div><b>写好你的 6 镜分镜表</b><span>按交代、特写、细节、使用、原料、收尾排，合计正好 15.0 秒</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-shots"><div><b>出齐 6 张分镜图</b><span>放在一起像一家店，产品长相 6 张一致</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-video"><div><b>拼出 15 秒动态分镜</b><span>运行 make_storyboard.sh，在分镜板上能播放</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-notes"><div><b>看 3 遍，写下想改的镜头</b><span>哪一镜、为什么、怎么改，第 03 节要用</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 让 6 张图动起来</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 剪成 15 秒、加字幕</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 配乐和封面</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 换一个行业再做一条</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一张图，做出一组宣传镜头和一条 15 秒短片</strong> · 跟练打卡清单</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

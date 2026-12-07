@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>角色设定卡｜小栗</title>
+  <link rel="stylesheet" href="card.css">
+</head>
+<body>
+  <header class="top">
+    <span class="tag">第 01 节示范 · 角色设定卡</span>
+    <h1 id="charName">小栗</h1>
+    <p id="charOne" class="one"></p>
+  </header>
+
+  <main>
+    <section class="block">
+      <h2>设定图</h2>
+      <button type="button" class="pic-btn" data-big="sheet"><img id="sheetImg" src="img/sheet.jpg" alt="设定图：正面、侧面、背面"></button>
+      <p class="hint">正面 · 侧面 · 背面，之后每一张都拿它当参考图。点图看大图。</p>
+    </section>
+
+    <section class="block">
+      <div class="row-head"><h2>锁定句</h2><button type="button" class="copy" data-copy="lock">复制英文</button></div>
+      <ul id="lockZh" class="lock-list"></ul>
+      <pre id="lockEn" class="en"></pre>
+    </section>
+
+    <section class="block">
+      <div class="row-head"><h2>画风前缀</h2><button type="button" class="copy" data-copy="style">复制英文</button></div>
+      <ul id="styleZh" class="lock-list"></ul>
+      <pre id="styleEn" class="en"></pre>
+    </section>
+
+    <section class="block">
+      <div class="row-head"><h2>三个表情 · 逐项对照</h2><span id="score" class="score">0 / 0</span></div>
+      <p class="hint">每张图对照设定图勾 5 项，没对上的别勾。勾选只存在这台设备的浏览器里。</p>
+      <div id="faces" class="faces"></div>
+    </section>
+
+    <section class="block">
+      <h2>原创自查</h2>
+      <ul class="lock-list" id="origin"></ul>
+    </section>
+
+    <p class="foot">小栗和这里的所有图都是 AI 生成的原创示范；不使用他人角色、品牌形象和真人照片。<span id="saveNote"></span></p>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <button type="button" class="modal-close" id="modalClose">关闭</button>
+    <img id="modalImg" src="img/sheet.jpg" alt="大图">
+    <p id="modalCap"></p>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script src="card.js"></script>
+</body>
+</html>

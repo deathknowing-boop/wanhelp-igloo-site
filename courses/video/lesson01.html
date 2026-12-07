@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 1 节（免费）｜输入一个主题，11 万星的开源工具直接吐出一条成片</title>
+  <style>
+    :root {
+      --stage-bg: #10261D;
+      --slide-bg: #FDF8F2;
+      --slide-soft: #F6EDE2;
+      --surface: #FFFFFF;
+      --green: #163A2C;
+      --green-mid: #245441;
+      --green-soft: #E6EFE9;
+      --coral: #E85D35;
+      --coral-soft: #FCECE5;
+      --ink: #1B2D25;
+      --ink-muted: #52665D;
+      --ink-light: #7B8E85;
+      --border: rgba(22, 58, 44, 0.11);
+      --shadow: 0 12px 30px rgba(22, 58, 44, 0.08);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      font-family: var(--font);
+      color: var(--ink);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .viewport {
+      width: 100vw;
+      height: calc(100vh - 54px);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-frame {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      transform-origin: center center;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      background: var(--slide-bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 46px 62px 42px;
+      background: var(--slide-bg);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(26px);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.dark {
+      background: radial-gradient(circle at 82% 22%, rgba(232, 93, 53, 0.24), transparent 46%),
+                  radial-gradient(circle at 14% 82%, rgba(140, 196, 168, 0.14), transparent 45%),
+                  #163A2C;
+      color: #FDF8F2;
+    }
+
+    .s-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .s-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .s-tag.green { background: var(--green-soft); color: var(--green); }
+    .slide.dark .s-tag { background: rgba(232, 93, 53, 0.24); color: #FFB299; }
+
+    .s-lesson { font-size: 14px; font-weight: 700; color: var(--ink-light); }
+    .slide.dark .s-lesson { color: rgba(253, 248, 242, 0.62); }
+
+    .s-title {
+      font-size: 37px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-title { color: #FFFFFF; }
+
+    .s-sub {
+      font-size: 18px;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+      flex-shrink: 0;
+      line-height: 1.5;
+    }
+
+    .s-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-light);
+      flex-shrink: 0;
+    }
+
+    .slide.dark .s-foot { color: rgba(253, 248, 242, 0.55); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.green-top { border-top: 5px solid var(--green); }
+    .card.coral-top { border-top: 5px solid var(--coral); }
+
+    .card h3 {
+      font-size: 19.5px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 9px;
+    }
+
+    .card p, .card li {
+      font-size: 15px;
+      line-height: 1.64;
+      color: var(--ink-muted);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .img-card {
+      background: #101714;
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .accent { color: var(--coral); }
+
+    /* VS Cards */
+    .vs-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .vs-card {
+      border-radius: 22px;
+      padding: 26px 28px;
+      border: 1.5px solid var(--border);
+    }
+
+    .vs-card.bad {
+      background: #FBF1EB;
+      border-color: rgba(232, 93, 53, 0.25);
+    }
+
+    .vs-card.good {
+      background: #EDF5F0;
+      border-color: rgba(22, 58, 44, 0.22);
+    }
+
+    .vs-badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .vs-card.bad .vs-badge { background: rgba(232, 93, 53, 0.16); color: #B8401E; }
+    .vs-card.good .vs-badge { background: var(--green); color: #FFFFFF; }
+    .vs-card h3 { font-size: 22px; font-weight: 900; margin-bottom: 14px; color: var(--green); }
+    .vs-card.bad h3 { color: #9E381B; }
+
+    /* Fact & Stat Cards */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--green);
+      margin-bottom: 3px;
+    }
+
+    .stat-box.coral strong { color: var(--coral); }
+    .stat-box span { font-size: 13.5px; color: var(--ink-muted); font-weight: 600; }
+
+    /* Code / Config Box */
+    .prompt-box {
+      background: #143327;
+      color: #F4EFE8;
+      border-radius: 18px;
+      padding: 18px 24px;
+      font-size: 14.5px;
+      line-height: 1.72;
+      box-shadow: var(--shadow);
+      user-select: text;
+    }
+
+    .prompt-label {
+      display: inline-block;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-box .hl { color: #FFB092; font-weight: 700; }
+
+    /* Pitfalls */
+    .pit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pit-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .pit-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .pit-num {
+      padding: 4px 11px;
+      border-radius: 10px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .pit-card h3 { font-size: 17.5px; color: #9E381B; margin: 0; }
+    .pit-card p { font-size: 14.5px; color: var(--ink-muted); line-height: 1.58; }
+
+    .pit-fix {
+      margin-top: 9px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Quote Slide */
+    .quote-center {
+      text-align: center;
+      max-width: 940px;
+      margin: auto;
+    }
+
+    .quote-main {
+      font-size: 58px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 24px;
+      letter-spacing: -0.01em;
+    }
+
+    .quote-main .hl { color: #FF9673; }
+
+    .quote-sub {
+      font-size: 21px;
+      color: rgba(253, 248, 242, 0.84);
+      line-height: 1.65;
+      max-width: 780px;
+      margin: 0 auto 28px;
+    }
+
+    .quote-chip {
+      display: inline-block;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(232, 93, 53, 0.25);
+      border: 1.5px solid rgba(255, 165, 133, 0.45);
+      color: #FFD2C2;
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    /* Homework */
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 14px 0 20px;
+    }
+
+    .check-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .next-banner {
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .next-banner strong { font-size: 19.5px; display: block; margin-bottom: 4px; }
+    .next-banner span { font-size: 14.5px; color: rgba(255, 255, 255, 0.82); }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--coral);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* HUD */
+    .hud {
+      height: 54px;
+      background: #0B1D16;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: rgba(253, 248, 242, 0.85);
+      font-size: 13.5px;
+      gap: 16px;
+    }
+
+    .hud-left, .hud-center, .hud-right { display: flex; align-items: center; gap: 10px; }
+
+    .hud a, .hud button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FDF8F2;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud a:hover, .hud button:hover { background: rgba(232, 93, 53, 0.88); border-color: transparent; }
+
+    .progress-wrap {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill { height: 100%; background: var(--coral); width: 9%; transition: width 0.25s ease; }
+
+    .counter { font-variant-numeric: tabular-nums; font-weight: 800; min-width: 58px; text-align: center; }
+
+    .edge-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 38, 29, 0.65);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .edge-nav:hover { background: var(--coral); }
+    .edge-nav.prev { left: 16px; }
+    .edge-nav.next { right: 16px; }
+    .edge-nav:disabled { opacity: 0.22; cursor: default; pointer-events: none; }
+
+    .overview {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 29, 22, 0.94);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview.open { display: flex; }
+
+    .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; color: #FFFFFF; }
+    .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+    .ov-item {
+      background: #FDF8F2;
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .ov-item:hover, .ov-item.current { border-color: var(--coral); background: #FFF4EE; }
+    .ov-item .ov-n { font-size: 12px; font-weight: 800; color: var(--coral); margin-bottom: 6px; }
+    .ov-item .ov-t { font-size: 15.5px; font-weight: 800; color: var(--green); line-height: 1.4; }
+
+    @media (max-width: 720px) {
+      .progress-wrap, .hud-hint { display: none; }
+      .edge-nav { width: 36px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- SLIDE 01: 开场钩子页 -->
+      <section class="slide active" data-title="开场钩子：为什么「一键成片」能出片，却很难出爆款">
+        <div class="s-top">
+          <span class="s-tag">第 1 节（免费）· 8–12 分钟</span>
+          <span class="s-lesson">一句话，复刻一条爆款视频</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">输入一个主题，<span class="accent">11 万星</span>开源工具直接吐出一条成片</h1>
+        <p class="s-sub">开源世界里早就有一键生成短视频的工具——但今天我们先拿它跑通流程，再亲眼拆穿它为什么「印不出爆款」。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 新手最常见的幻想</span>
+              <h3>以为装上「印钞机」就能自动出爆款</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 16px; color: #753A26;">
+                <li>• 输一个主题、点一下运行，吐出来的视频发出去没人看</li>
+                <li>• 画面是随机拼接的免版权素材，和文案各演各的</li>
+                <li>• 前 3 秒没有钩子，中段没有反转，观众 2 秒就划走</li>
+              </ul>
+            </div>
+
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 这门课的正确打开方式</span>
+              <h3>先用开源工具看透五环节，再用结构造爆款</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 16px; color: var(--green-mid);">
+                <li>• 第 1 节先亲手跑通「脚本 → 素材 → 配音 → 字幕 → 合成」</li>
+                <li>• 看清素材拼接的天花板，搞懂为什么必须把重心放在「结构」上</li>
+                <li>• 第 2–7 节：拆解 → 反推 → 复刻 → 包装 → 创新 → 自动化</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>左边是别人的爆款，右边这条结构相同、画面全新的视频，我只说了一句话</span>
+          <span>01 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: 本节成品页 -->
+      <section class="slide" data-title="本节成品：一条带配音和字幕的竖屏短视频">
+        <div class="s-top">
+          <span class="s-tag green">本节成品 · 第 1 节交付物</span>
+          <span class="s-lesson">工具：MoneyPrinterTurbo（MIT 开源）</span>
+        </div>
+        <h2 class="s-title">学完这 10 分钟，你手里会多出第一条完整竖屏短视频</h2>
+        <p class="s-sub">不用打开剪辑软件，也不用写代码——输入主题，一条带配音、带字幕、9:16 竖屏成片直接导出。</p>
+        <div class="s-body">
+          <div class="grid-2" style="grid-template-columns: 1.15fr 0.85fr; align-items: center;">
+            <div class="img-card" style="height: auto;">
+              <img style="height: auto; object-fit: contain;" src="assets/b1_oneclick.jpg" alt="一键成片流程图：脚本、素材、配音、字幕、成片">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="card green-top" style="padding: 18px 22px;">
+                <h3>成品验收 4 件套</h3>
+                <ul>
+                  <li>• <strong>竖屏比例：</strong>9:16（适配主流短视频平台竖屏流）</li>
+                  <li>• <strong>完整脚本：</strong>围绕你输入的主题自动生成口播文案</li>
+                  <li>• <strong>人声配音 + 字幕：</strong>自动合成配音并对齐时间轴字幕</li>
+                  <li>• <strong>本地 MP4 成片：</strong>直接能双击播放，用来做后续对比基准</li>
+                </ul>
+              </div>
+              <div class="card coral-top" style="padding: 16px 22px; background: var(--coral-soft); border-color: rgba(232,93,53,0.25);">
+                <p style="color: #9E381B; font-weight: 800; font-size: 15px;">
+                  心态先摆正：这条成片是你的「0 号基准线」，用来看清流水线能做到哪、还缺什么。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不要求这条成为爆款，要求你 10 分钟内亲眼看见短视频的完整流水线</span>
+          <span>02 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: 核心讲解 ① 认识 MoneyPrinterTurbo -->
+      <section class="slide" data-title="核心讲解 ①：认识 11 万星开源项目 MoneyPrinterTurbo">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ① · 开源工具拆解</span>
+          <span class="s-lesson">第 1 节 · 认识你的第一条流水线</span>
+        </div>
+        <h2 class="s-title">认识 MoneyPrinterTurbo：它能帮你干什么，不能干什么？</h2>
+        <div class="s-body">
+          <div class="stat-strip">
+            <div class="stat-box coral">
+              <strong>约 11 万星</strong>
+              <span>GitHub 星标（2026 年 11 月数据，以 GitHub 页面为准）</span>
+            </div>
+            <div class="stat-box">
+              <strong>MIT 开源许可</strong>
+              <span>代码公开免费，可本地部署，不需要购买软件授权</span>
+            </div>
+            <div class="stat-box">
+              <strong>5 步全自动</strong>
+              <span>脚本 + 免版权素材 + 配音 + 字幕 + 合成一次串通</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card green-top">
+              <h3>✓ 它最擅长的 3 件事</h3>
+              <ul>
+                <li>• <strong>零剪辑门槛：</strong>自带网页操作界面，填主题、点生成，免去手动剪辑轨道操作。</li>
+                <li>• <strong>自动抓免版权素材：</strong>根据脚本关键词自动去公开免版权素材库检索视频片段并裁成竖屏。</li>
+                <li>• <strong>自动配音与压制字幕：</strong>把写好的文案转成语音、自动生成同步字幕并合成为完整 MP4。</li>
+              </ul>
+            </div>
+
+            <div class="card coral-top">
+              <h3>× 它不是「自动赚钱按钮」</h3>
+              <ul>
+                <li>• <strong>本质是素材拼接：</strong>它只是把公开素材按顺序拼在一起，无法设计原创角色和连贯剧情。</li>
+                <li>• <strong>缺少爆款骨架：</strong>不会替你设计前 3 秒视觉钩子、不会做比例尺反差，也没有节拍反转。</li>
+                <li>• <strong>同质化严重：</strong>同样输入一个泛主题，每个人拼出来的观感都像「配图朗读 PPT」。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>工具很强，但只把「做出来」解决了；「让人看完」靠的是结构，不是按钮</span>
+          <span>03 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: 核心讲解 ② 短视频的五个环节（SVG） -->
+      <section class="slide" data-title="核心讲解 ②：拆穿短视频的五个基础环节">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ② · 底层框架</span>
+          <span class="s-lesson">第 1 节 · 无论什么视频都逃不开这 5 步</span>
+        </div>
+        <h2 class="s-title">所有短视频，拆到最底层都是这 5 个环节</h2>
+        <p class="s-sub">MoneyPrinterTurbo 把 5 个环节串成了流水线；后面 6 节课，我们要逐个把「薄弱环节」升级成爆款级。</p>
+        <div class="s-body">
+          <svg viewBox="0 0 1156 365" width="100%" height="365">
+            <!-- Step 1 -->
+            <rect x="6" y="20" width="206" height="325" rx="20" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="6" y="20" width="206" height="58" rx="20" fill="#163A2C"/>
+            <rect x="6" y="54" width="206" height="24" fill="#163A2C"/>
+            <text x="109" y="57" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="900">01 脚本</text>
+            <text x="24" y="112" fill="#163A2C" font-size="15" font-weight="800">决定讲什么、怎么展开</text>
+            <text x="24" y="142" fill="#52665D" font-size="13.5">• 一键工具：大模型直接</text>
+            <text x="34" y="164" fill="#52665D" font-size="13.5">生成一段平铺直叙文案</text>
+            <line x1="24" y1="194" x2="194" y2="194" stroke="rgba(22,58,44,0.14)" stroke-dasharray="5 5"/>
+            <rect x="20" y="214" width="178" height="110" rx="14" fill="#FCECE5"/>
+            <text x="109" y="242" text-anchor="middle" fill="#B8401E" font-size="13.5" font-weight="800">爆款升级方向</text>
+            <text x="109" y="270" text-anchor="middle" fill="#753A26" font-size="13">第 2 节拆解四段节拍：</text>
+            <text x="109" y="294" text-anchor="middle" fill="#753A26" font-size="13">钩子 / 铺垫 / 反转 / 收尾</text>
+
+            <!-- Arrow 1 -->
+            <path d="M218 182 L236 182" stroke="#E85D35" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="234,174 246,182 234,190" fill="#E85D35"/>
+
+            <!-- Step 2 -->
+            <rect x="246" y="20" width="206" height="325" rx="20" fill="#FFFFFF" stroke="#E85D35" stroke-width="2.2"/>
+            <rect x="246" y="20" width="206" height="58" rx="20" fill="#E85D35"/>
+            <rect x="246" y="54" width="206" height="24" fill="#E85D35"/>
+            <text x="349" y="57" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="900">02 素材</text>
+            <text x="264" y="112" fill="#163A2C" font-size="15" font-weight="800">决定观众眼前看什么</text>
+            <text x="264" y="142" fill="#52665D" font-size="13.5">• 一键工具：按关键词去</text>
+            <text x="274" y="164" fill="#52665D" font-size="13.5">免版权素材库抓现成片段</text>
+            <line x1="264" y1="194" x2="434" y2="194" stroke="rgba(22,58,44,0.14)" stroke-dasharray="5 5"/>
+            <rect x="260" y="214" width="178" height="110" rx="14" fill="#E6EFE9"/>
+            <text x="349" y="242" text-anchor="middle" fill="#163A2C" font-size="13.5" font-weight="800">爆款升级方向</text>
+            <text x="349" y="270" text-anchor="middle" fill="#245441" font-size="13">第 3–4 节反推三句式，</text>
+            <text x="349" y="294" text-anchor="middle" fill="#245441" font-size="13">先定首帧图，再图生视频</text>
+
+            <!-- Arrow 2 -->
+            <path d="M458 182 L476 182" stroke="#E85D35" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="474,174 486,182 474,190" fill="#E85D35"/>
+
+            <!-- Step 3 -->
+            <rect x="486" y="20" width="206" height="325" rx="20" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="486" y="20" width="206" height="58" rx="20" fill="#163A2C"/>
+            <rect x="486" y="54" width="206" height="24" fill="#163A2C"/>
+            <text x="589" y="57" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="900">03 配音</text>
+            <text x="504" y="112" fill="#163A2C" font-size="15" font-weight="800">决定情绪和留存节奏</text>
+            <text x="504" y="142" fill="#52665D" font-size="13.5">• 一键工具：语音合成朗</text>
+            <text x="514" y="164" fill="#52665D" font-size="13.5">读全文 + 垫背景音乐</text>
+            <line x1="504" y1="194" x2="674" y2="194" stroke="rgba(22,58,44,0.14)" stroke-dasharray="5 5"/>
+            <rect x="500" y="214" width="178" height="110" rx="14" fill="#FCECE5"/>
+            <text x="589" y="242" text-anchor="middle" fill="#B8401E" font-size="13.5" font-weight="800">爆款升级方向</text>
+            <text x="589" y="270" text-anchor="middle" fill="#753A26" font-size="13">第 5 节：前 3 秒声音钩</text>
+            <text x="589" y="294" text-anchor="middle" fill="#753A26" font-size="13">子 + 氛围音 + 响度均衡</text>
+
+            <!-- Arrow 3 -->
+            <path d="M698 182 L716 182" stroke="#E85D35" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="714,174 726,182 714,190" fill="#E85D35"/>
+
+            <!-- Step 4 -->
+            <rect x="726" y="20" width="206" height="325" rx="20" fill="#FFFFFF" stroke="#163A2C" stroke-width="2.2"/>
+            <rect x="726" y="20" width="206" height="58" rx="20" fill="#163A2C"/>
+            <rect x="726" y="54" width="206" height="24" fill="#163A2C"/>
+            <text x="829" y="57" text-anchor="middle" fill="#FFFFFF" font-size="19" font-weight="900">04 字幕</text>
+            <text x="744" y="112" fill="#163A2C" font-size="15" font-weight="800">决定静音刷视频能否看懂</text>
+            <text x="744" y="142" fill="#52665D" font-size="13.5">• 一键工具：按音频自动</text>
+            <text x="754" y="164" fill="#52665D" font-size="13.5">切分文本并烧录进画面</text>
+            <line x1="744" y1="194" x2="914" y2="194" stroke="rgba(22,58,44,0.14)" stroke-dasharray="5 5"/>
+            <rect x="740" y="214" width="178" height="110" rx="14" fill="#E6EFE9"/>
+            <text x="829" y="242" text-anchor="middle" fill="#163A2C" font-size="13.5" font-weight="800">爆款升级方向</text>
+            <text x="829" y="270" text-anchor="middle" fill="#245441" font-size="13">第 5 节：控制字幕密度，</text>
+            <text x="829" y="294" text-anchor="middle" fill="#245441" font-size="13">开头一句金句钩子压阵</text>
+
+            <!-- Arrow 4 -->
+            <path d="M938 182 L956 182" stroke="#E85D35" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="954,174 966,182 954,190" fill="#E85D35"/>
+
+            <!-- Step 5 -->
+            <rect x="966" y="20" width="184" height="325" rx="20" fill="#163A2C"/>
+            <text x="1058" y="64" text-anchor="middle" fill="#FFB093" font-size="19" font-weight="900">05 合成</text>
+            <text x="984" y="112" fill="#FFFFFF" font-size="15" font-weight="800">打包输出 9:16 成片</text>
+            <text x="984" y="142" fill="#D4E6DC" font-size="13.5">• 裁切画面、对齐音画</text>
+            <text x="984" y="164" fill="#D4E6DC" font-size="13.5">• 压制字幕导出 MP4</text>
+            <line x1="984" y1="194" x2="1132" y2="194" stroke="rgba(255,255,255,0.18)" stroke-dasharray="5 5"/>
+            <rect x="980" y="214" width="156" height="110" rx="14" fill="rgba(232,93,53,0.24)"/>
+            <text x="1058" y="242" text-anchor="middle" fill="#FFD2C2" font-size="13.5" font-weight="800">底层核心工具</text>
+            <text x="1058" y="270" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700">FFmpeg</text>
+            <text x="1058" y="294" text-anchor="middle" fill="#D4E6DC" font-size="12.5">后续卡点与批量剪辑</text>
+            <text x="1058" y="312" text-anchor="middle" fill="#D4E6DC" font-size="12.5">全靠它自动化</text>
+          </svg>
+        </div>
+        <div class="s-foot">
+          <span>先看清这 5 个齿轮怎么咬合，后面你才知道每一节课到底在优化哪一个齿轮</span>
+          <span>04 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: 核心讲解 ③ 为什么素材拼接出不了爆款 -->
+      <section class="slide" data-title="核心讲解 ③：为什么素材拼接出不了爆款">
+        <div class="s-top">
+          <span class="s-tag">核心讲解 ③ · 找准病根</span>
+          <span class="s-lesson">第 1 节 · 差距不在工具，在结构</span>
+        </div>
+        <h2 class="s-title">同样是 20 秒竖屏片：为什么「素材拼接」留不住人？</h2>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">素材拼接（一键成片默认效果）</span>
+              <h3>看起来「完整」，但观众 2 秒就划走</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15.5px; color: #753A26;">
+                <li>• <strong>没有前 3 秒钩子：</strong>第一镜通常是无关痛痒的风景空镜，观众不知道为什么要停下来。</li>
+                <li>• <strong>镜头之间互不认识：</strong>上一秒办公室、下一秒海边，色调、主角、景别全断层。</li>
+                <li>• <strong>节奏一条直线：</strong>从头到尾匀速念稿，没有铺垫蓄力，也没有视觉高潮和反转。</li>
+                <li>• <strong>没有专属记号：</strong>发十条像十个不同账号，观众记住不了你。</li>
+              </ul>
+            </div>
+
+            <div class="vs-card good">
+              <span class="vs-badge">爆款结构（第 2–6 节四步法）</span>
+              <h3>每一秒都在拉着观众往下看</h3>
+              <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15.5px; color: var(--green-mid);">
+                <li>• <strong>前 3 秒立刻给反差 / 钩子：</strong>比如极巨城墙配米粒小人，或者一句悬念字幕直接定住手指。</li>
+                <li>• <strong>一条清晰视觉主线：</strong>同主角、同色调、景别由远及近或由近拉远，一气呵成。</li>
+                <li>• <strong>四段节拍分明：</strong>钩子 → 铺垫 → 记忆点爆发 → 意犹未尽的收尾。</li>
+                <li>• <strong>可复用的系列记号：</strong>结构借自验证过的爆款，主角、风格和开头句式全是自己的。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>把「素材拼接」换成「结构复刻 + 原创生成」，才是普通人靠 AI 视频起号的真正分水岭</span>
+          <span>05 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: 真实案例先睹为快 -->
+      <section class="slide" data-title="案例先睹为快：我们用四步法跑出的 3 条真实实验">
+        <div class="s-top">
+          <span class="s-tag green">真实案例预览 · 后面 6 节的目标</span>
+          <span class="s-lesson">即梦 Seedance 2.0 mini（首尾帧）+ FFmpeg</span>
+        </div>
+        <h2 class="s-title">有「结构」的视频长什么样？看看本课的 3 条真实实测</h2>
+        <div class="s-body">
+          <div class="img-card" style="height: 215px; margin-bottom: 16px;">
+            <img src="assets/case_tianque_frames.jpg" alt="《天阙 · 一灯》6 镜头首帧图联系表" style="object-fit: cover;">
+          </div>
+          <div class="grid-3">
+            <div class="card coral-top" style="padding: 16px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0; font-size:18px;">《天阙 · 一灯》</h3>
+                <span class="s-tag" style="font-size:11.5px; padding:3px 9px;">复刻 + 创新</span>
+              </div>
+              <p style="font-size:13.5px; font-weight:700; color:var(--green); margin-bottom:5px;">26 秒 · 6 镜 · 180 积分 · 零重试</p>
+              <p style="font-size:13.5px;">保留缓推、冷银蓝+朱红+暖光与米粒比例尺；横改竖，加白衣提灯主线，第 3–4 镜石灯依次亮起。</p>
+            </div>
+
+            <div class="card green-top" style="padding: 16px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0; font-size:18px;">《巨构 · 雪原光门》</h3>
+                <span class="s-tag green" style="font-size:11.5px; padding:3px 9px;">结构复刻</span>
+              </div>
+              <p style="font-size:13.5px; font-weight:700; color:var(--green); margin-bottom:5px;">18 秒 · 4 镜 · 120 积分 · 零重试</p>
+              <p style="font-size:13.5px;">抓住雪原小人/驯鹿比例尺与结尾暖光；也诚实暴露了第 2 镜上摇出画、环境声差 7 dB 的差距。</p>
+            </div>
+
+            <div class="card green-top" style="padding: 16px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0; font-size:18px;">《萌宠 · 今天跳舞》</h3>
+                <span class="s-tag" style="font-size:11.5px; padding:3px 9px; background:#FFF2D6; color:#9E6200;">反面教材</span>
+              </div>
+              <p style="font-size:13.5px; font-weight:700; color:var(--green); margin-bottom:5px;">15 秒 · 1 镜 · 90 积分</p>
+              <p style="font-size:13.5px;">一镜硬塞 15 秒导致 5 秒后不跳、12 秒跳切——帮你在第 2、4 节彻底搞懂为什么必须拆镜。</p>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>首页可直接播放这三条成片｜注：在线平台积分以平台当前规则为准</span>
+          <span>06 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: 操作步骤 ① 准备与启动 -->
+      <section class="slide" data-title="操作步骤 ①：3 步把 MoneyPrinterTurbo 跑起来">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ① · 环境准备</span>
+          <span class="s-lesson">第 1 节 · 开源工具零代码上手</span>
+        </div>
+        <h2 class="s-title">实操前半段：3 步把开源工具装好并打开网页界面</h2>
+        <div class="s-body">
+          <div class="grid-3">
+            <div class="card green-top">
+              <span class="s-tag green" style="margin-bottom: 12px;">STEP 1 · 获取开源项目</span>
+              <h3>从 GitHub 下载项目</h3>
+              <ul>
+                <li>• 在 GitHub 搜索 <strong>MoneyPrinterTurbo</strong>（核对 MIT 开源许可）。</li>
+                <li>• 按项目首页 README 提供的步骤下载代码并安装依赖，或使用官方一键启动包。</li>
+                <li>• 不会敲命令也不用慌：把 README 发给编程 Agent，让它照着帮你配环境。</li>
+              </ul>
+            </div>
+
+            <div class="card coral-top">
+              <span class="s-tag" style="margin-bottom: 12px;">STEP 2 · 填入两把钥匙</span>
+              <h3>配置文本模型与素材库</h3>
+              <ul>
+                <li>• <strong>大模型 API Key：</strong>负责把你输入的一句主题扩写成短视频口播脚本。</li>
+                <li>• <strong>免版权素材库 Key：</strong>常见支持 Pexels / Pixabay，免费注册就能申请，用来自动拉取视频片段。</li>
+                <li>• 填入配置文件后保存，切记不要把 Key 截图发到网上。</li>
+              </ul>
+            </div>
+
+            <div class="card green-top">
+              <span class="s-tag green" style="margin-bottom: 12px;">STEP 3 · 打开 Web 界面</span>
+              <h3>浏览器里点点鼠标</h3>
+              <ul>
+                <li>• 运行启动命令后，浏览器会自动打开本地操作页（WebUI）。</li>
+                <li>• 从这一步开始，你面对的就不再是黑框命令行，而是中文表单界面。</li>
+                <li>• 后面所有参数——主题、比例、配音、字幕——全在网页里勾选择即可。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>安全提醒：API Key 只填在本地配置文件里，切勿上传到公开仓库或发在群聊里</span>
+          <span>07 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: 操作步骤 ② 参数设置与出片 -->
+      <section class="slide" data-title="操作步骤 ②：输入主题，跑出第一条 9:16 竖屏成片">
+        <div class="s-top">
+          <span class="s-tag green">操作步骤 ② · 生成第一条基准片</span>
+          <span class="s-lesson">第 1 节 · 关键参数设置</span>
+        </div>
+        <h2 class="s-title">实操后半段：照这 4 项填参数，跑出你的 0 号基准片</h2>
+        <div class="s-body">
+          <div class="grid-2" style="margin-bottom: 16px;">
+            <div class="card green-top" style="padding: 18px 22px;">
+              <h3>1. 主题与脚本长度</h3>
+              <p>主题尽量具体到一个小场景，不要只写「自律」「美食」两个字。脚本先控制在 <strong>30–45 秒</strong>（约 100–150 字），方便你快速跑完并观察节奏。</p>
+            </div>
+            <div class="card coral-top" style="padding: 18px 22px;">
+              <h3>2. 视频比例与片段时长</h3>
+              <p>画幅选 <strong>竖屏 9:16（1080×1920）</strong>；单个素材片段最长切换时长设在 <strong>3–5 秒</strong>，避免一个无聊空镜死扛 10 秒钟。</p>
+            </div>
+            <div class="card coral-top" style="padding: 18px 22px;">
+              <h3>3. 配音音色与背景音</h3>
+              <p>挑选自然、不发飘的中文人声，语速可略提至 <strong>1.05–1.1 倍</strong>；背景音乐音量调低（如 0.15–0.2），别盖过人声。</p>
+            </div>
+            <div class="card green-top" style="padding: 18px 22px;">
+              <h3>4. 字幕样式与位置</h3>
+              <p>字号适中、加浅描边让文字清晰可读；位置放在画面 <strong>下方偏中区域</strong>，避开短视频平台底部标题栏和右侧点赞按钮。</p>
+            </div>
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">测试主题示范（你可以任选一个直接试跑）</span>
+            <p>
+              示例 A：<span class="hl">「为什么很多独居上班族，晚上回家后最治愈的时刻是煮一碗热汤面」</span>（偏情绪生活）<br>
+              示例 B：<span class="hl">「普通人用手机拍桌面物品，避开这 3 个光线误区质感立刻提升」</span>（偏干货教程）
+            </p>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>生成后立刻从头到尾看一遍——不要只顾着兴奋「出片了」，马上用挑剔观众的眼光审它</span>
+          <span>08 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: 常见坑 -->
+      <section class="slide" data-title="常见坑：新手跑一键成片最容易踩的 4 个雷">
+        <div class="s-top">
+          <span class="s-tag">常见坑 · 避雷清单</span>
+          <span class="s-lesson">第 1 节 · 少走弯路</span>
+        </div>
+        <h2 class="s-title">跑完第一条成片后，千万别踩这 4 个坑</h2>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 1</span>
+                <h3>一口气批量生成 50 条直接发号</h3>
+              </div>
+              <p>免版权素材拼接出来的视频同质化极高、缺钩子，批量硬发不但没流量，还容易把新号标签做乱。</p>
+              <div class="pit-fix">✓ 正确做法：只拿它跑 1–2 条摸清五环节，真正起号靠第 2–6 节的结构复刻与创新。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 2</span>
+                <h3>输入两个字的泛主题，素材乱配</h3>
+              </div>
+              <p>只填「效率」或「旅行」，自动提取的英文检索词极宽泛，经常出现口播讲办公、画面切去滑雪的穿帮。</p>
+              <div class="pit-fix">✓ 正确做法：主题带具体画面词，生成脚本后顺手检查并微调检索关键词再合成。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 3</span>
+                <h3>字幕又密又靠底，被平台按钮遮死</h3>
+              </div>
+              <p>在电脑上看很整齐，传到手机短视频流里，字幕刚好和左下角文案、右下角转盘叠在一起。</p>
+              <div class="pit-fix">✓ 正确做法：每行控制在 10–14 字，字幕位置适当上提，留出底部安全区。</div>
+            </div>
+
+            <div class="pit-card">
+              <div class="pit-top">
+                <span class="pit-num">坑 4</span>
+                <h3>忽视原创边界与平台 AI 标注规范</h3>
+              </div>
+              <p>用别人成片直接剪辑搬运、套用名人声音或已有动漫角色，轻则限流下架，重则涉及侵权风险。</p>
+              <div class="pit-fix">✓ 正确做法：画面与声音全部合规原创生成，发布时按平台要求如实勾选 AI 生成标注。</div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>把这 4 个坑提前记牢，你后面六节课就能省下大量试错时间和积分</span>
+          <span>09 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 金句页 -->
+      <section class="slide dark" data-title="金句页：印钞机印不出爆款，结构可以">
+        <div class="s-top">
+          <span class="s-tag">第 1 节金句</span>
+          <span class="s-lesson">一句话，复刻一条爆款视频</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <p class="quote-main">印钞机印不出爆款，<br><span class="hl">结构可以</span></p>
+            <p class="quote-sub">
+              一键成片工具解决的是「从 0 到 1 拼出一条视频」的手速问题；<br>
+              真正决定观众停不停下来、看不看得完的，是藏在爆款背后的镜头节奏与节拍结构。
+            </p>
+            <span class="quote-chip">五环节打底：脚本 · 素材 · 配音 · 字幕 · 合成 → 下一步：拆解爆款结构</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话，复刻一条爆款视频 · 第 1 节（免费）</span>
+          <span>10 / 11</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 课后作业页 -->
+      <section class="slide" data-title="课后作业：跑出 0 号基准片并做一次结构诊断">
+        <div class="s-top">
+          <span class="s-tag green">课后作业 · 15 分钟动手</span>
+          <span class="s-lesson">第 1 节 → 第 2 节（免费）</span>
+        </div>
+        <h2 class="s-title">关掉视频前，完成你的第 1 节小作业</h2>
+        <p class="s-sub">用 MoneyPrinterTurbo 跑出一条 30–45 秒的 9:16 竖屏测试片，然后对照下面 4 条给自己打分：</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item">
+              <span class="check-box">1</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">跑通五环节：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">成功导出一条包含脚本、画面素材、配音、字幕的本地 9:16 MP4 成片。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">2</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">盯前 3 秒自查：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">把静音关掉和打开各看一遍，诚实问自己：如果刷到它，前 3 秒我会停下来吗？</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">3</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">写下 3 个硬伤：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">记下这条拼接片最明显的 3 个毛病（如画面不连贯、没高潮、声音太干）。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-box">4</span>
+              <div>
+                <strong style="font-size: 16px; color: var(--green);">存好 1 条参考爆款：</strong>
+                <p style="font-size: 14px; color: var(--ink-muted); margin-top: 3px;">收藏 1 条你想学习的公开爆款短视频（15–30 秒最佳），第 2 节马上拿来自动拆解！</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="next-banner">
+            <div>
+              <strong>下一节预告 · 第 2 节（免费）：把百万赞的视频丢进去，自动吐出一张拆解表</strong>
+              <span>用 PySceneDetect + Whisper + 多模态模型，带你拆穿《天阙 · 一灯》与巨构、萌宠案例背后的节拍秘密。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 2 节（免费）→</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>记住：先见识「素材拼接」的上限，你才会真正懂得下一节「自动拆解」的价值</span>
+          <span>11 / 11</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 2 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 11</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint" style="color: rgba(253,248,242,0.5); font-size: 12px;">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2 style="font-size: 22px; font-weight: 800;">第 1 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" style="background: var(--coral); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-weight: 800; cursor: pointer;">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const deck = document.getElementById("deck");
+      const viewport = document.getElementById("viewport");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnPrevEdge = document.getElementById("btnPrevEdge");
+      const btnNextEdge = document.getElementById("btnNextEdge");
+      const overview = document.getElementById("overview");
+      const ovGrid = document.getElementById("ovGrid");
+
+      let current = 0;
+      const total = slides.length;
+
+      function fitDeck() {
+        const vw = viewport.clientWidth - 40;
+        const vh = viewport.clientHeight - 28;
+        const scale = Math.min(vw / 1280, vh / 720, 1.35);
+        deck.style.transform = "scale(" + Math.max(scale, 0.2) + ")";
+      }
+
+      function pad(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderOverview() {
+        ovGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "ov-item" + (i === current ? " current" : "");
+          item.innerHTML = '<div class="ov-n">第 ' + pad(i + 1) + ' 页</div><div class="ov-t">' + (s.dataset.title || "幻灯片 " + (i + 1)) + "</div>";
+          item.addEventListener("click", () => {
+            go(i);
+            toggleOverview(false);
+          });
+          ovGrid.appendChild(item);
+        });
+      }
+
+      function go(idx) {
+        if (idx < 0 || idx >= total) return;
+        slides[current].classList.remove("active");
+        current = idx;
+        slides[current].classList.add("active");
+        counter.textContent = pad(current + 1) + " / " + pad(total);
+        progressFill.style.width = (((current + 1) / total) * 100) + "%";
+        btnPrevEdge.disabled = current === 0;
+        btnNextEdge.disabled = current === total - 1;
+        window.location.hash = "slide-" + (current + 1);
+      }
+
+      function toggleOverview(force) {
+        const willOpen = typeof force === "boolean" ? force : !overview.classList.contains("open");
+        if (willOpen) {
+          renderOverview();
+          overview.classList.add("open");
+          overview.setAttribute("aria-hidden", "false");
+        } else {
+          overview.classList.remove("open");
+          overview.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      }
+
+      btnPrev.addEventListener("click", () => go(current - 1));
+      btnNext.addEventListener("click", () => go(current + 1));
+      btnPrevEdge.addEventListener("click", () => go(current - 1));
+      btnNextEdge.addEventListener("click", () => go(current + 1));
+      document.getElementById("btnOverview").addEventListener("click", () => toggleOverview());
+      document.getElementById("btnCloseOv").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("btnFull").addEventListener("click", toggleFullscreen);
+
+      deck.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, .prompt-box")) return;
+        const rect = deck.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX > 0.35) go(current + 1);
+        else go(current - 1);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overview.classList.contains("open")) {
+          toggleOverview(false);
+          return;
+        }
+        if (overview.classList.contains("open")) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          go(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          go(current - 1);
+        } else if (e.key === "Home") {
+          go(0);
+        } else if (e.key === "End") {
+          go(total - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          toggleOverview();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        }
+      });
+
+      let touchX = 0;
+      viewport.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      viewport.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) go(current + 1);
+          else go(current - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", fitDeck);
+      fitDeck();
+
+      const m = window.location.hash.match(/^#slide-(\d+)$/);
+      if (m) {
+        const n = parseInt(m[1], 10) - 1;
+        if (n >= 0 && n < total) {
+          slides.forEach((s) => { s.style.transition = "none"; });
+          go(n);
+          void deck.offsetWidth;
+          slides.forEach((s) => { s.style.transition = ""; });
+        }
+      } else {
+        go(0);
+      }
+    })();
+  </script>
+</body>
+</html>

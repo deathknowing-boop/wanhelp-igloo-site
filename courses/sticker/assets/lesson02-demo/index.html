@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>芋圆的 4 张小动图｜第 02 节示范</title>
+  <link rel="stylesheet" href="../lesson01-demo/demo.css">
+  <link rel="stylesheet" href="anim.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-in">
+      <a class="back" href="../../index.html">← 课程首页</a>
+      <b>第 02 节示范 · 4 张小动图</b>
+      <a class="back" href="../lesson01-demo/index.html">16 张静态 →</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <span class="tag">不用生成视频</span>
+      <h1>同一只芋圆，动起来的 4 张</h1>
+      <p class="lead">用第 01 节已经有的表情做 2–4 帧：两张靠代码挪一挪（弹跳、抖动），两张多出一张同角色的变体图（抬手、闭眼）。网页逐帧合成，自己编码成 GIF，不用联网。</p>
+      <div class="how">
+        <div><b>帧从哪来</b>已有表情 → 代码位移、缩放、抖动；或者带着原图出一张「只改一处」的变体</div>
+        <div><b>字</b>还是网页叠的，改字不重出图，导出时每帧都带上</div>
+        <div><b>体积</b>240 × 240、2–4 帧，每张都在我们定的 500 KB 内；具体规格以平台官方页为准</div>
+      </div>
+    </section>
+
+    <section class="tools">
+      <div class="btns">
+        <button type="button" id="btnAll" class="primary">打包导出 4 张 GIF</button>
+      </div>
+      <fieldset class="bgs">
+        <legend>导出底色</legend>
+        <label><input type="radio" name="bg" value="clear" checked> 透明底</label>
+        <label><input type="radio" name="bg" value="white"> 白底</label>
+      </fieldset>
+      <p class="status" id="status" role="status">正在加载……</p>
+      <p class="save" id="saveNote">改字直接在每张下面的框里改，导出时生效。</p>
+    </section>
+
+    <section class="grid anim" id="list" data-bg="check" aria-label="4 张小动图"></section>
+
+    <p class="foot">芋圆是本课原创的虚构角色，图都是 AI 生成的示范图，字由网页叠加，GIF 由本页脚本在你的浏览器里编码，不上传。改的字只存在这台设备的浏览器里。</p>
+  </main>
+
+  <script src="anim.img.js"></script>
+  <script src="../lesson01-demo/stickers.js"></script>
+  <script src="../lesson01-demo/zip.js"></script>
+  <script src="gifenc.js"></script>
+  <script src="anim.js"></script>
+</body>
+</html>

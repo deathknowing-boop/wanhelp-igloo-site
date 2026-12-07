@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>芋圆的 16 张表情｜第 01 节示范</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-in">
+      <a class="back" href="../../index.html">← 课程首页</a>
+      <b>第 01 节示范 · 一套 16 张表情</b>
+      <a class="back" href="compare.html">看反面对照 →</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card-set">
+      <div class="set-pic"><img src="img/sheet.png" alt="芋圆设定图：正面、侧面、背面"></div>
+      <div class="set-text">
+        <span class="tag">角色设定卡</span>
+        <h1>芋圆</h1>
+        <p class="lead">一只圆滚滚的小刺猬，原创虚构角色。16 张表情出图时，每一次都带上这张设定图，再加同一句锁定句。</p>
+        <ul class="facts">
+          <li><b>身形</b>头和身子连成一个圆团子，手脚短短的</li>
+          <li><b>颜色</b>浅芋紫色的刺，只长在头顶和背上，边缘是圆波浪，不尖</li>
+          <li><b>脸</b>奶油色脸和肚子，两颗小黑眼睛各一个白高光，粉色小鼻子和腮红</li>
+          <li><b>记号</b>脖子前打结的薄荷绿小方巾，每张都要有</li>
+        </ul>
+        <details class="lock">
+          <summary>锁定句（英文，16 次一字不改）</summary>
+          <p>Main character, keep exactly the same in every image: Yuyuan, an original tiny chubby baby hedgehog; head and body form one round dumpling shape; soft lilac-purple spines only on the top of the head and the back, drawn as a smooth rounded scalloped edge, never sharp; cream-colored face, belly, short stubby arms and feet; two small round black eyes with one white highlight each; tiny pink oval nose; small round pink cheeks; two small rounded ears; wears only a mint-green bandana knotted at the front of the neck. Same proportions, same colors, same bandana in every image.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="tools">
+      <div class="btns">
+        <button type="button" id="btnZip" class="primary">打包下载 16 张 PNG</button>
+        <button type="button" id="btnSheet">导出 4×4 预览图</button>
+        <button type="button" id="btnReset" class="ghost">恢复默认字</button>
+      </div>
+      <fieldset class="bgs">
+        <legend>预览底色</legend>
+        <label><input type="radio" name="bg" value="check" checked> 棋盘格</label>
+        <label><input type="radio" name="bg" value="white"> 白</label>
+        <label><input type="radio" name="bg" value="dark"> 深色（查白边）</label>
+      </fieldset>
+      <p class="status" id="status" role="status">正在加载 16 张图……</p>
+      <p class="save" id="saveNote">改字直接在每张下面的框里改，图不会重新生成。</p>
+    </section>
+
+    <section class="grid" id="grid" data-bg="check" aria-label="16 张表情"></section>
+
+    <p class="foot">芋圆是本课原创的虚构角色，图都是 AI 生成的示范图，字由网页叠加。每张导出 240 × 240 透明 PNG；各平台的表情规格不一样，具体以平台官方页为准。改的字只存在这台设备的浏览器里，不会上传。</p>
+  </main>
+
+  <script src="stickers.img.js"></script>
+  <script src="stickers.js"></script>
+  <script src="zip.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

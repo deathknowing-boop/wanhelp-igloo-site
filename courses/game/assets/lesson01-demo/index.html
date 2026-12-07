@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>接星星</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #171a3f; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #wrap { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+  canvas { display: block; background: linear-gradient(#1f2460, #3a2f78 70%, #5b3f86); border-radius: 0; }
+  .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; text-align: center; background: rgba(15, 17, 45, 0.72); padding: 24px; }
+  .panel[hidden] { display: none; }
+  .panel h1 { font-size: 40px; letter-spacing: 2px; }
+  .panel p { font-size: 16px; color: #d9dbff; line-height: 1.6; }
+  .panel .big { font-size: 56px; font-weight: 900; color: #ffd45c; }
+  .panel button { margin-top: 8px; font: inherit; font-size: 20px; font-weight: 800; color: #24215a; background: #ffd45c; border: none; border-radius: 999px; padding: 14px 40px; cursor: pointer; box-shadow: 0 6px 0 #c99a1e; }
+  .panel button:active { transform: translateY(3px); box-shadow: 0 3px 0 #c99a1e; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div class="panel" id="startPanel">
+    <h1>接星星</h1>
+    <p>左右拖动（或按 ← →）移动小篮子<br>接住星星 +1 分，漏掉 3 颗就结束</p>
+    <button id="startBtn" type="button">开始</button>
+  </div>
+  <div class="panel" id="overPanel" hidden>
+    <p>本局得分</p>
+    <div class="big" id="finalScore">0</div>
+    <p id="bestText">最高分 0</p>
+    <button id="againBtn" type="button">再来一局</button>
+  </div>
+</div>
+<script>
+  // 画布：固定逻辑尺寸 360×640，按屏幕等比缩放
+  const W = 360, H = 640;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  function fit() {
+    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const dpr = window.devicePixelRatio || 1;
+    cv.style.width = W * s + 'px';
+    cv.style.height = H * s + 'px';
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  // 最高分：本地保存，存不了也不影响玩
+  function loadBest() { try { return parseInt(localStorage.getItem('catch-stars-best') || '0', 10) || 0; } catch (e) { return 0; } }
+  function saveBest(v) { try { localStorage.setItem('catch-stars-best', String(v)); } catch (e) {} }
+
+  let state = 'start';          // start → playing → over
+  let score = 0, lives = 3, best = loadBest();
+  let stars = [], spawnTimer = 0, elapsed = 0;
+  const basket = { x: W / 2, y: H - 70, w: 84, h: 22 };
+  const keys = { left: false, right: false };
+
+  function reset() {
+    score = 0; lives = 3; stars = []; spawnTimer = 0; elapsed = 0;
+    basket.x = W / 2;
+  }
+  function startGame() {
+    reset();
+    state = 'playing';
+    document.getElementById('startPanel').hidden = true;
+    document.getElementById('overPanel').hidden = true;
+  }
+  function endGame() {
+    state = 'over';
+    if (score > best) { best = score; saveBest(best); }
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('bestText').textContent = '最高分 ' + best;
+    document.getElementById('overPanel').hidden = false;
+  }
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+
+  // 输入：拖动 / 鼠标 / 键盘
+  function toWorldX(clientX) {
+    const r = cv.getBoundingClientRect();
+    return (clientX - r.left) / r.width * W;
+  }
+  cv.addEventListener('pointerdown', e => { basket.x = toWorldX(e.clientX); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'mouse') basket.x = toWorldX(e.clientX); });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') keys.left = true;
+    if (e.key === 'ArrowRight') keys.right = true;
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft') keys.left = false;
+    if (e.key === 'ArrowRight') keys.right = false;
+  });
+
+  // 更新：每帧调用一次
+  function update(dt) {
+    if (state !== 'playing') return;
+    elapsed += dt;
+    if (keys.left) basket.x -= 360 * dt;
+    if (keys.right) basket.x += 360 * dt;
+    basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, basket.x));
+
+    // 越玩越快：下落速度和出星间隔随时间变化
+    const speed = 150 + elapsed * 6;
+    const gap = Math.max(0.45, 1.1 - elapsed * 0.012);
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      stars.push({ x: 24 + Math.random() * (W - 48), y: -20, r: 13 });
+      spawnTimer = gap;
+    }
+    for (const s of stars) s.y += speed * dt;
+
+    for (const s of stars) {
+      const hitY = s.y + s.r >= basket.y && s.y - s.r <= basket.y + basket.h;
+      const hitX = Math.abs(s.x - basket.x) <= basket.w / 2 + s.r * 0.4;
+      if (!s.done && hitY && hitX) { s.done = true; score += 1; }
+      else if (!s.done && s.y - s.r > H) { s.done = true; lives -= 1; }
+    }
+    stars = stars.filter(s => !s.done);
+    if (lives <= 0) endGame();
+  }
+
+  // 绘制
+  function drawStar(x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? r : r * 0.45;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#ffd45c';
+    ctx.fill();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // 背景小点
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 30; i++) ctx.fillRect((i * 97) % W, (i * 53) % (H - 120), 2, 2);
+    // 地面
+    ctx.fillStyle = '#2b2160';
+    ctx.fillRect(0, H - 40, W, 40);
+    // 星星
+    for (const s of stars) drawStar(s.x, s.y, s.r);
+    // 篮子
+    ctx.fillStyle = '#ff8a3d';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(basket.x - basket.w / 2, basket.y, basket.w, basket.h, 8) : ctx.rect(basket.x - basket.w / 2, basket.y, basket.w, basket.h);
+    ctx.fill();
+    // 分数和剩余机会
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('分数 ' + score, 16, 34);
+    ctx.textAlign = 'right';
+    ctx.fillText('机会 ' + '●'.repeat(Math.max(0, lives)) + '○'.repeat(3 - Math.max(0, lives)), W - 16, 34);
+  }
+
+  // 主循环：读输入 → 更新 → 画出来，浏览器每秒大约调用 60 次
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

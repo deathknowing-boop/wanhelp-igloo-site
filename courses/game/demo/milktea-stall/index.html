@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>奶茶摆摊模拟器</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部夜市灯串氛围 -->
+    <header class="stall-awning" aria-hidden="true">
+      <div id="lantern-strip" class="lantern-strip"></div>
+      <div class="awning-stripes"></div>
+    </header>
+
+    <!-- 页面 1：开始页 -->
+    <section id="screen-start" class="screen screen-start is-active" aria-label="开始页">
+      <div class="start-top-bar">
+        <span class="pill-badge">夜市限定 · 60秒解压</span>
+        <div class="top-actions">
+          <button type="button" id="btn-start-badges" class="icon-pill-btn" aria-label="徽章图鉴">
+            <span class="btn-dot"></span>图鉴 <span id="start-badge-count">0/6</span>
+          </button>
+          <button type="button" id="btn-sound-start" class="icon-circle-btn" aria-label="音效开关" title="音效开关">
+            <span class="sound-icon"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-tag">原创离线小工具</div>
+        <h1 class="hero-title">奶茶摆摊模拟器</h1>
+        <p class="hero-subtitle">选茶底 · 加小料 · 控冰量 · 60秒冲刺夜市销冠</p>
+
+        <div id="hero-illustration" class="hero-illustration"></div>
+
+        <div class="hero-stats-row">
+          <div class="mini-stat">
+            <span class="mini-stat-label">最高出杯</span>
+            <strong id="best-cups" class="mini-stat-val">0 杯</strong>
+          </div>
+          <div class="mini-stat-divider"></div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">最高营收</span>
+            <strong id="best-income" class="mini-stat-val">¥0</strong>
+          </div>
+          <div class="mini-stat-divider"></div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">已解锁徽章</span>
+            <strong id="best-badges" class="mini-stat-val">0/6</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-cta-area">
+        <button type="button" id="btn-start-game" class="primary-btn pulse-btn">
+          <span class="primary-btn-main">支起小摊 · 开始营业</span>
+          <span class="primary-btn-sub">单手点一点 · 还有 5% 概率掉隐藏款徽章</span>
+        </button>
+        <p class="start-tip">纯本地运行 · 自动保存徽章图鉴 · 随时再来一局</p>
+      </div>
+    </section>
+
+    <!-- 页面 2：游戏主界面 -->
+    <section id="screen-game" class="screen screen-game" aria-label="摆摊中">
+      <!-- 顶部 HUD -->
+      <div class="game-hud">
+        <div class="hud-item hud-timer">
+          <span class="hud-label">剩余时间</span>
+          <strong id="hud-time" class="hud-value">60s</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">出杯</span>
+          <strong id="hud-cups" class="hud-value">0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">营收</span>
+          <strong id="hud-income" class="hud-value">¥0</strong>
+        </div>
+        <div class="hud-item hud-rating">
+          <span class="hud-label">好评</span>
+          <strong id="hud-rating" class="hud-value">100%</strong>
+        </div>
+        <button type="button" id="btn-sound-game" class="icon-circle-btn hud-sound-btn" aria-label="音效开关" title="音效开关">
+          <span class="sound-icon"></span>
+        </button>
+      </div>
+
+      <!-- 连击与状态横幅 -->
+      <div class="status-ribbon">
+        <div id="combo-badge" class="combo-badge">连击 x0</div>
+        <div id="rush-badge" class="rush-badge">夜市暖场中</div>
+      </div>
+
+      <!-- 摊位舞台区：客人 + 订单气泡 + 耐心条 -->
+      <div id="stall-stage" class="stall-stage">
+        <div id="float-layer" class="float-layer" aria-hidden="true"></div>
+
+        <!-- 订单气泡 -->
+        <div id="order-bubble" class="order-bubble">
+          <div class="order-bubble-head">
+            <span id="customer-name" class="customer-name">橘猫同学</span>
+            <span id="order-price" class="order-price">¥16</span>
+          </div>
+          <div id="order-text" class="order-text">四季春 · 少冰 · 芋泥 + 波波</div>
+          <div id="order-chips" class="order-chips"></div>
+          <div class="patience-wrap" aria-label="客人耐心">
+            <div id="patience-bar" class="patience-bar"></div>
+          </div>
+        </div>
+
+        <!-- 客人形象 + 实时制作杯子 -->
+        <div class="stage-actors">
+          <div id="customer-slot" class="customer-slot"></div>
+          <div class="counter-cup-zone">
+            <div id="cup-preview" class="cup-preview"></div>
+            <div id="cup-summary" class="cup-summary">请选茶底</div>
+          </div>
+        </div>
+
+        <!-- 柜台木板 -->
+        <div class="stall-counter-bar">
+          <span class="counter-sign">手摇夜市茶摊</span>
+          <span id="queue-hint" class="queue-hint">排队中 · 2位</span>
+        </div>
+      </div>
+
+      <!-- 底部制作操作区 -->
+      <div class="controls-panel">
+        <div class="control-group">
+          <div class="control-head">
+            <span class="step-num">1</span>
+            <span class="step-title">茶底</span>
+            <span class="step-hint">必选 1 种</span>
+          </div>
+          <div id="tea-options" class="option-grid grid-4"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <span class="step-num">2</span>
+            <span class="step-title">小料</span>
+            <span class="step-hint">按单选 1-2 种</span>
+          </div>
+          <div id="topping-options" class="option-grid grid-5"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <span class="step-num">3</span>
+            <span class="step-title">冰量</span>
+            <span class="step-hint">必选 1 种</span>
+          </div>
+          <div id="ice-options" class="option-grid grid-3"></div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="btn-reset-cup" class="secondary-btn">重做</button>
+          <button type="button" id="btn-serve" class="primary-btn serve-btn">出杯递给客人</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 稀有掉落闪光弹条 -->
+    <div id="drop-toast" class="drop-toast" role="status" aria-live="polite">
+      <div class="drop-sparkle"></div>
+      <div id="drop-toast-icon" class="drop-toast-icon"></div>
+      <div class="drop-toast-body">
+        <div class="drop-toast-tag">稀有掉落 · SSR</div>
+        <div id="drop-toast-title" class="drop-toast-title">隐藏款夜市限定杯</div>
+        <div id="drop-toast-desc" class="drop-toast-desc">已收入本地徽章图鉴！</div>
+      </div>
+    </div>
+
+    <!-- 新手引导弹层 -->
+    <div id="modal-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="modal-card guide-card">
+        <div class="modal-tag">新手出摊 3 秒看懂</div>
+        <h2 id="guide-title" class="modal-title">怎么成为夜市奶茶销冠？</h2>
+        <ol class="guide-steps">
+          <li>
+            <span class="guide-badge">1</span>
+            <div><strong>看头顶气泡</strong>：客人会点「茶底 + 冰量 + 1-2种小料」</div>
+          </li>
+          <li>
+            <span class="guide-badge">2</span>
+            <div><strong>点下方配料并出杯</strong>：杯子会实时变化，配齐即点「出杯」</div>
+          </li>
+          <li>
+            <span class="guide-badge">3</span>
+            <div><strong>连击爆单 + 掉隐藏款</strong>：连对赚更多小费，还有 5% 概率掉稀有徽章</div>
+          </li>
+        </ol>
+        <button type="button" id="btn-guide-go" class="primary-btn">明白了，立刻开摇！</button>
+      </div>
+    </div>
+
+    <!-- 结算战绩卡弹层 -->
+    <div id="modal-result" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card result-card">
+        <div class="result-header">
+          <span class="result-kicker">今日夜市收摊结算</span>
+          <h2 id="result-title" class="result-title">夜市传说明星摊主</h2>
+          <p id="result-quote" class="result-quote">手速快到残影，整条街的晚风都是你的茶香</p>
+        </div>
+
+        <div class="result-visual-row">
+          <div id="result-stamp" class="result-stamp">销冠</div>
+          <div id="result-cup-art" class="result-cup-art"></div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-metric">
+            <span class="metric-label">本局出杯</span>
+            <strong id="res-cups" class="metric-val">0 杯</strong>
+          </div>
+          <div class="result-metric">
+            <span class="metric-label">顾客好评率</span>
+            <strong id="res-rating" class="metric-val">100%</strong>
+          </div>
+          <div class="result-metric">
+            <span class="metric-label">最高连击</span>
+            <strong id="res-combo" class="metric-val">x0</strong>
+          </div>
+          <div class="result-metric highlight">
+            <span class="metric-label">今日营收</span>
+            <strong id="res-income" class="metric-val">¥0</strong>
+          </div>
+        </div>
+
+        <div class="result-drops-box">
+          <div class="result-drops-head">
+            <span>本局徽章掉落</span>
+            <button type="button" id="btn-result-badges" class="text-link-btn">查看全部图鉴 &gt;</button>
+          </div>
+          <div id="result-drops-list" class="result-drops-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-save-poster" class="primary-btn">保存战绩图片</button>
+          <button type="button" id="btn-play-again" class="secondary-btn">再来一局</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 高清战绩图预览弹窗（合规保存图片方案） -->
+    <div id="modal-poster" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="poster-title">
+      <div class="modal-card poster-card">
+        <div class="modal-head-row">
+          <h3 id="poster-title" class="modal-subtitle">高清战绩卡已生成</h3>
+          <button type="button" id="btn-close-poster" class="close-x-btn" aria-label="关闭">×</button>
+        </div>
+        <div class="poster-img-wrap">
+          <img id="poster-img" class="poster-img" alt="今日摆摊战绩卡" />
+        </div>
+        <p class="poster-hint">长按图片 / 右键另存为 / 直接截图，即可发到小红书评论区晒战绩</p>
+        <button type="button" id="btn-poster-done" class="primary-btn">返回战绩卡</button>
+      </div>
+    </div>
+
+    <!-- 徽章图鉴弹窗 -->
+    <div id="modal-badges" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="badges-title">
+      <div class="modal-card badges-card">
+        <div class="modal-head-row">
+          <div>
+            <h3 id="badges-title" class="modal-subtitle">夜市徽章图鉴</h3>
+            <p id="badges-progress-text" class="modal-subdesc">已收集 0 / 6 枚 · 本地自动保存</p>
+          </div>
+          <button type="button" id="btn-close-badges" class="close-x-btn" aria-label="关闭">×</button>
+        </div>
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/art.js"></script>
+  <script src="./assets/audio.js"></script>
+  <script src="./assets/poster.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

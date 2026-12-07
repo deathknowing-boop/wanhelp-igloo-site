@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练打卡清单｜一句话做一本给孩子的原创绘本</title>
+  <link rel="stylesheet" href="assets/index.css">
+  <style>
+    .rm-head { padding-top: 40px; padding-bottom: 8px; }
+    .rm-head h1 { font-size: 36px; color: var(--main); line-height: 1.3; }
+    .rm-head p { color: var(--ink-muted); margin-top: 6px; }
+    .rm-progress { position: sticky; top: 64px; z-index: 10; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .rm-bar-row { display: flex; align-items: center; gap: 14px; }
+    .rm-bar { flex: 1; height: 12px; background: var(--main-soft); border-radius: 999px; overflow: hidden; }
+    .rm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+    .rm-count { font-weight: 900; color: var(--main); white-space: nowrap; font-size: 15px; }
+    .rm-reset { background: none; border: 1.5px solid var(--border); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .rm-save { font-size: 12.5px; color: var(--ink-light); margin-top: 6px; }
+    .rm-list { display: flex; flex-direction: column; gap: 18px; padding-top: 26px; padding-bottom: 50px; }
+    .rm-lesson { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px 22px; }
+    .rm-lesson.done { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+    .rm-lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rm-lhead h2 { font-size: 19px; color: var(--main); }
+    .rm-lhead .rm-tag { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--main-soft); color: var(--main); }
+    .rm-lhead a.rm-tag { background: var(--accent); color: #1F2A22; }
+    .rm-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 4px; border-top: 1px dashed var(--border); cursor: pointer; }
+    .rm-item:first-of-type { border-top: none; }
+    .rm-item input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--mint); flex-shrink: 0; cursor: pointer; }
+    .rm-item b { display: block; color: var(--ink); font-size: 15.5px; }
+    .rm-item span { font-size: 14px; color: var(--ink-muted); }
+    .rm-item.checked b { color: var(--ink-light); text-decoration: line-through; }
+    @media (max-width: 560px) { .rm-head h1 { font-size: 27px; } .rm-progress { top: 56px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 6c-2-1.6-5-2-8-1.5V19c3-.5 6-.1 8 1.5V6Z" fill="#FFFFFF"/><path d="M12 6c2-1.6 5-2 8-1.5V19c-3-.5-6-.1-8 1.5V6Z" fill="#E8823A"/></svg></span>
+        <span>一句话做一本给孩子的原创绘本</span>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← 课程首页</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container rm-head">
+      <h1>跟练打卡清单</h1>
+      <p>每节做完一项就勾一项。第 01、02 节现在就能做；第 03 节起按周上新，上新后这里会补上打卡项。</p>
+    </div>
+    <div class="rm-progress">
+      <div class="container">
+        <div class="rm-bar-row">
+          <div class="rm-bar"><div class="rm-fill" id="rmFill"></div></div>
+          <span class="rm-count" id="rmCount">0 / 0</span>
+          <button type="button" class="rm-reset" id="rmReset">清空重来</button>
+        </div>
+        <p class="rm-save" id="rmSave">勾选会保存在这台设备的这个浏览器里。</p>
+      </div>
+    </div>
+
+    <div class="container rm-list" id="rmList">
+      <section class="rm-lesson" data-lesson="1">
+        <div class="rm-lhead"><h2>第 01 节 · 角色设定卡</h2><a class="rm-tag" href="lesson01.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l1-run"><div><b>原样打开一遍示范设定卡</b><span>看锁定句、复制英文、在表情下面勾几项后刷新还在</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-idea"><div><b>想好你的角色</b><span>一句话＋一个一眼认得出的配饰或花纹；原创，不像任何现有角色</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-lock"><div><b>写好锁定句和画风前缀</b><span>锁定句至少 5 句，每句只写一样</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-sheet"><div><b>出设定图和 3 个表情</b><span>表情都上传设定图当参考图</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l1-check"><div><b>逐项对照，补锁定句</b><span>没对上的项写进锁定句，重出那一张</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="2">
+        <div class="rm-lhead"><h2>第 02 节 · 12 页故事板到翻页书</h2><a class="rm-tag" href="lesson02.html">看讲义</a></div>
+        <label class="rm-item"><input type="checkbox" data-id="l2-run"><div><b>原样翻一遍示范绘本</b><span>按钮、键盘、手机滑都试一下，再看一次打印预览</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-board"><div><b>写好 12 页故事板</b><span>每页一句 20 字以内，第 5–8 页有个小麻烦</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-pics"><div><b>出齐 12 张图</b><span>每张都带设定图当参考，一次一张</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-fix"><div><b>记下走样页并重出</b><span>哪一页、哪一项、怎么改、重出几次</span></div></label>
+        <label class="rm-item"><input type="checkbox" data-id="l2-book"><div><b>做出翻页书，打印预览正好 12 页</b><span>A4 横版，一页一图一句</span></div></label>
+      </section>
+
+      <section class="rm-lesson" data-lesson="3">
+        <div class="rm-lhead"><h2>第 03 节 · 逐页对照，修好走样页</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="4">
+        <div class="rm-lhead"><h2>第 04 节 · 文字、封面和封底</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="5">
+        <div class="rm-lhead"><h2>第 05 节 · 换成你家孩子的故事</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="6">
+        <div class="rm-lhead"><h2>第 06 节 · 打印装订</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="7">
+        <div class="rm-lhead"><h2>第 07 节 · 做一条翻页短视频</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+
+      <section class="rm-lesson" data-lesson="8">
+        <div class="rm-lhead"><h2>第 08 节 · 复盘</h2><span class="rm-tag">按周上新</span></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container"><p><strong>一句话做一本给孩子的原创绘本</strong> · 跟练打卡清单</p></div>
+  </footer>
+
+  <script src="assets/roadmap.js"></script>
+</body>
+</html>

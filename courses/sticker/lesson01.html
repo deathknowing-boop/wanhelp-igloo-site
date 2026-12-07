@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 01 节｜设定卡 + 16 张表情，改字不重出图</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：不写设定卡，4 张像 4 只">
+        <div class="s-top">
+          <span class="s-tag">第 01 节 · 免费 · 约 11 分钟</span>
+          <span class="s-lesson">一句话做一套原创表情包</span>
+        </div>
+        <h1 class="s-title" style="font-size: 40px;">一句「紫色小刺猬表情包」出 4 张<br>拼在一起，<span class="accent">像 4 只不同的刺猬</span></h1>
+        <p class="s-sub">提示词里只换了「开心、哭、生气、挥手」。刺的形状、身子的颜色、脸的比例每张都不一样，还自己加了生气符号和动作线。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <img class="pic" style="width: auto; height: 370px;" src="assets/l1_nocard.jpg" alt="不写设定卡出的 4 张紫色刺猬，各不相同">
+            <div class="vs-box" style="grid-template-columns: 1fr;">
+              <div class="vs-card bad" style="padding: 18px 24px;">
+                <span class="vs-badge">× 每张临时描述一遍</span>
+                <ul>
+                  <li>• 颜色、刺、比例每张重新猜一次</li>
+                  <li>• 字、符号、阴影会自己冒出来</li>
+                  <li>• 白底和角色连在一起，不好抠</li>
+                </ul>
+              </div>
+              <div class="vs-card good" style="padding: 18px 24px;">
+                <span class="vs-badge">✓ 这节的做法</span>
+                <ul>
+                  <li>• 先写设定卡，长相写死成一句锁定句</li>
+                  <li>• 每张都带设定图，纯白底、不画字</li>
+                  <li>• 抠图和口头禅交给代码，改字不重出图</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节的唯一目标：一套 16 张同一角色的透明底表情。不保证每张都像同一个角色，走样的要重出</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 成品 -->
+      <section class="slide" data-title="本节成品：16 张表情页 + 240×240 透明 PNG">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上有一套 16 张同一角色的表情</h2>
+        <p class="s-sub">一个双击就开的网页：上面是设定卡，下面 16 张，每张下面一个框改字；一键打包 16 张 240 × 240 透明 PNG，再导出一张 4×4 预览图。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 0.62fr 0.9fr 1.1fr; gap: 26px; align-items: center;">
+            <div class="phone" style="justify-self: center;"><img src="assets/l1_page.jpg" alt="手机上打开 16 张表情页" style="height: 420px;"></div>
+            <img class="pic" src="assets/l1_sheet4.jpg" alt="导出的 4×4 预览图" style="max-height: 440px; width: auto; max-width: 100%; justify-self: center;">
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>一张角色设定卡</b><span>名字、4 条长相、一句锁定句、一张三视图</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>16 张透明底表情</b><span>同一只芋圆，16 种表情动作；图里没有字</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>口头禅网页叠</b><span>每张一个输入框，改字马上变，不用重出图</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>240 × 240 PNG</b><span>逐张下载或打包 16 张，外加一张 4×4 预览</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范角色「芋圆」是本课原创的虚构小刺猬，图都是 AI 生成的示范图；你换成自己的角色</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 设定卡 -->
+      <section class="slide" data-title="核心原理 ①：设定卡锁角色">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">先写一张设定卡：长相写死，16 次一字不改</h2>
+        <p class="s-sub">设定卡有两样：一句英文锁定句（每条提示词都原样带上），一张三视图（每次出图都当参考图上传）。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; align-items: center;">
+            <div>
+              <img class="pic" src="assets/lesson01-demo/img/sheet.png" alt="芋圆三视图设定图" style="background: #fff; padding: 10px;">
+              <div class="code-mini" style="margin-top: 12px; font-size: 12.5px; line-height: 1.55;"><span class="c">Main character, keep exactly the same in every image:</span> Yuyuan, an original tiny chubby baby hedgehog; … <span class="a">lilac-purple spines … smooth rounded scalloped edge, never sharp</span>; cream-colored face … <span class="b">wears only a mint-green bandana knotted at the front of the neck</span>.</div>
+            </div>
+            <div class="step-list">
+              <div class="step"><span class="n">1</span><div><b>身形</b><span>头和身子连成一个圆团子，手脚短短的</span></div></div>
+              <div class="step"><span class="n">2</span><div><b>颜色</b><span>浅芋紫的刺只长在头顶和背上，边缘是圆波浪，不尖</span></div></div>
+              <div class="step"><span class="n">3</span><div><b>脸</b><span>奶油色脸，小黑眼睛各一个白高光，粉鼻子、粉腮红</span></div></div>
+              <div class="step"><span class="n">4</span><div><b>记号</b><span>脖子前打结的薄荷绿小方巾，每张都要有：一眼就能查</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>锁定句写「不尖」「只长在背上」这种具体的话，比「可爱」有用；记号是你检查走样最快的那一条</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 纯色底不画字 -->
+      <section class="slide" data-title="核心原理 ②：纯白底、不画字、四周留空">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">每条提示词 = 画风句 + 锁定句 + 这一张的表情动作</h2>
+        <p class="s-sub">前两段 16 次一字不改，只换第三段。画风句里写死三件事：纯白底、不要字和符号、四周留空。</p>
+        <div class="s-body">
+          <div class="slot-grid" style="grid-template-columns: 1.1fr 1fr 1fr;">
+            <div class="slot"><span class="n">第 1 段 · 不改</span><h3>画风句</h3><p>聊天表情插画；粗深紫轮廓线闭合；平涂浅阴影；<b>纯白底</b>，没有地面阴影；<b>不要字、对话框、符号</b>；角色居中，<b>四周留空</b>，不碰边。</p><div class="eg">为什么：白底好抠，字留给代码，留空才不会被裁掉手脚</div></div>
+            <div class="slot"><span class="n">第 2 段 · 不改</span><h3>锁定句</h3><p>就是设定卡上那一句：身形、颜色、脸、记号。再加一句「每张都一样的比例、颜色和方巾」。</p><div class="eg">为什么：16 次一字不改，AI 才没有机会重新猜</div></div>
+            <div class="slot"><span class="n">第 3 段 · 每张换</span><h3>表情 + 动作</h3><p>Expression：开心、眼睛弯成月牙、张嘴笑。Pose：轻轻跳起、双手举高。一张只写一个表情、一个动作。</p><div class="eg">为什么：动作写清楚，16 张才不会都站着不动</div></div>
+          </div>
+          <table class="tbl shot" style="margin-top: 14px;">
+            <thead><tr><th>16 张里挑 4 张</th><th>表情</th><th>动作</th><th>口头禅（网页叠，不进提示词）</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td>开心，眼睛弯成月牙</td><td>跳起来，双手举高</td><td>好耶</td></tr>
+              <tr><td>06</td><td>鼓腮生气，眉毛往下</td><td>抱臂，刺微微炸起，跺一只脚</td><td>哼！</td></tr>
+              <tr><td>13</td><td>眼睛发亮</td><td>坐着双手捧一个白饭团</td><td>吃饭啦</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="s-foot">
+          <span>口头禅只写在清单里，不写进出图提示词：字一进图，改一个字就得重出一张</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 代码抠图叠字 -->
+      <section class="slide" data-title="核心原理 ③：抠图和叠字交给代码">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">抠图交给脚本，口头禅交给网页，改字不重出图</h2>
+        <p class="s-sub">出图工具只负责画 16 张白底的芋圆。抠透明底、缩成 240 × 240、叠字、打包，全是代码在你电脑上做。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 18px 22px;">
+            <svg viewBox="0 0 1120 220" role="img" aria-label="白底原图经过脚本抠成透明图，再由网页叠字导出 240 PNG">
+              <rect x="10" y="24" width="230" height="130" rx="22" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+              <text x="125" y="78" text-anchor="middle" font-size="24" font-weight="900" fill="#6B4FA0">16 张白底原图</text>
+              <text x="125" y="112" text-anchor="middle" font-size="16" fill="#5A5068">AI 画，每张带设定图</text>
+              <text x="262" y="98" text-anchor="middle" font-size="34" font-weight="900" fill="#6B4FA0">→</text>
+              <rect x="284" y="24" width="250" height="130" rx="22" fill="#6B4FA0"/>
+              <text x="409" y="78" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">Python 抠图</text>
+              <text x="409" y="112" text-anchor="middle" font-size="16" fill="#ECE5F7">从四边往里抠 · 收边去白边</text>
+              <text x="556" y="98" text-anchor="middle" font-size="34" font-weight="900" fill="#6B4FA0">→</text>
+              <rect x="578" y="24" width="250" height="130" rx="22" fill="#DDF4EC" stroke="#3FB59A" stroke-width="2"/>
+              <text x="703" y="78" text-anchor="middle" font-size="24" font-weight="900" fill="#1E7A63">网页 canvas</text>
+              <text x="703" y="112" text-anchor="middle" font-size="16" fill="#1E7A63">缩到 240 · 叠口头禅</text>
+              <text x="850" y="98" text-anchor="middle" font-size="34" font-weight="900" fill="#6B4FA0">→</text>
+              <rect x="872" y="24" width="238" height="130" rx="22" fill="#FBE9C8" stroke="#C7781E" stroke-width="2"/>
+              <text x="991" y="78" text-anchor="middle" font-size="23" font-weight="900" fill="#8A4F10">16 张 PNG</text>
+              <text x="991" y="112" text-anchor="middle" font-size="16" fill="#8A4F10">打包下载 + 4×4 预览</text>
+              <text x="560" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="#5A5068">想把「好耶」改成「冲呀冲呀」：在框里改 4 个字，图马上变，原图一张不动</text>
+            </svg>
+          </div>
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card mint-top" style="padding: 16px 22px;"><h3>为什么不让 AI 直接画字</h3><p>字一进图，改一个字就要整张重出，重出的那张芋圆又可能走样。字放在网页里，16 句随时改，还能给不同的群各改一套。</p></div>
+            <div class="card accent-top" style="padding: 16px 22px;"><h3>为什么用脚本抠，不手动抠</h3><p>16 张一次跑完，每张用同一套规则；收边、去白边、被围住的白洞都写进脚本，换一套角色也能直接用。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>长相交给设定卡，画交给 AI，抠图和字交给代码</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤：复制提示词，先写设定卡">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">新建一个文件夹，复制这条交给编程 Agent</h2>
+        <p class="s-sub">它先写设定卡，你说「可以」再写 16 条出图提示词；你出好图放进去，它抠图、做网页。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 13.4px; line-height: 1.62;">
+            <span class="prompt-label">第 01 节提示词 · 可直接复制</span>
+            <div>做一套原创表情包，放在新文件夹 sticker/。第一步只写设定卡，先不出图：给一只原创小动物（［小刺猬］）起名字，写 4 条长相：身形、颜色、脸、一个每张都要有的记号，再合成一句英文锁定句；不要像任何已有卡通形象、吉祥物或品牌角色。写完给我看，我说「可以」再往下。第二步：写一条三视图（正面、侧面、背面）提示词，我出好放进 img/sheet.png。第三步：列 16 种表情动作，每张配一句［6 字以内的口头禅］，每张写一条英文出图提示词＝画风句＋锁定句＋这一张的表情动作，<span class="hl">画风句写死纯白底、不要字和符号、角色居中四周留空；每次出图都带 img/sheet.png 当参考图。</span>我把 16 张放进 raw/ 后，第四步：写 Python 脚本把白底抠成透明 PNG（从四边往里抠，收边去白边，被围住的大块白也抠掉）；第五步：做 index.html，脚本单独放 js 文件，每张用 canvas 叠一句口头禅（白描边），下面一个输入框改字，能逐张下载、打包下载 16 张 240×240 透明 PNG、导出一张 4×4 预览图。<span class="hl2">怎么算完成：双击能开、断网能用；16 张是同一个角色；深色底下看不到白边；改字不用重出图；导出的 PNG 是 240×240、背景透明；手机竖屏能看；控制台没有报错。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">［ ］换成你的</h3><p style="font-size: 14px;">小动物和 16 句口头禅。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">薄荷色 = 出图规则</h3><p style="font-size: 14px;">白底、不画字、带设定图，别删。</p></div>
+            <div class="card" style="padding: 12px 20px;"><h3 style="font-size: 17px;">黄色 = 完成标准</h3><p style="font-size: 14px;">原样保留，打开后逐条验。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这条提示词在免费提示词文件 free-prompt.md 里，附槽位表和 2 分钟检查</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 实测① 16 张 -->
+      <section class="slide" data-title="实测记录 ①：16 张逐张对设定卡">
+        <div class="s-top">
+          <span class="s-tag main">实测记录 ①</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">16 张长相都对得上，但有 2 张多画了线，各重出 1 次</h2>
+        <p class="s-sub">每张都带设定图出，14–37 秒一张。逐张对设定卡：刺的形状和颜色、奶油色脸、薄荷绿方巾 16 张都在；蜂蜜色框的两张多画了线，要重出。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;">
+            <img class="pic" src="assets/l1_drift.jpg" alt="16 张原图，走样的几张标红" style="max-height: 440px; width: auto; max-width: 100%; justify-self: center;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-ok"><b>长相：16 张都对得上设定卡</b>没有一张丢方巾、变尖刺、换颜色；第 6 张的刺偏粉一点，留用</div>
+              <div class="test-warn"><b>第 3 张「没问题」：头两边多了动作线</b>提示词末尾加一句「不要动作线、撞击线」，重出 1 次，19 秒</div>
+              <div class="test-warn"><b>第 6 张「哼！」：跺脚的地方多了三道线</b>加同一句重出 1 次，18 秒</div>
+              <div class="test-warn"><b>第 4 张「谢谢」：鞠躬没画出来</b>画成了双手合十、眯眼笑；能用，没重出，记一笔</div>
+              <div class="test-row">
+                <div class="test-ok"><b>16 张一共出了 18 次</b>16 张 + 重出 2 张，没有超时</div>
+                <div class="test-ok"><b>不写设定卡的 4 张</b>最后一张超时 1 次，重试后 258 秒</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>每一张的提示词、用时、是否重出，都记在 frames/frames.jsonl</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测② 抠图和改字 -->
+      <section class="slide" data-title="实测记录 ②：去背白边和改字">
+        <div class="s-top">
+          <span class="s-tag main">实测记录 ②</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">只按颜色抠，深色底下一圈白边；收边以后才干净</h2>
+        <p class="s-sub">16 张白底原图抠成透明底后放到深色底上数：轮廓外挨着透明、又很亮的像素，就是白边。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center;">
+            <img class="pic" src="assets/l1_edge.jpg" alt="同一张图两种抠法放在深色底上：左边有白边，右边没有">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-warn"><b>左：只按颜色抠，每张 316–556 个白边像素</b>第 1 张「好耶」有 369 个，深色底下是一圈细白线</div>
+              <div class="test-ok"><b>右：往里收 2 像素、羽化、边缘换成深色以后</b>16 张的白边像素都是 0</div>
+              <div class="test-warn"><b>第 13 张：白饭团被抠穿了</b>「被围住的大块白当背景」把饭团当成了白洞，深色底下变成一个黑团；这张单独关掉这条再抠</div>
+              <div class="test-row">
+                <div class="test-ok"><b>改字不重出图</b>「好耶」改成「冲呀冲呀」，下载的是 240 × 240 透明 PNG</div>
+                <div class="test-ok"><b>打包 16 张共 881 KB</b>最大一张 66.4 KB；控制台 0 条报错</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示范页在 assets/lesson01-demo/，双击 index.html 就能打开；「预览底色」选深色，就是查白边</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 坑 -->
+      <section class="slide" data-title="常见坑：做表情包最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">做一套表情时，最容易踩的 4 个坑</h2>
+        <p class="s-sub">前三个是我们这次真踩到的；第 4 个和别人的形象有关。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>只按颜色抠，深色底下一圈白边</h3></div><p>线条边缘和白底是渐变过去的，只抠「接近白色」的像素，会留下一圈浅色。白底预览看不出来，深色聊天背景下很明显。</p><div class="pit-fix">改法：往里收 2 像素、羽化，边缘颜色换成里面的深色；抠完放深色底上看一遍。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>白色的东西被一起抠穿</h3></div><p>手臂和身子之间的白底要抠掉，可白饭团、眼睛高光也是白的。我们第 13 张的饭团就被当成白洞抠没了。</p><div class="pit-fix">改法：有白色道具的那张，单独关掉「填白洞」；抠完逐张在深色底上看。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>写了不要符号，还是多出线</h3></div><p>画风句里写了「不要符号」，动作大的两张还是自己加了动作线、跺脚线；叠上字以后很乱。</p><div class="pit-fix">改法：在那一张的提示词末尾点名不要什么（动作线、撞击线），只重出这一张。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>照着已有形象、梗图去做</h3></div><p>「画一只像某某的小熊」「把这张梗图换成我的角色」：用的是别人的形象和图，不能拿来做自己的表情。</p><div class="pit-fix">改法：从设定卡开始编一个原创角色；出了三视图先自查，不像任何已有形象再往下。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>不对，先改设定卡或那一张的提示词再重出，别靠多抽几次碰运气</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">卡住了，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">右边是可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">页面打开是白屏，或者 16 格是空的？</div><div class="debug-a">按 F12 打开「控制台」，把红字原样复制给 AI；再确认抠好的图在 img/ 里、文件名对得上。</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">某一张不像同一只（颜色、方巾、刺不对）？</div><div class="debug-a">对着设定卡找出丢的是哪一条，在那张提示词里把这一条再写一遍，带设定图重出这一张。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">深色底下有白边，或手臂之间还是白的？</div><div class="debug-a">说：「抠图再往里收 2 像素、边缘羽化；被角色围住的大块白也当背景抠掉」。只重跑脚本。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">字太小、看不清，或者盖住了脸？</div><div class="debug-a">说：「字最大 40 像素、超宽自动缩小；角色往上放，字压在脚下，加白色描边」。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">点下载没反应，或者导出的图不透明？</div><div class="debug-a">说：「图片要写进一个 data 脚本再画进 canvas，导出 image/png，不要铺底色」。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>同一个问题改了 3 轮还在：把第 06 页的完整提示词重新发一次，让它整份重写</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：长相写死一次，16 张才是同一只">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">长相写死一次，<br><span class="hl">16 张才是同一只</span></div>
+            <p class="quote-sub">每张临时描述一遍，AI 就每张重新猜一次。把长相写成一句锁定句、配一张设定图，16 次一字不改；字和抠图交给代码，改字不用再赌一次长相。</p>
+            <span class="quote-chip">设定卡锁长相 · 纯白底不画字 · 抠图和字交给代码</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话做一套原创表情包</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：你自己的一套 16 张">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 60 分钟</span>
+          <span class="s-lesson">第 01 节 · 设定卡 + 16 张表情</span>
+        </div>
+        <h2 class="s-title">作业：做出你自己角色的一套 16 张表情</h2>
+        <p class="s-sub">先原样打开一遍示范：改一句字、下载一张、打包一次；再换成你自己的角色和口头禅。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>设定卡</strong><p>名字、4 条长相、一句锁定句、一张三视图。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>16 张原图</strong><p>记下走样几张、各出了几次。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>透明底</strong><p>深色底下看一遍，没有白边。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>16 张 PNG</strong><p>240 × 240，带你的口头禅，外加 4×4 预览。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节：4 张小动图，不用生成视频</strong>
+              <span>用这 16 张里的 4 张做 2–4 帧，代码让它跳、让它抖，再自己编码成 GIF。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 02 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>验收标准在 homework/验收标准.md，对照着自查</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 02 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 01 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

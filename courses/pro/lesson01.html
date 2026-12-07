@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 01 节｜找出你每天重复最多的那件事</title>
+  <link rel="stylesheet" href="assets/deck.css">
+  <style>
+    .min-list { display: flex; flex-direction: column; gap: 12px; }
+    .min-item { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 16px; }
+    .min-item b { display: block; font-size: 16px; color: var(--main); margin-bottom: 2px; }
+    .min-item span { font-size: 14px; color: var(--ink-muted); line-height: 1.5; }
+    .min-item .min-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--main); color: #fff; font-size: 15px; line-height: 1; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+    .slot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .slot { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px 16px; box-shadow: var(--shadow); border-top: 5px solid var(--main); }
+    .slot:nth-child(2n) { border-top-color: var(--accent); }
+    .slot .n { font-size: 13px; font-weight: 900; color: var(--accent-ink); }
+    .slot h3 { font-size: 19px; color: var(--main); margin: 4px 0 8px; }
+    .slot p { font-size: 14px; color: var(--ink-muted); line-height: 1.55; }
+    .slot .eg { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border); font-size: 13.5px; color: var(--main-mid); font-weight: 700; line-height: 1.5; }
+    .test-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .test-ok { background: var(--mint-soft); border-radius: 14px; padding: 10px 14px; font-size: 14px; color: #23603C; line-height: 1.5; }
+    .test-ok b { display: block; font-size: 15px; color: #1A4A2E; }
+    .where-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .where { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow); }
+    .where .k { display: inline-block; font-size: 12px; font-weight: 900; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+    .where h3 { font-size: 18px; color: var(--main); margin-bottom: 6px; }
+    .where p { font-size: 14px; color: var(--ink-muted); line-height: 1.55; }
+    .job-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    .job { background: var(--main-soft); border-radius: 14px; padding: 11px 14px; font-size: 13.5px; color: var(--main); line-height: 1.5; }
+    .job b { display: block; font-size: 14.5px; }
+  </style>
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <button class="edge-nav prev" id="btnPrevEdge" aria-label="上一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <div class="deck-frame" id="deck">
+
+      <!-- 01 钩子 -->
+      <section class="slide active" data-title="开场钩子：先找对那件事">
+        <div class="s-top">
+          <span class="s-tag">第 01 节 · 免费 · 约 10 分钟</span>
+          <span class="s-lesson">一句话给你的工作装一个 AI 小助手</span>
+        </div>
+        <h1 class="s-title" style="font-size: 42px;">给工作装小助手，第一步不是挑工具，<br>是找出那件<span class="accent">重复的事</span></h1>
+        <p class="s-sub">很多人一上来就想要一个「什么都会的 AI 员工」，结果什么都没交出去。我们反过来：先找一件小事，交出去，再说下一件。</p>
+        <div class="s-body">
+          <div class="vs-box">
+            <div class="vs-card bad">
+              <span class="vs-badge">× 先挑工具</span>
+              <h3>看测评、装软件、想一个全能助手</h3>
+              <ul>
+                <li>• 工具换了好几个，手上的活一件没少</li>
+                <li>• 「帮我管店」这种需求，AI 不知道从哪下手</li>
+                <li>• 做出来的东西，自己第二周就不用了</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <span class="vs-badge">✓ 先找一件重复的事</span>
+              <h3>列清单 → 挑一件 → 一句话做个小工具</h3>
+              <ul>
+                <li>• 只挑「常做、规则说得清、错了好改」的事</li>
+                <li>• 一个双击就开的网页小工具，就是你的小助手</li>
+                <li>• 最后一步永远是你：看一眼，再决定发不发</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这节的唯一目标：写出你的「值得交给 AI 的事」清单，并挑出第一件</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- 02 本节成品 -->
+      <section class="slide" data-title="本节成品：一张清单 + 一个清单小工具">
+        <div class="s-top">
+          <span class="s-tag main">本节成品</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">学完这节，你手上有一张清单，和第一个小助手</h2>
+        <p class="s-sub">下面是我们按本节提示词做出来的「重复事清单」：填进每周重复做的事，它帮你排好先后。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l1_list.jpg" alt="重复事清单：按每周分钟排序，第一件该交出去的事"></div><div class="phone-cap">示例清单 · 自动排序</div></div>
+              <div><div class="phone"><img src="assets/l1_text.jpg" alt="加一件事后重新排序"></div><div class="phone-cap">加一件事 · 马上重排</div></div>
+            </div>
+            <div class="min-list">
+              <div class="min-item"><span class="min-dot">1</span><div><b>列满 8 件重复的事</b><span>每件写清每周几次、每次几分钟</span></div></div>
+              <div class="min-item"><span class="min-dot">2</span><div><b>每件回答 2 个问题</b><span>规则说得清吗？做错了麻烦吗？</span></div></div>
+              <div class="min-item"><span class="min-dot">3</span><div><b>每件一个结论</b><span>交给小助手 / AI 起草我确认 / 先留着</span></div></div>
+              <div class="min-item"><span class="min-dot">4</span><div><b>挑出第一件</b><span>它就是第 02 节起你要做的小助手</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>示例是一家虚构的小区上门维修铺，你的清单换成你自己的事</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- 03 小助手是什么 -->
+      <section class="slide" data-title="核心原理 ①：小助手是什么，不是什么">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ①</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">这门课说的小助手：只做一件事，最后一步留给你</h2>
+        <p class="s-sub">它是一个双击就开的网页小工具。你填几项，它按你定的规则算好，你看一眼再用。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 18px 22px;">
+            <svg viewBox="0 0 1120 250" role="img" aria-label="小助手的四步：你填几项、按规则算、出结果、你确认">
+              <defs>
+                <marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0F4C5C"/></marker>
+              </defs>
+              <rect x="10" y="40" width="220" height="120" rx="22" fill="#E1EFEF" stroke="#0F4C5C" stroke-width="2"/>
+              <text x="120" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#0F4C5C">① 你填几项</text>
+              <text x="120" y="124" text-anchor="middle" font-size="15" fill="#4C5E63">项目、数量、日期……</text>
+              <rect x="300" y="40" width="240" height="120" rx="22" fill="#0F4C5C"/>
+              <text x="420" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">② 按规则算</text>
+              <text x="420" y="124" text-anchor="middle" font-size="15" fill="#CFE5E8">规则写在一张表里</text>
+              <rect x="610" y="40" width="220" height="120" rx="22" fill="#FBF0D6" stroke="#E3A21A" stroke-width="2"/>
+              <text x="720" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#8A5A00">③ 出结果</text>
+              <text x="720" y="124" text-anchor="middle" font-size="15" fill="#6B4E1A">清单、报价、回复草稿</text>
+              <rect x="900" y="40" width="210" height="120" rx="22" fill="#B23A63"/>
+              <text x="1005" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">④ 你确认</text>
+              <text x="1005" y="124" text-anchor="middle" font-size="15" fill="#F8E3EA">看一眼，再发出去</text>
+              <line x1="232" y1="100" x2="294" y2="100" stroke="#0F4C5C" stroke-width="3" marker-end="url(#ar1)"/>
+              <line x1="542" y1="100" x2="604" y2="100" stroke="#0F4C5C" stroke-width="3" marker-end="url(#ar1)"/>
+              <line x1="832" y1="100" x2="894" y2="100" stroke="#0F4C5C" stroke-width="3" marker-end="url(#ar1)"/>
+              <text x="560" y="210" text-anchor="middle" font-size="16" font-weight="700" fill="#4C5E63">①②③ 交给小助手，④ 一直是你的</text>
+            </svg>
+          </div>
+          <div class="grid-2" style="margin-top: 16px;">
+            <div class="card mint-top"><h3>是：一件事、一个文件夹、一张规则表</h3><p>比如「客人问多少钱，按价目表出一个区间和一段回复」。小到你能一句话说清，错了你一眼看得出。</p></div>
+            <div class="card accent-top"><h3>不是：替你拍板的「AI 员工」</h3><p>定价、退款、投诉这类要判断的事，不交给它。它可以起草，发不发由你决定。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>记住一句：小助手干重复的活，你管要判断的事</span>
+          <span>03 / 12</span>
+        </div>
+      </section>
+
+      <!-- 04 值不值得交 -->
+      <section class="slide" data-title="核心原理 ②：值不值得交，问 4 个问题">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ②</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">一件事值不值得交出去，问 4 个问题就够</h2>
+        <p class="s-sub">前两个问题算「每周花多少分钟」，决定先后；后两个问题决定能交到什么程度。</p>
+        <div class="s-body">
+          <div class="svg-card" style="padding: 16px 20px;">
+            <svg viewBox="0 0 1120 330" role="img" aria-label="4 个问题得出 3 种结论的判断图">
+              <defs>
+                <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0F4C5C"/></marker>
+              </defs>
+              <rect x="10" y="20" width="300" height="130" rx="20" fill="#E1EFEF"/>
+              <text x="160" y="58" text-anchor="middle" font-size="19" font-weight="900" fill="#0F4C5C">问 1　每周做几次？</text>
+              <text x="160" y="90" text-anchor="middle" font-size="19" font-weight="900" fill="#0F4C5C">问 2　每次几分钟？</text>
+              <text x="160" y="128" text-anchor="middle" font-size="15" fill="#4C5E63">两个数相乘 = 每周分钟，用来排先后</text>
+              <rect x="10" y="180" width="300" height="130" rx="20" fill="#FBF0D6"/>
+              <text x="160" y="218" text-anchor="middle" font-size="19" font-weight="900" fill="#8A5A00">问 3　规则说得清吗？</text>
+              <text x="160" y="250" text-anchor="middle" font-size="19" font-weight="900" fill="#8A5A00">问 4　做错了麻烦吗？</text>
+              <text x="160" y="288" text-anchor="middle" font-size="15" fill="#6B4E1A">决定交到哪一步</text>
+              <line x1="314" y1="245" x2="420" y2="245" stroke="#0F4C5C" stroke-width="3" marker-end="url(#ar2)"/>
+              <rect x="430" y="24" width="680" height="84" rx="18" fill="#E4F2E8" stroke="#3A8E5C" stroke-width="2"/>
+              <text x="456" y="60" font-size="20" font-weight="900" fill="#23603C">可以交给小助手</text>
+              <text x="456" y="90" font-size="15" fill="#23603C">规则说得清，做错了也不麻烦：比如把需求抄进表格、做每日卡片</text>
+              <rect x="430" y="124" width="680" height="84" rx="18" fill="#FBF0D6" stroke="#E3A21A" stroke-width="2"/>
+              <text x="456" y="160" font-size="20" font-weight="900" fill="#8A5A00">AI 起草，我来确认</text>
+              <text x="456" y="190" font-size="15" fill="#6B4E1A">规则只清楚一半，或者错了有点麻烦：比如回复报价、排班</text>
+              <rect x="430" y="224" width="680" height="84" rx="18" fill="#F8E3EA" stroke="#B23A63" stroke-width="2"/>
+              <text x="456" y="260" font-size="20" font-weight="900" fill="#B23A63">先留着自己做</text>
+              <text x="456" y="290" font-size="15" fill="#7A2A46">规则说不清，或者错了很麻烦：比如处理投诉、退款、改价</text>
+            </svg>
+          </div>
+          <p class="note" style="margin-top: 12px; font-size: 14px;">这 3 种结论写成了小工具里的 RULES：「说不清」或「很麻烦」的一律先留着；「一半」或「有点」的让 AI 起草；其余可以交。规则是你定的，随时能改。</p>
+        </div>
+        <div class="s-foot">
+          <span>先后看分钟，交到哪一步看规则和风险</span>
+          <span>04 / 12</span>
+        </div>
+      </section>
+
+      <!-- 05 五个槽 -->
+      <section class="slide" data-title="核心原理 ③：一句话提示词的 5 个槽">
+        <div class="s-top">
+          <span class="s-tag">核心原理 ③</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">做任何小助手，一句话都要填满这 5 个槽</h2>
+        <p class="s-sub">「帮我做个记账助手」等于把所有决定都交给 AI。5 个槽填满，做出来的才是你要的那个。</p>
+        <div class="s-body">
+          <div class="slot-grid">
+            <div class="slot"><span class="n">槽 1</span><h3>谁用、什么时候用</h3><p>是你自己、同事，还是客人。</p><div class="eg">我自己，每周用一次</div></div>
+            <div class="slot"><span class="n">槽 2</span><h3>填什么</h3><p>每次要输入的几项，越少越好。</p><div class="eg">事情名、每周几次、每次几分钟、规则、风险</div></div>
+            <div class="slot"><span class="n">槽 3</span><h3>出什么</h3><p>你拿到手要用的结果长什么样。</p><div class="eg">排好序的清单 + 每件一个结论 + 文字版</div></div>
+            <div class="slot"><span class="n">槽 4</span><h3>按什么规则</h3><p>规则写进一张表，放在代码最上面。</p><div class="eg">结论规则写在 RULES 里，每行带中文注释</div></div>
+            <div class="slot"><span class="n">槽 5</span><h3>怎么算完成</h3><p>你打开以后能验证的事 + 边界。</p><div class="eg">双击能用、刷新还在、不联网、没有报错</div></div>
+          </div>
+          <p class="note" style="margin-top: 16px; font-size: 14px;">后面每一节都用这 5 个槽：报价器、需求表单、卡片生成器、排班表，只是槽里填的东西不同。</p>
+        </div>
+        <div class="s-foot">
+          <span>5 个槽 = 谁用 · 填什么 · 出什么 · 按什么规则 · 怎么算完成</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- 06 提示词 -->
+      <section class="slide" data-title="操作步骤 ①：复制这条提示词">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ①</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">复制这条，交给你手边的编程 Agent</h2>
+        <p class="s-sub">先原样做一遍「重复事清单」，再把你自己的事一件件填进去。</p>
+        <div class="s-body">
+          <div class="prompt-box" style="font-size: 14.5px; line-height: 1.7;">
+            <span class="prompt-label">第 01 节提示词 · 可直接复制</span>
+            <div>帮我做一个网页小工具，叫「重复事清单」，放在一个文件夹里：index.html，脚本和样式放在单独的 js、css 文件里。<span class="hl">谁用：</span>我自己，每周用一次。<span class="hl">填什么：</span>我工作里重复做的事，每件填 4 项：每周做几次、每次几分钟、规则说得清吗（说得清／一半／说不清）、做错了麻烦吗（不麻烦／有点／很麻烦）。<span class="hl">出什么：</span>按「每周花的分钟」从多到少排好，每件给一个结论：可以交给小助手／AI 起草我确认／先留着自己做；最上面写出第一件该交出去的事。<span class="hl">按什么规则：</span>「说不清」或「很麻烦」的一律先留着，「一半」或「有点」的让 AI 起草；规则写在脚本最上面的 RULES 里，每行带中文注释。<span class="hl2">怎么算完成：双击打开就能用，自带 5 条虚构示例；加一件、删一件、改数字后马上重排；刷新后清单还在；能生成一段文字版清单方便复制；不联网、不引用外部文件；手机竖屏也能用；控制台没有报错。</span></div>
+          </div>
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="card" style="padding: 14px 20px;"><h3 style="font-size: 17px;">黄色 = 槽 1–4</h3><p style="font-size: 14px;">做别的小助手时改这几处。</p></div>
+            <div class="card" style="padding: 14px 20px;"><h3 style="font-size: 17px;">绿色 = 槽 5</h3><p style="font-size: 14px;">完成标准和边界，大部分原样保留。</p></div>
+            <div class="card" style="padding: 14px 20px;"><h3 style="font-size: 17px;">用哪个编程 Agent 都行</h3><p style="font-size: 14px;">能在你电脑上读写文件的就可以，课里不绑定某一款。</p></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这条提示词也单独放在免费提示词文件里，不买课也能用</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- 07 去哪找 -->
+      <section class="slide" data-title="操作步骤 ②：去 3 个地方找你的重复事">
+        <div class="s-top">
+          <span class="s-tag mint">操作步骤 ②</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">想不出 8 件？去这 3 个地方翻一翻</h2>
+        <p class="s-sub">重复的事很少被你当成「一件事」，它们藏在你每天打的字、每周的日程和每次的复制粘贴里。</p>
+        <div class="s-body">
+          <div class="where-grid">
+            <div class="where"><span class="k">翻聊天记录</span><h3>你重复打过的字</h3><p>「多少钱」「什么时候有空」「地址发我一下」。同一段话一周打了 5 遍以上，就记一件。</p></div>
+            <div class="where"><span class="k">翻日程和备忘录</span><h3>每周固定要做的</h3><p>排班、对账、发上新、写周报。每周都要做、每次步骤差不多的，记一件。</p></div>
+            <div class="where"><span class="k">翻表格和文件夹</span><h3>每次都在复制粘贴的</h3><p>把聊天里的需求抄进表格、把照片配上文字做成图。手在搬、脑子没在想的，记一件。</p></div>
+          </div>
+          <div class="job-row">
+            <div class="job"><b>小商家</b>回复询价、更新价目</div>
+            <div class="job"><b>接单设计师</b>问清需求、记改稿</div>
+            <div class="job"><b>自媒体</b>每天做图文卡片</div>
+            <div class="job"><b>店主</b>排班、会员登记</div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>这 4 个职业，正好是第 02–05 节的 4 个小助手</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- 08 实测 -->
+      <section class="slide" data-title="实测记录：我们按这条提示词做出来的样子">
+        <div class="s-top">
+          <span class="s-tag main">实测记录</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">我们自己按这条提示词做了一遍，结果是这样</h2>
+        <p class="s-sub">做出来的文件在课程文件夹 <span class="mono">assets/lesson01-demo/</span>，用无头浏览器按 390×844 手机尺寸逐项验收。</p>
+        <div class="s-body">
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center;">
+            <div class="phone-row">
+              <div><div class="phone"><img src="assets/l1_list.jpg" alt="重复事清单默认示例截图" style="height: 400px;"></div></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="test-row">
+                <div class="test-ok"><b>控制台报错 0 条</b>打开、加、改、删、刷新全程</div>
+                <div class="test-ok"><b>外部请求 0 个</b>断网也能打开</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>5 条示例，合计每周 350 分钟</b>第一件：把客人需求抄进表格</div>
+                <div class="test-ok"><b>加一件「对收款」6 次 × 20 分钟</b>马上排到第 1，成了第一件</div>
+              </div>
+              <div class="test-row">
+                <div class="test-ok"><b>刷新后 6 件都还在</b>存在本机浏览器</div>
+                <div class="test-ok"><b>禁用存储也能用</b>只提示「刷新后会回到示例」</div>
+              </div>
+              <div class="card" style="padding: 14px 18px; margin-top: 4px;"><p style="font-size: 14.5px;"><b style="color: var(--main);">值得注意：</b>花时间最多的「回复多少钱」（每周 100 分钟）没有排成第一件，因为报错价有点麻烦，结论是「AI 起草，我来确认」。怎么把它变成能放心交出去的事，就是第 02 节。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>分钟数是示例里虚构的，你的清单填你自己估的数</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- 09 常见坑 -->
+      <section class="slide" data-title="常见坑：挑第一件事最容易踩的 4 个坑">
+        <div class="s-top">
+          <span class="s-tag">常见坑</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">挑第一件事，最容易踩的 4 个坑</h2>
+        <p class="s-sub">都不是技术问题，是一开始挑错了事。</p>
+        <div class="s-body">
+          <div class="pit-grid">
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 1</span><h3>第一件就挑最难的</h3></div><p>「帮我管整个店」「帮我接所有客人」，范围太大，做到一半就放弃。</p><div class="pit-fix">改法：第一件挑一句话能说清的小事，做完再挑下一件。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 2</span><h3>把要判断的事交出去</h3></div><p>定价、退款、投诉，错一次的代价比省下的时间大。</p><div class="pit-fix">改法：这类事最多让 AI 起草，发出去之前你看一遍。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 3</span><h3>拿真实客人资料去试</h3></div><p>姓名、电话、地址贴进对话里，你不知道它会被存在哪里。</p><div class="pit-fix">改法：做小助手时一律用虚构示例，真数据只填在你本机的小工具里。</div></div>
+            <div class="pit-card"><div class="pit-top"><span class="pit-num">坑 4</span><h3>只凭感觉，不算分钟</h3></div><p>觉得「每天都在做」的事，算下来每周可能只有十几分钟。</p><div class="pit-fix">改法：每件都写「几次 × 几分钟」，按每周分钟排先后。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>第一件事的标准是「小、常做、错了好改」，不是「最烦」</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- 10 排错 -->
+      <section class="slide" data-title="卡住了按这个顺序查">
+        <div class="s-top">
+          <span class="s-tag">卡住了按这个顺序查</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">卡住了，从上往下查，查到哪步不过就停在哪步</h2>
+        <p class="s-sub">每一步右边都是你可以原样发给 AI 的话。一次只报一个问题。</p>
+        <div class="s-body">
+          <div class="debug-list">
+            <div class="debug-step"><span class="debug-n">1</span><div class="debug-q">打开是白屏？</div><div class="debug-a">按 F12 打开「控制台」，把红字原样复制给 AI：「打开是白屏，控制台报错如下：……」</div></div>
+            <div class="debug-step"><span class="debug-n">2</span><div class="debug-q">改了数字，顺序没变？</div><div class="debug-a">说：「改每周次数或分钟后清单没有重排，请在数字改动时重新计算并排序」。</div></div>
+            <div class="debug-step"><span class="debug-n">3</span><div class="debug-q">刷新后清单没了？</div><div class="debug-a">说：「刷新后清单丢了，请把清单存进浏览器本地存储，读写都包 try/catch」。</div></div>
+            <div class="debug-step"><span class="debug-n">4</span><div class="debug-q">结论和你想的不一样？</div><div class="debug-a">先打开 app.js 最上面的 RULES 看规则；规则对就是你的选项填错了，规则不对就改那一行。</div></div>
+            <div class="debug-step"><span class="debug-n">5</span><div class="debug-q">同一个问题改了 3 轮还在？</div><div class="debug-a"><b>别再叠补丁。</b>把第 06 页的完整提示词重新发一次，让它从头整份重写。</div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>描述问题的句式：我做了什么 → 看到了什么 → 我想要什么</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- 11 金句 -->
+      <section class="slide dark" data-title="金句：重复的事交出去，要判断的事留给自己">
+        <div class="s-top">
+          <span class="s-tag">本节金句</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <div class="s-body">
+          <div class="quote-center">
+            <div class="quote-main">重复的事<span class="hl">交出去</span>，<br>要判断的事留给自己</div>
+            <p class="quote-sub">小助手不替你拍板。它把手在搬、脑子没在想的那部分接过去，你把省下来的注意力，放回只有你能判断的事上。</p>
+            <span class="quote-chip">常做 · 说得清 · 错了好改</span>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一句话给你的工作装一个 AI 小助手</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- 12 作业 -->
+      <section class="slide" data-title="课后作业：你的重复事清单">
+        <div class="s-top">
+          <span class="s-tag main">课后作业 · 约 20 分钟</span>
+          <span class="s-lesson">第 01 节 · 找出重复的事</span>
+        </div>
+        <h2 class="s-title">作业：交出你自己的「值得交给 AI 的事」清单</h2>
+        <p class="s-sub">先原样做出「重复事清单」小工具，点「用示例」看它怎么排，再删掉示例，换成你自己的事。</p>
+        <div class="s-body">
+          <div class="check-list">
+            <div class="check-item"><span class="check-box">1</span><div><strong>至少 8 件，都是你真在做的</strong><p>每件写清每周几次、每次几分钟。</p></div></div>
+            <div class="check-item"><span class="check-box">2</span><div><strong>每件都有结论</strong><p>交给小助手 / AI 起草我确认 / 先留着，各是哪几件。</p></div></div>
+            <div class="check-item"><span class="check-box">3</span><div><strong>挑出第一件，写一句话</strong><p>「我想让小助手帮我＿＿，它要按＿＿算」。</p></div></div>
+            <div class="check-item"><span class="check-box">4</span><div><strong>清单里没有真实客人资料</strong><p>只写事情，不写人名、电话、地址。</p></div></div>
+          </div>
+          <div class="next-banner">
+            <div>
+              <strong>下一节 · 第 02 节：客人问「多少钱」，让小助手先算好</strong>
+              <span>带上你的清单，我们拿最常见的一件开刀：把价目写成一张表，做一个报价小工具和一块价目牌。</span>
+            </div>
+            <a href="lesson02.html" class="cta-btn">进入第 02 节 →</a>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>清单的文字版存一份，第 08 节复盘时要拿出来对照</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+
+    <button class="edge-nav next" id="btnNextEdge" aria-label="下一页">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </main>
+
+  <footer class="hud">
+    <div class="hud-left">
+      <a href="index.html">← 课程首页</a>
+      <a href="lesson02.html">第 02 节 →</a>
+    </div>
+    <div class="hud-center">
+      <button type="button" id="btnPrev">上一页</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="counter" id="counter">01 / 12</span>
+      <button type="button" id="btnNext">下一页</button>
+    </div>
+    <div class="hud-right">
+      <span class="hud-hint">← / → 翻页</span>
+      <button type="button" id="btnOverview">目录 (G)</button>
+      <button type="button" id="btnFull">全屏 (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview" id="overview" aria-hidden="true">
+    <div class="ov-head">
+      <h2>第 01 节 讲义目录（点击跳转）</h2>
+      <button type="button" id="btnCloseOv" class="ov-close">关闭 (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script src="assets/deck.js"></script>
+</body>
+</html>

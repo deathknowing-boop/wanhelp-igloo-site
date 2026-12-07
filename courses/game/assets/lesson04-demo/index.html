@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>接星星 · 第四版（存档和收集）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #171a3f; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #wrap { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+  canvas { display: block; }
+  .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; text-align: center; background: rgba(15, 17, 45, 0.78); padding: 24px; }
+  .panel[hidden] { display: none; }
+  .panel h1 { font-size: 40px; letter-spacing: 2px; }
+  .panel p { font-size: 16px; color: #d9dbff; line-height: 1.6; }
+  .panel .big { font-size: 56px; font-weight: 900; color: #ffd45c; }
+  .panel .reason { font-size: 15px; color: #ffb3a1; background: rgba(255, 110, 80, 0.14); border-radius: 12px; padding: 8px 14px; }
+  .panel .stage { font-size: 15px; color: #bfe9dc; background: rgba(90, 210, 170, 0.14); border-radius: 12px; padding: 8px 14px; }
+  .panel .legend { display: flex; gap: 14px; font-size: 14px; color: #d9dbff; }
+  .panel button.main { margin-top: 8px; font: inherit; font-size: 20px; font-weight: 800; color: #24215a; background: #ffd45c; border: none; border-radius: 999px; padding: 14px 40px; cursor: pointer; box-shadow: 0 6px 0 #c99a1e; }
+  .panel button.main:active { transform: translateY(3px); box-shadow: 0 3px 0 #c99a1e; }
+  .panel .sub { font-size: 14px; color: #ffe7a8; }
+  .panel .goal { font-size: 14.5px; color: #ffe7a8; background: rgba(255, 212, 92, 0.12); border-radius: 12px; padding: 8px 14px; max-width: 320px; }
+  .panel .newline { font-size: 14px; color: #bfe9dc; }
+  .panel .warn { font-size: 13px; color: #ffb3a1; }
+  .panel button.ghost { font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 9px 22px; cursor: pointer; }
+  #bookPanel { justify-content: flex-start; padding-top: 36px; overflow-y: auto; background: #0f112d; }
+  .dex-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 340px; }
+  .dex { background: rgba(255,255,255,0.07); border-radius: 12px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .dex.rare { box-shadow: inset 0 0 0 2px #ffcf3a; }
+  .dex b { font-size: 12.5px; color: #fff; }
+  .dex span { font-size: 10.5px; color: #b9bce6; line-height: 1.3; }
+  .dex.locked b { color: #8d90b8; }
+  .ach-list { list-style: none; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .ach-list li { background: rgba(255,255,255,0.07); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; }
+  .ach-list li b { font-size: 14.5px; color: #c9cbf0; }
+  .ach-list li span { font-size: 12.5px; color: #9a9dc8; }
+  .ach-list li.ok { background: rgba(255, 212, 92, 0.16); }
+  .ach-list li.ok b { color: #ffd45c; }
+  .book-h { font-size: 15px; font-weight: 800; color: #ffd45c; align-self: center; margin-top: 6px; }
+  #soundBtn { position: absolute; right: 12px; bottom: 12px; z-index: 5; font: inherit; font-size: 14px; color: #fff; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <button id="soundBtn" type="button">音效：关</button>
+  <div class="panel" id="startPanel">
+    <h1>接星星</h1>
+    <p>左右拖动（或按 ← →）移动小篮子<br>一局 3 分钟，分 3 段，一段比一段快</p>
+    <div class="legend"><span>★ 接住加分</span><span>● 灰碎石别接</span></div>
+    <p class="sub" id="startBest">最高分 0</p>
+    <p class="goal" id="startGoal"></p>
+    <button class="main" id="startBtn" type="button">开始</button>
+    <button class="ghost" id="bookBtn" type="button">图鉴和成就</button>
+    <p class="warn" id="saveNote" hidden>这个浏览器不能本地保存，关掉页面后成绩不会留下</p>
+  </div>
+  <div class="panel" id="overPanel" hidden>
+    <p>本局得分</p>
+    <div class="big" id="finalScore">0</div>
+    <p id="bestText">最高分 0</p>
+    <p class="stage" id="stageText"></p>
+    <p class="reason" id="reasonText"></p>
+    <p class="newline" id="newText"></p>
+    <p class="goal" id="goalText"></p>
+    <button class="main" id="againBtn" type="button">再来一局</button>
+    <button class="ghost" id="bookBtn2" type="button">看图鉴和成就</button>
+  </div>
+  <div class="panel" id="bookPanel" hidden>
+    <h1 style="font-size: 26px;" id="bookTitle">图鉴和成就</h1>
+    <p class="book-h">图鉴</p>
+    <div class="dex-grid" id="dexGrid"></div>
+    <p class="book-h">成就</p>
+    <ul class="ach-list" id="achList"></ul>
+    <button class="main" id="bookClose" type="button">返回</button>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

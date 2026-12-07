@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟做打卡表｜一句话，复刻一条爆款视频</title>
+  <style>
+    :root {
+      --bg: #FDF8F2;
+      --bg-soft: #F7EFE5;
+      --surface: #FFFFFF;
+      --green: #163A2C;
+      --green-mid: #235340;
+      --green-soft: #E6EFE9;
+      --coral: #E85D35;
+      --coral-hover: #D44D26;
+      --coral-soft: #FCECE5;
+      --ink: #1C2E26;
+      --ink-muted: #52665D;
+      --ink-light: #788A82;
+      --border: rgba(22, 58, 44, 0.10);
+      --border-strong: rgba(22, 58, 44, 0.18);
+      --shadow-sm: 0 4px 16px rgba(22, 58, 44, 0.05);
+      --shadow-md: 0 12px 34px rgba(22, 58, 44, 0.08);
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 20px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(253, 248, 242, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 62px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--green); font-size: 15px; min-width: 0; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--green); display: grid; place-items: center; flex-shrink: 0; }
+    .brand span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .back { flex-shrink: 0; font-size: 13.5px; font-weight: 700; color: var(--green); border: 1.5px solid var(--border-strong); background: var(--surface); padding: 7px 14px; border-radius: 999px; }
+    .back:hover { border-color: var(--green); background: var(--green-soft); }
+    .progress-wrap {
+      background: var(--bg);
+      padding: 14px 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .progress-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .progress-label { font-size: 14px; font-weight: 800; color: var(--green); }
+    .progress-num { font-size: 13px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+    .progress-num b { color: var(--coral); font-size: 16px; }
+    .bar { height: 12px; border-radius: 999px; background: var(--green-soft); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--green-mid), var(--coral)); border-radius: 999px; transition: width 0.35s ease; }
+    .head { padding: 36px 0 22px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; color: var(--coral); background: var(--coral-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 900; color: var(--green); line-height: 1.25; margin-bottom: 10px; }
+    .promise { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1.5px solid var(--coral); border-left-width: 6px; border-radius: 14px; padding: 12px 16px; font-weight: 800; color: var(--green); font-size: 15.5px; margin: 14px 0 12px; }
+    .promise i { font-style: normal; flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px; background: var(--coral); color: #fff; display: grid; place-items: center; font-size: 14px; margin-top: 1px; }
+    .intro { font-size: 14.5px; color: var(--ink-muted); }
+    .lessons { display: grid; gap: 16px; padding-bottom: 30px; }
+    .lesson {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+    .lesson.done { border-color: rgba(35, 83, 64, 0.45); background: linear-gradient(0deg, rgba(230, 239, 233, 0.45), rgba(230, 239, 233, 0.45)), var(--surface); }
+    .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+    .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge { font-size: 12.5px; font-weight: 800; color: #fff; background: var(--green); padding: 3px 11px; border-radius: 999px; }
+    .badge.time { color: var(--green); background: var(--green-soft); }
+    .count { font-size: 12.5px; font-weight: 800; color: var(--ink-light); }
+    .lesson.done .count { color: var(--green-mid); }
+    .lesson h2 { font-size: 18px; font-weight: 900; color: var(--green); line-height: 1.45; margin-bottom: 10px; }
+    .items { list-style: none; display: grid; gap: 8px; margin-bottom: 14px; }
+    .item label {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--coral); cursor: pointer; }
+    .item input:checked + span { color: var(--ink-light); text-decoration: line-through; text-decoration-color: rgba(120, 138, 130, 0.6); }
+    .item input:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+    .open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--coral);
+    }
+    .open:hover { color: var(--coral-hover); }
+    .foot { padding: 6px 0 48px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink-light); }
+    .reset { font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink-muted); background: transparent; border: 1.5px solid var(--border-strong); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+    .reset:hover { border-color: var(--coral); color: var(--coral); }
+    .note { margin-top: 4px; }
+    @media (max-width: 620px) {
+      .head { padding: 26px 0 16px; }
+      .lesson { padding: 16px; border-radius: 16px; }
+      .lesson h2 { font-size: 16.5px; }
+      .item label { font-size: 14px; padding: 9px 10px; }
+      .brand { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FDF8F2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        <span>一句话，复刻一条爆款视频</span>
+      </a>
+      <a href="index.html" class="back">← 课程介绍</a>
+    </div>
+    <div class="progress-wrap">
+      <div class="container">
+        <div class="progress-row">
+          <span class="progress-label">跟做进度</span>
+          <span class="progress-num"><b id="pDone">0</b> / <span id="pTotal">0</span> 项 · <span id="pPct">0%</span></span>
+        </div>
+        <div class="bar" role="progressbar" aria-label="跟做进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pBar"><div class="bar-fill" id="pFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="head">
+      <span class="tag">FOLLOW ALONG</span>
+      <h1>跟做打卡表</h1>
+      <div class="promise"><i aria-hidden="true">✓</i><span>交出一条你自己的成片，并说清这条结构为什么能让人看完。</span></div>
+      <p class="intro">每节结束时手里该多出什么，都列在下面。做完一项勾一项；每节都能点开对应讲义。勾选记录只存在这台设备的浏览器里，不联网、不上传。</p>
+    </section>
+
+    <div class="lessons" id="lessons">
+      <article class="lesson" id="lesson01">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 1 节</span></div>
+          <span class="count">0 / 3</span>
+        </div>
+        <h2>输入一个主题，11 万星的开源工具直接吐出一条成片</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l01-1"><span>输入一个主题，导出第一条 9:16 竖屏成片</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l01-2"><span>验收：自动口播脚本、配音加字幕、本地 MP4 能播放</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l01-3"><span>记下这条「0 号基准线」还缺什么</span></label></li>
+        </ul>
+        <a class="open" href="lesson01.html">打开第 1 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson02">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 2 节</span></div>
+          <span class="count">0 / 3</span>
+        </div>
+        <h2>把百万赞的视频丢进去，自动吐出一张拆解表</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l02-1"><span>挑一条值得学的公开爆款</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l02-2"><span>跑出逐镜头拆解表：镜号、起止时长、景别、画面与运镜、台词 / 声音、节拍作用</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l02-3"><span>标出每一镜是钩子、铺垫、反转还是收尾</span></label></li>
+        </ul>
+        <a class="open" href="lesson02.html">打开第 2 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson03">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 3 节</span></div>
+          <span class="count">0 / 4</span>
+        </div>
+        <h2>每个镜头，自动反推成能直接用的提示词</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l03-1"><span>写死原创主角与风格设定</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l03-2"><span>逐镜首帧生图词</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l03-3"><span>逐镜运动词</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l03-4"><span>统一尾缀与禁区</span></label></li>
+        </ul>
+        <a class="open" href="../locked.html?c=video&l=03">打开第 3 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson04">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 4 节</span></div>
+          <span class="count">0 / 4</span>
+        </div>
+        <h2>换上你的主角，按原节奏重拍一条</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l04-1"><span>首帧联系表过关：主角外观和色调像同一部片</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l04-2"><span>逐秒抽帧自查：没有跳切、没有比例尺出画</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l04-3"><span>各镜时长对上拆解表</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l04-4"><span>拼出 9:16 粗剪 MP4</span></label></li>
+        </ul>
+        <a class="open" href="../locked.html?c=video&l=04">打开第 4 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson05">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 5 节</span></div>
+          <span class="count">0 / 5</span>
+        </div>
+        <h2>爆款的另一半在声音：配音、字幕、卡点一次做完</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l05-1"><span>前 3 秒有声钩</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l05-2"><span>全片响度平稳，切镜不跳音量</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l05-3"><span>字幕短、清晰，避开底部标题栏和右侧按钮</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l05-4"><span>按平台要求标注 AI 生成</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l05-5"><span>静音看一遍、闭眼听一遍</span></label></li>
+        </ul>
+        <a class="open" href="../locked.html?c=video&l=05">打开第 5 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson06">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 6 节</span></div>
+          <span class="count">0 / 4</span>
+        </div>
+        <h2>一条变十条：用变量矩阵做创新爆款</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l06-1"><span>定 1 个母版结构</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l06-2"><span>定 3 个固定记号（开头字幕句式、记忆点动作、结尾方式）</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l06-3"><span>排好 10 变体矩阵：主体 / 场景 / 风格每次只换一个</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l06-4"><span>先拍前 3 版，填进测试记录表</span></label></li>
+        </ul>
+        <a class="open" href="../locked.html?c=video&l=06">打开第 6 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson07">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 7 节</span></div>
+          <span class="count">0 / 5</span>
+        </div>
+        <h2>结业：一句「照这条做三版」，Agent 自己跑完</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l07-1"><span>写好「复刻爆款」技能文件夹和 SKILL.md</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l07-2"><span>设好两道人工确认闸门（花积分前、发布前）</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l07-3"><span>用 3 秒留存、完播、收藏三个指标复盘一次</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l07-4"><span>填好接单与带货报价单结构</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l07-5"><span>用拆解表说清：你这条成片的钩子在哪、为什么能让人看完</span></label></li>
+        </ul>
+        <a class="open" href="../locked.html?c=video&l=07">打开第 7 节讲义 →</a>
+      </article>
+      <article class="lesson" id="lesson08">
+        <div class="lesson-top">
+          <div class="badges"><span class="badge">第 8 节</span></div>
+          <span class="count">0 / 4</span>
+        </div>
+        <h2>复盘：从做出一个东西，到下次自己能判断怎么做</h2>
+        <ul class="items">
+          <li class="item"><label><input type="checkbox" id="l08-1"><span>填好一份复盘表：做了几版、每版改了什么、验收数字（镜数、积分、重试次数）</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l08-2"><span>写一本踩坑本，每条三段：现象 → 原因 → 改法，至少 5 条</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l08-3"><span>写下第 2 个作品计划：一张新选题，列清照搬什么、换掉什么</span></label></li>
+          <li class="item"><label><input type="checkbox" id="l08-4"><span>开工第 2 个作品前，先读一遍自己的踩坑本</span></label></li>
+        </ul>
+        <a class="open" href="../locked.html?c=video&l=08">打开第 8 节讲义 →</a>
+      </article>
+    </div>
+
+    <div class="foot">
+      <div>
+        <div>一句话，复刻一条爆款视频 · 跟做打卡表</div>
+        <div class="note">换了浏览器或清除了网站数据，勾选记录会清空。</div>
+      </div>
+      <button type="button" class="reset" id="reset">清空全部勾选</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var KEY = "cf-roadmap-gemini-course-video-v1";
+      var boxes = Array.prototype.slice.call(document.querySelectorAll(".item input[type=checkbox]"));
+      var state = {};
+      try {
+        var raw = window.localStorage.getItem(KEY);
+        if (raw) { state = JSON.parse(raw) || {}; }
+      } catch (e) { state = {}; }
+
+      function save() {
+        try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 存不了就只在本页生效 */ }
+      }
+
+      function render() {
+        var done = 0;
+        boxes.forEach(function (b) { if (b.checked) done++; });
+        var total = boxes.length;
+        var pct = total ? Math.round(done * 100 / total) : 0;
+        document.getElementById("pDone").textContent = done;
+        document.getElementById("pTotal").textContent = total;
+        document.getElementById("pPct").textContent = pct + "%";
+        document.getElementById("pFill").style.width = pct + "%";
+        document.getElementById("pBar").setAttribute("aria-valuenow", pct);
+        Array.prototype.forEach.call(document.querySelectorAll(".lesson"), function (card) {
+          var bs = card.querySelectorAll("input[type=checkbox]");
+          var d = 0;
+          Array.prototype.forEach.call(bs, function (b) { if (b.checked) d++; });
+          card.querySelector(".count").textContent = d === bs.length ? "这节完成 ✓" : d + " / " + bs.length;
+          card.classList.toggle("done", d === bs.length);
+        });
+      }
+
+      boxes.forEach(function (b) {
+        b.checked = !!state[b.id];
+        b.addEventListener("change", function () {
+          if (b.checked) { state[b.id] = 1; } else { delete state[b.id]; }
+          save();
+          render();
+        });
+      });
+
+      document.getElementById("reset").addEventListener("click", function () {
+        if (!window.confirm("确定清空全部勾选吗？")) return;
+        state = {};
+        boxes.forEach(function (b) { b.checked = false; });
+        try { window.localStorage.removeItem(KEY); } catch (e) {}
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

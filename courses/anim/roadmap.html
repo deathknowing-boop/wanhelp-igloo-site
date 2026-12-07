@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跟练清单｜一句话让 AI 写代码，做一条不露脸的动画短片</title>
+  <style>
+    :root {
+      --bg: #FBF8F1; --surface: #FFFFFF; --main: #2E2A5C; --main-soft: #ECEAF7;
+      --accent: #E8692E; --accent-soft: #FDEDE3; --ink: #22203A; --muted: #58556E; --light: #86839A;
+      --border: rgba(46, 42, 92, 0.12);
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; }
+    .container { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(251, 248, 241, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .topbar .container { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+    .brand { font-weight: 900; color: var(--main); font-size: 15px; }
+    .back { font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; white-space: nowrap; }
+    header.hero { padding: 36px 0 18px; }
+    h1 { font-size: clamp(24px, 5vw, 34px); line-height: 1.3; color: var(--main); font-weight: 900; }
+    .promise { margin-top: 10px; color: var(--muted); font-size: 16px; }
+    .progress { position: sticky; top: 56px; z-index: 9; background: var(--bg); padding: 12px 0; }
+    .p-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .p-bar { height: 10px; border-radius: 999px; background: var(--main-soft); overflow: hidden; }
+    .p-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
+    .lessons { display: flex; flex-direction: column; gap: 16px; padding: 10px 0 30px; }
+    .lesson { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 20px 22px; }
+    .lesson.locked { background: transparent; border-style: dashed; }
+    .lesson-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .lesson-n { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .lesson h2 { font-size: 19px; color: var(--main); line-height: 1.4; }
+    .deliver { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .deliver b { color: var(--ink); }
+    ul.items { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    ul.items label { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer; padding: 6px 8px; border-radius: 10px; }
+    ul.items label:hover { background: var(--main-soft); }
+    ul.items input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); flex-shrink: 0; }
+    ul.items input:checked + span { color: var(--light); text-decoration: line-through; }
+    .open { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 800; color: #fff; background: var(--main); padding: 7px 16px; border-radius: 999px; text-decoration: none; }
+    .soon { font-size: 13px; color: var(--light); font-weight: 700; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0 40px; font-size: 13px; color: var(--light); }
+    .reset { font-family: inherit; font-size: 13px; font-weight: 700; background: transparent; border: 1.5px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+    .note { font-size: 13px; color: var(--light); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <span class="brand">跟练清单 · 动画线</span>
+      <a class="back" href="index.html">← 课程首页</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="hero">
+      <h1>一句话让 AI 写代码，<br>做一条不露脸的动画短片</h1>
+      <p class="promise">前两节跟完，你手里有一条自己角色的 15 秒竖版动画 MP4。做完一项勾一项，进度只存在你这台设备的浏览器里。</p>
+    </header>
+
+    <div class="progress" aria-live="polite">
+      <div class="p-row"><span>已完成 <span id="pDone">0</span> / <span id="pTotal">0</span></span><span id="pPct">0%</span></div>
+      <div class="p-bar" id="pBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="p-fill" id="pFill"></div></div>
+    </div>
+
+    <div class="lessons">
+      <article class="lesson">
+        <div class="lesson-top"><span class="lesson-n">第 1 节 · 免费</span><span class="soon">约 10 分钟</span></div>
+        <h2>一条动画片，其实就是一个网页</h2>
+        <p class="deliver">成品：<b>anim.html + 一条 5 秒 MP4（150 帧）</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l01-1"><span>node -v 显示 v22 以上</span></label></li>
+          <li><label><input type="checkbox" id="l01-2"><span>ffmpeg -version 能出版本号，Chrome 能打开</span></label></li>
+          <li><label><input type="checkbox" id="l01-3"><span>双击 anim.html，拖滑块画面会动</span></label></li>
+          <li><label><input type="checkbox" id="l01-4"><span>node render.mjs anim.html out.mp4 出现「完成」</span></label></li>
+          <li><label><input type="checkbox" id="l01-5"><span>数帧结果是 150，记下自己的导出用时</span></label></li>
+        </ul>
+        <a class="open" href="lesson01.html">打开第 1 节 →</a>
+      </article>
+
+      <article class="lesson">
+        <div class="lesson-top"><span class="lesson-n">第 2 节 · 免费</span><span class="soon">约 11 分钟</span></div>
+        <h2>一句话定角色，拍出 15 秒出场片</h2>
+        <p class="deliver">成品：<b>角色卡截图 + 一条 15 秒 MP4（450 帧）+ 一张总览图</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l02-1"><span>写好 CHAR：名字、颜色、大小、招牌动作、口头禅</span></label></li>
+          <li><label><input type="checkbox" id="l02-2"><span>打开 character.html?card=1，角色卡截图存档</span></label></li>
+          <li><label><input type="checkbox" id="l02-3"><span>写好拍点表 T：出场、招牌动作、收尾三拍</span></label></li>
+          <li><label><input type="checkbox" id="l02-4"><span>导出 15 秒 MP4，出现「完成」</span></label></li>
+          <li><label><input type="checkbox" id="l02-5"><span>抽总览图：10 格里角色颜色一致、没有空格子</span></label></li>
+        </ul>
+        <a class="open" href="lesson02.html">打开第 2 节 →</a>
+      </article>
+
+      <article class="lesson locked">
+        <div class="lesson-top"><span class="lesson-n">第 3 节</span><span class="soon">约 10 分钟 · 放出日期见课程首页</span></div>
+        <h2>30 秒拍点表：一句话写出整条片的节奏</h2>
+        <p class="deliver">成品：<b>一张 30 秒 beats.csv（四段齐全）+ 检查通过截图</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l03-1"><span>选一个整数帧的 BPM（1800 ÷ BPM 是整数，比如 120）</span></label></li>
+          <li><label><input type="checkbox" id="l03-2"><span>拍点表分出钩子、铺垫、招牌动作、收尾</span></label></li>
+          <li><label><input type="checkbox" id="l03-3"><span>第 0 拍就有字幕，3 秒内说清角色要干什么</span></label></li>
+          <li><label><input type="checkbox" id="l03-4"><span>每个动作的时间都对在拍子上；高潮后留 2 拍不上字</span></label></li>
+          <li><label><input type="checkbox" id="l03-5"><span>node beats.mjs 你的表.csv --bpm 120 显示「通过」</span></label></li>
+          <li><label><input type="checkbox" id="l03-6"><span>故意改错一处，看到红线，再改回来</span></label></li>
+        </ul>
+      </article>
+
+      <article class="lesson locked">
+        <div class="lesson-top"><span class="lesson-n">第 4 节</span><span class="soon">约 11 分钟 · 放出日期见课程首页</span></div>
+        <h2>让 AI 把拍点表写成动画，渲染前先自己体检</h2>
+        <p class="deliver">成品：<b>一个 30 秒动画网页，体检 0 条红线</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l04-1"><span>film.js 读你的拍点表，代码里不另写秒数</span></label></li>
+          <li><label><input type="checkbox" id="l04-2"><span>拖滑块，动作和字幕都对得上表</span></label></li>
+          <li><label><input type="checkbox" id="l04-3"><span>逐帧检查能报出坐标错误和字体没加载</span></label></li>
+          <li><label><input type="checkbox" id="l04-4"><span>第 0 帧有画面，字幕都在安全区里</span></label></li>
+          <li><label><input type="checkbox" id="l04-5"><span>render2.mjs --check 显示红线 0 条</span></label></li>
+          <li><label><input type="checkbox" id="l04-6"><span>故意埋 2 个错，体检都报出来；红线词名单至少 3 个词</span></label></li>
+        </ul>
+      </article>
+
+      <article class="lesson locked">
+        <div class="lesson-top"><span class="lesson-n">第 5 节</span><span class="soon">约 10 分钟 · 放出日期见课程首页</span></div>
+        <h2>逐帧导出：从能看到能发</h2>
+        <p class="deliver">成品：<b>一条数过帧的 30 秒 1080p 成片（4K 母版选做）</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l05-1"><span>导出 1080p，数帧和时长都对</span></label></li>
+          <li><label><input type="checkbox" id="l05-2"><span>色彩标记是三个 bt709</span></label></li>
+          <li><label><input type="checkbox" id="l05-3"><span>按帧号抽总览图，没有黑格子</span></label></li>
+          <li><label><input type="checkbox" id="l05-4"><span>记下 1 个和 2 个 worker 的用时（开 2 个前先看内存余量）</span></label></li>
+        </ul>
+      </article>
+
+      <article class="lesson locked">
+        <div class="lesson-top"><span class="lesson-n">第 6 节</span><span class="soon">约 11 分钟 · 放出日期见课程首页</span></div>
+        <h2>声音：画面喊一声，音效就到</h2>
+        <p class="deliver">成品：<b>一条带配乐和音效的成片，响度、帧数、对齐都量过</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l06-1"><span>音效时间从画面导出（render2.mjs --cues）</span></label></li>
+          <li><label><input type="checkbox" id="l06-2"><span>选好配乐的路：A 代码合成，或 B 先有曲子</span></label></li>
+          <li><label><input type="checkbox" id="l06-3"><span>封装后量过成片的响度：−15 到 −13 LUFS，真峰值不高于 −1</span></label></li>
+          <li><label><input type="checkbox" id="l06-4"><span>封装后帧数没少</span></label></li>
+          <li><label><input type="checkbox" id="l06-5"><span>sfx.mjs --verify 对齐中位在 ±5 ms 内</span></label></li>
+          <li><label><input type="checkbox" id="l06-6"><span>戴耳机完整听两遍，写一句听感</span></label></li>
+        </ul>
+      </article>
+
+      <article class="lesson locked">
+        <div class="lesson-top"><span class="lesson-n">第 7 节 · 复盘</span><span class="soon">约 11 分钟 · 放出日期见课程首页</span></div>
+        <h2>复盘：做完几条以后，我们改了什么</h2>
+        <p class="deliver">成品：<b>一份自己的踩坑本 + 同一角色的第 2 条片（结业作品）</b></p>
+        <ul class="items">
+          <li><label><input type="checkbox" id="l07-1"><span>用总览图逐格找问题，写进踩坑本</span></label></li>
+          <li><label><input type="checkbox" id="l07-2"><span>用同一张角色卡做出第 2 条片</span></label></li>
+          <li><label><input type="checkbox" id="l07-3"><span>第 2 条片体检 0 条红线、帧数和响度都量过</span></label></li>
+          <li><label><input type="checkbox" id="l07-4"><span>踩坑本至少 5 条，每条有现象、原因、改法</span></label></li>
+          <li><label><input type="checkbox" id="l07-5"><span>按结业作品展示模板整理成一页</span></label></li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="foot">
+      <span>不保证涨粉或收入；这份清单只帮你把片子做出来。</span>
+      <button type="button" class="reset" id="btnReset">清空勾选</button>
+    </div>
+  </main>
+
+  <script src="roadmap.js"></script>
+</body>
+</html>

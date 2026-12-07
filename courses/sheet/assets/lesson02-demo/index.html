@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>周报预览｜第 02 节示范</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>周报预览</h1>
+        <p class="sub">青石巷面包房 · 和「周报-示范.xlsx」同一份数据</p>
+      </div>
+      <span class="tag">示范数据，虚构</span>
+    </header>
+
+    <nav class="weeks" id="weeks" aria-label="切换周"></nav>
+
+    <section class="one" aria-live="polite">
+      <span class="one-k">一句话</span>
+      <p id="oneLine"></p>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="panel">
+      <div class="row-head"><h2 id="tblTitle">按品类</h2><span class="muted">单位：元</span></div>
+      <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="row-head"><h2>每周各品类销售额</h2><span class="muted" id="chartNote"></span></div>
+      <div class="legend" id="legend"></div>
+      <div id="chart" class="chart"></div>
+    </section>
+
+    <section class="panel">
+      <div class="row-head"><h2>xlsx 读回校验</h2><span class="ok-badge" id="rbBadge"></span></div>
+      <p class="muted small">生成 xlsx 之后，用代码把文件重新打开读一遍：每个 sheet 第 2 行是不是「一句话：」，合计对不对得上明细。</p>
+      <ul class="rb" id="rb"></ul>
+    </section>
+
+    <p class="foot muted small">不保证替你做决定，数字要你自己核。<span id="saveNote">选的周只存在这台设备的浏览器里。</span></p>
+  </div>
+  <script src="data.js"></script>
+  <script src="readback.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

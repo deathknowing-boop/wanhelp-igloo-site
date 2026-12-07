@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>这周的晚饭和买菜清单（第 02 节示范）</title>
+  <link rel="stylesheet" href="week.css">
+</head>
+<body>
+  <header class="dh">
+    <div class="wrap">
+      <p class="dh-tag">第 02 节示范 · 双击就开 · 断网能用</p>
+      <h1>这周的 5 顿晚饭和买菜清单</h1>
+      <p class="dh-sub">从第 01 节的 8 道菜里排 5 顿。换菜、改份数，买菜清单当场重算：同一样东西加在一起，单位换成一种，按菜场区域分好组。</p>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="save-note" id="saveNote">菜单和勾选只存在这台设备的这个浏览器里，不会上传。</p>
+    </div>
+  </header>
+
+  <main class="wrap two">
+    <section class="col-menu">
+      <div class="bar">
+        <h2>一周菜单</h2>
+        <div class="serv"><span>几个人吃</span><button type="button" id="sMinus" aria-label="少一人">−</button><input type="number" id="servings" min="1" max="8" value="3" aria-label="份数"><button type="button" id="sPlus" aria-label="多一人">+</button></div>
+      </div>
+      <div class="week" id="week"></div>
+      <p class="hint">把下面的菜拖到某一天，或者用下拉换；两天对调要按住左边的「周几」拖。手机上用下拉。</p>
+      <h3 class="lib-h">菜库（8 道，第 01 节的菜谱卡）</h3>
+      <div class="lib" id="lib"></div>
+      <button type="button" class="btn" id="btnDefault">菜单回到默认</button>
+    </section>
+
+    <section class="col-list">
+      <div class="bar">
+        <h2>买菜清单</h2>
+        <span class="cnt" id="cnt"></span>
+      </div>
+      <p class="print-only">这周晚饭（<span id="pServ"></span>）：<span id="pMenu"></span></p>
+      <p class="sum" id="sum"></p>
+      <pre class="problems" id="problems" hidden></pre>
+      <div id="list"></div>
+      <div class="list-actions">
+        <button type="button" class="btn main" id="btnPrint">打印清单</button>
+        <button type="button" class="btn" id="btnClear">清空勾选</button>
+      </div>
+      <p class="rule">怎么合并：「西红柿」「番茄」算一样，「大蒜」「蒜」、「小葱」「葱」、「油」「食用油」、「上海青」「小青菜」同理；汤匙按 15 毫升、茶匙按 5 毫升、千克按 1000 克；番茄约 150 克一个、土豆约 200 克一个、姜约 5 克一片、嫩豆腐约 400 克一块、西兰花约 400 克一颗（都是约数，按你家买的调）。论个的向上取整，论克和毫升的四舍五入。</p>
+    </section>
+  </main>
+  <p class="foot wrap">插画是 AI 生成的示范图；菜单和用量是一个虚构三口之家的写法，按自家口味调。不保证照着做就和图上一样好看。</p>
+
+  <script src="../lesson01-demo/recipes.js"></script>
+  <script src="shop.js"></script>
+  <script src="week.js"></script>
+</body>
+</html>
