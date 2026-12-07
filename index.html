@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wanhelp · 香港家居服务</title>
-<link rel="stylesheet" href="./style.css?v=68">
+<link rel="stylesheet" href="./style.css?v=69">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.js",
@@ -60,6 +60,7 @@
   <p>Wanhelp 把香港的家居服务<br>拆成一块块小事：<br>一张需求，一份报价，<br>一位上门的师傅。</p>
   <p>每一块放对位置，<br>家就稳了。</p>
 </section>
+<button class="doorhint mono" id="doorHint">家搭好了，推门进去看看<span>→</span></button>
 <div class="scrolldown mono" id="scrolldown">向下滚动，看我们搭起一个家<span>↓</span></div>
 
 
@@ -74,6 +75,15 @@
   </div>
   <p class="sh-sub mono">香港家居服务，加三种在家接的副业。<br>点一张封面，看它怎么做；往下滚，还有鱼塘。</p>
   <div class="sh-wall" id="shWall"></div>
+  <section class="sh-sec sh-how" aria-label="怎么用 Wanhelp">
+    <div class="sh-h"><h3>在 Wanhelp 搞掂一件家务事</h3><span class="mono">三步 · 全部在 App 里</span></div>
+    <ol class="how">
+      <li><i class="mono">01</i><b>写下要做什么</b><p class="mono">装柜、通渠、洗冷气……<br>讲清楚位置同情况就得。</p></li>
+      <li><i class="mono">02</i><b>师傅报价</b><p class="mono">附近接这类活的师傅<br>会在 App 里给你报价。</p></li>
+      <li><i class="mono">03</i><b>你拣人、约时间</b><p class="mono">看报价拣一位，<br>约好时间上门。</p></li>
+    </ol>
+    <div class="how-go"><a class="sh-cta" href="#" data-app data-ev="how_app">在 App 发需求</a><a class="mono" href="./tools/quote/" data-ev="how_quote">唔知几钱？先估个价 →</a></div>
+  </section>
   <section class="sh-sec" aria-label="免费小工具">
     <div class="sh-h"><h3>先估价，再测身价</h3><span class="mono">免费 · 免注册 · 30 秒出结果</span></div>
     <div class="sh-tools" id="shTools"></div>
@@ -93,11 +103,16 @@
       <small class="mono">免注册 · 鱼住在你这台设备的浏览器里</small>
     </div>
   </section>
-  <div class="sh-foot mono"><span>© 2026 Wanhelp · Hong Kong</span><span>向上滚动，回到展台 ↑</span></div>
+  <footer class="sh-foot mono">
+    <div class="ft-col"><b>Wanhelp</b><span>香港家居服务平台</span><span>© 2026 Wanhelp · Hong Kong</span></div>
+    <div class="ft-col"><b>住户</b><a href="#" data-app data-ev="ft_app">下载 App 发需求</a><a href="./tools/quote/" data-ev="ft_quote">即时估价</a></div>
+    <div class="ft-col"><b>接单</b><a href="#" data-join data-ev="ft_join">成为 Wanhelp 师傅</a><a href="./tools/worth/" data-ev="ft_worth">测测你的身价</a><a href="./courses/" data-ev="ft_courses">免费课</a></div>
+    <div class="ft-col"><b>好玩的</b><a href="./fish/" data-ev="ft_fish">Wanhelp 鱼塘</a><span class="ft-up">向上滚动，回到展台 ↑</span></div>
+  </footer>
 </section>
 
 <script src="./courses/data.js?v=1"></script>
 <script src="./hooks.js?v=1"></script>
-<script type="module" src="./main.js?v=154"></script>
+<script type="module" src="./main.js?v=155"></script>
 </body>
 </html>

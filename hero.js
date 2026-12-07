@@ -317,20 +317,25 @@ export function createHero(renderer, envTex, COL) {
     const camY = THREE.MathUtils.lerp(2.3, 1.9, a1) - a2 * 0.75 + mouse.y * 0.15;
     camera.position.set(Math.sin(ang) * dist, camY, Math.cos(ang) * dist);
     camera.lookAt(0, THREE.MathUtils.lerp(1.9, 1.6, a1) - a2 * 0.6, 0);
-    camera.fov = 32 + a2 * 14; camera.updateProjectionMatrix();
+    camera.fov = baseFov() + a2 * 14; camera.updateProjectionMatrix();
 
   }
+  // 竖屏：保证横向视野不小于 1.25 宽屏时的范围，房子不被裁掉
+  function baseFov() { const a = innerWidth / innerHeight; if (a >= 1.25) return 32; return Math.min(64, 2 * Math.atan(Math.tan(16 * Math.PI / 180) * 1.25 / a) * 180 / Math.PI); }
   // 屏幕坐标
   const v = new THREE.Vector3();
+  const STEPS = ['01 发需求', '02 收报价', '03 师傅上门', '04 完工'], STEP_AT = [0.25, 0.5, 0.75, 0.97];
   function trackers() {
-    const lab = [Math.round(doneNow * 100) + '%', placedNow + '/' + bricks.length, '22.3°N', '114.2°E'];
+    // Wanhelp 一单的四步，跟着砌墙进度逐个打勾
+    const lab = STEPS.map((n, k) => (doneNow >= STEP_AT[k] ? '✓ ' : '· ') + n);
     let mx = -1e9, y0 = 1e9, y1 = -1e9;
     OUTLINE.forEach(o => { v.copy(o).project(camera); const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight; mx = Math.max(mx, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); });
-    const lx = Math.min(mx + 44, innerWidth - 90), top = y0 + (y1 - y0) * 0.3, gap = Math.max(24, Math.min(30, (y1 - y0) * 0.14));
+    const narrow = innerWidth < 600;   // 竖屏手机：房子右边没位置，四步排到房子下面
+    const lx = narrow ? innerWidth / 2 - 56 : Math.min(mx + 44, innerWidth - 130), gap = narrow ? 26 : Math.max(24, Math.min(30, (y1 - y0) * 0.14)), top = narrow ? y1 + 34 : y0 + (y1 - y0) * 0.3;
     return trackIdx.map((i, k) => {
       v.copy(worldPos[i]).project(camera);
       const ok = Number.isFinite(lx + top + v.x + v.y);   // 窗口尺寸为 0（面板隐藏）时投影是 NaN，直接隐藏
-      return ok ? { ax: (v.x * 0.5 + 0.5) * innerWidth, ay: (-v.y * 0.5 + 0.5) * innerHeight, x: lx, y: top + k * gap, n: lab[k], vis: v.z < 1 } : { ax: 0, ay: 0, x: 0, y: 0, n: lab[k], vis: false };
+      return ok ? { ax: (v.x * 0.5 + 0.5) * innerWidth, ay: (-v.y * 0.5 + 0.5) * innerHeight, x: lx, y: top + k * gap, n: lab[k], vis: v.z < 1, on: doneNow >= STEP_AT[k] } : { ax: 0, ay: 0, x: 0, y: 0, n: lab[k], vis: false };
     });
   }
   return { scene, camera, update, trackers, setPR: pr => (PR_H.value = pr) };

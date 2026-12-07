@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createHero, fbm } from './hero.js?v=58';
+import { createHero, fbm } from './hero.js?v=60';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -46,6 +46,7 @@ const JOIN_URL = 'https://www.wanhelp.com/service-provider?utm_source=igloo_site
 const QUOTE_Q = { sofa: '装一张双人床同一个衣柜', wrench: '换一把门锁', drop: '厨房去水渠塞咗', lamp: '装 3 盏吸顶灯',
   aircon: '洗冷气 2 部', spray: '500 呎单位开荒清洁' };
 document.querySelectorAll('[data-app]').forEach(a => { a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; });
+document.querySelectorAll('[data-join]').forEach(a => { a.href = JOIN_URL; a.target = '_blank'; a.rel = 'noopener'; });
 const AZ0 = -0.5;   // 所有解析角整体偏一点，默认停在 3/4 侧视而不是正面
 const NOTES = {
   logo:   [[0, [0, 0.75, 0.35], '一个平台', '维修、安装、清洁、副业接单，\n都在 Wanhelp 一个 App 里。'],
@@ -1589,6 +1590,7 @@ shWall.querySelectorAll('.card').forEach(el => {
 });
 $('shBack').onclick = () => closeShelf();
 $('allBtn').onclick = () => openShelf();
+$('doorHint').onclick = () => { if (mode === 'hero') hpT = 1; };
 shelfEl.addEventListener('wheel', e => {
   if (performance.now() - shelfOpenAt < 900) return;
   if (shelfEl.scrollTop > 0 || e.deltaY > 0) { shAcc = 0; return; }
@@ -1645,7 +1647,7 @@ addEventListener('touchend', e => {
 
 // 追踪点（SVG）
 const svg = $('trackers');
-svg.innerHTML = [0, 1, 2, 3].map(() => '<polyline/><circle r="2.5"/>').join('') + [0, 1, 2, 3].map(() => '<g><rect width="26" height="16" x="0" y="-8"/><text x="8" y="4">00</text></g>').join('');
+svg.innerHTML = [0, 1, 2, 3].map(() => '<polyline/><circle r="2.5"/>').join('') + [0, 1, 2, 3].map(() => '<g><rect width="26" height="20" x="0" y="-10"/><text x="8" y="4.5">00</text></g>').join('');
 const tPoly = [...svg.querySelectorAll('polyline')], tDot = [...svg.querySelectorAll('circle')], tG = [...svg.querySelectorAll('g')];
 function drawTrackers(alpha) {
   svg.style.opacity = alpha;
@@ -1658,7 +1660,11 @@ function drawTrackers(alpha) {
     tPoly[k].setAttribute('points', `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${(ex - 14).toFixed(1)},${p.y.toFixed(1)} ${ex.toFixed(1)},${p.y.toFixed(1)}`);
     tDot[k].setAttribute('cx', p.ax.toFixed(1)); tDot[k].setAttribute('cy', p.ay.toFixed(1));
     g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
-    if (g.lastChild.textContent !== p.n) { g.lastChild.textContent = p.n; g.firstChild.setAttribute('width', p.n.length * 7 + 16); }
+    if (g.lastChild.textContent !== p.n) {
+      g.lastChild.textContent = p.n; g.classList.toggle('on', !!p.on);
+      const w = [...p.n].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 13 : 7.6), 0);   // 中文按全角宽度算
+      g.firstChild.setAttribute('width', Math.round(w + 16));
+    }
   });
 }
 
@@ -1759,8 +1765,10 @@ function tick() {
     finalPass.uniforms.uWhite.value = white;
     finalPass.uniforms.uAb.value = 0.0015 + Math.min(abKick, 1) * 0.012;
     finalPass.uniforms.uTime.value = t;
-    drawTrackers(1 - THREE.MathUtils.smoothstep(hp, 0.5, 0.75));
-    document.body.style.setProperty('--heroFade', (1 - THREE.MathUtils.smoothstep(hp, 0.05, 0.3)).toFixed(3));
+    // 开场文字先说完，四步标签再出来，两者不叠在一起
+    drawTrackers(THREE.MathUtils.smoothstep(hp, 0.16, 0.3) * (1 - THREE.MathUtils.smoothstep(hp, 0.62, 0.8)));
+    document.body.style.setProperty('--heroFade', (1 - THREE.MathUtils.smoothstep(hp, 0.05, 0.2)).toFixed(3));
+    document.body.style.setProperty('--doorFade', (THREE.MathUtils.smoothstep(hp, 0.3, 0.42) * (1 - THREE.MathUtils.smoothstep(hp, 0.8, 0.9))).toFixed(3));
     if (hp > 0.985 && hpT >= 1) setMode('show');
     composer.render();
     requestAnimationFrame(tick);
