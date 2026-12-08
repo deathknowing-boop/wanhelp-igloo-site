@@ -1,4 +1,4 @@
-import { createPond, MOBILE } from './pond.js?v=49';
+import { createPond, MOBILE } from './pond.js?v=50';
 import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=20';
 import { sfx } from './sfx.js?v=2';
 import { initCards } from './cards.js?v=2';
@@ -20,15 +20,15 @@ const HOME = location.origin + location.pathname.replace(/m\.html$/, '');
 // ───── 示例鱼（NPC）─────
 const NPC = [
   { name: '塘主', boss: true, color: '#1F6E43', scale: 1.9, hat: true, job: 'boss', persona: 'stingy', line: '今天每条鱼都要接一单。' },
-  { name: '阿鲸', color: '#5b8db8', job: 'aircon', persona: 'hard', skin: 'fluffy' },
-  { name: '波波', color: '#7fc49a', job: 'sofa', persona: 'stubborn', skin: 'maid' },
-  { name: '墨墨', color: '#2d4b5c', job: 'mic', persona: 'lazy', skin: 'maid' },
+  { name: '阿鲸', color: '#5b8db8', job: 'aircon', persona: 'hard' },
+  { name: '波波', color: '#7fc49a', job: 'sofa', persona: 'stubborn' },
+  { name: '墨墨', color: '#2d4b5c', job: 'mic', persona: 'lazy' },
   { name: '小卷', color: '#3f8f68', job: 'clap', persona: 'hard' },
-  { name: '圆圆', color: '#d9c27a', job: 'spray', persona: 'stingy', skin: 'fluffy' },
+  { name: '圆圆', color: '#d9c27a', job: 'spray', persona: 'stingy' },
   { name: '胖达', color: '#1F6E43', job: 'drop', persona: 'stubborn' },
-  { name: '豆豆', color: '#7fc49a', job: 'laptop', persona: 'lazy', skin: 'fluffy' },
-  { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false, skin: 'maid' },
-  { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false, skin: 'fluffy' },
+  { name: '豆豆', color: '#7fc49a', job: 'laptop', persona: 'lazy' },
+  { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false },
+  { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false },
 ];
 // 手机版：塘里少放几条示例鱼（塘主 + 三种模型各两条），每条都还能钓
 const NPC_ON = MOBILE ? NPC.filter(n => ['塘主', '阿鲸', '波波', '墨墨', '胖达', '虾米', '泡泡'].includes(n.name)) : NPC;

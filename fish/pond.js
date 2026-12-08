@@ -454,7 +454,8 @@ export function createPond(canvas) {
     }, undefined, e => console.warn(M.url + ' 载入失败', e));
   }
   const modelOf = f => m3s[f.skin] || m3s.main;
-  if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); if (QS.get('m') !== 'v1') { loadModel('fluffy'); loadModel('maid'); } }
+  if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); // 12-08 用户：只留第一个接入的打勾版，毛绒版、Q 版不再载入（MODELS 里保留，?m3=all 可对比）
+    if (QS.get('m3') === 'all') { loadModel('fluffy'); loadModel('maid'); } }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
   const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
     LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],
