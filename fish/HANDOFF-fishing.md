@@ -175,3 +175,12 @@
   - 走原来的立绘精灵（`f.ai`）：`modelOf` 返回 null，不套 3D；开心时不换成大肥鱼的 A_1 立绘。
   - 能点、能喂、能拎，有专属台词；**不进钓鱼池和图鉴**（钓鱼流程依赖 3D 骨骼动画）。
 - **带声音的宣传视频**：`wanhelp-weekly/推广/视频/*-有声.mp4`。做法：MediaRecorder 录页面音效，按画面同样的段剪；背景音乐单独录一段整段铺底；响度标准化到 -14 LUFS。
+
+## v22 AI 猫娘 Q 版 3D 模型 + 可钓 + 成年版卡面（2026-12-09）
+- **模型**：四只猫娘都改成 Tripo 3D，按第一版大肥鱼的做法：GPT 出闭嘴 Q 版手办正面图 → Tripo「生成多视图」→ H3.5 高精度（超清几何、4K、去光、PBR、30000 面、私有，70 积分）→ 人形 Mixamo 绑骨（20）→ 23 段预设动作 → 导出 GLB（2K、骨骼、原地播放）。
+  - 资源：`assets/ai-{claude,gpt,gem,grok}.glb`（桌面 2 万面、2K 底色、1K 法线和粗糙度，约 5MB）和 `-m.glb`（手机 8000 面、1K，约 3.7MB）。瘦身用 rpg 的 `slim_glb.py --step 2` + 1K 贴图压缩。
+  - 原件和 Tripo 输入图在 `wanhelp-fish-备份/AI猫娘-Q版3D/`。
+- **pond.js**：MODELS 加 `ai_*`（toon、matte 0.8、headC/headR 按 Q 版头身）；`modelOf` 对 `f.ai` 取 `m3s['ai_'+k]`；页面载入时四只都加载。
+- **钓鱼**：3D 载入后（`f.m3`）自动进钓鱼池，每只约 3.5%；fishing.js `npcLine` 有访客台词（钓到说是来做客的，放回给鱼票）。
+- **卡面**：cards.js 加 SSR `ai_claude/gpt/gem/grok`（系列 `ai`，成年版立绘 `assets/cards/ai_*.webp`），访客在场时抽到的概率加成。
+- 版本：pond v52、fishing v22、cards v4、app v79。

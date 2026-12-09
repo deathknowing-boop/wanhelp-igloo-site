@@ -423,6 +423,8 @@ export function createPond(canvas) {
     fluffy: { url: MOBILE ? './assets/dafeiyu-fluffy-m.glb' : './assets/dafeiyu-fluffy.glb', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.64, 0.02], headR: 0.22 },
     // v17 女仆 Q 版：GPT 按 Q 版素材出三视图 → Tripo H3.5 预览版；脸的线稿、张嘴都保住了，不用再投脸
     maid: { url: MOBILE ? './assets/dafeiyu-maid-m.glb?v=1' : './assets/dafeiyu-maid.glb?v=4', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
+    // v22 AI 猫娘访客：照大肥鱼 v1 做法（GPT 出闭嘴 3D 手办正面 → Tripo 自带多视图 → H3.5 高精度 → Mixamo 绑骨 + 23 段预设）
+    ...Object.fromEntries(['claude', 'gpt', 'gem', 'grok'].map(k => ['ai_' + k, { url: `./assets/ai-${k}${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.6, 0.02], headR: 0.22 }])),
   };
   const m3s = {};
   function loadModel(key) {
@@ -453,9 +455,10 @@ export function createPond(canvas) {
       for (const f of fishes) if (f.q && (modelOf(f) === m3s[key]) && f.m3key !== key) { if (f.m3) detach3D(f); attach3D(f); }
     }, undefined, e => console.warn(M.url + ' 载入失败', e));
   }
-  const modelOf = f => f.ai ? null : m3s[f.skin] || m3s.main;
+  const modelOf = f => f.ai ? m3s['ai_' + f.ai] || null : m3s[f.skin] || m3s.main;
   if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); // 12-08 用户：只留第一个接入的打勾版，毛绒版、Q 版不再载入（MODELS 里保留，?m3=all 可对比）
-    if (QS.get('m3') === 'all') { loadModel('fluffy'); loadModel('maid'); } }
+    if (QS.get('m3') === 'all') { loadModel('fluffy'); loadModel('maid'); }
+    for (const k of ['claude', 'gpt', 'gem', 'grok']) loadModel('ai_' + k); }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
   const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
     LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],

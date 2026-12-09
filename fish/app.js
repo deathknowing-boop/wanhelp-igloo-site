@@ -1,7 +1,7 @@
-import { createPond, MOBILE } from './pond.js?v=51';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=21';
+import { createPond, MOBILE } from './pond.js?v=52';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=22';
 import { sfx } from './sfx.js?v=3';
-import { initCards } from './cards.js?v=3';
+import { initCards } from './cards.js?v=4';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
 
@@ -33,7 +33,7 @@ const NPC = [
 // 手机版：塘里少放几条示例鱼（塘主 + 三种模型各两条），每条都还能钓
 const NPC_ON = MOBILE ? NPC.filter(n => ['塘主', '阿鲸', '波波', '墨墨', '胖达', '虾米', '泡泡'].includes(n.name)) : NPC;
 for (const n of NPC_ON) pond.makeFish({ ...n, hat: n.hat ?? Math.random() < 0.6, scale: n.scale || 0.95 + Math.random() * 0.25, curious: Math.random() < 0.5 });
-// ───── AI 猫娘访客（Q 版立绘，只来串门：能点、能喂，不进钓鱼池）─────
+// ───── AI 猫娘访客（Q 版 3D 模型：能点、能喂；3D 模型载入后也能钓上来，钓到给鱼票、放回）─────
 const AI_GUESTS = [
   { name: 'Claude', ai: 'claude', color: '#E8823A', job: 'laptop', persona: 'hard', sub: 'AI 访客 · 爱看书',
     lines: ['这本书讲的是鱼塘经济学，要听吗？', '我帮塘主把委托排好了～', '慢慢来，先把线放稳', '今天也认真打工了吗？', '书签夹在第 42 页'],
@@ -629,7 +629,7 @@ const fishing = createFishing(pond, {
   },
   onShare(c) { catchShare(c); },
   // 钓上来的大肥鱼带回家 → 抽一张卡（甩晕了 SSR/UR 翻倍，完美收线 SR+ 加成，塘主保底 SR）
-  onHome(c) { const n = c.npc; setTimeout(() => cards.draw({ perfect: c.perfect, teased: c.teased, boss: n && n.boss, from: n ? (n.boss ? '塘主' : n.name) : '' }), 900); },
+  onHome(c) { const n = c.npc; setTimeout(() => cards.draw({ perfect: c.perfect, teased: c.teased, boss: n && n.boss, guest: n && n.ai, from: n ? (n.boss ? '塘主' : n.name) : '' }), 900); },
   // 新手保护：钓手 Lv.1–2 最容易，之后慢慢回到正常
   easy() { const lv = anglerLv(); return lv <= 2 ? 1 : lv <= 4 ? 0.6 : lv <= 6 ? 0.3 : 0; },
   snap: f => npcPic(f),

@@ -16,6 +16,7 @@ export const SERIES = {
   live:  { name: '夜场演唱会', en: 'NIGHT LIVE',   icon: '🎤' },
   abyss: { name: '深海宫殿',   en: 'ABYSS PALACE', icon: '🪼', limited: true },
   star:  { name: '星海传说',   en: 'STAR SEA',     icon: '🐋', limited: true },
+  ai:    { name: 'AI 猫娘客串', en: 'AI GUESTS',    icon: '🐾', limited: true },
 };
 // 属性
 export const ATTR = {
@@ -36,6 +37,10 @@ export const CARDS = [
   { id: 'sr1',  no: 7,  r: 'SR',  s: 'work',  a: 'gold',  role: '招财', st: [82, 90, 98],    name: '抱紧鱼票',   sk: ['鱼票守财奴', '打工一个月的鱼票全在这袋里，谁都别想抢。'], line: '「这些都是我的血汗鱼票！」' },
   { id: 'sr2',  no: 8,  r: 'SR',  s: 'live',  a: 'moon',  role: '偶像', st: [96, 80, 84],    name: '塘边演唱会', sk: ['安可！', '收工后的夜场，全塘的鱼都来听，塘主坐第一排。'], line: '「下一首，献给今天被钓上来的大家～」' },
   { id: 'ssr1', no: 9,  r: 'SSR', s: 'abyss', a: 'water', role: '梦幻', st: [118, 96, 110],  name: '海底宫殿的眨眼', sk: ['水母灯海', '塘底下其实有座宫殿。她眨一下眼，水母就全亮了。'], line: '「欢迎光临～这是只有你知道的秘密哦。」' },
+  { id: 'ai_claude', no: 11, r: 'SSR', s: 'ai', a: 'sun',  role: '学者', st: [112, 120, 104], name: '湖心书阁的黄昏', sk: ['第 42 页', '把塘主的委托全排进书签里，翻到哪页，哪条鱼就上钩。'], line: '「这一章讲的是你——要听吗？」', ai: 'claude' },
+  { id: 'ai_gpt',    no: 12, r: 'SSR', s: 'ai', a: 'moon', role: '龙女', st: [116, 106, 112], name: '月下龙翼',     sk: ['有问必答', '月光下展开龙翼，问她什么都会认真回答，连鱼会不会咬钩都算得出。'], line: '「你好呀，今晚想听什么故事？」', ai: 'gpt' },
+  { id: 'ai_gem',    no: 13, r: 'SSR', s: 'ai', a: 'star', role: '星猫', st: [120, 98, 118],  name: '银河栈桥的双星', sk: ['一眼今天一眼明天', '红眼看今天、金眼看明天，她甩一竿，银河里的星星就掉进塘里。'], line: '「喵～这条鱼，明天也会来哦。」', ai: 'gem' },
+  { id: 'ai_grok',   no: 14, r: 'SSR', s: 'ai', a: 'gold', role: '女王', st: [108, 118, 114], name: '血月王座',     sk: ['斧头是装饰', '坐在血月下的王座上宣布：今天全塘的饲料她包了。'], line: '「哼，这片塘，本女王罩了。」', ai: 'grok' },
   { id: 'ur1',  no: 10, r: 'UR',  s: 'star',  a: 'star',  role: '王者', st: [135, 128, 140], name: '星海鲸王',   sk: ['星海号令', '骑着星空巨鲸巡塘的鲸王陛下。她敬礼时，整片星海都会安静。'], line: '「以鲸王之名——今夜，全塘放假！」' },
 ];
 const ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];
@@ -49,10 +54,12 @@ export function initCards({ S, save, toast, onChange }) {
     if (o.perfect) { w.SR *= 1.5; w.SSR *= 1.5; w.UR *= 1.5; }
     if (o.teased) { w.SSR *= 2; w.UR *= 2; }
     if (o.boss) { w.N = 0; w.R = 0; w.SSR *= 2; w.UR *= 2; }
+    if (o.guest) { w.SSR *= 3; }
     if (C.pity >= 9) { w.N = w.R = w.SR = 0; }
     let x = Math.random() * Object.values(w).reduce((a, b) => a + b, 0), r = 'N';
     for (const k of Object.keys(w)) { x -= w[k]; if (x <= 0) { r = k; break; } }
-    const pool = CARDS.filter(c => c.r === r); const c = pool[Math.random() * pool.length | 0];
+    const pool = CARDS.filter(c => c.r === r), mine = o.guest && pool.find(c => c.ai === o.guest);
+    const c = mine && Math.random() < 0.6 ? mine : pool[Math.random() * pool.length | 0];
     C.draws++; C.pity = RARITY[r].rank >= 3 ? 0 : C.pity + 1;
     const isNew = !C.got[c.id]; C.got[c.id] = (C.got[c.id] || 0) + 1;
     C.log.unshift({ id: c.id, from: o.from || '', d: Date.now() }); C.log.length = Math.min(C.log.length, 30);

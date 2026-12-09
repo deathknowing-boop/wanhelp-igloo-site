@@ -321,6 +321,7 @@ export function createFishing(pond, ui) {
   function buildCatchMesh(sp) { const m = sp.junk ? buildJunk(sp) : buildFish(sp); return m; }
 
   function npcLine(f, k) {
+    if (f.ai) return pick({ hooked: [f.grab, '诶？我是来串门的！'], landed: ['我只是来做客的…', '被、被钓上来了？'], free: ['谢谢放我回去～这点鱼票收好', '下次换个饵钓我吧'] }[k]);
     const L = {
       hooked: f.boss ? ['谁敢钓塘主？！', '你知道我是谁吗！'] : f.wokeUntil > Date.now() + 85000 && !f.mine ? ['Zzz……啊？！我在睡觉啊！', '半夜钓鱼你有没有良心！'] : f.mine ? ['主人你钓我？！', '是我啊！是我！'] : ['咦？我的饲料怎么有线？', '放开我！我还要开工！', '救命——'],
       landed: f.boss ? ['放我下来！扣你一个月饲料！', '这是对塘主的不尊重！'] : f.mine ? [`${ui.owner()}……你认真的？`, '我以为你爱我……'] : ['放我下来！我要回去打工！', '我不好吃的！真的！', '我上有老下有小……'],
