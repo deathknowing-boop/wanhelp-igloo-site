@@ -1,5 +1,5 @@
 import { createPond, MOBILE } from './pond.js?v=52';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=24';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=25';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=4';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
@@ -620,6 +620,8 @@ const fishing = createFishing(pond, {
   // 鱼塘在 github.io 上读不到 wanhelp.com 的登录状态，所以点过「注册」就当已注册（记在本机）。
   aiLocked(c) { if (!c.npc?.ai || S.reg) return false; const F = S.fishing;
     return pond.fishes.filter(f => f.ai).reduce((n, f) => n + (F.dex['npc:' + f.name]?.n || 0), 0) >= 1; },
+  // 第一杆必中 AI 猫娘：还没钓到过任何一只时，下一竿直接给一只（3D 模型已载入的）
+  firstAI() { const F = S.fishing; if (pond.fishes.some(f => f.ai && F.dex['npc:' + f.name])) return null; const c = pond.fishes.filter(f => f.ai && f.m3 && !f.home && !f.hooked); return c.length ? { npc: c[Math.random() * c.length | 0] } : null; },
   regUrl: REG_URL,
   onReg(from) { S.reg = { t: Date.now(), from }; store.save(S); },
   onCatch(c) {
@@ -714,10 +716,10 @@ function openBaitShop() {
   mb.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { F.bait = b.dataset.use; store.save(S); updateFishBar(); openBaitShop(); });
 }
 $('fbBait').onclick = () => openBaitShop();
-function startFishing() {
+function startFishing(auto) {
   if (held) return; applyRod(); warmPics(); fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
-  if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
+  if (auto) { S.fishing.seenHelp = 1; store.save(S); } else if (!S.fishing.seenHelp) { S.fishing.seenHelp = 1; store.save(S);
     modal(`<div class="dt mono">钓鱼 · 玩法</div><h2>在鱼塘里钓鱼</h2>
       <ul><li><b>抛竿</b>：点水面（或按住往上一甩），浮漂落到哪里就在哪里等鱼。水面<b>冒泡</b>的地方是鱼群，抛过去咬钩快、稀有鱼多。</li>
       <li><b>等咬钩</b>：浮漂轻轻点几下是鱼在试探，别急；猛地沉下去、出现「!」时<b>马上点</b>。</li>
@@ -808,5 +810,7 @@ setInterval(() => { $('clock').textContent = 'HKT ' + new Date().toLocaleTimeStr
 setInterval(() => { const b = pond.fishes.find(f => f.boss); if (b && Math.random() < 0.6) sayTag(b, ['开工了开工了！', '冷气组今日单最多。', '谁在摸鱼？我看到了。', '饲料是要扣工钱的。'][Math.random() * 4 | 0]); }, 9000);
 
 if (!checkVisit()) { if (S.fish) spawnMine(); else show('hero'); }
+// 打开就是钓鱼模式（点水面直接抛竿）；朋友的探访链接除外
+if (!location.hash.includes('visit=')) startFishing(true);
 else if (S.fish) spawnMine(), show('visit');
 window.__pond = pond; window.__fishing = fishing; window.__cards = cards;

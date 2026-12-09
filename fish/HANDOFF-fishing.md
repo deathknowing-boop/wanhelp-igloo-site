@@ -198,3 +198,9 @@
   - 访客（朋友的鱼）、鱼蛋、鱼苗还走 3D 现拍。
 - 猫娘卡片文字：标签「NEW 访客」，小标题用 `f.sub`（AI 访客 · 爱看书），说明写「来鱼塘串门的 AI 猫娘」。
 - 版本：fishing v24、app v81。
+
+## v25（12-09）打开即钓鱼、第一杆必中猫娘
+- app.js 末尾：非 `#visit=` 链接打开就 `startFishing(true)`；auto 模式不弹玩法说明（标记 seenHelp），只靠顶部提示「点水面抛竿」。
+- ui.firstAI()：还没钓到过任何 AI 猫娘时，抛竿直接给一只已载入 3D 的猫娘（随机）；没拉上来下一杆还是猫娘。fishing.js 抛竿处 `forced || ui.firstAI() || rollCatch()`。
+- 局限：电脑版猫娘模型约 3 秒载入，载入前抛的那杆照常随机。
+- 版本：fishing.js?v=25、app.js?v=82。

@@ -390,7 +390,7 @@ export function createFishing(pond, ui) {
     // 状态机
     if (st === 'cast') { const k = Math.min(tSt / 0.7, 1); bobPos.lerpVectors(castFrom, bobGoal, k); bobPos.y += Math.sin(k * Math.PI) * 3.2;
       if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z), bait = (!forced && ui.useBait && ui.useBait()) || {};
-        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || rollCatch(isHot, rushT > 0 ? { ...bait, twice: true } : bait); forced = null; prepCatch(catchObj);
+        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || (ui.firstAI && ui.firstAI()) || rollCatch(isHot, rushT > 0 ? { ...bait, twice: true } : bait); forced = null; prepCatch(catchObj);
         if (bait.wait) catchObj.wait *= bait.wait; if (pond.rain > 0.5) catchObj.wait *= 0.7;
         if (rushT > 0) catchObj.wait *= 0.5;
         if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + (rushT > 0 ? 1.2 : 4)); } } }
