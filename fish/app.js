@@ -1,5 +1,5 @@
 import { createPond, MOBILE } from './pond.js?v=52';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=23';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=24';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=4';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
@@ -641,7 +641,7 @@ const fishing = createFishing(pond, {
   // 新手保护：钓手 Lv.1–2 最容易，之后慢慢回到正常
   easy() { const lv = anglerLv(); return lv <= 2 ? 1 : lv <= 4 ? 0.6 : lv <= 6 ? 0.3 : 0; },
   snap: f => npcPic(f),
-  npcSub: f => f.boss ? '塘主 · 每日派单' : `${f.mine ? '我的鱼 · ' : ''}${jobOf(f.job).label}组 · ${personaOf(f.persona).label}`,
+  npcSub: f => f.ai ? f.sub : f.boss ? '塘主 · 每日派单' : `${f.mine ? '我的鱼 · ' : ''}${jobOf(f.job).label}组 · ${personaOf(f.persona).label}`,
   onKeep(c, price) { if (!price) return; S.fishing.coins += price; store.save(S); updateFishBar(); toast(`+${price} 鱼票`); },
   useBait() { const F = S.fishing, b = BAITS[F.bait]; if (!b || F.bait === 'worm') return null;
     if (!(F.inv[F.bait] > 0)) { F.bait = 'worm'; store.save(S); updateFishBar(); return null; }
@@ -746,7 +746,9 @@ $('fbExit').onclick = () => stopFishing();
 $('fquest').onclick = () => $('fquest').classList.toggle('open');
 // 大肥鱼照片：用 3D 场景拍一张，缓存
 const picCache = new Map();
-function npcPic(f) { let u = picCache.get(f); if (!u) { try { u = (pond.portrait(f, 240) || pond.snapshot(f, 200, true)).toDataURL('image/jpeg', 0.86); } catch { u = ''; } picCache.set(f, u); } return u; }
+// 头像用静态图（3D 现拍的在手机上太糊）：AI 猫娘用斗蛐蛐同款正脸，大肥鱼用 Q 版正脸
+const FACE_PIC = { ai: k => `./assets/face/ai_${k}.webp`, dafeiyu: './assets/face/dafeiyu-q.webp' };
+function npcPic(f) { if (f.ai) return FACE_PIC.ai(f.ai); if (f.m3 && !f.visitor && !f.egg && !f.fry) return FACE_PIC.dafeiyu; let u = picCache.get(f); if (!u) { try { u = (pond.portrait(f, 240) || pond.snapshot(f, 200, true)).toDataURL('image/jpeg', 0.86); } catch { u = ''; } picCache.set(f, u); } return u; }
 // 进钓鱼前趁大家在正常游，先给每条大肥鱼拍好照片（钓起来时再拍会是倒吊的）
 function warmPics() { pond.fishes.filter(f => f.m3 && !f.visitor && !f.egg && !f.hooked && !picCache.has(f)).forEach((f, i) => setTimeout(() => !f.hooked && npcPic(f), 200 + i * 120)); }
 function openDex() {

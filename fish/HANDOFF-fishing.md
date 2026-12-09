@@ -190,3 +190,11 @@
 - 注册链接：`https://www.wanhelp.com/hk/app/login?returnTo=…/hk/value/&utm_source=fish_pond&utm_medium=game&utm_campaign=ai_catgirl`，新标签打开，游戏页不丢。
 - github.io 读不到 wanhelp.com 的登录状态，所以点过注册就在本机存 `S.reg`，之后不再拦。搬到 wanhelp.com 域名后可以改成真正检查登录。
 - 测试：`__fishing._force('ai')` 强制下一竿钓 AI 猫娘。
+
+## v24 头像换静态图（2026-12-09）
+- 钓上来的卡片、图鉴里的头像以前是 3D 现拍（`pond.portrait`），手机版模型面数低、贴图 1K，拍出来很糊。现在 `npcPic` 直接用静态图：
+  - AI 猫娘：斗蛐蛐同款正脸 `assets/face/ai_{claude,gpt,gem,grok}.webp`（源图 `ai-arena-bridge/video/avatars_v2/final/{opus,gpt,gemini,grok}_base.png`，黑底抠掉、铺各自浅色底，384px）。
+  - 大肥鱼：Q 版正脸 `assets/face/dafeiyu-q.webp`（从 `参考图-设定图/ds-大肥鱼-Q版（主用）.png` 裁半身）。
+  - 访客（朋友的鱼）、鱼蛋、鱼苗还走 3D 现拍。
+- 猫娘卡片文字：标签「NEW 访客」，小标题用 `f.sub`（AI 访客 · 爱看书），说明写「来鱼塘串门的 AI 猫娘」。
+- 版本：fishing v24、app v81。

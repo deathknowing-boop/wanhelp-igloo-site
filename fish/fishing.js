@@ -605,9 +605,9 @@ export function createFishing(pond, ui) {
     const stars = sp && !sp.junk ? '★'.repeat(sp.rar) + '☆'.repeat(4 - sp.rar) : '';
     const name = c.npc ? c.npc.name : sp.name;
     if (c.npc) c.price = priceOf(c);
-    const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料——不过放它回去，它会塞给你一大把鱼票封口。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : `${c.npc.name}正在上班，被你钓上来了。放它回去，它会塞给你鱼票当谢礼。`) : sp.desc;
+    const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料——不过放它回去，它会塞给你一大把鱼票封口。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : c.npc.ai ? `${c.npc.name}是来鱼塘串门的 AI 猫娘，被你钓上来了。放她回去，她会塞给你鱼票当谢礼。` : `${c.npc.name}正在上班，被你钓上来了。放它回去，它会塞给你鱼票当谢礼。`) : sp.desc;
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
-    card.innerHTML = `<div class="cc-top mono">${res.isNew ? `<span class="new">${c.npc ? 'NEW 大肥鱼' : 'NEW 图鉴'}</span>` : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc && !res.isNew ? `<span class="new">第 ${res.n} 次</span>` : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
+    card.innerHTML = `<div class="cc-top mono">${res.isNew ? `<span class="new">${c.npc ? (c.npc.ai ? 'NEW 访客' : 'NEW 大肥鱼') : 'NEW 图鉴'}</span>` : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc && !res.isNew ? `<span class="new">第 ${res.n} 次</span>` : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ui.snap ? `<img class="cc-pic npc" src="${ui.snap(c.npc)}" alt="">` : ''}<h3>${name}${c.npc && ui.npcSub ? `<small class="cc-sub">${ui.npcSub(c.npc)}</small>` : size}</h3><p>${desc}</p>
       ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? (locked ? gateRow(c) : npcRow(c))
         : sp.junk ? `<button class="cta" data-c="keep">收好 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
