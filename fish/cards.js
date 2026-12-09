@@ -41,6 +41,19 @@ export const CARDS = [
   { id: 'ai_gpt',    no: 12, r: 'SSR', s: 'ai', a: 'moon', role: '龙女', st: [116, 106, 112], name: '月下龙翼',     sk: ['有问必答', '月光下展开龙翼，问她什么都会认真回答，连鱼会不会咬钩都算得出。'], line: '「你好呀，今晚想听什么故事？」', ai: 'gpt' },
   { id: 'ai_gem',    no: 13, r: 'SSR', s: 'ai', a: 'star', role: '星猫', st: [120, 98, 118],  name: '银河栈桥的双星', sk: ['一眼今天一眼明天', '红眼看今天、金眼看明天，她甩一竿，银河里的星星就掉进塘里。'], line: '「喵～这条鱼，明天也会来哦。」', ai: 'gem' },
   { id: 'ai_grok',   no: 14, r: 'SSR', s: 'ai', a: 'gold', role: '女王', st: [108, 118, 114], name: '血月王座',     sk: ['斧头是装饰', '坐在血月下的王座上宣布：今天全塘的饲料她包了。'], line: '「哼，这片塘，本女王罩了。」', ai: 'grok' },
+  // AI 猫娘 Q 版卡：钓到哪只就从她自己的 N / R / SR / SSR 里抽
+  { id: 'ai_claude_n',  no: 15, r: 'N',  s: 'ai', a: 'sun',   role: '书虫', st: [64, 52, 50],  name: '塘边读书',   sk: ['再看一页', '坐在石头上看书，大肥鱼从水里探头跟着看。'], line: '「这本书里也有鱼哦。」', ai: 'claude' },
+  { id: 'ai_claude_r',  no: 16, r: 'R',  s: 'ai', a: 'water', role: '秘书', st: [72, 84, 62],  name: '委托记录员', sk: ['全部记下了', '塘主派的单她一条条记好，谁接了哪单一清二楚。'], line: '「下一位，请说你的委托。」', ai: 'claude' },
+  { id: 'ai_claude_sr', no: 17, r: 'SR', s: 'ai', a: 'moon',  role: '讲述', st: [92, 90, 86],  name: '码头夜读会', sk: ['睡前故事', '灯笼亮起来，全塘的鱼游到码头听她讲故事。'], line: '「从前，有一条很胖的鲸鱼……」', ai: 'claude' },
+  { id: 'ai_gpt_n',     no: 18, r: 'N',  s: 'ai', a: 'water', role: '问候', st: [66, 46, 52],  name: '荷叶上的早安', sk: ['你好呀', '站在荷叶上跟每个来钓鱼的人打招呼。'], line: '「早上好，今天想钓什么？」', ai: 'gpt' },
+  { id: 'ai_gpt_r',     no: 19, r: 'R',  s: 'ai', a: 'sun',   role: '教练', st: [70, 80, 66],  name: '钓鱼小课堂', sk: ['一步一步来', '拿着小黑板教你：红了就松手，沉下去就点。'], line: '「这一步很重要，我们再看一遍。」', ai: 'gpt' },
+  { id: 'ai_gpt_sr',    no: 20, r: 'SR', s: 'ai', a: 'moon',  role: '守护', st: [90, 84, 94],  name: '雨夜龙翼伞', sk: ['别淋湿了', '下雨的晚上，她张开龙翼给小鱼们挡雨。'], line: '「靠过来一点，这边不会淋到。」', ai: 'gpt' },
+  { id: 'ai_gem_n',     no: 21, r: 'N',  s: 'ai', a: 'water', role: '好奇', st: [70, 40, 56],  name: '猫爪捞鱼',   sk: ['喵一下', '蹲在塘边用爪子拨水，想捞那条小金鱼。'], line: '「喵！差一点点！」', ai: 'gem' },
+  { id: 'ai_gem_r',     no: 22, r: 'R',  s: 'ai', a: 'star',  role: '占卜', st: [74, 62, 82],  name: '鱼汛水晶球', sk: ['看见明天', '水晶球里游着明天的鱼，她说冒泡的地方有好货。'], line: '「我看到了……你下一竿会很幸运。」', ai: 'gem' },
+  { id: 'ai_gem_sr',    no: 23, r: 'SR', s: 'ai', a: 'star',  role: '星钓', st: [94, 78, 98],  name: '流星雨夜钓', sk: ['钓一颗星', '流星雨的晚上甩一竿，钩上来的是一颗星星。'], line: '「许个愿吧，它已经上钩了～」', ai: 'gem' },
+  { id: 'ai_grok_n',    no: 24, r: 'N',  s: 'ai', a: 'sun',   role: '午睡', st: [60, 36, 60],  name: '抱斧午睡',   sk: ['五分钟就好', '抱着大斧头在塘边睡着了，大肥鱼来戳她也不醒。'], line: '「唔……谁敢吵本女王……」', ai: 'grok' },
+  { id: 'ai_grok_r',    no: 25, r: 'R',  s: 'ai', a: 'sun',   role: '大方', st: [76, 70, 70],  name: '一斧开西瓜', sk: ['见者有份', '一斧头劈开大西瓜，分给全塘的鱼。'], line: '「排队！每条鱼都有！」', ai: 'grok' },
+  { id: 'ai_grok_sr',   no: 26, r: 'SR', s: 'ai', a: 'gold',  role: '霸气', st: [88, 92, 90],  name: '金鱼奖杯',   sk: ['本女王第一', '钓上一条金鱼高高举起，宣布今天的冠军是她。'], line: '「看到没？这才叫钓鱼！」', ai: 'grok' },
   { id: 'ur1',  no: 10, r: 'UR',  s: 'star',  a: 'star',  role: '王者', st: [135, 128, 140], name: '星海鲸王',   sk: ['星海号令', '骑着星空巨鲸巡塘的鲸王陛下。她敬礼时，整片星海都会安静。'], line: '「以鲸王之名——今夜，全塘放假！」' },
 ];
 const ORDER = ['UR', 'SSR', 'SR', 'R', 'N'];
@@ -58,8 +71,11 @@ export function initCards({ S, save, toast, onChange }) {
     if (C.pity >= 9) { w.N = w.R = w.SR = 0; }
     let x = Math.random() * Object.values(w).reduce((a, b) => a + b, 0), r = 'N';
     for (const k of Object.keys(w)) { x -= w[k]; if (x <= 0) { r = k; break; } }
-    const pool = CARDS.filter(c => c.r === r), mine = o.guest && pool.find(c => c.ai === o.guest);
-    const c = mine && Math.random() < 0.6 ? mine : pool[Math.random() * pool.length | 0];
+    // 钓到 AI 猫娘：只抽她自己的卡（她没有的稀有度按她有的里面重抽）
+    const own = o.guest ? CARDS.filter(c => c.ai === o.guest) : [];
+    if (own.length && !own.some(c => c.r === r)) { const ws = own.map(c => w[c.r] || 0.5), t = ws.reduce((a, b) => a + b, 0); let y = Math.random() * t; r = own[ws.findIndex(v => (y -= v) <= 0)]?.r || own[0].r; }
+    const pool = own.length ? own.filter(c => c.r === r) : CARDS.filter(c => c.r === r && !c.ai);
+    const c = pool[Math.random() * pool.length | 0];
     C.draws++; C.pity = RARITY[r].rank >= 3 ? 0 : C.pity + 1;
     const isNew = !C.got[c.id]; C.got[c.id] = (C.got[c.id] || 0) + 1;
     C.log.unshift({ id: c.id, from: o.from || '', d: Date.now() }); C.log.length = Math.min(C.log.length, 30);
