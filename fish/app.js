@@ -1,4 +1,4 @@
-import { createPond, MOBILE } from './pond.js?v=50';
+import { createPond, MOBILE } from './pond.js?v=51';
 import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=21';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=3';
@@ -33,6 +33,22 @@ const NPC = [
 // 手机版：塘里少放几条示例鱼（塘主 + 三种模型各两条），每条都还能钓
 const NPC_ON = MOBILE ? NPC.filter(n => ['塘主', '阿鲸', '波波', '墨墨', '胖达', '虾米', '泡泡'].includes(n.name)) : NPC;
 for (const n of NPC_ON) pond.makeFish({ ...n, hat: n.hat ?? Math.random() < 0.6, scale: n.scale || 0.95 + Math.random() * 0.25, curious: Math.random() < 0.5 });
+// ───── AI 猫娘访客（Q 版立绘，只来串门：能点、能喂，不进钓鱼池）─────
+const AI_GUESTS = [
+  { name: 'Claude', ai: 'claude', color: '#E8823A', job: 'laptop', persona: 'hard', sub: 'AI 访客 · 爱看书',
+    lines: ['这本书讲的是鱼塘经济学，要听吗？', '我帮塘主把委托排好了～', '慢慢来，先把线放稳', '今天也认真打工了吗？', '书签夹在第 42 页'],
+    eat: ['谢谢，我边吃边看书', '这粒饲料很有学问', '嗯…味道值得写进笔记'], grab: '书、书要掉了——！' },
+  { name: 'GPT', ai: 'gpt', color: '#B9A7E8', job: 'mic', persona: 'shy', sub: 'AI 访客 · 小白龙',
+    lines: ['你好呀，有什么可以帮你的吗？', '尾巴别拉，会害羞的', '我能猜到下一条上钩的是谁哦', '翅膀晒晒太阳～', '要不要听我讲个故事？'],
+    eat: ['好吃！谢谢你～', '龙也爱吃饲料的', '再一粒就一粒…'], grab: '哇，比飞起来还高！' },
+  { name: 'Gemini', ai: 'gem', color: '#8B6BE8', job: 'clap', persona: 'drama', sub: 'AI 访客 · 星星猫',
+    lines: ['喵～一只眼看今天，一只眼看明天', '这里的星星掉进水里了！', '比个耶，拍照要拍好看点', '我两种颜色的眼睛都在看你', '尾巴蓬起来了，有大鱼！'],
+    eat: ['喵！好吃', '还要还要～', '鱼塘的饲料是星星味'], grab: '喵呜！放、放我下来！' },
+  { name: 'Grok', ai: 'grok', color: '#C0392B', job: 'drop', persona: 'stubborn', sub: 'AI 访客 · 大斧头',
+    lines: ['哼，这塘里谁最会钓？我先来', '大斧头是装饰，别怕', '塘主的饲料我包了！', '敢戳我？胆子不小嘛', '今天想看点刺激的'],
+    eat: ['还行，再来十粒', '哼，勉强好吃', '就这？……再给一粒'], grab: '喂！谁准你拎我的！' },
+];
+for (const g of AI_GUESTS) pond.makeFish({ ...g, hat: false, scale: 1, curious: true });
 
 // ───── 名牌 ─────
 const tagEls = new Map();
@@ -43,7 +59,7 @@ function tagFor(f) {
 }
 function renderTag(f, say) {
   const el = tagEls.get(f); if (!el) return;
-  const sub = (f.boss ? '塘主 · 每日派单' : f.visitor ? '朋友的鱼 · 等你喂' : f.egg ? '孵化中 · 点蛋' : f.fry ? `${f.mine ? '我的鱼苗 · ' : ''}${jobOf(f.job).label}组见习` : `${jobOf(f.job).label}组${f.mine ? ' · 我的鱼' : ''}`) + (f.sleep ? ' · 💤' : '');
+  const sub = (f.ai ? f.sub : f.boss ? '塘主 · 每日派单' : f.visitor ? '朋友的鱼 · 等你喂' : f.egg ? '孵化中 · 点蛋' : f.fry ? `${f.mine ? '我的鱼苗 · ' : ''}${jobOf(f.job).label}组见习` : `${jobOf(f.job).label}组${f.mine ? ' · 我的鱼' : ''}`) + (f.sleep ? ' · 💤' : '');
   el.innerHTML = `${f.name} <i>${sub}</i>${say ? `<span class="say">${say}</span>` : ''}`;
 }
 function sayTag(f, text, ms = 3500) { renderTag(f, text); clearTimeout(f._say); f._say = setTimeout(() => renderTag(f), ms); }
@@ -60,6 +76,7 @@ pond.hooks.frame = () => {
 const LINES = ['收工啦～', '饲料！', '今日又是打工的一天', '有人叫我？', '谢谢老板', '吃饱继续开工', '这粒最大'];
 pond.hooks.onEat = f => {
   if (f.mine) { sayTag(f, ['好食！', '饱了一点', '再来一粒？', `谢谢${owner()}`, stageOf() === 'fry' ? '吃饱快快长大' : '这粒最大'][Math.random() * 5 | 0]); bump(f, 3, 0.3); }
+  else if (f.ai) sayTag(f, pick1(f.eat), 2400);
   else if (f.visitor) { sayTag(f, '谢谢你！我会转告主人'); visitFed++; if (visitFed === 3) toast(`${f.name} 吃饱了。要不要也领一条？`); }
   else if (f.boss) sayTag(f, '吃我的饲料，明天多接一单。');
   else if (Math.random() < 0.5) sayTag(f, LINES[Math.random() * LINES.length | 0], 2200);
@@ -110,6 +127,7 @@ function clickFish(f, zone = 'body') {
   if (T.act.length) pond.act(f, pick1(T.act), 3);
   if (T.nudge) pond.nudge(f, T.nudge);
   if (f.boss) return sayTag(f, BOSS_TOUCH[zone]);
+  if (f.ai) { sayTag(f, pick1(f.lines), 2800); fx(f, T.fx, T.m < 0); return; }
   if (f.mine) {
     const S2 = stats(); let line = say1(), dm = zone === 'tail' ? T.m * (TRAITS[f.persona]?.temper ?? 1) : T.m;
     if (zone === 'head') gainXp('pat', 1);
@@ -122,7 +140,7 @@ function clickFish(f, zone = 'body') {
 }
 function grabbed(f) {
   const PT = PTOUCH[f.persona];
-  sayTag(f, f.boss ? '放我下来！我是塘主！' : PT && Math.random() < 0.5 ? PT.grab : pick1(['哇——飞起来了', '放我下来！', '好高好高', '你要带我去哪？']), 2500);
+  sayTag(f, f.ai ? f.grab : f.boss ? '放我下来！我是塘主！' : PT && Math.random() < 0.5 ? PT.grab : pick1(['哇——飞起来了', '放我下来！', '好高好高', '你要带我去哪？']), 2500);
 }
 pond.hooks.onDizzy = f => { const PT = PTOUCH[f.persona]; sayTag(f, f.boss ? '……扣、扣你工钱……' : PT && Math.random() < 0.5 ? PT.dizzy : pick1(['世界在转……', '晕晕晕', '星星……好多星星']), 3500); if (f.mine) { logEv('dizzy'); bump(f, -8, -1.2, '@_@'); } else fx(f, '@_@', true); };
 pond.hooks.onSplash = f => { if (f.dizzy > 0) return; sayTag(f, f.boss ? '水溅到我的账本了！' : pick1(['噗通！', '好凉！', '再来一次！', '水花满分']), 2200); if (f.mine) { logEv('splash'); gainXp('play', 1); bump(f, 2, 0.1, '💦'); } };

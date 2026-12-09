@@ -453,7 +453,7 @@ export function createPond(canvas) {
       for (const f of fishes) if (f.q && (modelOf(f) === m3s[key]) && f.m3key !== key) { if (f.m3) detach3D(f); attach3D(f); }
     }, undefined, e => console.warn(M.url + ' 载入失败', e));
   }
-  const modelOf = f => m3s[f.skin] || m3s.main;
+  const modelOf = f => f.ai ? null : m3s[f.skin] || m3s.main;
   if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); // 12-08 用户：只留第一个接入的打勾版，毛绒版、Q 版不再载入（MODELS 里保留，?m3=all 可对比）
     if (QS.get('m3') === 'all') { loadModel('fluffy'); loadModel('maid'); } }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
@@ -649,7 +649,7 @@ export function createPond(canvas) {
     if (USE_WHALE) return makeWhale(o);
     const root = new THREE.Group();
     const g = new THREE.Group(); root.add(g);
-    const pose = QPOSE[o.boss ? 'boss' : o.job] || 'A_2';
+    const pose = o.ai ? 'ai_' + o.ai : QPOSE[o.boss ? 'boss' : o.job] || 'A_2';
     const mat = new THREE.SpriteMaterial({ map: qTexture(pose), alphaTest: 0.08, toneMapped: false, fog: false });
     if (o.mine || o.visitor) mat.depthTest = false;
     const sp = new THREE.Sprite(mat); sp.center.set(0.5, 0.06); sp.scale.set(1.62, 2.08, 1); sp.renderOrder = o.mine ? 3 : 2; g.add(sp);
@@ -958,7 +958,7 @@ export function createPond(canvas) {
         f.ph += dt * (2.2 + sp * 1.6);
         const k = Math.max(f.happy, 0);
         if (f.happy > 0) f.happy -= dt * 0.8;
-        const want = k > 0 ? 'A_1' : f.pose;
+        const want = k > 0 && !f.ai ? 'A_1' : f.pose;
         if (f.sp.material.map !== qTexture(want)) f.sp.material.map = qTexture(want);
         f.sx = THREE.MathUtils.clamp((f.sx ?? f.flip) + Math.sign(f.flip - (f.sx ?? f.flip)) * dt * 7, -1, 1);
         const sq = 1 + Math.sin(f.ph * 2) * 0.025 + k * 0.12;
