@@ -1,5 +1,5 @@
 import { createPond, MOBILE } from './pond.js?v=52';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=22';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=23';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=4';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
@@ -295,7 +295,7 @@ $('doAdopt').onclick = () => {
 $('release').onclick = () => {
   if (!confirm(`真的放生 ${S.fish.name}？日记和聊天记录会一起清掉。`)) return;
   pond.removeFish(mine); tagEls.get(mine)?.remove(); mine = null; pond.setFocus(null);
-  S = { feeds: {}, chat: [], fishing: S.fishing }; store.save(S); show('hero'); $('count').textContent = pond.fishes.length;
+  S = { feeds: {}, chat: [], fishing: S.fishing, reg: S.reg }; store.save(S); show('hero'); $('count').textContent = pond.fishes.length;
 };
 
 // 我的鱼动作
@@ -610,10 +610,18 @@ setInterval(() => {
 }, 18000);
 
 // ───── 钓鱼 ─────
+// 注册页：和 wanhelp.com/hk 官网「註冊／登入」同一个入口，带 utm 方便算鱼塘带来的注册
+const REG_URL = 'https://www.wanhelp.com/hk/app/login?returnTo=' + encodeURIComponent('https://www.wanhelp.com/hk/value/') + '&utm_source=fish_pond&utm_medium=game&utm_campaign=ai_catgirl';
 const cards = initCards({ S: () => S, save: () => store.save(S), toast, onChange: () => updateFishBar() });
 const fishing = createFishing(pond, {
   toast, owner, say: (f, t, ms) => sayTag(f, t, ms), focusDefault: () => mine || visitor || null,
   companion: () => (mine && !mine.egg && !mine.sleep ? mine : null),
+  // 注册门槛：第 1 条 AI 猫娘免费带走，第 2 条起要先注册 Wanhelp。
+  // 鱼塘在 github.io 上读不到 wanhelp.com 的登录状态，所以点过「注册」就当已注册（记在本机）。
+  aiLocked(c) { if (!c.npc?.ai || S.reg) return false; const F = S.fishing;
+    return pond.fishes.filter(f => f.ai).reduce((n, f) => n + (F.dex['npc:' + f.name]?.n || 0), 0) >= 1; },
+  regUrl: REG_URL,
+  onReg(from) { S.reg = { t: Date.now(), from }; store.save(S); },
   onCatch(c) {
     const F = S.fishing, key = c.npc ? 'npc:' + (c.npc.boss ? 'boss' : c.npc.mine ? 'mine' : c.npc.name) : c.sp.key;
     const e = F.dex[key] ||= { n: 0, max: 0, first: today() }; const isNew = e.n === 0; const isRecord = !isNew && c.cm > e.max;
