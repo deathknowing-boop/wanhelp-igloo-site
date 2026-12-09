@@ -212,6 +212,7 @@ body.fishing #gl{cursor:crosshair}
 .cc-row .cta{padding:10px 18px}
 .cc-gate{flex-basis:100%;display:flex;flex-direction:column;gap:3px;margin:0 0 4px;padding:8px 10px;border-radius:6px;background:rgba(255,214,90,.28);font-size:13px;line-height:1.45}
 .cc-gate small{font-size:12px;opacity:.75}
+.modal[data-lock] .x{display:none}
 .cc-row a.cta.reg{text-decoration:none}
 .dex{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dex.small{grid-template-columns:repeat(4,1fr)}

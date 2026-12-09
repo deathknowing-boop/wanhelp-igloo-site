@@ -1,5 +1,5 @@
 import { createPond, MOBILE } from './pond.js?v=52';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=25';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=26';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=4';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
@@ -346,10 +346,10 @@ $('chatForm').onsubmit = async e => {
   updateChatMode();
 };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
-$('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.add('hidden'); };
+$('modal').onclick = e => { if (e.target === $('modal') && !$('modal').dataset.lock) $('modal').classList.add('hidden'); };
 
 // ───── 日记 / 周报 / 分享卡 ─────
-function modal(html) { $('modalBody').parentElement.classList.remove('wide'); $('modalBody').innerHTML = html; $('modal').classList.remove('hidden'); }
+function modal(html) { delete $('modal').dataset.lock; $('modalBody').parentElement.classList.remove('wide'); $('modalBody').innerHTML = html; $('modal').classList.remove('hidden'); }
 function openDiary() {
   const d = todayDiary(); saveBook();
   const past = Object.keys(S.book || {}).filter(k => k < d.date).sort().reverse().slice(0, 14);
@@ -618,12 +618,17 @@ const fishing = createFishing(pond, {
   companion: () => (mine && !mine.egg && !mine.sleep ? mine : null),
   // 注册门槛：第 1 条 AI 猫娘免费带走，第 2 条起要先注册 Wanhelp。
   // 鱼塘在 github.io 上读不到 wanhelp.com 的登录状态，所以点过「注册」就当已注册（记在本机）。
-  aiLocked(c) { if (!c.npc?.ai || S.reg) return false; const F = S.fishing;
-    return pond.fishes.filter(f => f.ai).reduce((n, f) => n + (F.dex['npc:' + f.name]?.n || 0), 0) >= 1; },
-  // 第一杆必中 AI 猫娘：还没钓到过任何一只时，下一竿直接给一只（3D 模型已载入的）
-  firstAI() { const F = S.fishing; if (pond.fishes.some(f => f.ai && F.dex['npc:' + f.name])) return null; const c = pond.fishes.filter(f => f.ai && f.m3 && !f.home && !f.hooked); return c.length ? { npc: c[Math.random() * c.length | 0] } : null; },
+  // 鱼塘在 github.io 上读不到 wanhelp.com 的登录状态（登录页的 returnTo 只许回 wanhelp.com），
+  // 所以做成：门槛弹出后只能去注册；从注册页回来（离开 15 秒以上）才出现「我已注册」。门槛存本机，刷新也还在。
+  aiLocked(c) { if (!c.npc?.ai || S.reg) return false; return aiN() >= 1; },
+  onGate(c) { S.gate = { ai: c.npc.ai, name: c.npc.name, t: Date.now() }; store.save(S); },
+  onRegClick() { S.regAt = Date.now(); store.save(S); },
+  regBack() { return !!S.regAt && Date.now() - S.regAt >= 15000; },
+  gated() { return !!S.gate && !S.reg; }, showGate,
+  // 前三杆必中 AI 猫娘：钓到猫娘的累计次数不到 3 次时，下一竿直接给一只（3D 模型已载入的）
+  firstAI() { if (aiN() >= 3) return null; const c = pond.fishes.filter(f => f.ai && f.m3 && !f.home && !f.hooked); return c.length ? { npc: c[Math.random() * c.length | 0] } : null; },
   regUrl: REG_URL,
-  onReg(from) { S.reg = { t: Date.now(), from }; store.save(S); },
+  onReg(from) { S.reg = { t: Date.now(), from }; delete S.gate; store.save(S); },
   onCatch(c) {
     const F = S.fishing, key = c.npc ? 'npc:' + (c.npc.boss ? 'boss' : c.npc.mine ? 'mine' : c.npc.name) : c.sp.key;
     const e = F.dex[key] ||= { n: 0, max: 0, first: today() }; const isNew = e.n === 0; const isRecord = !isNew && c.cm > e.max;
@@ -716,6 +721,24 @@ function openBaitShop() {
   mb.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { F.bait = b.dataset.use; store.save(S); updateFishBar(); openBaitShop(); });
 }
 $('fbBait').onclick = () => openBaitShop();
+// 钓到 AI 猫娘的累计次数（四只合计，按图鉴）
+function aiN() { const F = S.fishing; return pond.fishes.filter(f => f.ai).reduce((n, f) => n + (F.dex['npc:' + f.name]?.n || 0), 0); }
+// 注册门槛弹窗（刷新后、或门槛没过又想抛竿时）：关不掉，只能去注册；回来后才有「我已注册」
+function showGate() {
+  const g = S.gate || {}, back = !!S.regAt && Date.now() - S.regAt >= 15000;
+  modal(`<div class="dt mono">AI 猫娘 · 注册</div><h2>${back ? '注册好了吗？' : '注册 Wanhelp 才能继续钓鱼'}</h2>
+    <div class="body">${back ? `注册 / 登入完成后点下面的按钮，${esc(g.name || '猫娘')}就跟你回家，继续钓。` : `你第 2 次钓到 AI 猫娘${g.name ? `（${esc(g.name)}）` : ''}了。免费注册 Wanhelp（Google 一键或邮箱验证码），注册完回到这里就能把她带回家、继续钓鱼。`}</div>
+    <div class="row">${back ? `<button class="cta" id="gateDone">我已注册 / 登入，继续<span>✓</span></button><a class="ghost mono" id="gateReg" href="${REG_URL}" target="_blank" rel="noopener">还没注册，去注册 ↗</a>`
+      : `<a class="cta reg" id="gateReg" href="${REG_URL}" target="_blank" rel="noopener">免费注册 / 登入<span>↗</span></a>`}</div>`);
+  $('modal').dataset.lock = 'gate';
+  $('gateReg').onclick = () => { S.regAt = Date.now(); store.save(S); };
+  if ($('gateDone')) $('gateDone').onclick = () => { const k = S.gate?.ai, nm = S.gate?.name || ''; S.reg = { t: Date.now(), from: 'ai_catgirl' }; delete S.gate; store.save(S);
+    delete $('modal').dataset.lock; $('modal').classList.add('hidden'); toast('欢迎加入 Wanhelp！'); if (k) setTimeout(() => cards.draw({ guest: k, from: nm }), 400); };
+}
+// 从注册页回来：门槛卡片 / 弹窗换成「我已注册」
+setInterval(() => { if (!S.gate || S.reg || !S.regAt || Date.now() - S.regAt < 15000) return;
+  if ($('modal').dataset.lock === 'gate' && !$('gateDone') && !$('modal').classList.contains('hidden')) showGate();
+  if (fishing.state === 'landed') fishing.regReturned(); }, 2000);
 function startFishing(auto) {
   if (held) return; applyRod(); warmPics(); fishing.enter(); document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'fish'));
   $('fishbar').classList.remove('hidden'); $('fquest').classList.remove('hidden'); renderQuest(); updateFishBar();
@@ -811,6 +834,6 @@ setInterval(() => { const b = pond.fishes.find(f => f.boss); if (b && Math.rando
 
 if (!checkVisit()) { if (S.fish) spawnMine(); else show('hero'); }
 // 打开就是钓鱼模式（点水面直接抛竿）；朋友的探访链接除外
-if (!location.hash.includes('visit=')) startFishing(true);
+if (!location.hash.includes('visit=')) { startFishing(true); if (S.gate && !S.reg) showGate(); }
 else if (S.fish) spawnMine(), show('visit');
 window.__pond = pond; window.__fishing = fishing; window.__cards = cards;

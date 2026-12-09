@@ -204,3 +204,9 @@
 - ui.firstAI()：还没钓到过任何 AI 猫娘时，抛竿直接给一只已载入 3D 的猫娘（随机）；没拉上来下一杆还是猫娘。fishing.js 抛竿处 `forced || ui.firstAI() || rollCatch()`。
 - 局限：电脑版猫娘模型约 3 秒载入，载入前抛的那杆照常随机。
 - 版本：fishing.js?v=25、app.js?v=82。
+
+## v26（12-09）注册门槛改硬、前三杆必中猫娘
+- 前三次钓到的都是 AI 猫娘（`firstAI`：四只累计次数 < 3）。
+- 第 2 次钓到猫娘：卡片只剩「免费注册 / 登入 ↗」，不能放、不能带回家、不能收竿、不能再抛竿；`S.gate` 存本机，刷新后弹出关不掉的注册弹窗（`showGate`，`#modal[data-lock]`）。
+- 点了注册链接记 `S.regAt`；离开 15 秒以上回来，卡片或弹窗换成「我已注册 / 登入，继续」，点了才记 `S.reg`、清 `S.gate`。
+- 为什么做不到真校验：wanhelp.com 登录页的 returnTo 只许回 wanhelp.com 自己的路径（前端代码里校验 origin），github.io 也读不到它的登录态。要真校验得把鱼塘挂到 wanhelp.com 域名下，或者 wanhelp 后台给个回跳接口。

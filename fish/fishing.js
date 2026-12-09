@@ -599,7 +599,7 @@ export function createFishing(pond, ui) {
     if (c.npc) { pond.act(c.npc, c.npc.acts?.scared_01 ? 'scared_01' : 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
     else sfx.win(sp.junk ? 0 : sp.rar);
     if (c.perfect) setTimeout(() => sfx.win(1), 350);
-    const locked = !!(c.npc && ui.aiLocked && ui.aiLocked(c)); // 第 2 条 AI 猫娘起要注册才能带走
+    const locked = c.locked = !!(c.npc && ui.aiLocked && ui.aiLocked(c)); if (locked && ui.onGate) ui.onGate(c); // 第 2 条 AI 猫娘起要注册才能带走
     const res = ui.onCatch(c); // { isNew, isRecord, quest, streak }
     const mul = 1 + Math.min(0.5, Math.max(0, (res.streak || 1) - 1) * 0.1); c.price = Math.round(priceOf(c) * (sp && !sp.junk ? mul : 1));
     const stars = sp && !sp.junk ? '★'.repeat(sp.rar) + '☆'.repeat(4 - sp.rar) : '';
@@ -616,12 +616,17 @@ export function createFishing(pond, ui) {
     bindCard(c);
   }
   function npcRow(c) { return `<button class="cta" data-c="free">放它回去 +${c.price}票<span>↓</span></button>${ui.onHome ? `<button class="cta home" data-c="home">带回家 · 变卡片<span>🃏</span></button>` : ''}<button class="ghost mono" data-c="share">晒一晒</button>`; }
-  function gateRow(c) { return `<div class="cc-gate"><b>第 2 次钓到 AI 猫娘起，要注册 Wanhelp 才能带回家</b><small>注册免费。在新页面注册完，回来这里就能把${c.npc.name}带回家抽卡。</small></div>`
-    + `<a class="cta reg" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">免费注册 / 登入<span>↗</span></a><button class="ghost mono" data-c="free">放她回去 +${c.price}票</button>`; }
+  // 注册门槛（硬）：只有注册按钮，鱼不能放、不能收、也不能再抛竿；从注册页回来后才出现「我已注册」
+  function gateRow(c) { const back = ui.regBack && ui.regBack();
+    return `<div class="cc-gate"><b>${back ? '注册好了吗？' : '要注册 Wanhelp 才能继续钓鱼'}</b><small>${back ? `注册 / 登入完成后点下面的按钮，把${c.npc.name}带回家，继续钓。` : `第 2 次钓到 AI 猫娘，要先免费注册 Wanhelp（Google 一键或邮箱验证码），注册完回到这里，才能把${c.npc.name}带回家、继续钓鱼。`}</small></div>`
+    + (back ? `<button class="cta" data-c="regdone">我已注册 / 登入，继续<span>✓</span></button><a class="ghost mono" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">还没注册，去注册 ↗</a>`
+      : `<a class="cta reg" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">免费注册 / 登入<span>↗</span></a>`); }
+  function regReturned() { const c = catchObj; if (st !== 'landed' || !c || !c.locked) return; card.querySelector('.cc-row').innerHTML = gateRow(c); bindCard(c); }
   function bindCard(c) {
     card.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.stopPropagation();
       if (b.dataset.c === 'share') return ui.onShare && ui.onShare(c);
-      if (b.dataset.c === 'reg') { ui.onReg && ui.onReg('ai_catgirl'); setTimeout(() => { if (catchObj !== c || st !== 'landed') return; card.querySelector('.cc-row').innerHTML = npcRow(c); bindCard(c); ui.toast('注册好了就把她带回家吧～'); }, 300); return; }
+      if (b.dataset.c === 'reg') { ui.onRegClick && ui.onRegClick(); return; }
+      if (b.dataset.c === 'regdone') { ui.onReg && ui.onReg('ai_catgirl'); c.locked = false; card.querySelector('.cc-row').innerHTML = npcRow(c); bindCard(c); ui.toast('欢迎加入 Wanhelp！把她带回家吧～'); return; }
       finish(b.dataset.c); }); }
   function finish(kind) {
     if (st !== 'landed') return; card.classList.add('hidden'); const c = catchObj;
@@ -650,6 +655,7 @@ export function createFishing(pond, ui) {
   // 输入：按下 = 收竿 / 开始收线；松开 = 停止收线；点水面 = 抛竿
   function down(x, y) {
     if (!on) return false; initAudio();
+    if (st === 'idle' && ui.gated && ui.gated()) { ui.showGate(); return true; }
     if (st === 'idle') { if (x < 0) { const pt = randomSpot(); cast(pt.x, pt.z); return true; } drag = { sx: x, sy: y, x, y, t0: performance.now(), moved: false, vx: 0, vy: 0, lt: performance.now() }; sw.tx = sw.x; sw.ty = sw.y; return true; }
     if (st === 'landed') { drag = { sx: x, sy: y, x, y, t0: performance.now(), moved: false, vx: 0, vy: 0, lt: performance.now() }; return true; }
     if (st === 'fight') { holding = true; return true; }
@@ -672,7 +678,7 @@ export function createFishing(pond, ui) {
   addEventListener('blur', up);
 
   return {
-    enter, exit, down, up, move, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
+    enter, exit, down, up, move, regReturned, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
     // 调试 / 测试用
     _roll(h) { return rollCatch(!!h); }, _rush() { startRush(); }, _force(k) { forced = k === 'ai' ? { npc: pond.fishes.find(f => f.ai && f.m3 && !f.home && !f.hooked) } : k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
     preview(key, size = 120) { // 给图鉴画缩略图
