@@ -1,5 +1,5 @@
 import { createPond, MOBILE } from './pond.js?v=52';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=29';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=30';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=6';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
@@ -642,7 +642,9 @@ const fishing = createFishing(pond, {
   // 鱼塘在 github.io 上读不到 wanhelp.com 的登录状态，所以点过「注册」就当已注册（记在本机）。
   // 鱼塘在 github.io 上读不到 wanhelp.com 的登录状态（登录页的 returnTo 只许回 wanhelp.com），
   // 所以做成：门槛弹出后只能去注册；从注册页回来（离开 15 秒以上）才出现「我已注册」。门槛存本机，刷新也还在。
-  aiLocked(c) { if (!c.npc?.ai || S.reg) return false; return aiN() >= 1; },
+  // 英文版（海外）：不设硬门槛，第 2 次起只在卡片上多一个「可选注册」链接，不影响继续玩
+  aiLocked(c) { if (EN || !c.npc?.ai || S.reg) return false; return aiN() >= 1; },
+  softReg(c) { const on = EN && !!c.npc?.ai && !S.reg && aiN() >= 2; if (on) track('soft-reg'); return on; },
   onGate(c) { track('gate'); S.gate = { ai: c.npc.ai, name: c.npc.name, t: Date.now() }; store.save(S); },
   onRegClick() { track('reg-click'); S.regAt = Date.now(); store.save(S); },
   regBack() { return !!S.regAt && Date.now() - S.regAt >= 15000; },
@@ -870,6 +872,7 @@ setInterval(() => { const b = pond.fishes.find(f => f.boss); if (b && Math.rando
 
 if (!checkVisit()) { if (S.fish) spawnMine(); else show('hero'); }
 // 打开就是钓鱼模式（点水面直接抛竿）；朋友的探访链接除外
+if (EN && S.gate && !S.reg) { delete S.gate; store.save(S); }
 if (!location.hash.includes('visit=')) { startFishing(true); if (S.gate && !S.reg) showGate(); }
 else if (S.fish) spawnMine(), show('visit');
 window.__pond = pond; window.__fishing = fishing; window.__cards = cards;

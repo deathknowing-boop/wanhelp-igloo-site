@@ -623,7 +623,7 @@ export function createFishing(pond, ui) {
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
     bindCard(c);
   }
-  function npcRow(c) { return `<button class="cta" data-c="free">${tr('放它回去 +{p}票', { p: c.price })}<span>↓</span></button>${ui.onHome ? `<button class="cta home" data-c="home">${tr('带回家 · 变卡片')}<span>🃏</span></button>` : ''}<button class="ghost mono" data-c="share">${tr('晒一晒')}</button>`; }
+  function npcRow(c) { return `<button class="cta" data-c="free">${tr('放它回去 +{p}票', { p: c.price })}<span>↓</span></button>${ui.onHome ? `<button class="cta home" data-c="home">${tr('带回家 · 变卡片')}<span>🃏</span></button>` : ''}<button class="ghost mono" data-c="share">${tr('晒一晒')}</button>${ui.softReg && ui.softReg(c) ? `<a class="ghost mono" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">Join Wanhelp free (optional) ↗</a>` : ''}`; }
   // 注册门槛（硬）：只有注册按钮，鱼不能放、不能收、也不能再抛竿；从注册页回来后才出现「我已注册」
   function gateRow(c) { const back = ui.regBack && ui.regBack();
     return `<div class="cc-gate"><b>${tr(back ? '注册好了吗？' : '要注册 Wanhelp 才能继续钓鱼')}</b><small>${tr(back ? '注册 / 登入完成后点下面的按钮，把{name}带回家，继续钓。' : '第 2 次钓到 AI 猫娘，要先免费注册 Wanhelp（Google 一键或邮箱验证码），注册完回到这里，才能把{name}带回家、继续钓鱼。', { name: NN(c.npc) })}</small></div>`
