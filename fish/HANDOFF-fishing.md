@@ -184,3 +184,9 @@
 - **钓鱼**：3D 载入后（`f.m3`）自动进钓鱼池，每只约 3.5%；fishing.js `npcLine` 有访客台词（钓到说是来做客的，放回给鱼票）。
 - **卡面**：cards.js 加 SSR `ai_claude/gpt/gem/grok`（系列 `ai`，成年版立绘 `assets/cards/ai_*.webp`），访客在场时抽到的概率加成。
 - 版本：pond v52、fishing v22、cards v4、app v79。
+
+## v23 AI 猫娘注册门槛（2026-12-09）
+- 第 1 次钓到 AI 猫娘照常带回家；从第 2 次起（按图鉴里四只猫娘的累计次数算），钓上来的卡片换成「要注册 Wanhelp 才能带回家」，只剩「免费注册 / 登入 ↗」和「放她回去」。
+- 注册链接：`https://www.wanhelp.com/hk/app/login?returnTo=…/hk/value/&utm_source=fish_pond&utm_medium=game&utm_campaign=ai_catgirl`，新标签打开，游戏页不丢。
+- github.io 读不到 wanhelp.com 的登录状态，所以点过注册就在本机存 `S.reg`，之后不再拦。搬到 wanhelp.com 域名后可以改成真正检查登录。
+- 测试：`__fishing._force('ai')` 强制下一竿钓 AI 猫娘。
