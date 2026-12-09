@@ -4,6 +4,8 @@
 // 流程：抛竿 → 等鱼 → 轻啄 → 咬钩（限时收竿）→ 拉扯（按住收线，鱼冲刺时松手，张力别爆、也别全松）→ 吊出水面挣扎 → 放生 / 收进鱼篓
 import * as THREE from 'three';
 import { sfx, initAudio } from './sfx.js?v=3';
+import { t as tr, EN, fanLine } from './i18n.js?v=1';
+import { track } from './track.js?v=1';
 
 const IDLE_TIP = '点水面抛竿 · 按住拖动可以甩竿 · 冒泡的地方鱼多';
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -45,6 +47,8 @@ export const JUNK = [
   { key: 'helmet', name: '安全帽', junk: true, rar: 0, desc: '装修组的黄色安全帽，里面住了一只田螺。', hint: '杂物' },
   { key: 'driver', name: '师傅的螺丝刀', junk: true, rar: 0, desc: '装衣柜组找了一整天的那把。', hint: '杂物' },
 ];
+// 英文模式：鱼种名字 / 介绍 / 提示直接换成英文（存档、图鉴、委托都按 key，不受影响）
+if (EN) for (const s of [...SPECIES, ...JUNK]) { s.name = tr(s.name); s.desc = tr(s.desc); s.hint = tr(s.hint); }
 export const ALL = [...SPECIES, ...JUNK];
 
 // 给一个 BufferGeometry 按高度上色（背深肚浅）
@@ -162,6 +166,9 @@ export function fishThumb(key, w = 240, h = 150) {
 
 // ───── 主体 ─────
 export function createFishing(pond, ui) {
+  // 钓鱼里的提示、气泡都是写死的中文：在出口统一过一遍字典（英文再过一遍不变）
+  { const toast0 = ui.toast, say0 = ui.say; ui = { ...ui, toast: m => toast0(tr(m)), say: (f, m, ms) => say0(f, tr(m), ms) }; }
+  const NN = f => (ui.npcName ? ui.npcName(f) : f.name);
   const { scene, camera, SURF, R } = pond;
   const root = new THREE.Group(); root.visible = false; scene.add(root);
 
@@ -224,9 +231,9 @@ export function createFishing(pond, ui) {
   const hud = document.createElement('div'); hud.className = 'fishhud hidden';
   hud.innerHTML = `<div class="fh-tip mono" id="fhTip"></div>
     <div class="fh-fight hidden" id="fhFight">
-      <div class="fh-row"><span class="mono">张力</span><div class="fh-bar ten"><i class="safe"></i><i class="danger"></i><b id="fhTen"></b></div></div>
-      <div class="fh-row"><span class="mono">距离</span><div class="fh-bar prog"><b id="fhProg"></b><em id="fhIcon">🐟</em><u>岸</u></div></div>
-      <div class="fh-help mono" id="fhHelp">按住 收线 · 鱼冲的时候松手</div>
+      <div class="fh-row"><span class="mono">${tr('张力')}</span><div class="fh-bar ten"><i class="safe"></i><i class="danger"></i><b id="fhTen"></b></div></div>
+      <div class="fh-row"><span class="mono">${tr('距离')}</span><div class="fh-bar prog"><b id="fhProg"></b><em id="fhIcon">🐟</em><u>${tr('岸')}</u></div></div>
+      <div class="fh-help mono" id="fhHelp">${tr('按住 收线 · 鱼冲的时候松手')}</div>
     </div>
     <div class="fh-alert" id="fhAlert">!</div><div class="fh-rush mono" id="fhRush"></div>`;
   document.body.appendChild(hud);
@@ -253,7 +260,7 @@ export function createFishing(pond, ui) {
     P.v += (-g / L * Math.sin(P.a) - ax / L * Math.cos(P.a)) * dt; P.bv += (-g / L * Math.sin(P.b) - az / L * Math.cos(P.b)) * dt;
     P.v = clamp(P.v, -16, 16); P.bv = clamp(P.bv, -12, 12); P.a += P.v * dt; P.b += P.bv * dt; }
 
-  function tipText(t) { $h('fhTip').textContent = t; $h('fhTip').classList.toggle('on', !!t); }
+  function tipText(s) { $h('fhTip').textContent = tr(s); $h('fhTip').classList.toggle('on', !!s); }
   function alertOn(v, txt = '!') { const a = $h('fhAlert'); a.textContent = txt; a.classList.toggle('on', v); }
   function rodPoint(x, y, dist, out) { ndc.set(x, y); ray.setFromCamera(ndc, camera); return out.copy(ray.ray.origin).addScaledVector(ray.ray.direction, dist); }
   const narrow = () => innerWidth < 820;
@@ -309,7 +316,7 @@ export function createFishing(pond, ui) {
     // 岸边：浮漂和鱼竿之间、靠近镜头那侧的塘边
     tmp.copy(base).setY(0); const r = Math.hypot(tmp.x, tmp.z) || 1; shore.set(tmp.x / r * (R - 1.4), SURF - 0.3, tmp.z / r * (R - 1.4));
     $h('fhFight').classList.remove('hidden'); $h('fhIcon').textContent = c.npc ? '🐳' : c.sp.junk ? '❓' : c.sp.crab ? '🦀' : c.sp.rar >= 4 ? '🐉' : '🐟';
-    $h('fhHelp').textContent = narrow() ? '按住屏幕收线 · 鱼冲的时候松手' : '按住鼠标 / 空格 收线 · 鱼冲的时候松手';
+    $h('fhHelp').textContent = tr(narrow() ? '按住屏幕收线 · 鱼冲的时候松手' : '按住鼠标 / 空格 收线 · 鱼冲的时候松手');
     if (c.sp?.junk) p = 0.45;
     splash(bobPos, 18, 1); addR(bobPos, 2); bob.visible = false; sfx.splash(1); pond.shake(0.5); pond.setZoom(0.86);
     if (c.npc) { npc = c.npc; npc.hooked = true; if (npc.sleep) { npc.sleep = false; npc.wokeUntil = Date.now() + 90000; } npc.thrash = 0.5; pond.setFocus(npc); ui.say(npc, npcLine(npc, 'hooked'), 2500); }
@@ -324,7 +331,7 @@ export function createFishing(pond, ui) {
     if (f.ai) return pick({ hooked: [f.grab, '诶？我是来串门的！'], landed: ['我只是来做客的…', '被、被钓上来了？'], free: ['谢谢放我回去～这点鱼票收好', '下次换个饵钓我吧'] }[k]);
     const L = {
       hooked: f.boss ? ['谁敢钓塘主？！', '你知道我是谁吗！'] : f.wokeUntil > Date.now() + 85000 && !f.mine ? ['Zzz……啊？！我在睡觉啊！', '半夜钓鱼你有没有良心！'] : f.mine ? ['主人你钓我？！', '是我啊！是我！'] : ['咦？我的饲料怎么有线？', '放开我！我还要开工！', '救命——'],
-      landed: f.boss ? ['放我下来！扣你一个月饲料！', '这是对塘主的不尊重！'] : f.mine ? [`${ui.owner()}……你认真的？`, '我以为你爱我……'] : ['放我下来！我要回去打工！', '我不好吃的！真的！', '我上有老下有小……'],
+      landed: f.boss ? ['放我下来！扣你一个月饲料！', '这是对塘主的不尊重！'] : f.mine ? [tr('{o}……你认真的？', { o: ui.owner() }), '我以为你爱我……'] : ['放我下来！我要回去打工！', '我不好吃的！真的！', '我上有老下有小……'],
       free: f.boss ? ['哼，这次放你一马。鱼票拿去，别说出去。'] : f.mine ? ['下次钓别的鱼啦！', '吓死我了，要抱抱'] : ['谢谢不吃之恩！鱼票收好～', '回去跟大家讲我被钓了！', '这点鱼票是我今天的工钱……'],
     }; return pick(L[k]);
   }
@@ -345,7 +352,7 @@ export function createFishing(pond, ui) {
       if (b.userData.k > b.userData.life) { scene.remove(b); bubs.splice(i, 1); if (Math.random() < 0.5) pond.addRipple(b.position.x, b.position.z, 0.18); } }
     if (!on) return; tSt += dt;
     // 鱼汛：钓着钓着每 4–7 分钟来一次，持续 60 秒
-    if (rushT > 0) { rushT -= dt; $h('fhRush').textContent = `🐟 鱼汛 ${Math.ceil(rushT)}s · 咬钩快、稀有鱼多`; if (rushT <= 0) { $h('fhRush').classList.remove('on'); ui.onRush && ui.onRush(false); } }
+    if (rushT > 0) { rushT -= dt; $h('fhRush').textContent = tr('🐟 鱼汛 {s}s · 咬钩快、稀有鱼多', { s: Math.ceil(rushT) }); if (rushT <= 0) { $h('fhRush').classList.remove('on'); ui.onRush && ui.onRush(false); } }
     else { rushCd -= dt; if (rushCd <= 0 && (st === 'idle' || st === 'wait' || st === 'reel')) startRush(); }
     hot.t += dt; if (hot.t > hot.life) moveHot();
     { const vis = !hot.used && st !== 'fight' && st !== 'yank' && st !== 'landed'; const fade = Math.min(1, hot.t / 1.5, (hot.life - hot.t) / 1.5);
@@ -390,7 +397,7 @@ export function createFishing(pond, ui) {
     // 状态机
     if (st === 'cast') { const k = Math.min(tSt / 0.7, 1); bobPos.lerpVectors(castFrom, bobGoal, k); bobPos.y += Math.sin(k * Math.PI) * 3.2;
       if (k >= 1) { set('wait'); sfx.plop(); addR(bobGoal, 1.4); splash(bobGoal, 8, 0.6); const isHot = nearHot(bobGoal.x, bobGoal.z), bait = (!forced && ui.useBait && ui.useBait()) || {};
-        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? `用${bait.name}等鱼…（点一下可以收竿）` : '等鱼上钩…（点一下可以收竿）'); catchObj = forced || (ui.firstAI && ui.firstAI()) || rollCatch(isHot, rushT > 0 ? { ...bait, twice: true } : bait); forced = null; prepCatch(catchObj);
+        tipText(isHot ? '抛进鱼群了！鱼很快会来…' : bait.name ? tr('用{bait}等鱼…（点一下可以收竿）', { bait: bait.name }) : '等鱼上钩…（点一下可以收竿）'); track('cast'); catchObj = forced || (ui.firstAI && ui.firstAI()) || rollCatch(isHot, rushT > 0 ? { ...bait, twice: true } : bait); forced = null; prepCatch(catchObj);
         if (bait.wait) catchObj.wait *= bait.wait; if (pond.rain > 0.5) catchObj.wait *= 0.7;
         if (rushT > 0) catchObj.wait *= 0.5;
         if (isHot) { cheer(['这里鱼多！', '好位置！'], 0.7); catchObj.wait *= 0.35; catchObj.hot = true; hot.used = true; hot.life = Math.min(hot.life, hot.t + (rushT > 0 ? 1.2 : 4)); } } }
@@ -509,7 +516,7 @@ export function createFishing(pond, ui) {
     $h('fhTen').style.width = (clamp(T, 0, 1) * 100) + '%'; $h('fhTen').className = T > 0.85 ? 'hot' : T < 0.1 ? 'cold' : '';
     $h('fhProg').style.width = (clamp(p, 0, 1) * 100) + '%'; $h('fhIcon').style.left = (clamp(p, 0, 1) * 100) + '%';
     $h('fhFight').classList.toggle('shake', T > 0.85 || run > 0);
-    $h('fhHelp').textContent = T > 0.85 ? '要断了！松手！' : slackT > 1 ? '线太松了，快收线！' : run ? '鱼在冲！先松手' : holding ? '收线中…' : (narrow() ? '按住屏幕收线' : '按住鼠标 / 空格 收线');
+    $h('fhHelp').textContent = tr(T > 0.85 ? '要断了！松手！' : slackT > 1 ? '线太松了，快收线！' : run ? '鱼在冲！先松手' : holding ? '收线中…' : (narrow() ? '按住屏幕收线' : '按住鼠标 / 空格 收线'));
     if (npc && Math.random() < dt * 0.25) ui.say(npc, pick(['呜哇——', '我不要上岸！', '放手放手！', '救命啊塘主！']), 1500);
     // 结局
     if (T >= 1) return lose('snap');
@@ -599,28 +606,29 @@ export function createFishing(pond, ui) {
     if (c.npc) { pond.act(c.npc, c.npc.acts?.scared_01 ? 'scared_01' : 'cheer', 99); c.npc.shot = 99; ui.say(c.npc, npcLine(c.npc, 'landed'), 4000); sfx.win(2); }
     else sfx.win(sp.junk ? 0 : sp.rar);
     if (c.perfect) setTimeout(() => sfx.win(1), 350);
-    const locked = c.locked = !!(c.npc && ui.aiLocked && ui.aiLocked(c)); if (locked && ui.onGate) ui.onGate(c); // 第 2 条 AI 猫娘起要注册才能带走
+    if (c.npc && c.npc.ai) track('catch-ai'); const locked = c.locked = !!(c.npc && ui.aiLocked && ui.aiLocked(c)); if (locked && ui.onGate) ui.onGate(c); // 第 2 条 AI 猫娘起要注册才能带走
     const res = ui.onCatch(c); // { isNew, isRecord, quest, streak }
     const mul = 1 + Math.min(0.5, Math.max(0, (res.streak || 1) - 1) * 0.1); c.price = Math.round(priceOf(c) * (sp && !sp.junk ? mul : 1));
     const stars = sp && !sp.junk ? '★'.repeat(sp.rar) + '☆'.repeat(4 - sp.rar) : '';
-    const name = c.npc ? c.npc.name : sp.name;
+    const name = c.npc ? NN(c.npc) : sp.name;
     if (c.npc) c.price = priceOf(c);
-    const desc = c.npc ? (c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料——不过放它回去，它会塞给你一大把鱼票封口。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : c.npc.ai ? `${c.npc.name}是来鱼塘串门的 AI 猫娘，被你钓上来了。放她回去，她会塞给你鱼票当谢礼。` : `${c.npc.name}正在上班，被你钓上来了。放它回去，它会塞给你鱼票当谢礼。`) : sp.desc;
+    const desc = (c.npc ? tr(c.npc.boss ? '塘主本鱼。钓到塘主的人，传说会被扣一个月饲料——不过放它回去，它会塞给你一大把鱼票封口。' : c.npc.mine ? '你自己的鱼。它看你的眼神有点受伤。' : c.npc.ai ? '{name}是来鱼塘串门的 AI 猫娘，被你钓上来了。放她回去，她会塞给你鱼票当谢礼。' : '{name}正在上班，被你钓上来了。放它回去，它会塞给你鱼票当谢礼。', { name }) : sp.desc)
+      + (EN && c.npc?.ai ? `<small class="cc-fan" style="display:block;margin-top:6px;font-size:11px;opacity:.55">${fanLine(c.npc.ai)}</small>` : '');
     const size = c.npc ? '' : sp.junk ? '' : `<b class="cm">${c.cm}<small>cm</small></b>`;
-    card.innerHTML = `<div class="cc-top mono">${res.isNew ? `<span class="new">${c.npc ? (c.npc.ai ? 'NEW 访客' : 'NEW 大肥鱼') : 'NEW 图鉴'}</span>` : ''}${res.isRecord ? '<span class="rec">新纪录</span>' : ''}${c.npc && !res.isNew ? `<span class="new">第 ${res.n} 次</span>` : ''}${c.perfect ? '<span class="perf">完美收线</span>' : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">连钓 ×${res.streak}</span>` : ''}<span class="stars">${stars}</span></div>
+    card.innerHTML = `<div class="cc-top mono">${res.isNew ? `<span class="new">${tr(c.npc ? (c.npc.ai ? 'NEW 访客' : 'NEW 大肥鱼') : 'NEW 图鉴')}</span>` : ''}${res.isRecord ? `<span class="rec">${tr('新纪录')}</span>` : ''}${c.npc && !res.isNew ? `<span class="new">${tr('第 {n} 次', { n: res.n })}</span>` : ''}${c.perfect ? `<span class="perf">${tr('完美收线')}</span>` : ''}${res.streak >= 2 && sp && !sp.junk ? `<span class="streak">${tr('连钓 ×{n}', { n: res.streak })}</span>` : ''}<span class="stars">${stars}</span></div>
       ${sp ? `<img class="cc-pic" src="${fishThumb(sp.key)}" alt="">` : ui.snap ? `<img class="cc-pic npc" src="${ui.snap(c.npc)}" alt="">` : ''}<h3>${name}${c.npc && ui.npcSub ? `<small class="cc-sub">${ui.npcSub(c.npc)}</small>` : size}</h3><p>${desc}</p>
       ${res.quest ? `<div class="cc-q mono">${res.quest}</div>` : ''}<div class="cc-row">${c.npc ? (locked ? gateRow(c) : npcRow(c))
-        : sp.junk ? `<button class="cta" data-c="keep">收好 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">扔回去</button>`
-        : `<button class="cta" data-c="keep">收进鱼篓 +${c.price}票<span>✓</span></button><button class="ghost mono" data-c="free">放生</button><button class="ghost mono" data-c="share">晒一晒</button>`}</div>`;
+        : sp.junk ? `<button class="cta" data-c="keep">${tr('收好 +{p}票', { p: c.price })}<span>✓</span></button><button class="ghost mono" data-c="free">${tr('扔回去')}</button>`
+        : `<button class="cta" data-c="keep">${tr('收进鱼篓 +{p}票', { p: c.price })}<span>✓</span></button><button class="ghost mono" data-c="free">${tr('放生')}</button><button class="ghost mono" data-c="share">${tr('晒一晒')}</button>`}</div>`;
     card.classList.remove('hidden'); card.classList.add('pop'); setTimeout(() => card.classList.remove('pop'), 500);
     bindCard(c);
   }
-  function npcRow(c) { return `<button class="cta" data-c="free">放它回去 +${c.price}票<span>↓</span></button>${ui.onHome ? `<button class="cta home" data-c="home">带回家 · 变卡片<span>🃏</span></button>` : ''}<button class="ghost mono" data-c="share">晒一晒</button>`; }
+  function npcRow(c) { return `<button class="cta" data-c="free">${tr('放它回去 +{p}票', { p: c.price })}<span>↓</span></button>${ui.onHome ? `<button class="cta home" data-c="home">${tr('带回家 · 变卡片')}<span>🃏</span></button>` : ''}<button class="ghost mono" data-c="share">${tr('晒一晒')}</button>`; }
   // 注册门槛（硬）：只有注册按钮，鱼不能放、不能收、也不能再抛竿；从注册页回来后才出现「我已注册」
   function gateRow(c) { const back = ui.regBack && ui.regBack();
-    return `<div class="cc-gate"><b>${back ? '注册好了吗？' : '要注册 Wanhelp 才能继续钓鱼'}</b><small>${back ? `注册 / 登入完成后点下面的按钮，把${c.npc.name}带回家，继续钓。` : `第 2 次钓到 AI 猫娘，要先免费注册 Wanhelp（Google 一键或邮箱验证码），注册完回到这里，才能把${c.npc.name}带回家、继续钓鱼。`}</small></div>`
-    + (back ? `<button class="cta" data-c="regdone">我已注册 / 登入，继续<span>✓</span></button><a class="ghost mono" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">还没注册，去注册 ↗</a>`
-      : `<a class="cta reg" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">免费注册 / 登入<span>↗</span></a>`); }
+    return `<div class="cc-gate"><b>${tr(back ? '注册好了吗？' : '要注册 Wanhelp 才能继续钓鱼')}</b><small>${tr(back ? '注册 / 登入完成后点下面的按钮，把{name}带回家，继续钓。' : '第 2 次钓到 AI 猫娘，要先免费注册 Wanhelp（Google 一键或邮箱验证码），注册完回到这里，才能把{name}带回家、继续钓鱼。', { name: NN(c.npc) })}</small></div>`
+    + (back ? `<button class="cta" data-c="regdone">${tr('我已注册 / 登入，继续')}<span>✓</span></button><a class="ghost mono" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">${tr('还没注册，去注册 ↗')}</a>`
+      : `<a class="cta reg" data-c="reg" href="${ui.regUrl}" target="_blank" rel="noopener">${tr('免费注册 / 登入')}<span>↗</span></a>`); }
   function regReturned() { const c = catchObj; if (st !== 'landed' || !c || !c.locked) return; card.querySelector('.cc-row').innerHTML = gateRow(c); bindCard(c); }
   function bindCard(c) {
     card.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.stopPropagation();

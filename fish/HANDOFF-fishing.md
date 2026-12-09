@@ -216,3 +216,13 @@
 - 抽卡：钓到哪只猫娘就只从她的 4 张里抽（稀有度照常按权重，SSR ×3）；钓到大肥鱼只抽大肥鱼卡，不再混进猫娘卡。
 - 立绘：gpt-image-1 edits，参考 Q 版立绘 + 大肥鱼 R1/SR1 卡定画风，1024×1536 → 600×900 webp。原图和提示词在 `wanhelp-fish-备份/AI猫娘-Q版3D/Q版卡面-原图/`。
 - 版本：cards v5、fishing v27、app v84。
+
+## v28（12-09）英文模式
+- 开关：`?lang=en` 切英文、`?lang=zh` 切回，记在 localStorage `wanhelp-lang`；不看浏览器语言。index.html 跳 m.html 时 `location.search` 原样带过去，英文能保留（已测）。
+- 新文件 `i18n.js`：导出 `lang` / `EN` / `t(中文原文, {变量})` / `tA` / `fanLine(ai)` / `applyDom()`。中文模式 `t()` 原样返回；英文模式查文件里的字典（约 860 条，键是中文原文，`{var}` 占位）。**字典以 i18n.js 为准，以后加句子直接往 D 里加**。英文模式下漏翻的中文会进 `window.__i18nMiss`，测试时看它是否为空。
+- 静态 HTML（body 文字、placeholder/title/alt）由 `applyDom()` 运行时换成英文，`<html lang>` 和 document.title 也在运行时改；**`<head>` 的 meta/og 没动**（另一人在改）。
+- app.js：toast、弹窗、停靠栏、成长档案、图鉴、水缸、鱼饵铺、注册门槛、玩法说明全走 `t()`；NPC 名字存档里仍是中文，只在显示时翻（`NM(f)`）；委托文字用 `questTxt(q)` 渲染。英文离线聊天回复走 `EN_REPLY` 池；注册链接英文模式追加 `&utm_content=en`（地址本身不变）。
+- fishing.js / cards.js：鱼种、杂物、卡面（稀有度、系列、属性、名字、技能、台词）在英文模式定义时直接换英文；钓鱼的 toast/气泡在 `createFishing` 出口统一过 `t()`。这两个文件里 `t` 被局部变量占用，导入写成 `t as tr`。
+- 猫娘出现处（钓上卡片、抽卡揭晓、大图、卡册 AI 分区、注册弹窗、玩法说明）英文模式加「Fan-made · not affiliated with Anthropic / OpenAI / Google / xAI」。
+- 英文模式下仍是中文的：日记正文（离线大脑按中文写，弹窗里加了英文说明）、brain.js 的中文关键词回复（英文模式改用 EN_REPLY 池，不调它）、玩家自己输入的鱼名、`<head>` 里的 og 文案。
+- 版本：i18n v1、fishing v28、cards v6、app v85（index.html / m.html 的 script）。
