@@ -1,7 +1,7 @@
 import { createPond, MOBILE } from './pond.js?v=50';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=20';
-import { sfx } from './sfx.js?v=2';
-import { initCards } from './cards.js?v=2';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=21';
+import { sfx } from './sfx.js?v=3';
+import { initCards } from './cards.js?v=3';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
 
@@ -710,11 +710,12 @@ function stopFishing() {
 function updateFishBar() {
   const F = S.fishing, sp = FISH_ALL.filter(x => !x.junk), got = sp.filter(x => F.dex[x.key]).length;
   $('fbDex').innerHTML = `图鉴 <b>${got}/${sp.length}</b>`; { const [a, b] = cards.count(); $('fbCards').innerHTML = `🃏 <b>${a}/${b}</b>`; } $('fbTotal').textContent = F.total; $('fbCoin').textContent = F.coins || 0;
-  { const b = BAITS[F.bait] || BAITS.worm; $('fbBait').firstChild.textContent = b.icon + ' '; $('fbBaitN').textContent = F.bait === 'worm' ? b.name : `${b.name}×${F.inv[F.bait] || 0}`; } $('fbMute').textContent = sfx.muted ? '🔇' : '🔊';
+  { const b = BAITS[F.bait] || BAITS.worm; $('fbBait').firstChild.textContent = b.icon + ' '; $('fbBaitN').textContent = F.bait === 'worm' ? b.name : `${b.name}×${F.inv[F.bait] || 0}`; } $('fbMute').textContent = sfx.muted ? '🔇' : '🔊'; $('fbMusic').style.opacity = sfx.music ? 1 : 0.35;
 }
 $('fbDex').onclick = () => openDex();
 $('fbCards').onclick = () => cards.album();
 $('fbMute').onclick = () => { sfx.setMuted(!sfx.muted); updateFishBar(); };
+$('fbMusic').onclick = () => { sfx.setMusic(!sfx.music); updateFishBar(); toast(sfx.music ? '背景音乐：开' : '背景音乐：关'); };
 $('fbExit').onclick = () => stopFishing();
 $('fquest').onclick = () => $('fquest').classList.toggle('open');
 // 大肥鱼照片：用 3D 场景拍一张，缓存

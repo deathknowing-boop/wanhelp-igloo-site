@@ -1,6 +1,6 @@
 // 大肥鱼卡牌：钓上来的大肥鱼「带回家」→ 抽一张卡收进家里的卡册
 // 稀有度 N / R / SR / SSR / UR；插画是 GPT 按 Q 版素材出的（assets/cards/*.webp），卡框、闪卡、抽卡动画都在这里用 CSS 做
-import { sfx } from './sfx.js?v=2';
+import { sfx } from './sfx.js?v=3';
 
 export const RARITY = {
   N:   { w: 50, rank: 0, label: 'N',   color: '#c9d3cc', name: '普通' },
@@ -102,7 +102,7 @@ export function initCards({ S, save, toast, onChange }) {
       <div class="g-info"><div class="g-tag mono">${isNew ? 'NEW · 新卡入册' : n <= 5 ? `重复 · 突破 ${n - 1}/4` : '重复 · 已满突破'}</div><div class="g-rn"><b>${R.label}</b> ${R.name} · ${SERIES[c.s].icon} ${SERIES[c.s].name}</div><div class="g-line">${c.line}</div>
         <div class="row"><button class="cta" data-g="ok">收进卡册<span>✓</span></button><button class="ghost mono" data-g="album">看卡册</button></div></div>
       <div class="g-hint mono">点卡片翻开</div>`;
-    document.body.appendChild(ov); sfx.charge(rank >= 3 ? 9 : 6);
+    document.body.appendChild(ov); sfx.duck(5 + rank); sfx.charge(rank >= 3 ? 9 : 6);
     // 稀有卡多抖一会儿
     setTimeout(() => ov.classList.add('glow'), 500);
     let flipped = false; const flip = () => { if (flipped) return; flipped = true; ov.classList.add('flip'); sfx.flip(); setTimeout(() => { ov.classList.add('done'); sfx.reveal(rank); tilt(ov.querySelector('.g-front')); }, 420); };

@@ -3,7 +3,7 @@
 // Webfishing / Dredge（鱼会跃出水面挣扎，钓上来吊在线上乱扭，滴水）。
 // 流程：抛竿 → 等鱼 → 轻啄 → 咬钩（限时收竿）→ 拉扯（按住收线，鱼冲刺时松手，张力别爆、也别全松）→ 吊出水面挣扎 → 放生 / 收进鱼篓
 import * as THREE from 'three';
-import { sfx, initAudio } from './sfx.js?v=2';
+import { sfx, initAudio } from './sfx.js?v=3';
 
 const IDLE_TIP = '点水面抛竿 · 按住拖动可以甩竿 · 冒泡的地方鱼多';
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -590,7 +590,7 @@ export function createFishing(pond, ui) {
   function hangL() { return npc ? 1.2 : 1.6; }
   function tease(n) { const c = catchObj; if (!c) return; sfx.splash(0.3); drip(hang, 4); pond.shake(0.12);
     if (npc) { if (n === 1) ui.say(npc, pick(['哇啊啊——', '别甩！别甩！', '呀——！']), 1400); if (n === 3) ui.say(npc, pick(['头……头好晕……', '我要吐泡泡了……', '世界在转圈圈……']), 1800);
-      if (n >= 4) { npc.dizzy = 4; if (!c.teased) { c.teased = true; ui.toast('它被甩晕了！现在带回家抽卡，SSR / UR 概率翻倍'); sfx.win(1); sparkle(hang, 18, '#9fdcff'); } } }
+      if (n >= 4) { npc.dizzy = 4; if (!c.teased) { c.teased = true; ui.toast('它被甩晕了！现在带回家抽卡，SSR / UR 概率翻倍'); sfx.dizzy(); sfx.win(1); sparkle(hang, 18, '#9fdcff'); } } }
     else if (n === 4 && !c.teased) { c.teased = true; ui.toast(c.sp.junk ? '甩了个寂寞' : '甩得它晕头转向'); } }
   function onLanded() {
     const c = catchObj; const sp = c.npc ? null : c.sp; pond.setZoom(1); pond.shake(0.3);
