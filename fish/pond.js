@@ -427,8 +427,8 @@ export function createPond(canvas) {
     ...Object.fromEntries(['claude', 'gpt', 'gem', 'grok'].map(k => ['ai_' + k, { url: `./assets/ai-${k}${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.6, 0.02], headR: 0.22 }])),
     // v29（12-10）新一批 Tripo 模型（用户给的三视图 → H3.5 多视图）：q2 = 用户 Q 版设定（鱼苗 / 小肥鱼阶段），elder = 大肥鱼成年版（塘主），
     // ai_*_x = Claude / Gemini 猫娘成年版（SSR 形态）。h = 相对身高（成年版比 Q 版高）
-    q2: { url: `./assets/dafeiyu-q2${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.6, 0.02], headR: 0.22 },
-    elder: { url: `./assets/dafeiyu-adult${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.8, 0.02], headR: 0.14 },
+    q2: { url: `./assets/dafeiyu-q2${MOBILE ? '-m' : ''}.glb?v=2`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.6, 0.02], headR: 0.22 },
+    elder: { url: `./assets/dafeiyu-adult${MOBILE ? '-m' : ''}.glb?v=2`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.8, 0.02], headR: 0.14 },
     ...Object.fromEntries(['claude', 'gem'].map(k => ['ai_' + k + '_x', { url: `./assets/ai-${k}-adult${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, h: 1.3, headC: [0, 0.8, 0.02], headR: 0.14 }])),
   };
   const m3s = {};

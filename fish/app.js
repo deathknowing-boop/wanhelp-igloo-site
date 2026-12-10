@@ -1,4 +1,4 @@
-import { createPond, MOBILE } from './pond.js?v=55';
+import { createPond, MOBILE } from './pond.js?v=56';
 import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=33';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=7';

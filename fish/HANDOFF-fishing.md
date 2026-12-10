@@ -245,3 +245,9 @@
 - fishing.js：`_force()` 也接受对象，如 `_force({ npc: 某条鱼 })`，可以指定钓上哪只猫娘。
 - 录屏：无头 Chrome（`wanhelp-promo-video` 的 puppeteer-core）+ CDP screencast，自动抛竿→咬钩提竿→按张力收线→带回家抽卡，静音。脚本备份在 `wanhelp-fish-备份/录屏-12-10/rec2.cjs`（用法 `node rec2.cjs <帧目录> claude|gem`，再 ffmpeg concat）。成片 `鱼塘v29-成年猫娘钓卡.mp4`（48 秒）。
 - 版本：pond v55、fishing v33、app v91。
+
+## v31（12-10 傍晚）大肥鱼还原度：成年版重做、Q 版发色
+- `dafeiyu-adult(-m).glb`（塘主 elder）：换成按原设重做的 v3（Tripo 模型 70115a4f：女仆装、鲸鱼围裙、蓝边衬裙、大眼睛，背面不再有第二张脸），同样 24 段鱼塘动作（+run 共 25）。发色只压蓝色区饱和 ×0.85，眼睛按 UV 挖掉保护。电脑 2 万面 2K、手机 8 千面 1K（slim_glb.py --step 2）。
+- `dafeiyu-q2(-m).glb`：贴图蓝色区饱和 ×0.55、亮度 ×1.05（原设 S0.48，旧贴图 S0.66 太艳），眼睛保护。
+- 原件：anime-char-lab `chars/ds_adult/ds_adult_tripo_v3_25a.glb`。旧文件备份在会话 scratchpad（eye/pondbak）。
+- 版本：pond v56（模型 ?v=2）、app v92。
