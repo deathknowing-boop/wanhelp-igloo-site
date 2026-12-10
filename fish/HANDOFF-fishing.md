@@ -239,3 +239,9 @@
 - fishing.js：`drawLine` 遇到 NaN 端点就隐藏鱼线，不再让 TubeGeometry 抛错（偶发控制台报错）。
 - Tripo 积分：本轮共 410（15775 → 15365）。
 - 版本：pond v54、fishing v32、cards v7、i18n v2、app v89。
+
+## v30（12-10）特写镜头、录屏脚本
+- pond.js：`setFocus(f, k)`，k 默认 0.5（原行为）；k=1 时镜头对准这条鱼（配合 `setZoom(0.5)` 做特写）。
+- fishing.js：`_force()` 也接受对象，如 `_force({ npc: 某条鱼 })`，可以指定钓上哪只猫娘。
+- 录屏：无头 Chrome（`wanhelp-promo-video` 的 puppeteer-core）+ CDP screencast，自动抛竿→咬钩提竿→按张力收线→带回家抽卡，静音。脚本备份在 `wanhelp-fish-备份/录屏-12-10/rec2.cjs`（用法 `node rec2.cjs <帧目录> claude|gem`，再 ffmpeg concat）。成片 `鱼塘v29-成年猫娘钓卡.mp4`（48 秒）。
+- 版本：pond v55、fishing v33、app v91。

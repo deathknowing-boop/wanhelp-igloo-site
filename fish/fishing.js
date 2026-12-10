@@ -688,7 +688,7 @@ export function createFishing(pond, ui) {
   return {
     enter, exit, down, up, move, regReturned, setRod(color, metal = 0.2) { rodMat.color.set(color); rodMat.metalness = metal; rodMat.roughness = metal > 0.5 ? 0.25 : 0.4; }, get on() { return on; }, get state() { return st; }, get busy() { return on && st !== 'idle' && st !== 'off'; },
     // 调试 / 测试用
-    _roll(h) { return rollCatch(!!h); }, _rush() { startRush(); }, _force(k) { forced = k === 'ai' ? { npc: pond.fishes.find(f => f.ai && f.m3 && !f.home && !f.hooked) } : k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
+    _roll(h) { return rollCatch(!!h); }, _rush() { startRush(); }, _force(k) { forced = typeof k === 'object' ? k : k === 'ai' ? { npc: pond.fishes.find(f => f.ai && f.m3 && !f.home && !f.hooked) } : k === 'npc' ? { npc: pond.fishes.find(f => f.m3 && !f.egg && !f.boss && !f.mine && !f.sleep) } : k === 'boss' ? { npc: pond.fishes.find(f => f.boss) } : { sp: ALL.find(s => s.key === k) }; }, get _t() { return { p, T, run, slackT }; }, get _hot() { return hot; },
     preview(key, size = 120) { // 给图鉴画缩略图
       const sp = ALL.find(s => s.key === key); return sp;
     },

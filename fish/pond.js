@@ -817,7 +817,7 @@ export function createPond(canvas) {
   const clock = new THREE.Clock();
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
   const UP = new THREE.Vector3(0, 1, 0), camRight = new THREE.Vector3();
-  let mx = 0, my = 0, focus = null;
+  let mx = 0, my = 0, focus = null, focusK = 0.5;
   const hooks = { onEat: null, frame: null, ticks: [] };
   let shakeAmt = 0, zoom = 1, zoomGoal = 1; const shakeV = new THREE.Vector3();
 
@@ -1008,7 +1008,7 @@ export function createPond(canvas) {
     }
 
     // 镜头：鼠标视差 + 关注我的鱼
-    if (focus) lookGoal.set(focus.root.position.x * 0.5 + lookOffsetX * 0.3, 0.8, focus.root.position.z * 0.5);
+    if (focus) lookGoal.set(focus.root.position.x * focusK + lookOffsetX * 0.6 * (1 - focusK), focusK > 0.5 ? focus.root.position.y + 1.1 * focus.scale : 0.8, focus.root.position.z * focusK); // focusK=1：镜头对准这条鱼（特写、录视频）
     else lookGoal.set(lookOffsetX, 0.8, 0);
     look.lerp(lookGoal, 1 - Math.exp(-dt * 1.2));
     camera.position.set(camBase.x + look.x + mx * 1.6, camBase.y - my * 1.0, camBase.z + look.z * 0.6);
@@ -1038,7 +1038,7 @@ export function createPond(canvas) {
 
   return {
     hooks, fishes, makeFish, removeFish, drop, bubble, screenOf, scene, water, caustic, camera,
-    setFocus(f) { focus = f; },
+    setFocus(f, k = 0.5) { focus = f; focusK = k; },
     setMouse(x, y) { setPointer(x, y); hasPointer.v = true; mx = x / innerWidth - 0.5; my = y / innerHeight - 0.5; },
     pick(x, y) { setPointer(x, y); return pickFish(); },
     pickZone(x, y) { setPointer(x, y); return pickZone(); },

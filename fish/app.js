@@ -1,5 +1,5 @@
-import { createPond, MOBILE } from './pond.js?v=54';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=32';
+import { createPond, MOBILE } from './pond.js?v=55';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=33';
 import { sfx } from './sfx.js?v=3';
 import { initCards } from './cards.js?v=7';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
