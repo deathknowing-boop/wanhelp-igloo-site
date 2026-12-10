@@ -1,7 +1,7 @@
 // 大肥鱼卡牌：钓上来的大肥鱼「带回家」→ 抽一张卡收进家里的卡册
 // 稀有度 N / R / SR / SSR / UR；插画是 GPT 按 Q 版素材出的（assets/cards/*.webp），卡框、闪卡、抽卡动画都在这里用 CSS 做
 import { sfx } from './sfx.js?v=3';
-import { t as tr, EN, fanLine } from './i18n.js?v=1';
+import { t as tr, EN, fanLine } from './i18n.js?v=2';
 
 export const RARITY = {
   N:   { w: 50, rank: 0, label: 'N',   color: '#c9d3cc', name: '普通' },
@@ -77,6 +77,7 @@ export function initCards({ S, save, toast, onChange }) {
     if (o.teased) { w.SSR *= 2; w.UR *= 2; }
     if (o.boss) { w.N = 0; w.R = 0; w.SSR *= 2; w.UR *= 2; }
     if (o.guest) { w.SSR *= 3; }
+    if (o.guestX) { w.SSR *= 2; }   // v29 成年形态的猫娘：SSR（成年版卡）再翻倍
     if (C.pity >= 9) { w.N = w.R = w.SR = 0; }
     let x = Math.random() * Object.values(w).reduce((a, b) => a + b, 0), r = 'N';
     for (const k of Object.keys(w)) { x -= w[k]; if (x <= 0) { r = k; break; } }

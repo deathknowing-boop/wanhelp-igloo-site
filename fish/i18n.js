@@ -126,6 +126,7 @@ const D = {
 "{job}组": "{job} crew",
 "{job}组见习": "{job} crew trainee",
 "AI 访客 · 爱看书": "AI guest · bookworm",
+"AI 访客 · 成年形态": "AI guest · grown-up form",
 "这本书讲的是鱼塘经济学，要听吗？": "This book is about pond economics. Want to hear?",
 "我帮塘主把委托排好了～": "I sorted the Pond Keeper's quests~",
 "慢慢来，先把线放稳": "Easy now, steady the line first",

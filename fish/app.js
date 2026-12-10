@@ -1,10 +1,10 @@
-import { createPond, MOBILE } from './pond.js?v=52';
-import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=30';
+import { createPond, MOBILE } from './pond.js?v=54';
+import { createFishing, ALL as FISH_ALL, fishThumb, priceOf } from './fishing.js?v=32';
 import { sfx } from './sfx.js?v=3';
-import { initCards } from './cards.js?v=6';
+import { initCards } from './cards.js?v=7';
 import { JOBS, PERSONAS, COLORS, TRAITS, PTOUCH, STAGES, jobOf, personaOf, diary, weekly, reply, localReply, today, learnFact, addFact, factText, chatAct } from './brain.js?v=7';
 import { FISH_API, LINKS } from './config.js?v=1';
-import { t, tA, EN, applyDom, fanLine } from './i18n.js?v=1';
+import { t, tA, EN, applyDom, fanLine } from './i18n.js?v=2';
 import { track } from './track.js?v=1';
 
 const $ = id => document.getElementById(id);
@@ -24,7 +24,7 @@ const HOME = location.origin + location.pathname.replace(/m\.html$/, '');
 
 // ───── 示例鱼（NPC）─────
 const NPC = [
-  { name: '塘主', boss: true, color: '#1F6E43', scale: 1.9, hat: true, job: 'boss', persona: 'stingy', line: '今天每条鱼都要接一单。' },
+  { name: '塘主', boss: true, skin: 'elder', color: '#1F6E43', scale: 1.9, hat: true, job: 'boss', persona: 'stingy', line: '今天每条鱼都要接一单。' },
   { name: '阿鲸', color: '#5b8db8', job: 'aircon', persona: 'hard' },
   { name: '波波', color: '#7fc49a', job: 'sofa', persona: 'stubborn' },
   { name: '墨墨', color: '#2d4b5c', job: 'mic', persona: 'lazy' },
@@ -32,8 +32,8 @@ const NPC = [
   { name: '圆圆', color: '#d9c27a', job: 'spray', persona: 'stingy' },
   { name: '胖达', color: '#1F6E43', job: 'drop', persona: 'stubborn' },
   { name: '豆豆', color: '#7fc49a', job: 'laptop', persona: 'lazy' },
-  { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false },
-  { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false },
+  { name: '虾米', color: '#d9c27a', job: 'clap', persona: 'shy', scale: 0.6, fry: true, hat: false, skin: 'q2' },
+  { name: '泡泡', color: '#5b8db8', job: 'lamp', persona: 'drama', scale: 0.62, fry: true, hat: false, skin: 'q2' },
 ];
 // 手机版：塘里少放几条示例鱼（塘主 + 三种模型各两条），每条都还能钓
 const NPC_ON = MOBILE ? NPC.filter(n => ['塘主', '阿鲸', '波波', '墨墨', '胖达', '虾米', '泡泡'].includes(n.name)) : NPC;
@@ -54,7 +54,10 @@ const AI_GUESTS = [
     eat: ['还行，再来十粒', '哼，勉强好吃', '就这？……再给一粒'], grab: '喂！谁准你拎我的！' },
 ];
 if (EN) for (const g of AI_GUESTS) { g.sub = t(g.sub); g.lines = tA(g.lines); g.eat = tA(g.eat); g.grab = t(g.grab); }
-for (const g of AI_GUESTS) pond.makeFish({ ...g, hat: false, scale: 1, curious: true });
+// v29：Claude / Gemini 有成年版模型，每次打开 30% 以「成年形态」来串门（?adult=1 必出、?adult=0 不出）；钓到成年形态 SSR 更容易出
+const ADULT_Q = new URLSearchParams(location.search).get('adult');
+for (const g of AI_GUESTS) { const ad = (g.ai === 'claude' || g.ai === 'gem') && ADULT_Q !== '0' && (ADULT_Q === '1' || Math.random() < 0.3);
+  pond.makeFish({ ...g, adult: ad, sub: ad ? t('AI 访客 · 成年形态') : g.sub, hat: false, scale: 1, curious: true }); }
 
 // ───── 名牌 ─────
 const tagEls = new Map();
@@ -171,7 +174,7 @@ function spawnMine(greet = true) {
   if (!S.fish) return;
   S.grow ||= { xp: 100, stage: 'adult', ms: {} };   // 老用户：直接算长成了
   const stg = STAGES.find(s => s.key === stageOf());
-  mine = pond.makeFish({ ...S.fish, mine: true, hat: stageOf() !== 'fry', scale: stg.scale, curious: true, fry: stageOf() === 'fry' });
+  mine = pond.makeFish({ ...S.fish, skin: skinOf(stageOf()), mine: true, hat: stageOf() !== 'fry', scale: stg.scale, curious: true, fry: stageOf() === 'fry' });
   if (stageOf() === 'egg') pond.setEgg(mine, true);
   pond.setFocus(mine); $('count').textContent = pond.fishes.length;
   show('dock'); schedule(); updateDock();
@@ -468,13 +471,15 @@ function gainXp(kind, n) {
   if (next && STAGES.indexOf(next) > STAGES.findIndex(x => x.key === G.stage)) setStage(next.key);
   store.save(S);
 }
+// v29：鱼苗、小肥鱼用新 Q 版模型（q2），长成大肥鱼换回打勾版
+function skinOf(st) { return st === 'adult' ? undefined : 'q2'; }
 const GROW_LINE = { fry: n => t('我出生啦！你就是{n}吗？', { n }), teen: () => t('我长大了一圈！现在是小肥鱼了'), adult: () => t('我长成大肥鱼了！明天开始独立接单') };
 function setStage(k) {
   const G = S.grow; G.stage = k; (G.ms ||= {})[k] = today(); logEv('grow', k); store.save(S);
   if (!mine) return;
   const stg = STAGES.find(x => x.key === k);
   if (k === 'fry') pond.setEgg(mine, false);
-  pond.grow(mine, stg.scale); mine.fry = k === 'fry'; renderTag(mine);
+  pond.grow(mine, stg.scale); mine.fry = k === 'fry'; pond.setSkin(mine, { skin: skinOf(k) }); renderTag(mine);
   setTimeout(() => { pond.act(mine, k === 'fry' ? 'greet_01' : 'cheer', 4); sayTag(mine, GROW_LINE[k](owner()), 5000); fx(mine, k === 'fry' ? '🐣' : '⬆'); }, 400);
   bump(null, 10, 3); toast(k === 'fry' ? t('{name}孵出来了！喂它、摸头、聊天，它会慢慢长大。', { name: S.fish.name }) : t('{name}长成{stage}了！', { name: S.fish.name, stage: t(stg.label) }));
   updateDock();
@@ -668,7 +673,7 @@ const fishing = createFishing(pond, {
   },
   onShare(c) { catchShare(c); },
   // 钓上来的大肥鱼带回家 → 抽一张卡（甩晕了 SSR/UR 翻倍，完美收线 SR+ 加成，塘主保底 SR）
-  onHome(c) { track('card-draw'); const n = c.npc; setTimeout(() => cards.draw({ perfect: c.perfect, teased: c.teased, boss: n && n.boss, guest: n && n.ai, from: n ? (n.boss ? t('塘主') : NM(n)) : '' }), 900); },
+  onHome(c) { track('card-draw'); const n = c.npc; setTimeout(() => cards.draw({ perfect: c.perfect, teased: c.teased, boss: n && n.boss, guest: n && n.ai, guestX: n && n.adult, from: n ? (n.boss ? t('塘主') : NM(n)) : '' }), 900); },
   // 新手保护：钓手 Lv.1–2 最容易，之后慢慢回到正常
   easy() { const lv = anglerLv(); return lv <= 2 ? 1 : lv <= 4 ? 0.6 : lv <= 6 ? 0.3 : 0; },
   snap: f => npcPic(f),

@@ -425,6 +425,11 @@ export function createPond(canvas) {
     maid: { url: MOBILE ? './assets/dafeiyu-maid-m.glb?v=1' : './assets/dafeiyu-maid.glb?v=4', face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.58, 0.02], headR: 0.22 },
     // v22 AI 猫娘访客：照大肥鱼 v1 做法（GPT 出闭嘴 3D 手办正面 → Tripo 自带多视图 → H3.5 高精度 → Mixamo 绑骨 + 23 段预设）
     ...Object.fromEntries(['claude', 'gpt', 'gem', 'grok'].map(k => ['ai_' + k, { url: `./assets/ai-${k}${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.6, 0.02], headR: 0.22 }])),
+    // v29（12-10）新一批 Tripo 模型（用户给的三视图 → H3.5 多视图）：q2 = 用户 Q 版设定（鱼苗 / 小肥鱼阶段），elder = 大肥鱼成年版（塘主），
+    // ai_*_x = Claude / Gemini 猫娘成年版（SSR 形态）。h = 相对身高（成年版比 Q 版高）
+    q2: { url: `./assets/dafeiyu-q2${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.6, 0.02], headR: 0.22 },
+    elder: { url: `./assets/dafeiyu-adult${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, headC: [0, 0.8, 0.02], headR: 0.14 },
+    ...Object.fromEntries(['claude', 'gem'].map(k => ['ai_' + k + '_x', { url: `./assets/ai-${k}-adult${MOBILE ? '-m' : ''}.glb?v=1`, face: null, chub: false, matte: 0.8, toon: true, h: 1.3, headC: [0, 0.8, 0.02], headR: 0.14 }])),
   };
   const m3s = {};
   function loadModel(key) {
@@ -449,16 +454,24 @@ export function createPond(canvas) {
         for (const k of ['blink', 'happy', 'squint', 'dizzy', 'cry']) ld(`./assets/${M.face}-${k}.jpg`, base, t => fc[k] = t);
         if (nb) ld(`./assets/${M.face}-closed-n.jpg`, nb, t => fc.nClosed = t); }
       const H = box.max.y - box.min.y;
-      m3s[key] = { key, scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H / H, faces: fc,
+      m3s[key] = { key, scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map(c => [c.name, c])), k: M3_H * (M.h || 1) / H, faces: fc,
         headC: new THREE.Vector3(...M.headC), headR: M.headR };
       if (key === 'main') m3 = m3s.main;
       for (const f of fishes) if (f.q && (modelOf(f) === m3s[key]) && f.m3key !== key) { if (f.m3) detach3D(f); attach3D(f); }
     }, undefined, e => console.warn(M.url + ' 载入失败', e));
   }
-  const modelOf = f => f.ai ? m3s['ai_' + f.ai] || null : m3s[f.skin] || m3s.main;
+  const modelOf = f => f.ai ? (f.adult && m3s['ai_' + f.ai + '_x']) || m3s['ai_' + f.ai] || null : m3s[f.skin] || m3s.main;
+  // 换皮（长大、猫娘变身）：模型已载入就当场换，没载入的等载入回调自己换
+  // 新模型按需载入：有鱼要用到才下载（手机省流量）；?m3=old 全部退回旧模型
+  const asked = new Set(['main']);
+  function need(f) { if (USE_WHALE || FISH_MODE === 'sprite' || QS.get('m3') === 'old') return;
+    const k = f.ai ? (f.adult && MODELS['ai_' + f.ai + '_x'] ? 'ai_' + f.ai + '_x' : null) : f.skin && MODELS[f.skin] ? f.skin : null;
+    if (k && !asked.has(k)) { asked.add(k); loadModel(k); } }
+  function setSkin(f, o) { Object.assign(f, o); need(f); if (f.m3 && modelOf(f) && modelOf(f) !== f.mdl) { detach3D(f); attach3D(f); } }
   if (!USE_WHALE && FISH_MODE !== 'sprite') { loadModel('main'); // 12-08 用户：只留第一个接入的打勾版，毛绒版、Q 版不再载入（MODELS 里保留，?m3=all 可对比）
     if (QS.get('m3') === 'all') { loadModel('fluffy'); loadModel('maid'); }
-    for (const k of ['claude', 'gpt', 'gem', 'grok']) loadModel('ai_' + k); }
+    for (const k of ['claude', 'gpt', 'gem', 'grok']) loadModel('ai_' + k);
+  }
   // 体型：原模型偏瘦，按骨头把腰、肚子、四肢往外推一点，做成 3–4 岁小孩的圆滚身材（只改一次，克隆共用这份几何）
   const CHUB = { Hips: ['Spine', 1.3], Spine: ['Spine1', 1.5], Spine1: ['Spine2', 1.45], Spine2: ['Neck', 1.2],
     LeftUpLeg: ['LeftLeg', 1.18], RightUpLeg: ['RightLeg', 1.18], LeftLeg: ['LeftFoot', 1.1], RightLeg: ['RightFoot', 1.1],
@@ -665,7 +678,7 @@ export function createPond(canvas) {
     const f = { ...o, q: true, pose, root, g, sp, shadow, ring, flip: 1, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)), target: new THREE.Vector3(),
       ph: rand(0, 6), happy: 0, turn: 0, wander: 0, ate: 0, nextBubble: rand(2, 8) };
     newTarget(f); sp.userData.fish = f; fishes.push(f);
-    if (modelOf(f)) attach3D(f);
+    need(f); if (modelOf(f)) attach3D(f);
     return f;
   }
 
@@ -759,7 +772,7 @@ export function createPond(canvas) {
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(fishes.map(f => f.egg ? f.eggM : f.m3 ? f.proxy : f.q ? f.sp : f.g.children[0]), false);
     if (!hits.length) return null; const h = hits[0], f = h.object.userData.fish; let zone = 'body';
-    if (f.m3 && !f.egg) { const k = (h.point.y - f.root.position.y - f.g.position.y * f.scale) / (M3_H * f.scale); zone = k > 0.64 ? 'head' : k < 0.34 ? 'tail' : 'body'; }
+    if (f.m3 && !f.egg) { const k = (h.point.y - f.root.position.y - f.g.position.y * f.scale) / (M3_H * f.scale * ((f.mdl && MODELS[f.mdl.key]?.h) || 1)); zone = k > 0.64 ? 'head' : k < 0.34 ? 'tail' : 'body'; }
     return { fish: f, zone };
   }
   const holdPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(SURF + 0.35));
@@ -1031,7 +1044,7 @@ export function createPond(canvas) {
     pickZone(x, y) { setPointer(x, y); return pickZone(); },
     hold, moveHold, release, nudge, setHour, setRain(v) { rainGoal = v; }, get rain() { return rain; },
     addRipple, floorY, SURF, R, M3_H, renderer, play(f, name, fade, once) { play(f, name, fade, once); },
-    shake(a) { shakeAmt = Math.max(shakeAmt, a); }, setZoom(z) { zoomGoal = z; }, get dpr() { return renderer.getPixelRatio(); }, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, get hour() { return hour; }, get night() { return nightU.value; },
+    shake(a) { shakeAmt = Math.max(shakeAmt, a); }, setZoom(z) { zoomGoal = z; }, get dpr() { return renderer.getPixelRatio(); }, setEgg, shakeEgg, grow(f, s) { f.scaleGoal = s; }, setSkin, get hour() { return hour; }, get night() { return nightU.value; },
     surfaceAt(x, y) { setPointer(x, y); return surfaceHit(); },
     act(f, name, dur) { act(f, name, dur); },
     portrait(f, size = 256) { return f.m3 && m3 ? portrait(f, size) : null; },
@@ -1039,7 +1052,7 @@ export function createPond(canvas) {
       if (f.m3) {
         const hid = solo ? fishes.filter(o => o !== f && o.root.visible) : []; hid.forEach(o => o.root.visible = false); // 给我的鱼单独拍一张近景：临时机位渲染到画布，裁中间方块
         const W = canvas.width, H = canvas.height, cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
-        const p = f.root.position, h = M3_H * f.scale, fy = f.yaw;
+        const p = f.root.position, h = M3_H * f.scale * ((f.mdl && MODELS[f.mdl.key]?.h) || 1), fy = f.yaw; // 成年版更高，机位跟着拉远
         const c0 = new THREE.Vector3(p.x, p.y + f.g.position.y * f.scale + h * 0.52, p.z);
         cam.position.set(c0.x + Math.sin(fy) * h * 1.85, c0.y + h * 0.3, c0.z + Math.cos(fy) * h * 1.85); cam.lookAt(c0);
         const wv = water.visible; water.visible = false; renderer.render(scene, cam); water.visible = wv;

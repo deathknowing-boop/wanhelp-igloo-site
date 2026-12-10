@@ -4,7 +4,7 @@
 // 流程：抛竿 → 等鱼 → 轻啄 → 咬钩（限时收竿）→ 拉扯（按住收线，鱼冲刺时松手，张力别爆、也别全松）→ 吊出水面挣扎 → 放生 / 收进鱼篓
 import * as THREE from 'three';
 import { sfx, initAudio } from './sfx.js?v=3';
-import { t as tr, EN, fanLine } from './i18n.js?v=1';
+import { t as tr, EN, fanLine } from './i18n.js?v=2';
 import { track } from './track.js?v=1';
 
 const IDLE_TIP = '点水面抛竿 · 按住拖动可以甩竿 · 冒泡的地方鱼多';
@@ -462,7 +462,7 @@ export function createFishing(pond, ui) {
   }
 
   function drawLine(end, tension, t) {
-    if (!end) { if (lineMesh) lineMesh.visible = false; return; }
+    if (!end || !isFinite(end.x + end.y + end.z + tip.x + tip.y + tip.z)) { if (lineMesh) lineMesh.visible = false; return; } // 偶发 NaN（鱼被拉走那一帧）时不画线，免得 TubeGeometry 抛错
     const pts = [], sag = (1 - clamp(tension, 0, 1)) * 0.6 * tip.distanceTo(end) / 6;
     for (let i = 0; i <= LP; i++) { const s = i / LP; const q = new THREE.Vector3().lerpVectors(tip, end, s); q.y -= Math.sin(s * Math.PI) * sag;
       if (tension > 0.85) q.addScaledVector(tmp2.set(Math.sin(t * 60 + s * 9), 0, 0), Math.sin(s * Math.PI) * 0.02); pts.push(q); }

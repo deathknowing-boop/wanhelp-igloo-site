@@ -226,3 +226,16 @@
 - 猫娘出现处（钓上卡片、抽卡揭晓、大图、卡册 AI 分区、注册弹窗、玩法说明）英文模式加「Fan-made · not affiliated with Anthropic / OpenAI / Google / xAI」。
 - 英文模式下仍是中文的：日记正文（离线大脑按中文写，弹窗里加了英文说明）、brain.js 的中文关键词回复（英文模式改用 EN_REPLY 池，不调它）、玩家自己输入的鱼名、`<head>` 里的 og 文案。
 - 版本：i18n v1、fishing v28、cards v6、app v85（index.html / m.html 的 script）。
+
+## v29（12-10）Tripo 新模型：Q 版大肥鱼、成年大肥鱼、Claude / Gemini 成年版
+- 新模型（Tripo Studio 会员，多视图 → 高精度模型 → Mixamo 绑骨 → 24 段预设 → 2K GLB）：
+  - `dafeiyu-q2(-m).glb`：Q 版大肥鱼（用户设定），鱼苗、小肥鱼阶段用（`skinOf()`），长成大肥鱼换回打勾版（记忆：主模型仍是 12-03 打勾版）。
+  - `dafeiyu-adult(-m).glb`：成年大肥鱼，给塘主用（`skin:'elder'`）。
+  - `ai-claude-adult(-m).glb`、`ai-gem-adult(-m).glb`：猫娘成年形态。每次打开 30% 概率以成年形态串门，`?adult=1` 必出、`?adult=0` 不出；钓到成年形态时 SSR 权重再 ×2（cards.js `guestX`）。
+  - 电脑版 2 万面、2K 底色、法线/金属粗糙度 1K；手机版（-m）8 千面、1K。
+- 发色：Tripo 出来的蓝发偏浅（用户 12-10 反馈「发色太淡」），用 `anime-char-lab/tools/recolor_blue.py`（新增 `--lmul` / `--cmul`）按设定图调深：Q 版 rc3、成年版 `--lmul 0.85 --cmul 1.2`。Gemini 成年版颜色和设定图一致，没调。
+- 原件和设定图备份在 `wanhelp-fish-备份/大肥鱼-v4-Q版（用户设定）`、`大肥鱼-v5-成年版`、`AI访客-Claude成年版`、`AI访客-Gemini成年版`。
+- pond.js：`MODELS` 加 `q2` / `elder` / `ai_claude_x` / `ai_gem_x`（`h:1.3` 相对身高）；`need()` 按需载入、`setSkin()` 当场换皮；`snapshot()` 和点头/点尾判定按模型 `h` 算身高（成年版拍照不再切头）。
+- fishing.js：`drawLine` 遇到 NaN 端点就隐藏鱼线，不再让 TubeGeometry 抛错（偶发控制台报错）。
+- Tripo 积分：本轮共 410（15775 → 15365）。
+- 版本：pond v54、fishing v32、cards v7、i18n v2、app v89。
